@@ -127,8 +127,8 @@ issue	lang	text	anchor	expected	source	held	second	check	dev
 2553	de	am 24. um 23 Uhr	2026-06-01T09:00	2026-06-24T23:00/2026-06-24T23:01	#2553 Expected	0		agree	wrong
 2553	nl	de 24e om 23 uur	2026-06-01T09:00	2026-06-24T23:00/2026-06-24T23:01	#2553 Expected	1		agree	wrong
 2553	pl	24-go o 23	2026-06-01T09:00	2026-06-24T23:00/2026-06-24T23:01	#2553 Expected	1		agree	wrong
-2553	ru	24-го в 23:00	2026-06-01T09:00	2026-06-24T23:00/2026-06-24T23:01	#2553 Expected	0		agree	wrong
-2553	uk	24-го о 23:00	2026-06-01T09:00	2026-06-24T23:00/2026-06-24T23:01	#2553 Expected	0		agree	wrong
+2553	ru	24-го в 23:00	2026-06-01T09:00	2026-06-24T23:00/2026-06-24T23:01	#2553 Expected; ruling 7 keeps the digit form with no noun unread	0		open	
+2553	uk	24-го о 23:00	2026-06-01T09:00	2026-06-24T23:00/2026-06-24T23:01	#2553 Expected; ruling 7 keeps the digit form with no noun unread	0		open	
 2553	sv	den 24 klockan 23	2026-06-01T09:00	2026-06-24T23:00/2026-06-24T23:01	#2553 Expected	0		agree	wrong
 2553	da	den 24. klokken 23	2026-06-01T09:00	2026-06-24T23:00/2026-06-24T23:01	#2553 Expected	0		agree	wrong
 2553	nb	den 24. klokken 23	2026-06-01T09:00	2026-06-24T23:00/2026-06-24T23:01	#2553 Expected	0		agree	wrong
@@ -932,10 +932,10 @@ issue	lang	text	anchor	expected	source	held	second	check	dev
 	de	erster Montag in diesem Monat	2017-06-27T13:04	2017-06-05T00:00/2017-06-06T00:00	calendar; the month is named	0		agree	wrong
 	en	last monday	2017-06-27T13:04	2017-06-26T00:00/2017-06-27T00:00	calendar	0		agree	right
 	en	the 1st at 9 gets a prize	2026-06-10T09:00	open	named cost of the bare day number: the ordinal is a rank or a name; dev reads 2026-06-10 09:00	0		open	
-	en	louis the 14th at 9 pm	2026-06-10T09:00	open	named cost of the bare day number: the ordinal is a rank or a name; dev reads 2026-06-10 21:00	0		open	
-	de	Ludwig der 14. um 20 Uhr	2026-06-10T09:00	open	named cost of the bare day number: the ordinal is a rank or a name; dev reads 2026-06-10 20:00	0		open	
-	en	set the 2nd at 7 am	2026-06-10T09:00	open	named cost of the bare day number: the ordinal is a rank or a name; dev reads 2026-06-11 07:00	0		open	
-	ru	первый в 9 утра	2026-06-10T09:00	open	named cost of the bare day number: the ordinal is a rank or a name; dev reads 2026-06-10 09:00	0		open	
+	en	louis the 14th at 9 pm	2026-06-10T09:00	2026-06-10T21:00/2026-06-10T21:01	a rank or a name is no day	0		agree	right
+	de	Ludwig der 14. um 20 Uhr	2026-06-10T09:00	2026-06-10T20:00/2026-06-10T20:01	a rank or a name is no day	0		agree	right
+	en	set the 2nd at 7 am	2026-06-10T09:00	2026-06-11T07:00/2026-06-11T07:01	a rank or a name is no day	0		agree	right
+	ru	первый в 9 утра	2026-06-10T09:00	2026-06-10T09:00/2026-06-10T09:01	a rank or a name is no day	0		agree	right
 	hr	Podsjeti me u 8 da nazovem mamu večeras	2026-06-10T09:00	open	no match reads večeras; dev reads 2026-06-10 20:00	0		open	
 	sv	vi ses i kväll klockan 8	2026-06-10T09:00	open	i kväll gives the evening and not the day	0		open	
 	en	tomorrow from 9 i am free	2026-06-10T09:00	open	no clock fact for a from with no end; dev reads the whole of 2026-06-11	0		open	
@@ -944,3 +944,5 @@ issue	lang	text	anchor	expected	source	held	second	check	dev
 	pt	envia o relatório da semana passada na segunda às 10	2027-02-10T09:00	open	one match holds semana passada and na segunda; dev reads 2027-02-01 10:00	0		open	
 	de	Freitagmittag um 1	2026-06-01T09:00	2026-06-05T13:00/2026-06-05T13:01	by hand; the noon word is a clock of its own	0		open	
 	de	morgen Mittag um halb eins	2026-06-01T09:00	2026-06-02T12:30/2026-06-02T12:31	by hand; the noon word is a clock of its own	0		open	
+	de	die 5. um 9 Uhr hat Mathe	2026-06-10T09:00	open	named cost of the bare day number: the ordinal counts a thing; dev reads 2026-06-10 09:00	0		open	
+	en	the kids have two matches on saturday the first at 10 am the second at noon	2026-06-10T09:00	open	named cost of the bare day number: the ordinal counts a thing; dev reads 2026-06-13 10:00	0		open	

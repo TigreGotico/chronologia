@@ -31,6 +31,7 @@ class Words(NamedTuple):
     clause: FrozenSet[str]      # but, that, because
     subordinators: FrozenSet[str]   # that, because
     operators: FrozenSet[str]   # to, until, except
+    limits: FrozenSet[str]      # before, after: an operator only behind "not"
     reminders: FrozenSet[str]   # remind, reminder
     topics: FrozenSet[str]      # about: behind a reminder word, the time is that of a thing
     deeds: FrozenSet[str]       # pt "de", sv "att": the topics that also open a deed
@@ -40,7 +41,8 @@ class Words(NamedTuple):
     articles: FrozenSet[str]    # a: "july 13, a friday"
     past: FrozenSet[str]        # last, yesterday
     date_leads: FrozenSet[str]  # de "am": the number behind it is a day of the month
-    ordinal_leads: FrozenSet[str]   # the, ru "на": an ordinal behind it can be one
+    planned_for: FrozenSet[str]     # for: an ordinal behind it can be one
+    day_articles: FrozenSet[str]    # the, but not pt "no", which is also "in"
 
 
 def words_of(spec: LangSpec) -> Words:
@@ -54,6 +56,7 @@ def words_of(spec: LangSpec) -> Words:
         clause=spec.contrast_words | spec.subordinators,
         subordinators=spec.subordinators,
         operators=(of(*_OPERATORS) | spec.exclusion_triggers) - glue,
+        limits=of("before", "after") - glue,
         reminders=spec.reminders,
         topics=spec.request_topics | spec.request_deeds,
         deeds=spec.request_deeds,
@@ -65,8 +68,9 @@ def words_of(spec: LangSpec) -> Words:
         past=frozenset(word for table in (spec.rel_markers, spec.named_days)
                        for word, shift in table.items() if shift < 0)
         | spec.daypart_yesterday_words,
-        date_leads=of(*_DATE_LEADS),
-        ordinal_leads=of(*_DATE_LEADS, "for_date", "article"))
+        date_leads=of(*_DATE_LEADS) - of("in"),
+        planned_for=of("planned_for"),
+        day_articles=of("article") - of("in"))
 
 
 def touches(one: Tuple[int, int], other: Tuple[int, int], tokens: Sequence[Token],

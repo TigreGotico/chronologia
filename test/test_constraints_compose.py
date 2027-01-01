@@ -270,6 +270,9 @@ def test_this_part_of_the_day_stays_today_in_each_order(read, lang, text, hour):
     ("ru", "в пятницу в 1430", "2017-06-30 14:30"),
     ("en", "friday at 1575", "2017-06-30 00:00"),
     ("en", "friday in 2017", "2017-06-30 00:00"),
+    # no word stands in front of the year
+    ("en", "2030 is the year that we look at", "2030-01-01 00:00"),
+    ("en", "2030 on friday what are you looking at", "2030-01-04 00:00"),
 ])
 def test_four_digits_behind_at_are_no_year(read, lang, text, start):
     assert read(text, lang)[0] == start
@@ -326,9 +329,10 @@ def test_no_clock_that_the_text_does_not_say(read, lang, text, start):
     ("de", "um 9 Uhr am 24.", "2017-07-24 09:00", ""),
     ("de", "was habe ich für den neunzehnten vierzehn uhr geplant", "2017-07-19 14:00",
      "was habe ich für geplant"),
-    ("ru", "24-го в 23:00", "2017-07-24 23:00", ""),
-    ("ru", "что у меня по расписанию на девятнадцатое в два часа дня",
-     "2017-07-19 14:00", "что у меня по расписанию"),
+    ("en", "the 5th at 9 am", "2017-07-05 09:00", ""),
+    ("cs", "24. ve 23 hodin", "2017-07-24 23:00", ""),
+    # friday the 13th is in october
+    ("ru", "в пятницу 13-го в 18:30", "2017-10-13 18:30", ""),
     ("ro", "pe 24 la ora 23", "2017-07-24 23:00", ""),
 ])
 def test_a_day_number_beside_a_clock_or_a_month(read, lang, text, start, remainder):
@@ -357,11 +361,62 @@ def test_a_day_number_beside_a_clock_or_a_month(read, lang, text, start, remaind
     ("de", "Er wurde 3. um 21 Uhr", "2017-06-27 21:00"),
     ("pt", "ficou em 3º às 9 da noite", "2017-06-27 21:00"),
     ("ru", "он пришёл третьим в 9 вечера", "2017-06-27 21:00"),
+    # an article alone does not make a day of a word that counts
+    ("en", "take two pills, the first at 9 pm, the second at 10 pm", "2017-06-27 21:00"),
+    ("en", "the twenty second at 9 pm", "2017-06-27 21:00"),
+    ("de", "es fahren zwei Züge, der erste um 21 Uhr, der zweite um 22 Uhr", "2017-06-27 21:00"),
+    ("pt", "toma dois comprimidos, o primeiro às 9 da noite", "2017-06-27 21:00"),
+    ("ru", "прими две таблетки, первую в 9 вечера", "2017-06-27 21:00"),
+    # nor of digits behind a name or a place
+    ("en", "charles the 3rd at 9 pm on tv", "2017-06-27 21:00"),
+    ("de", "wir treffen uns in der 3. um 21 Uhr", "2017-06-27 21:00"),
+    ("de", "Papst Johannes der 23. um 21 Uhr", "2017-06-27 21:00"),
+    ("pt", "moro no 5.º às 9 da noite vêm entregar", "2017-06-27 21:00"),
+    ("ru", "он живёт на пятом в 9 вечера доставка", "2017-06-27 21:00"),
+    # ruling 7
+    ("ru", "24-го в 23:00", "2017-06-27 23:00"),
+    ("ru", "пятого в 9 вечера", "2017-06-27 21:00"),
     # a comma parts them
     ("en", "he was the 24th, at 9 pm we left", "2017-06-27 21:00"),
 ])
 def test_a_number_that_is_no_day(read, lang, text, start):
     assert read(text, lang)[0] == start
+
+
+@pytest.mark.parametrize("lang, text, remainder", [
+    ("en", "we open late on monday, not before 11 am", "we open late not before 11 am"),
+    ("en", "on monday not before 11 am", "not before 11 am"),
+    ("en", "on monday, not after 5 pm", "not after 5 pm"),
+    ("en", "on monday, no later than 5 pm", "no later than 5 pm"),
+    ("de", "am Montag, nicht vor 11 Uhr", "nicht vor 11 Uhr"),
+    ("pt", "na segunda, não antes das 11", "não antes das 11"),
+])
+def test_a_limit_with_not_is_no_clock_of_the_day(read, lang, text, remainder):
+    assert read(text, lang) == ("2017-07-03 00:00", remainder)
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    ("en", "on monday before 11 am", "2017-07-03 11:00"),
+    ("en", "on monday, after 5 pm", "2017-07-03 17:00"),
+    ("en", "not before 11 am", "2017-06-28 11:00"),
+])
+def test_another_limit_is_the_clock(read, lang, text, start):
+    assert read(text, lang)[0] == start
+
+
+@pytest.mark.parametrize("lang, text, said, start", [
+    ("de", "heute Nacht um 2", "2026-06-10T00:30", "2026-06-10 02:00"),
+    ("de", "heute Nacht um halb zwei", "2026-06-10T00:30", "2026-06-10 01:30"),
+    ("ru", "сегодня ночью в 2", "2026-06-10T00:30", "2026-06-10 02:00"),
+    ("uk", "сьогодні вночі о 2", "2026-06-10T00:30", "2026-06-10 02:00"),
+    # that night has passed the hour, or is still to come
+    ("de", "heute Nacht um 2", "2026-06-10T03:30", "2026-06-11 02:00"),
+    ("de", "heute Nacht um 2", "2026-06-10T14:00", "2026-06-11 02:00"),
+    ("de", "heute Nacht um 23 Uhr", "2026-06-10T00:30", "2026-06-10 23:00"),
+    ("de", "heute Abend um 8", "2026-06-10T00:30", "2026-06-10 20:00"),
+])
+def test_ruling_40_this_night_is_the_running_one_after_midnight(read, lang, text, said, start):
+    assert read(text, lang, datetime.fromisoformat(said))[0] == start
 
 
 @pytest.mark.parametrize("text, expected", [

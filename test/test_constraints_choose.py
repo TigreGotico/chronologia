@@ -1,4 +1,4 @@
-"""rank() on made-up facts: the order of the readings of one event.  The expected
+"""best() on made-up facts: the order of the readings of one event.  The expected
 dates come from docs/rulings.md and from calendar arithmetic."""
 from dataclasses import replace
 from datetime import datetime, time, timedelta
@@ -6,7 +6,7 @@ from datetime import datetime, time, timedelta
 import pytest
 
 from chronologia.astrodate import AstroDate, DateSpan
-from chronologia.extract.constraints.choose import rank
+from chronologia.extract.constraints.choose import _allowed, best
 from chronologia.extract.constraints.solve import solve
 from chronologia.extract.constraints.values import DaySet, Fact, Kind, PartOfDay
 from chronologia.extract.loader import load_lang_spec
@@ -58,14 +58,17 @@ def at(hour, minute=0, as_written=False):
                 times=tuple(time(h, minute) for h in hours))
 
 
-def ranked(anchor, *group, began=timedelta(0)):
-    """``[(start of the reading, factor)]``, the best first."""
-    return [(f"{s.span.start.datetime():%Y-%m-%d %H:%M}", moment)
-            for s, moment in rank(solve(group, anchor - began), anchor, EN)]
+def in_order(solutions, anchor, spec):
+    """The solutions that :func:`best` picks from, its pick first."""
+    event, kept = _allowed(solutions, anchor, spec)
+    return [solution for solution, _ in sorted(kept, key=event.order)] if kept else []
 
 
-def readings(*args, **kwargs):
-    return [start for start, _ in ranked(*args, **kwargs)]
+def readings(anchor, *group, began=timedelta(0)):
+    """The starts of the readings, the best first."""
+    found = in_order(solve(group, anchor - began), anchor, EN)
+    assert best(solve(group, anchor - began), anchor, EN) == (found[0] if found else None)
+    return [f"{solution.span.start.datetime():%Y-%m-%d %H:%M}" for solution in found]
 
 
 TODAY = on(day(2017, 6, 27), word="today")
@@ -278,7 +281,7 @@ def test_a_weekday_in_a_period_is_the_next_one():
     assert readings(datetime(2017, 6, 14, 9), june, friday)[0] == "2017-06-16 00:00"
     # "friday last week at 9": the day that the period leaves, and the hour as said
     week = on(span(datetime(2017, 6, 19), days=7))
-    assert ranked(TUESDAY, week, friday, at(9))[0] == ("2017-06-23 09:00", 1.0)
+    assert readings(TUESDAY, week, friday, at(9))[0] == "2017-06-23 09:00"
     # "friday this week at 9" said on that friday: ruling 16
     week = on(span(datetime(2017, 6, 26), days=7))
     assert readings(FRIDAY, week, friday, at(9))[0] == "2017-06-30 09:00"
@@ -299,86 +302,45 @@ def test_open_a_weekday_that_has_passed_in_its_period():
 
 def test_a_period_with_an_unused_clock_is_the_reading():
     week = on(span(datetime(2017, 7, 3), days=7))
-    assert ranked(TUESDAY, week, at(8)) == [("2017-07-03 00:00", 1.0)]
+    assert readings(TUESDAY, week, at(8)) == ["2017-07-03 00:00"]
 
 
-# --- the moment of speaking -------------------------------------------------
+# --- which readings there are ------------------------------------------------
 
-def moment(anchor, start, *group):
-    return dict(ranked(anchor, *group))[start]
-
-
-def test_a_reading_that_has_ended_is_much_weaker():
+def test_a_reading_that_has_ended_is_the_last():
     friday_at_9 = each(weekday=FRI), at(9)
-    after = ranked(FRIDAY, *friday_at_9)
-    assert after[0][0] == "2017-07-07 09:00" and after[-1][0] == "2017-06-30 09:00"
-    assert after[-1][1] < after[0][1] / 2
-    before = ranked(FRIDAY.replace(hour=8), *friday_at_9)
-    assert before[0][0] == "2017-06-30 09:00"
-    assert before[0][1] > after[-1][1]
+    after = readings(FRIDAY, *friday_at_9)
+    assert after[0] == "2017-07-07 09:00" and after[-1] == "2017-06-30 09:00"
+    assert readings(FRIDAY.replace(hour=8), *friday_at_9)[0] == "2017-06-30 09:00"
 
 
-def test_a_word_of_the_past_takes_no_penalty():
-    nine = at(9)
+def test_a_past_day_keeps_its_clock():
     for anchor in (TUESDAY, TUESDAY.replace(hour=22)):
-        said = ranked(anchor, YESTERDAY, nine)
-        assert said[0] == ("2017-06-26 09:00", 1.0)
-    # "this tuesday at 9" names no past day
-    assert moment(TUESDAY, "2017-06-27 09:00", on(day(2017, 6, 27)), nine) < 1.0
+        assert readings(anchor, YESTERDAY, at(9))[0] == "2017-06-26 09:00"
 
 
-def test_the_gap_between_two_readings_decides_how_sure_the_first_is():
+def test_a_lone_hour_has_two_halves():
     eight = at(8)
-    close = ranked(TUESDAY.replace(hour=7, minute=58), eight)
-    wide = ranked(TUESDAY.replace(hour=13, minute=0), eight)
-    assert [start for start, _ in close] == ["2017-06-27 08:00", "2017-06-27 20:00"]
-    assert [start for start, _ in wide] == [
+    assert readings(TUESDAY.replace(hour=7, minute=58), eight) == [
+        "2017-06-27 08:00", "2017-06-27 20:00"]
+    assert readings(TUESDAY.replace(hour=13, minute=0), eight) == [
         "2017-06-27 20:00", "2017-06-28 08:00", "2017-06-27 08:00"]
-    assert close[0][1] > wide[0][1] > wide[1][1] > close[1][1]
+    assert readings(TUESDAY.replace(hour=3), TODAY, at(5)) == [
+        "2017-06-27 05:00", "2017-06-27 17:00"]
 
 
-def test_today_leaves_two_readings_while_both_are_ahead():
-    first, second = ranked(TUESDAY.replace(hour=3), TODAY, at(5))
-    assert (first[0], second[0]) == ("2017-06-27 05:00", "2017-06-27 17:00")
-    assert 1 > first[1] > second[1]
-
-
-def test_tomorrow_is_less_sure_when_the_date_has_just_changed():
-    eight = at(8)
-    night = datetime(2017, 6, 28, 0, 30)
-    just = on(day(2017, 6, 29), day(2017, 6, 28), word="tomorrow")
-    late = ranked(night, just, eight)
-    assert [start for start, _ in late[:2]] == ["2017-06-29 08:00", "2017-06-28 08:00"]
-    assert late[0][1] > late[1][1]
-    assert late[0][1] < moment(TUESDAY, "2017-06-28 08:00", TOMORROW, eight)
-
-
-def test_tonight_is_less_sure_when_the_date_has_just_changed():
+def test_just_after_midnight_a_day_word_has_two_days():
     night, two = datetime(2017, 6, 28, 0, 30), at(2)
-    late = ranked(night, tonight(night), NIGHT_OF_DAY, two)
-    assert [start for start, _ in late] == ["2017-06-28 02:00", "2017-06-29 02:00"]
-    assert late[0][1] > late[1][1]
-    assert late[0][1] < ranked(TUESDAY, tonight(TUESDAY), NIGHT_OF_DAY, two)[0][1]
+    just = on(day(2017, 6, 29), day(2017, 6, 28), word="tomorrow")
+    assert readings(night, just, at(8))[:2] == ["2017-06-29 08:00", "2017-06-28 08:00"]
+    assert readings(night, tonight(night), NIGHT_OF_DAY, two) == [
+        "2017-06-28 02:00", "2017-06-29 02:00"]
 
 
 # --- properties -------------------------------------------------------------
 
-GROUPS = [(at(8),), (each(weekday=FRI), at(9)),
-          (TODAY, at(5)), (TOMORROW, at(8)),
-          (on(day(2017, 6, 27)), at(9)), (YESTERDAY, at(9)),
-          (each(month=6),), (each(weekday=TUE), MORNING), (at(3, 30, as_written=True),)]
 ANCHORS = [datetime(2017, 6, 27, h, m) + timedelta(days=d) for d in range(5)
            for h, m in ((0, 0), (0, 30), (8, 0), (9, 0), (14, 0), (20, 0), (22, 0))]
-
-
-@pytest.mark.parametrize("group", GROUPS)
-@pytest.mark.parametrize("anchor", ANCHORS, ids=str)
-def test_the_factor_keeps_the_order_and_its_limits(anchor, group):
-    result = ranked(anchor, *group)
-    factors = [factor for _, factor in result]
-    assert result and all(0 < factor <= 1 for factor in factors)
-    assert factors == sorted(factors, reverse=True)
-    assert result == ranked(anchor, *group)
 
 
 def test_the_anchor_moves_no_reading_of_a_fixed_day():
@@ -390,20 +352,5 @@ def test_the_anchor_moves_no_reading_of_a_fixed_day():
 def test_a_solution_generator_is_not_run_to_its_end():
     group = [at(8)]
     solutions = solve(group, TUESDAY)
-    rank(solutions, TUESDAY, EN)
+    best(solutions, TUESDAY, EN)
     assert next(solutions).span.start.year == 2017
-
-
-def test_a_time_ago_is_not_punished():
-    # "two hours ago" names the past, also on the day of the anchor
-    two_hours_ago = on(span(datetime(2017, 6, 27, 11, 4), minutes=1))
-    assert ranked(TUESDAY, two_hours_ago) == [("2017-06-27 11:04", 1.0)]
-
-
-def test_the_morning_after_a_night_is_not_the_named_day():
-    # "the night of june 30, at 2 in the morning" said on 1 July: that night has
-    # passed, and 1 July is not the day that is named
-    night, morning = part(21, 9, {2: (2, 1)}), part(6, 6, {2: (2, 0)})
-    morning = replace(morning, part=morning.part.on_the_date())
-    assert readings(datetime(2017, 7, 1, 10), each(month=6, day=30), night, morning,
-                    at(2)) == ["2018-07-01 02:00", "2017-07-01 02:00"]

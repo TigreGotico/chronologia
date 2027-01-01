@@ -7,11 +7,17 @@ import pytest
 
 from chronologia import extract_timespan
 from chronologia.extract import timespan
-from chronologia.extract.constraints.choose import rank
+from chronologia.extract.constraints.choose import _allowed
 from chronologia.extract.constraints.compose import compose, with_clock_parts
 from chronologia.extract.constraints.facts import facts_of
 from chronologia.extract.constraints.solve import solve
 from chronologia.extract.constraints.words import words_of
+
+
+def in_order(solutions, anchor, spec):
+    """The solutions that the chooser picks from, its pick first."""
+    event, kept = _allowed(solutions, anchor, spec)
+    return [solution for solution, _ in sorted(kept, key=event.order)] if kept else []
 
 
 @pytest.fixture
@@ -35,8 +41,8 @@ def read(monkeypatch):
         group = with_clock_parts(facts_of(resolved, spec, tokens, anchor, text), tokens,
                                  words_of(spec))
         assert group
-        return [f"{solution.span.start.datetime():%Y-%m-%d %H:%M}" for solution, _ in
-                rank(solve(group, anchor), anchor, spec)]
+        return [f"{solution.span.start.datetime():%Y-%m-%d %H:%M}" for solution in
+                in_order(solve(group, anchor), anchor, spec)]
     return readings
 
 

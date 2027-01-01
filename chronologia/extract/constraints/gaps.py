@@ -80,8 +80,10 @@ def gap_between(event: Event, phrase: Event, tokens, words: Words) -> Gap:
             and tokens[opening - 1].text in words.glue:
         opening -= 1
     breaks = {at for at in range(end, start + 1) if tokens[at].break_before}
-    return Gap(frozenset(token.text for token in tokens[end:start]),
-               tokens[opening - 1].text if opening > end else "", opening == end,
+    lead = tokens[opening - 1].text if opening > end else ""
+    if lead in words.limits and opening - 1 > end:
+        lead = tokens[opening - 2].text     # "not before 11 am"
+    return Gap(frozenset(token.text for token in tokens[end:start]), lead, opening == end,
                end in breaks, opening in breaks, bool(breaks - {end, opening}))
 
 

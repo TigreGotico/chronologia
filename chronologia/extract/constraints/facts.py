@@ -7,9 +7,10 @@ from typing import List, Optional, Sequence, Tuple
 from chronologia.extract.constraints.clocks import (THIS_PART, clock_facts,
                                                      counts_next_word,
                                                      four_digit_clock)
-from chronologia.extract.constraints.days import day_numbers, day_set, weekday_facts
-from chronologia.extract.constraints.parts import part_facts
-from chronologia.extract.constraints.values import Fact, Kind
+from chronologia.extract.constraints.days import (day_numbers, day_set, on_date,
+                                                  weekday_facts)
+from chronologia.extract.constraints.parts import is_night, part_facts
+from chronologia.extract.constraints.values import DAY_BREAK, DaySet, Fact, Kind
 from chronologia.extract.model import LangSpec, Match, Resolution, Token
 
 #: constructions that name a time of the day and no day
@@ -37,12 +38,25 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
                 facts += clock_facts(match, resolution, spec, tokens, anchor, text, others)
         elif match.construction == "daypart_ref":
             facts += part_facts(match, resolution, spec, anchor)
-        elif match.construction == "year_ref" and len(resolved) > 1 and tokens[
-                match.slots["GYEAR"].index - 1].text in spec.connectors.get("at", ()):
+        elif match.construction == "year_ref" and len(resolved) > 1 and match.span[0] \
+                and tokens[match.span[0] - 1].text in spec.connectors.get("at", ()):
             facts += four_digit_clock(match, resolution, anchor)
         else:
-            fact = Fact(Kind.DAY, match, resolution,
-                        days=day_set(match, resolution, spec, anchor))
+            days = day_set(match, resolution, spec, anchor)
+            if anchor.hour < DAY_BREAK and _is_today_of_a_night(match, resolved, spec):
+                days = DaySet((*days.spans, on_date(resolution.value.start, -1)))
+            fact = Fact(Kind.DAY, match, resolution, days=days)
             facts += (weekday_facts(fact, resolved, spec, tokens)
                       if match.construction == "weekday_ref" else [fact])
     return facts + day_numbers(facts, resolved, spec, tokens, anchor)
+
+
+def _is_today_of_a_night(match: Match, resolved: Sequence[Tuple[Match, Resolution]],
+                         spec: LangSpec) -> bool:
+    """Whether ``match`` is the "today" of de "heute Nacht", ru "сегодня ночью": just
+    after midnight it is also the night that is running, as "tonight" is (ruling 40)."""
+    return (match.construction == "named_day"
+            and spec.named_days[match.slots["DAY_WORD"].text] == 0
+            and any(other.construction == "daypart_ref" and other.span[0] == match.span[1]
+                    and is_night(spec, other.slots["DAYPART"].text)
+                    for other, _ in resolved))

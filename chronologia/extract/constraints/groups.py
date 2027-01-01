@@ -7,8 +7,8 @@ from typing import List, Optional, Sequence, Tuple
 from chronologia.extract.constraints.gaps import (Event, Gap, beside_reminder,
                                                   dates_a_noun, gap_between, has,
                                                   is_frame, is_weekday_of_date, labels,
-                                                  names_past, names_period, names_topic,
-                                                  one_day_each, says_only_time,
+                                                  names_period, names_topic, one_day_each,
+                                                  says_only_time,
                                                   sentence_ends)
 from chronologia.extract.constraints.solve import (SMALL_HOURS_END, is_single_day,
                                                    misfit_weekdays, solve)
@@ -33,7 +33,7 @@ def split_events(facts: Sequence[Fact], tokens: Sequence[Token], words: Words,
     ``n + 1``.
 
     An event that shares no time with the one before it in its clause, and names no
-    day, has the day fact of that one too, but no past day: "tomorrow evening i eat
+    day, has the day fact of that one too: "tomorrow evening i eat
     at noon", "tomorrow morning or evening".
 
     ``tokens`` come from :func:`without_short_stops`.  Facts that touch bind first, so
@@ -69,8 +69,7 @@ def _with_day_before(events: List[Event], rules: Sequence[str], tokens,
                 and all(fact.match is not part for part in parts)]
         if rules[matches - 1] == NOTHING_SHARED and not has(following, Kind.DAY) \
                 and not any(token.break_before for token in gap) \
-                and words.clause.isdisjoint(token.text for token in gap) \
-                and not any(names_past(day, words) for day in days):
+                and words.clause.isdisjoint(token.text for token in gap):
             following = (*days, *following)
         dated.append(following)
     return dated
@@ -208,14 +207,14 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
         or frame and gap.at_end
     unbroken = not (gap.breaks_at_end or gap.breaks_at_phrase or gap.breaks_between)
     topic = names_topic(event[-1].match.span[1], phrase[0].match.span[0], tokens, words)
-    if not (closes or unbroken and has(phrase, Kind.CLOCK)) \
+    if gap.lead in words.operators \
+            or not (closes or unbroken and has(phrase, Kind.CLOCK)) \
             or not _brings_new_kind(event, phrase) \
             or not _in_named_time(event, phrase, topic):
         return UNDECIDED, False
     one_clause = not gap.breaks_between and (
         gap.at_end or frame or not gap.breaks_at_end)
-    if one_clause and gap.lead not in words.operators \
-            and not (topic and _is_of_the_topic(event, phrase, gap, words)) \
+    if one_clause and not (topic and _is_of_the_topic(event, phrase, gap, words)) \
             and not names_period(event + phrase):
         return FILLS_KIND, True
     # "we have guests tomorrow, wake me at 7"
