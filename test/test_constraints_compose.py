@@ -633,6 +633,12 @@ def test_the_night_of_a_date_with_no_clock(read, lang, text, start):
     ("pt", "encontramo-nos às 8 à porta esta noite", "2027-02-10 20:00"),
     ("pt", "lembra-me às 9 de ligar à mãe esta noite", "2027-02-10 21:00"),
     ("de", "morgen um 8, am Abend", "2027-02-11 20:00"),
+    ("ru", "завтра в 7, вечером", "2027-02-11 19:00"),
+    ("en", "book a table at 8 for two people tonight", "2027-02-10 20:00"),
+    ("de", "reservier einen Tisch um 8 für zwei Personen heute Abend", "2027-02-10 20:00"),
+    ("pt", "reserva uma mesa às 8 para duas pessoas esta noite", "2027-02-10 20:00"),
+    ("en", "turn off the heating at 11 downstairs tonight", "2027-02-10 23:00"),
+    ("en", "at 11 we meet in the bar tonight", "2027-02-10 23:00"),
     # the evening of another thing leaves the hour as said: at 09:00, 8 is tomorrow
     ("en", "call me at 8 with ideas for tonight", "2027-02-11 08:00"),
     ("de", "erinnere mich um 8 Brot zu kaufen für heute Abend", "2027-02-11 08:00"),
@@ -642,6 +648,10 @@ def test_the_night_of_a_date_with_no_clock(read, lang, text, start):
     ("en", "wake me at 8 and we leave tonight", "2027-02-11 08:00"),
     ("de", "Termin um 10 mit dem Caterer für Freitag Abend", "2027-02-10 10:00"),
     ("pt", "às 8 no trabalho e festa hoje à noite", "2027-02-11 08:00"),
+    ("pt", "lembra-me às 8 de comprar bilhetes para hoje à noite", "2027-02-11 08:00"),
+    ("en", "i wake at 8 and work at the gym tonight", "2027-02-11 08:00"),
+    ("en", "set an alarm at 8 for the flight tonight", "2027-02-11 08:00"),
+    ("en", "call me at 8 unless tonight", "2027-02-11 08:00"),
     ("ru", "я встаю в 8 и работаю вечером", "2027-02-11 08:00"),
 ])
 def test_the_evening_behind_other_words_is_of_the_clock_or_not(read, lang, text, start):
