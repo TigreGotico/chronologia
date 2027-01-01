@@ -6,7 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from chronologia import extract_candidates, extract_duration, extract_timespan
+from chronologia import (extract_candidates, extract_duration, extract_recurrence,
+                         extract_timespan)
 from chronologia.extract import timespan
 from chronologia.extract.constraints.adapter import adapter
 
@@ -31,7 +32,8 @@ ROWS = _rows()
 @pytest.fixture(autouse=True)
 def core(monkeypatch):
     monkeypatch.setattr(timespan, "_compose", adapter(
-        timespan._compose, timespan._fold_year_holiday, timespan._fold_apposed_weekday))
+        timespan._compose, timespan._fold_year_holiday, timespan._fold_apposed_weekday,
+        timespan._spoken_hours.get))
 
 
 @pytest.mark.parametrize("lang", sorted(ROWS))
@@ -85,3 +87,14 @@ def test_noon_beside_a_clock_comes_first(lang, text, hour):
 ])
 def test_the_weekday_behind_a_day_word_belongs_to_it(lang, text, start):
     assert extract_timespan(text, lang, datetime(2027, 2, 11, 9)).span.start.datetime() == start
+
+
+@pytest.mark.parametrize("text, lang, rule", [
+    ("every day from 9 to 5", "en", "FREQ=DAILY;BYHOUR=9"),
+    ("jeden Montag von 9 bis 17 Uhr eine Schulung", "de", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=9"),
+    ("todos os dias das 7 às 9 da manhã", "pt", "FREQ=DAILY;BYHOUR=7"),
+])
+def test_the_hours_of_a_rule_are_as_written(text, lang, rule):
+    # at 13:04 a lone "at 9" is 21:00
+    found = extract_recurrence(text, lang, datetime(2017, 6, 27, 13, 4))
+    assert found[0].to_string().removeprefix("RRULE:") == rule

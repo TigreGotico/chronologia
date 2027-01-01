@@ -10,16 +10,17 @@ from chronologia.extract.constraints.gaps import names_clock_range
 
 
 def adapter(old: Callable, fold_year_holiday: Callable,
-            fold_apposed_weekday: Callable) -> Callable:
+            fold_apposed_weekday: Callable, as_written: Callable[[], bool]) -> Callable:
     """A function with the signature of the composer ``old``.
 
-    ``old`` reads a range of hours and each part of a range.  The two passes make one
-    date of two matches: "this year at christmas" and "tomorrow, sunday"."""
+    ``old`` reads a range of hours, each part of a range, and the hours of a rule, which
+    are ``as_written``: "every day from 9 to 5".  The two passes make one date of two
+    matches: "this year at christmas" and "tomorrow, sunday"."""
 
     def core(resolved, engine, tokens, anchor=None, text=None, endpoint=False,
              from_joins=True, no_range=False):
         spec = engine.spec
-        if not no_range or names_clock_range(tokens, spec):
+        if not no_range or as_written() or names_clock_range(tokens, spec):
             return old(resolved, engine, tokens, anchor, text, endpoint, from_joins,
                        no_range)
         resolved = fold_year_holiday(resolved, engine, tokens)
