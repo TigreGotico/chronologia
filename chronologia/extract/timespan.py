@@ -57,8 +57,6 @@ from chronologia.extract.resolver import (DATE_CONSTRUCTIONS, Resolver,
                                               _daypart_band,
                                               _daypart_pm_side,
                                               _hour_in_daypart,
-                                              compose_date_clock,
-                                              compose_date_daypart,
                                               ends_named_day,
                                               evening_or_night_word,
                                               _week_span)
@@ -147,37 +145,8 @@ class DateTimeEngine:
     def resolve(self, text: str, anchor: datetime) -> List[Resolution]:
         anchor = anchor.replace(tzinfo=None)
         matches = self.matcher.match(self.tokenize(text))
-        pairs = [(m, self.resolver.resolve(m, anchor)) for m in matches]
-        pairs = [(m, r) for m, r in pairs if r is not None]
-        return self._compose(pairs)
-
-    def _compose(self, pairs) -> List[Resolution]:
-        """Fold a lone clock_time (or a lone daypart) onto a lone date
-        construction -- date span intersect clock -> minute span, or date narrowed
-        to a daypart band -- otherwise return every resolution in text order."""
-        clocks = [(m, r) for m, r in pairs if m.construction == "clock_time"]
-        dayparts = [(m, r) for m, r in pairs
-                    if m.construction == "daypart_ref"]
-        dates = [(m, r) for m, r in pairs
-                 if m.construction in DATE_CONSTRUCTIONS]
-        merged = second = None
-        if len(clocks) == 1 and len(dates) == 1:
-            clk_match, clk_res = clocks[0]
-            merged = compose_date_clock(
-                dates[0][1], clk_res,
-                ends_named_day(self.spec, clk_match, clk_res))
-            second = clk_match
-        elif len(dayparts) == 1 and len(dates) == 1 and not clocks:
-            name = self.spec.dayparts[dayparts[0][0].slots["DAYPART"].text]
-            merged, second = compose_date_daypart(
-                dates[0][1], dayparts[0][1], name), dayparts[0][0]
-        if merged is not None:
-            drop = {id(second), id(dates[0][0])}
-            kept = [(m, r) for m, r in pairs if id(m) not in drop]
-            start = min(dates[0][0].span[0], second.span[0])
-            out = [(start, merged)] + [(m.span[0], r) for m, r in kept]
-            return [r for _, r in sorted(out, key=lambda e: e[0])]
-        return [r for _, r in pairs]
+        resolved = (self.resolver.resolve(m, anchor) for m in matches)
+        return [r for r in resolved if r is not None]
 
     def explain(self, text: str, anchor: datetime) -> ExplainTrace:
         return explain(text, self.spec, anchor)
@@ -6024,8 +5993,7 @@ def _extend_clock_for_duration(span, remainder, tokens, consumed, text, engine,
     11:00, not a minute after 9am with "for 2 hours" stranded.
 
     Fires ONLY when the resolved span is exactly the minute-wide span a
-    single clock_time -- alone or composed onto a date via
-    :func:`~chronologia.extract.resolver.compose_date_clock` -- always
+    single clock_time -- alone or joined to a date -- always
     produces.  A span that is a whole day/week wide ("on monday for 2
     hours") is left untouched: the duration stays stranded in the
     remainder rather than being composed onto a guessed reading, per the
