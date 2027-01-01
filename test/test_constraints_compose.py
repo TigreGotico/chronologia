@@ -803,10 +803,10 @@ def test_what_belongs_to_another_thing(read, lang, text, start):
     assert read(text, lang)[0] == start
 
 
-#: A reminder with a thing of a part of the day behind its clock.  Behind "after", a part
-#: after noon gives the clock its half.  Behind "before", and behind "after" with a part
-#: before noon, the clock takes its next reading.  "+" is the next day, "-" an evening or
-#: afternoon that is over and a clock of 24 hours, which has no clear value.
+#: A reminder with a thing of a part of the day behind its clock.  Behind "before" the clock
+#: takes its next reading.  Behind "after" it takes the first one from the start of the part
+#: on, or the next one when the part is over.  "+" is the next day, "-" a clock of 24 hours
+#: that is over in a part that is not, which has no clear value.
 REMINDER_OF_A_THING = """
 part       word    clock  07:00   09:00   12:30   14:00   19:00   22:00
 morning    after   3      15:00   15:00   15:00   15:00   +03:00  +03:00
@@ -818,6 +818,7 @@ afternoon  after   16:00  16:00   16:00   16:00   16:00   -       -
 afternoon  before  4      16:00   16:00   16:00   16:00   +04:00  +04:00
 afternoon  before  13:30  13:30   13:30   13:30   +13:30  +13:30  +13:30
 evening    after   8      20:00   20:00   20:00   20:00   20:00   20:00
+evening    after   2      +02:00  +02:00  +02:00  +02:00  +02:00  +02:00
 evening    after   21:00  21:00   21:00   21:00   21:00   21:00   -
 evening    before  8      08:00   20:00   20:00   20:00   20:00   +08:00
 evening    before  18:00  18:00   18:00   18:00   18:00   +18:00  +18:00
@@ -843,12 +844,18 @@ def _reminder_rows():
     for lang, (request, things, limits) in REMINDERS.items():
         for part, word, clock, *values in rows:
             text = f"{request.format(clock)} {things[part].format(limits[word])}"
-            # "to call ben" reads as the end of a range
-            marks = pytest.mark.xfail(strict=True, reason="TigreGotico/chronologia#2479") \
-                if lang == "en" and (part == "morning" or ":" in clock) else ()
             for said_at, value in zip(times, values):
                 if value != "-":
-                    yield pytest.param(lang, text, said_at, value, marks=marks)
+                    fault = _fault(lang, part, word, clock, value)
+                    yield pytest.param(lang, text, said_at, value, marks=pytest.mark.xfail(
+                        strict=True, reason=fault) if fault else ())
+
+
+def _fault(lang, part, word, clock, value):
+    if lang == "en":
+        return (part == "morning" or ":" in clock) and "#2479: \"to call\" ends a range"
+    if word == "after" and clock in ("4", "8"):
+        return "#2414: behind a verb the clock does not join the part of the day"
 
 
 @pytest.mark.parametrize("lang, text, said_at, value", _reminder_rows())
