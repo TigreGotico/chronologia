@@ -7,7 +7,7 @@ from typing import List, NamedTuple, Optional, Sequence, Set, Tuple
 
 from chronologia.astrodate import AstroDate
 from chronologia.extract.constraints.choose import best
-from chronologia.extract.constraints.days import on_date
+from chronologia.extract.constraints.days import is_instant, on_date
 from chronologia.extract.constraints.facts import facts_of
 from chronologia.extract.constraints.gaps import (MONTH, WEEK, Event, dates_a_noun,
                                                   has, is_of_the_deed, names_period,
@@ -57,7 +57,9 @@ def read_event(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
     events, _ = split_events(facts, tokens, words, text)
     # "two hours before my meeting on friday at 9": the count belongs to the meeting
     events = [event for event in events if not _counts_back(event, anchor)] or events
-    event = _with_later_period(main_event(events, tokens, words), events, tokens)
+    # the end of a range opens its words: "until friday | we meet this evening at 8"
+    event = events[0] if as_written else _with_later_period(
+        main_event(events, tokens, words), events, tokens)
     reading = _read_one(event, events, facts, spec, tokens, anchor, text, as_written)
     other = _in_past_period(events, tokens, words, anchor, spec)
     if reading is None or other is None:
@@ -92,7 +94,7 @@ def _read_one(event: Event, events: Sequence[Event], facts: Sequence[Fact], spec
     """The time of ``event``, one of the ``events`` of a text."""
     words = words_of(spec)
     event = with_clock_parts(event, tokens, words)
-    running = _running_periods(event, anchor)
+    running = _running_periods(event, anchor, spec)
     event = [fact for fact in event if fact not in running]     # "friday this month"
     months = _month_of_a_weekday(event, tokens, spec, as_written)
     if months and _exclusion_governing_veto(
@@ -110,18 +112,20 @@ def _read_one(event: Event, events: Sequence[Event], facts: Sequence[Fact], spec
             event, halved[0], tokens, words):
         # "alarm for 7 and dinner at 8 pm": the other half would have been said
         event = [replace(fact, as_written=True) for fact in event]
-    return _solved(_on_first_day(event), spec, tokens, anchor)
+    return _solved(_on_first_day(event), spec, tokens, anchor, running)
 
 
 def _solved(event: Sequence[Fact], spec: LangSpec, tokens: Sequence[Token],
-            anchor: datetime) -> Optional[Reading]:
+            anchor: datetime, running: Event = ()) -> Optional[Reading]:
     solution = best(solve(event, anchor), anchor, spec)
     if solution is None:
         return None
     solution = _in_running_period(solution, event, anchor, spec)
     # a weekday beside a date that it does not fit is a word of that date
     taken = [*solution.used, *(fact for fact, reason in solution.unused
-                               if reason is OTHER_WEEKDAY)]
+                               if reason is OTHER_WEEKDAY),
+             *(period for period in running
+               if period.resolution.value.contains(solution.span.start))]
     consumed = {i for fact in taken for i in fact.resolution.consumed}
     joining = _joining_words(taken, tokens, words_of(spec), spec) - consumed \
         if len({id(fact.match) for fact in event}) > 1 else set()
@@ -174,11 +178,14 @@ def with_clock_parts(event: Sequence[Fact], tokens: Sequence[Token],
             for fact in event]
 
 
-def _running_periods(event: Event, anchor: datetime) -> List[Fact]:
-    """The present month or year beside a weekday: "friday this month" is the next one."""
+def _running_periods(event: Event, anchor: datetime, spec: LangSpec) -> List[Fact]:
+    """The present month or year beside a weekday, "friday this month" is the next one, and
+    today beside a count of hours: "today in 5 hours", said at 22:00."""
     now = AstroDate.from_datetime(anchor.replace(tzinfo=None))
-    return [fact for fact in weeks_with(event, event)
-            if fact.match.construction in ("rel_period", "year_ref")
+    beside = [fact for fact in event if fact.match.construction == "named_day"] \
+        if any(is_instant(fact.match, spec) for fact in event) else weeks_with(event, event)
+    return [fact for fact in beside
+            if fact.match.construction in ("rel_period", "year_ref", "named_day")
             and fact.resolution.value.contains(now)]
 
 
@@ -194,10 +201,11 @@ def _on_first_day(event: Sequence[Fact]) -> List[Fact]:
     """The event, with its one month, year or weekend as the first day when a clock stands
     beside it: pt "junho às três".  With a part of the day the period stays: "march evening"."""
     days = [fact for fact in event if fact.kind is Kind.DAY]
-    if len(days) != 1 or not has(event, Kind.CLOCK) \
-            or not (names_period(days, WEEK) or days[0].match.construction == "weekend_ref") \
-            or days[0].match.construction not in (
-                "calendar_date", "year_ref", "weekend_ref"):
+    if len(days) != 1 or not has(event, Kind.CLOCK):
+        return event
+    named = days[0].match.construction
+    if not (named.startswith("weekend")
+            or names_period(days, WEEK) and named in ("calendar_date", "year_ref")):
         return event
     first = DaySet((on_date(days[0].resolution.value.start),))
     return [replace(fact, days=first) if fact is days[0] else fact for fact in event]

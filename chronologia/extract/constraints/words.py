@@ -33,8 +33,10 @@ class Words(NamedTuple):
     subordinators: FrozenSet[str]   # that, because
     operators: FrozenSet[str]   # to, until, except
     ends: FrozenSet[str]        # to, until: also fr "à", which is "at" too
+    clock_ends: FrozenSet[str]  # the same with the "to" of a clock: pt "das 9 às 11"
     opens: FrozenSet[str]       # from, by: "friday from 9"
     governs: FrozenSet[str]     # until, since, from: "until friday" is no time of an event
+    for_day: FrozenSet[str]     # by, before: also sv "för", which is "for"
     limits: FrozenSet[str]      # before, after: an operator only behind "not"
     particles: FrozenSet[str]   # de "nicht": before a limit it can negate the verb
     reminders: FrozenSet[str]   # remind, reminder
@@ -55,6 +57,11 @@ class Words(NamedTuple):
     neuter_leads: FrozenSet[str]    # ru "на": "на пятое", not "на пятом"
     day_genitives: FrozenSet[str]   # ru "го" of "24-го"
     day_articles: FrozenSet[str]    # the, but not pt "no", which is also "in"
+
+    def is_day(self, token: Token) -> bool:
+        """Whether the word names a day, or ends a date with its month."""
+        return token.text in self.spec.weekdays or token.text in self.spec.named_days \
+            or token.text in self.spec.months
 
 
 #: the words of each language, with the spec that they come from
@@ -82,9 +89,11 @@ def _read_words(spec: LangSpec) -> Words:
         subordinators=spec.subordinators,
         operators=(of(*_OPERATORS) | spec.exclusion_triggers) - glue,
         ends=of("to", "until"),
+        clock_ends=of("to", "until", "to_clock"),
         opens=opens,
         governs=(of(*_OPERATORS, "before", "after") | spec.exclusion_triggers | opens)
         - of("of", "on", "in", "at", "article", "every"),
+        for_day=of("by", "before", "after"),
         limits=of("before", "after") - glue,
         particles=spec.exclusion_particles,
         reminders=spec.reminders,

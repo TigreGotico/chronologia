@@ -38,6 +38,7 @@ from chronologia.extract.pipeline import (clock_joins_at, fold_tokens,
                                           range_ends, render_remainder,
                                           require_text)
 from chronologia.extract import reading
+from chronologia.extract.constraints.clocks import ends_unread_range
 from chronologia.extract.constraints.read import read_events
 from chronologia.extract.constraints.words import touches, words_of
 from chronologia.extract.reading import read
@@ -1230,13 +1231,15 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
     resolved = []
     for match, res in _count_from_dates(tokens, pairs, engine, anchor, text,
                                         scale_mode):
-        lo, hi = match.span
-        if (match, res) in pairs or _weekday_after_next(
-                tokens[lo:hi], spec, anchor) is None:
-            resolved.append((match, res))
-        else:
-            # "friday after next may work for me": extract_timespan reads it
-            resolved += [pair for pair in pairs if lo <= pair[0].span[0] < hi]
+        lo = match.span[0]
+        # "friday after next may work for me": "may" is no month
+        idiom = None if (match, res) in pairs else _weekday_after_next(
+            tokens[lo:match.span[1]], spec, anchor)
+        if idiom is not None and idiom[1] is not None:
+            (start, end), res = idiom[0].span, idiom[1]
+            match = replace(match, span=(lo + start, lo + end))
+            res = replace(res, consumed=tuple(at + lo for at in res.consumed))
+        resolved.append((match, res))
     if counts:
         counted = {i for match, _ in counts for i in range(*match.span)}
         resolved = [pair for pair in resolved
@@ -1253,6 +1256,13 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
     apart = []      # the spans of events with words between their matches
     events = read_events(resolved, spec, tokens, anchor, text)
     matches = [match for match, _ in resolved]
+    read = {at for own, _ in events for match in own for at in range(*match.span)}
+    # a clock that is no event of its own can end a range: fr "demain au bureau | 18h"
+    ends = [(match, res.value) for match, res in resolved
+            if match.construction == "clock_time" and read.isdisjoint(range(*match.span))]
+    out += [(match.span, span, sure(*match.span)) for match, span in ends
+            if ends_unread_range(match, tokens, words_of(spec),
+                                 [other for other in matches if other is not match])]
     for n, (own, event) in enumerate(events):
         if event is None:
             # a contradiction, "15:00 in the morning": each part is a mention
@@ -1271,6 +1281,10 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
             if not all(touches(one.span, other.span, tokens, words_of(spec))
                        for one, other in zip(own, own[1:])):
                 apart.append(span)
+        ranged = _range_to_clock(own, [match for match, _ in ends], tokens, raw, text,
+                                 engine, anchor)
+        if ranged is not None:
+            span, hi = ranged
         out.append(((lo, hi), span, sure(lo, hi)))
 
     # A list of ordinals sharing one trailing scope ("the 2nd, 4th and 6th of July") names one date per
@@ -1393,13 +1407,15 @@ def _merge_ranges(out, tokens, raw, text, engine, anchor, joined_spans=()):
                 since_cs = None if since_lo is None \
                     else tokens[since_lo].char_start
                 # "friday evening | to sunday evening | next week"
+                # or "monday to friday | from 9 to 5 next week"
                 whole = None
-                week = out[i + 2] if i + 2 < len(out) else None
+                more, week = next(
+                    ((n, one) for n, one in enumerate(out[i + 2:i + 4], 2)
+                     if one[1].end - one[1].start == timedelta(days=7)
+                     and not any(t.break_before for t in tokens[b_hi:one[0][0] + 1])),
+                    (0, None))
                 # it "da" is "since" and "from"
-                if (week and (since_lo is None or lead_lo < a_lo)
-                        and week[1].end - week[1].start == timedelta(days=7)
-                        and not any(t.break_before
-                                    for t in tokens[b_hi:week[0][0] + 1])):
+                if week and (since_lo is None or lead_lo < a_lo):
                     week_ce = tokens[week[0][1] - 1].char_end
                     whole = week_ce and _extract_range(
                         text, _slice(cs, week_ce), engine, anchor)
@@ -1417,7 +1433,7 @@ def _merge_ranges(out, tokens, raw, text, engine, anchor, joined_spans=()):
                 finally:
                     _more_words_behind.reset(more_words)
                 if whole:
-                    b_hi, i = week[0][1], i + 1
+                    b_hi, i = week[0][1], i + more - 1
                 elif got is not None and since_cs is not None:
                     part = text[since_cs:ce]
                     back = _extract_directional_range(
@@ -1479,7 +1495,9 @@ def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
                           None)
         if hour and tokens[at].char_start is not None \
                 and hour.char_start is not None \
-                and (hour.is_number or hour.text in spec.clock_landmarks):
+                and (hour.text[0].isdigit() or hour.is_number
+                     or hour.text in spec.clock_landmarks
+                     or hour.text in spec.clock_fractions):
             starts.append((at, hour))
     written = [t for t in raw if None not in (t.char_start, t.char_end)]
     begins = [t.char_start for t in written]
@@ -1540,8 +1558,10 @@ def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
         # "12 people tomorrow": the range must hold no unread word but articles
         outside = render_remainder(text, [
             t for t in words if t.char_end <= first or t.char_start >= last])
+        # "tomorrow | a meeting | in the evening" is one mention with its words
+        apart = (t.text for t in tokens[slice(*near[0])]) if near else ()
         if not fill.issuperset(Counter(got[1].lower().split())
-                               - Counter(outside.lower().split())):
+                               - Counter(outside.lower().split()) - Counter(apart)):
             continue
         end = hi
         while (tokens[end - 1].char_start or 0) >= last:
@@ -1648,6 +1668,27 @@ def _sentence_period_between(tokens, lo_idx, hi_idx, text):
         if "." in text[a.char_end:b.char_start]:
             return True
     return False
+
+
+def _range_to_clock(own, ends, tokens, raw, text, engine, anchor):
+    """The range from the day that opens an event to its clock, or to an unread one behind
+    it, and the end of its words, when "to" or "until" stands between them: "tomorrow until
+    dinner at 8"."""
+    (first, *others), words = own, words_of(engine.spec)
+    clock = others[0] if len(others) == 1 else next(
+        (end for end in ends if not others and end.span[0] > first.span[1]), None)
+    if clock is None or clock.construction != "clock_time" \
+            or first.construction not in ("named_day", "weekday_ref") \
+            or touches(first.span, clock.span, tokens, words) \
+            or words.ends.isdisjoint(t.text for t in tokens[first.span[1]:clock.span[0]]):
+        return None
+    start, end = tokens[first.span[0]].char_start, tokens[clock.span[1] - 1].char_end
+    if start is None or end is None:
+        return None
+    got = _extract_range(text, tuple(
+        t for t in raw if t.char_start is not None and t.char_end is not None
+        and start <= t.char_start and t.char_end <= end), engine, anchor)
+    return (got[0], clock.span[1]) if got and got[2] == (start, end) else None
 
 
 def _with_length(span, tokens, hi, stop, text, engine):

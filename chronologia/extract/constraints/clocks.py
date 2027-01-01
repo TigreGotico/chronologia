@@ -40,7 +40,9 @@ def clock_facts(match: Match, resolution: Resolution, spec: LangSpec,
     word = meridiem.text if meridiem else ""
     written = _written_hour(match)
     # "12 midnight", and bn "আড়াইটেয়" is half past two
-    on_dial = said.hour % 12 > 0 if match.slots.keys() == {"LANDMARK"} else (
+    landmark = match.slots.get("LANDMARK")
+    on_dial = spec.clock_landmarks[landmark.text] % 60 > 0 \
+        if match.slots.keys() == {"LANDMARK"} else (
         written is not None and 1 <= written <= 12 and "LANDMARK" not in match.slots)
     apart = meridiem is not None and _is_word_apart(match, meridiem, spec, tokens, others)
     if on_dial and (apart or not _decides_half(meridiem, match, spec)):
@@ -50,7 +52,7 @@ def clock_facts(match: Match, resolution: Resolution, spec: LangSpec,
         clock = Fact(Kind.CLOCK, match, resolution,
                      times=(said, said.replace(hour=(said.hour + 12) % 24)),
                      as_written=not past_midnight
-                     and _reads_as_written(match, said, spec, tokens, text))
+                     and _reads_as_written(match, spec, tokens, text))
     else:
         clock = Fact(Kind.CLOCK, match, resolution, times=(said,))
     if apart:
@@ -155,7 +157,7 @@ def is_other_count(match: Match, spec: LangSpec, tokens: Sequence[Token],
                 and tokens[start].text in spec.connectors.get("article", ())
                 and tokens[end].text not in words_of(spec).glue)
             or _leaves_minutes(match, spec, tokens, others)
-            or _ends_unread_range(match, tokens, words_of(spec), others)
+            or ends_unread_range(match, tokens, words_of(spec), others)
             or "MERIDIEM" not in match.slots and _leaves_part(
                 match, spec, tokens, others)
             or start > 1 and tokens[start].text[0].isdigit()
@@ -164,18 +166,26 @@ def is_other_count(match: Match, spec: LangSpec, tokens: Sequence[Token],
             or not as_written and _is_bare_count(match, spec, tokens, text or "", others))
 
 
-def _ends_unread_range(match: Match, tokens: Sequence[Token], words: Words,
-                       others: Sequence[Match]) -> bool:
+def ends_unread_range(match: Match, tokens: Sequence[Token], words: Words,
+                      others: Sequence[Match]) -> bool:
     """Whether the clock is the end of a range with an unread start: ru "с пяти | до шести
     часов вечера"."""
-    start = match.span[0]
-    end = next((at for at in (start, start - 1) if at > 0 and tokens[at].text in words.ends), 0)
+    start, connector = match.span[0], words.spec.connectors.get
+    opens = {word for phrase in connector("from", ()) for word in phrase.split()}
+    end = next((at for at in (start, start - 1) if at > 0 and tokens[at].text in words.clock_ends), 0)
+    day_ends = connector("day_range_to", frozenset()) - words.glue
     read = {at for other in others for at in range(*other.span)}
     for at in range(end - 1, 0, -1):
-        if tokens[at].break_before or at in read:
+        # pt "na noite de nove para dez | às 23h" has its end
+        if tokens[at].break_before or at in read or tokens[at].text in day_ends:
             return False
-        if tokens[at - 1].text in words.opens:
-            return tokens[at].is_number or tokens[at].text in words.spec.clock_landmarks
+        if tokens[at - 1].text in opens:
+            # fr "le soir du 22 | à 20h": a later hour in front is a day of the month
+            hour = _written_hour(match)
+            is_day = tokens[at - 1].text in words.glue and tokens[at].is_number \
+                and hour is not None and tokens[at].value >= hour
+            return not is_day and (
+                tokens[at].is_number or tokens[at].text in words.spec.clock_landmarks)
     return False
 
 
@@ -186,6 +196,11 @@ def _leaves_part(match: Match, spec: LangSpec, tokens: Sequence[Token],
     at, glue = match.span[1], words_of(spec).glue
     while at < len(tokens) and tokens[at].text in glue and not tokens[at].break_before:
         at += 1
+    if any(word in spec.meridiems or word in spec.connectors.get("night_phrase", ())
+           for word in (*(token.text for token in tokens[at:at + 1]),
+                        " ".join(token.text for token in tokens[at - 1:at + 1]),
+                        " ".join(token.text for token in tokens[at:at + 2]))):
+        return False    # bg "в 6 | през нощта", which says no half
     return (at < len(tokens) and not tokens[at].break_before
             and not any(other.span[0] <= at < other.span[1] for other in others)
             and is_form_of_part(tokens[at].text, spec))
@@ -204,7 +219,10 @@ def _leaves_minutes(match: Match, spec: LangSpec, tokens: Sequence[Token],
             tokens[at].is_number or tokens[at].text in spec.clock_fractions) \
             and not tokens[max(at, start)].break_before
 
+    # not es "mesa para 4 | a las 21:00", whose clock has a word in front of its hour
+    bare = start == min(token.index for token in match.slots.values())
     return (minutes_at(start - 1) and start > 1 and tokens[start - 2].text in spec.clock_dirs
+            and bare
             or end < len(tokens) and end not in read and not tokens[end].break_before
             and tokens[end].text in spec.clock_fractions
             # he "quarter to six" is 0.25 and 6
@@ -261,8 +279,8 @@ def _decides_half(meridiem: Optional[Token], match: Match, spec: LangSpec) -> bo
     return hour is not None and hour.is_number and hour.value == 12
 
 
-def _reads_as_written(match: Match, said: time, spec: LangSpec,
-                      tokens: Sequence[Token], text: Optional[str]) -> bool:
+def _reads_as_written(match: Match, spec: LangSpec, tokens: Sequence[Token],
+                      text: Optional[str]) -> bool:
     """Whether the words of a clock settle its half of the day when no part of the
     day does (rulings 17 and 23)."""
     slots, conventions = match.slots, spec.conventions
@@ -307,6 +325,10 @@ def _unread_part(match: Match, spec: LangSpec, tokens: Sequence[Token],
     for step, i in ((1, match.span[1]), (-1, match.span[0] - 1)):
         while 0 <= i < len(tokens) and tokens[i].text in glue:
             i += step
+        if step < 0 < i and tokens[i].text in spec.connectors.get("recur_part_of_day", ()) \
+                and tokens[i - 1].text in spec.weekdays:
+            # "monday evenings at 8"
+            return replace(tokens[i], text=tokens[i].text.removesuffix("s"))
         if (not 0 <= i < len(tokens) or i in read
                 or tokens[i].text not in spec.meridiems
                 or tokens[i].text in spec.noon_meridiems):

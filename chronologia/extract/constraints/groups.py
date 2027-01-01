@@ -4,7 +4,7 @@ from __future__ import annotations
 from typing import List, Optional, Sequence, Tuple
 
 from chronologia.extract.constraints.clocks import is_noon
-from chronologia.extract.constraints.days import is_instant
+from chronologia.extract.constraints.days import counts_days, is_instant
 from chronologia.extract.constraints.gaps import (MONTH, WEEK, YEAR, Event, Gap, beside_reminder,
                                                   dates_a_noun, gap_between, has,
                                                   is_frame, labels, names_past,
@@ -27,7 +27,7 @@ TOUCH = "G3"            # one event
 NOTHING_SHARED = "G4"   # two events
 NEW_CLAUSE = "G5"       # two events
 FILLS_KIND = "G6"       # one event
-UNDECIDED = "G7"        # as the composer reads it
+UNDECIDED = "G7"        # two events
 
 
 def split_events(facts: Sequence[Fact], tokens: Sequence[Token], words: Words,
@@ -96,7 +96,7 @@ def _without_other_count(events: List[Event], tokens, words: Words) -> List[Even
             to in labelled or tokens[to].text in words.glue for to in _between(event, other))
             and not _share_time(event, other)]
         if event[0].match.construction != "relative_offset" or not dates \
-                or is_instant(event[0], words.spec):
+                or is_instant(event[0].match, words.spec):
             kept.append(event)
         elif kept and events[at + 1:] and sorted((
                 kept[-1] in weekdays, events[at + 1] in dates,
@@ -155,6 +155,7 @@ def _with_day_before(events: List[Event], rules: Sequence[str], tokens,
         days = [fact for fact in dated[-1] if fact.kind is Kind.DAY
                 and all(fact.match is not part for part in parts)]
         if rules[matches - 1] == NOTHING_SHARED and not has(following, Kind.DAY) \
+                and not any(is_instant(fact.match, words.spec) for fact in days) \
                 and not any(token.break_before for token in gap) \
                 and words.clause.isdisjoint(token.text for token in gap):
             following = (*days, *following)
@@ -314,7 +315,8 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
         return (TOUCH, True) if goes_on else (SENTENCE_END, False)
     if has(event, Kind.CLOCK) and has(part, Kind.CLOCK):
         return TWO_CLOCKS, False
-    if has(event, Kind.CLOCK) and has(part, Kind.DAY) and _opens_next_range(part, tokens, words):
+    if has(event, Kind.CLOCK) and has(part, Kind.DAY) \
+            and _opens_next_range(event, part, tokens, words):
         return UNDECIDED, False
     if has(event, Kind.CLOCK) and has(part, Kind.PART) and postposition_at(
             tokens, part[-1].match.span[1], words.spec):
@@ -323,10 +325,7 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
     stop = text.startswith(".", tokens[event[-1].match.span[1] - 1].char_end)
     shares = _share_time(event, part)
     if dates_a_noun(event, tokens, words) and (has(part, Kind.DAY) or names_period(event)):
-        # "the footage from last week on friday at 9", not "of last month on friday"
-        is_its_day = shares and part[0].is_weekday() and not names_period(event, WEEK) and \
-            touches(event[-1].match.span, part[0].match.span, tokens, words)
-        return (TOUCH, True) if is_its_day else (NEW_CLAUSE, False)
+        return NEW_CLAUSE, False    # "the notes from last week | on friday at 9"
     for day, period in ((event, part), (part, event)):
         if len(day) > 1 and weeks_with(day, period):
             # "friday evening in october", and not "friday evening winter market"
@@ -337,32 +336,35 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
             return UNDECIDED, False     # "at 8 the 80s party starts"
     if event[-1].kind is part[0].kind is Kind.DAY \
             and touches(event[-1].match.span, part[0].match.span, tokens, words) and (
-                any(is_instant(fact, words.spec) for fact in (event[-1], part[0]))
-                or event[-1].match.construction == "relative_offset" and part[0].is_weekday()
-                and len(part) == 1 and phrase_end(part, tokens, words)[1]):
+                any(is_instant(fact.match, words.spec) for fact in (event[-1], part[0]))
+                or counts_days(event[-1].match, words.spec) and part[0].is_weekday()
+                and len(event) == len(part) == 1 and phrase_end(part, tokens, words)[1]):
         return TOUCH, True      # "tomorrow in an hour", "in two days on monday": no such day
     if _is_another_weekday(event, part) or _opens_range(event, part, tokens, words) \
-            or any(is_instant(fact, words.spec) for fact in (*event, *part)) \
+            or any(is_instant(fact.match, words.spec) for fact in (*event, *part)) \
             and not all(fact.kind is Kind.DAY for fact in (*event, *part)):
         return NOTHING_SHARED, False
+    closes = phrase_end(part, tokens, words)[1]
+    if has(event, Kind.CLOCK) and has(event, Kind.DAY) and not closes \
+            and _says_this(part, tokens, words):
+        return NOTHING_SHARED, False    # sv "klockan 9 i morgon | i natt jobbar jag"
+    between = {token.text
+               for token in tokens[event[-1].match.span[1]:part[0].match.span[0]]}
     # "tomorrow next monday" is no one day
     marked = "REL_MARKER" in part[0].match.slots
     one_date = labels(event, part, tokens, words) and (shares or not (stop or marked)) \
-        or (has(part, Kind.CLOCK) or phrase_end(part, tokens, words)[1]) \
-        and _same_date(event, part) \
-        and {token.text for token in tokens[event[-1].match.span[1]:part[0].match.span[0]]} \
-        <= words.glue | words.articles      # "dentist on june 12, at 9 on friday"
-    if event[-1].match.construction == "relative_offset" and shares \
-            and part[0].match.span[0] == event[-1].match.span[1] \
-            and any(fact.is_written_date() for fact in part):
-        return TOUCH, True      # "in a week, friday july 7"
+        or (has(part, Kind.CLOCK) or closes) and _same_date(event, part) \
+        and between <= words.glue | words.articles      # "dentist on june 12, at 9 on friday"
+    if event[-1].match.construction == "relative_offset" and shares and not marked \
+            and between <= (words.glue | words.on | words.articles) - words.ends \
+            and (any(fact.is_written_date() for fact in part)
+                 or part[0].is_weekday() and closes):
+        return TOUCH, True      # "in a week, friday july 7", "in a week, on friday"
     if one_date and not opens_clause(event, part, tokens, words) \
             or touches(event[-1].match.span, part[0].match.span, tokens, words) and (
                 shares or _contradicts_own_part(event, part)
                 # es "a las 7 mañana | esta noche salgo"
-                # and sv "klockan 9 i morgon | i natt jobbar jag"
-                and (phrase_end(part, tokens, words)[1] or not (
-                    has(part, Kind.DAY) or has(event, Kind.DAY) and _says_this(part, tokens, words)))):
+                and (closes or not has(part, Kind.DAY))):
         return TOUCH, True
     return None if shares else (NOTHING_SHARED, False)
 
@@ -374,10 +376,16 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
     if decided is not None:
         return decided
     gap = gap_between(event, phrase, tokens, words)
+    if event[0].as_written and event[0].kind is Kind.DAY and not gap.at_end:
+        return UNDECIDED, False     # "until friday | we eat in the evening at 8"
     if _repeats_day_number(event, phrase) and words.clause.isdisjoint(gap.words):
         return FILLS_KIND, True
     frame = is_frame(event, tokens, words)
     closing, ends_text = phrase_end(phrase, tokens, words)
+    # "at 9 am, tuesday from 2 offices", it "alle 14:00, domani e alle 9:00 giovedì"
+    day_ends = ends_text or not (has(phrase, Kind.CLOCK) or has(phrase, Kind.PART)) \
+        and tokens[closing].text in words.joins | words.opens | words.spec.connectors.get(
+            "between", frozenset())
     # "party on saturday, 8 pm at tom's place", but not "exam tomorrow at 9, in the
     # evening we celebrate"
     clock_beside = gap.at_end and has(phrase, Kind.CLOCK)
@@ -390,14 +398,15 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
     opening = {tokens[phrase[0].match.span[0] - 1].text} & words.subordinators \
         if phrase[0].kind is Kind.PART else set()
     if not words.clause.isdisjoint(gap.words - opening) or not words.joins.isdisjoint((behind, gap.lead)) \
-            or gap.breaks_at_phrase and not (ends_text or frame or clock_beside):
+            or gap.breaks_at_phrase and not (day_ends or frame or clock_beside):
         return NEW_CLAUSE, False
 
     between = tokens[event[-1].match.span[1]:phrase[0].match.span[0]]
-    if any(number.is_number and number.index not in read and word.text in words.ends
-           for number, word in zip(between, between[1:])):
+    if has(event, Kind.CLOCK) and any(
+            number.is_number and number.index not in read and word.text in words.ends
+            for number, word in zip(between, between[1:])):
         return UNDECIDED, False     # es "a las 8 15 al 20 de mayo"
-    if _is_governed(event, tokens, words):
+    if _is_governed(event, phrase, tokens, words):
         return UNDECIDED, False
     if gap.lead in words.opens - words.glue:
         # de "morgen ab 9 uhr", and not "jeden tag um 9 ab montag"
@@ -417,7 +426,7 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
         return UNDECIDED, False
 
     # "on friday, at 9 we meet"; not "at 8 we watch the morning show"
-    closes = ends_text or clock_beside or tokens[closing].text in words.tails \
+    closes = day_ends or clock_beside or tokens[closing].text in words.tails | words.joins \
         or frame and gap.at_end
     unbroken = not (gap.breaks_at_end or gap.breaks_at_phrase or gap.breaks_between)
     # a clock can bring a part of the day of its own: de "Freitag Nacht, morgens um 2"
@@ -440,44 +449,70 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
     return (FILLS_KIND if joins else UNDECIDED), joins
 
 
-def _is_governed(event: Event, tokens, words: Words) -> bool:
+def _is_governed(event: Event, phrase: Event, tokens, words: Words) -> bool:
     """Whether a word makes the day a bound or leaves it out: "until friday we eat in the
-    evening at 8", hu "péntek helyett"."""
+    evening at 8", hu "péntek helyett", "monday to friday we open at 9".  A word such as
+    "by" can also say for which day: ru "к завтрашней встрече на семь утра"."""
     if not all(fact.kind is Kind.DAY for fact in event):
         return False
     at = event[0].match.span[0] - 1
-    while at >= 0 and tokens[at].text in words.glue - words.governs:
+    while at >= 0 and tokens[at].text in words.glue - words.governs - words.ends:
         at -= 1
-    return (at >= 0 and tokens[at].text in words.governs
-            or postposition_at(tokens, event[-1].match.span[1], words.spec) > 0)
+    if postposition_at(tokens, event[-1].match.span[1], words.spec):
+        return True
+    return at >= 0 and (
+        tokens[at].text in words.governs
+        and (phrase[0].kind is Kind.PART or tokens[at].text not in words.for_day)
+        or at > 0 and tokens[at].text in words.ends and words.is_day(tokens[at - 1]))
 
 
 def _opens_at(event: Event, phrase: Event, gap: Gap, tokens, words: Words) -> bool:
     """Whether "from" opens the hours of one day: hr "u petak od 20 sati".  With an end
-    behind it, it is a range.  "Today from 9" can be either half of the day, and the end
-    of a range keeps its day: de "von montag bis freitag ab 9 uhr"."""
+    behind it, it is a range.  "Today from 9" can be either half of the day."""
     start, end = event[-1].match.span[1], phrase[-1].match.span[1]
     today = not has(event, Kind.PART) and any(
         len(fact.times) > 1 and not tokens[fact.match.span[0]].text.startswith("0")
         for fact in phrase) and any(
         words.spec.named_days.get(tokens[fact.match.span[0]].text) == 0 for fact in event)
-    return (not today and not any(fact.as_written for fact in event) and not has(event, Kind.CLOCK) and not names_period(event)
+    return (not today and not has(event, Kind.CLOCK) and not names_period(event)
             and {fact.kind for fact in phrase} == {Kind.CLOCK}
             and gap.words <= words.opens | words.glue
             and not any(token.break_before for token in tokens[start:end])
-            and words.ends.isdisjoint(token.text for token in tokens[start:end + 1]))
+            and words.ends.isdisjoint(token.text for token in tokens[end:end + 1]))
 
 
-def _opens_next_range(part: Event, tokens, words: Words) -> bool:
-    """Whether the day has hours of its own behind it: "friday from 9 to 11 | tomorrow
-    from 14:00 to 16:00"."""
-    at = part[-1].match.span[1]
-    if at == len(tokens) or tokens[at].break_before \
-            or tokens[at].text not in words.opens - words.glue:
+def _opens_next_range(event: Event, part: Event, tokens, words: Words) -> bool:
+    """Whether the day has a range of hours behind it, and the clock in front has a day or
+    stands apart: "friday from 9 to 11 | tomorrow from 14:00 to 16:00", "at 9, | tuesday
+    from 2 to 4"; not "from 9 to 11 tuesday | from 2 to 4 friday"."""
+    at, apart = part[-1].match.span[1], any(token.break_before for token in tokens[
+        event[-1].match.span[1]:part[0].match.span[0] + 1])
+    if at == len(tokens) or tokens[at].text not in words.opens \
+            or tokens[at].break_before and not apart \
+            or not (apart or _has_day_in_front(event, tokens, words)):
         return False
     while at < len(tokens) and tokens[at].text in words.opens | words.glue:
         at += 1
-    return at < len(tokens) and (tokens[at].is_number or tokens[at].text[0].isdigit())
+    if at == len(tokens) or not (tokens[at].is_number or tokens[at].text[0].isdigit()):
+        return False
+    of_a_clock = words.glue | words.hours | words.spec.meridiems.keys() | words.spec.dayparts.keys()
+    for token in tokens[at + 1:]:
+        if token.break_before or token.text in words.clock_ends:
+            return not token.break_before
+        if not token.is_number and token.text not in of_a_clock:
+            return False
+    return False
+
+
+def _has_day_in_front(event: Event, tokens, words: Words) -> bool:
+    """Whether a day stands in front of the range that the clock ends: "friday | from 9 to
+    11"."""
+    for at in range(event[0].match.span[0], 0, -1):
+        if tokens[at].text in words.opens and words.is_day(tokens[at - 1]):
+            return True
+        if tokens[at].break_before:
+            return False
+    return False
 
 
 def _is_of_the_topic(event: Event, phrase: Event, gap: Gap, words: Words) -> bool:

@@ -10,7 +10,7 @@ from chronologia.extract.constraints.clocks import (THIS_PART, clock_facts,
                                                      counts_next_word,
                                                      four_digit_clock,
                                                      is_other_count, noon_as_part)
-from chronologia.extract.constraints.days import (day_numbers, day_set, on_date,
+from chronologia.extract.constraints.days import (day_numbers, day_set, is_instant, on_date,
                                                   weekday_facts)
 from chronologia.extract.constraints.parts import is_night, part_facts
 from chronologia.extract.constraints.values import DAY_BREAK, DaySet, Fact, Kind
@@ -45,10 +45,14 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
                     and not (others and is_other_count(
                         match, spec, tokens, text, others, as_written)):
                 facts += clock_facts(match, resolution, spec, tokens, anchor, text, others)
+        elif match.construction == "relative_offset" and len(resolved) > 1 \
+                and _is_minutes_to(match, spec, tokens):
+            continue
         elif match.construction == "daypart_ref":
             facts += _part_beside(match, resolution, resolved, spec, tokens, anchor)
         elif match.construction == "year_ref" and len(resolved) > 1 and match.span[0] \
-                and tokens[match.span[0] - 1].text in spec.connectors.get("at", ()):
+                and (tokens[match.span[0] - 1].text in spec.connectors.get("at", ())
+                     or _is_behind_weekday_part(match, resolved)):
             facts += four_digit_clock(match, resolution, anchor)
         elif match.construction == "year_ref" and not match.span[0] and len(resolved) == 2 \
                 and any(other.construction == "weekday_ref" for other, _ in resolved):
@@ -68,6 +72,25 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
     facts = noon_as_part(facts, spec, tokens)
     facts += day_numbers(facts, resolved, spec, tokens, anchor, text)
     return [replace(fact, as_written=True) for fact in facts] if as_written else facts
+
+
+def _is_minutes_to(match: Match, spec: LangSpec, tokens: Sequence[Token]) -> bool:
+    """Whether a count of minutes belongs to the hour behind it, which no match reads: de
+    "zehn minuten vor | neun"."""
+    end = match.span[1]
+    return (is_instant(match, spec) and end < len(tokens)
+            and match.slots["MARKER"].index == end - 1
+            and tokens[end].is_number and not tokens[end].break_before)
+
+
+def _is_behind_weekday_part(year: Match, resolved: Sequence[Tuple[Match, Resolution]]) -> bool:
+    """Whether a bare year stands directly behind a part of the day of a weekday: "friday
+    evening | 1930", not "friday evening in 2027"."""
+    start, end = year.span
+    return end == start + 1 \
+        and any(match.construction == "daypart_ref" and match.span[1] == start
+                for match, _ in resolved) \
+        and any(match.construction == "weekday_ref" for match, _ in resolved)
 
 
 def _with_eve(weekend: DaySet, resolved: Sequence[Tuple[Match, Resolution]]) -> DaySet:
@@ -116,11 +139,12 @@ def _part_beside(match: Match, resolution: Resolution,
         day = on_date(AstroDate.from_datetime(anchor), spec.named_days[word])
         return [Fact(Kind.DAY, match, resolution, days=DaySet((day,)))]
     # da "i formiddag" is today, "om formiddagen" and "i nat" are the next one
-    # vi "chiều nay" has it behind
+    # vi "chiều nay" has it behind, and da "fredag aften | i 2027" has another word there
     apart = {at for other, _ in resolved if other is not match for at in range(*other.span)}
     of_today = not is_night(spec, word) and any(
         tokens[at].text in spec.connectors.get("thisdeixis", ())
-        for at in (start - 1, end) if 0 <= at < len(tokens) and at not in apart)
+        for at in (start - 1, end) if 0 <= at < len(tokens) and at not in apart
+        and not (at == end and tokens[at].text in words_of(spec).on | words_of(spec).glue))
     facts = part_facts(match, resolution, spec, anchor, of_today)
     if len(facts) == 1 and is_night(spec, word) and any(
             spec.rel_markers.get(token.text, 0) < 0 for token in tokens[end:end + 1]):

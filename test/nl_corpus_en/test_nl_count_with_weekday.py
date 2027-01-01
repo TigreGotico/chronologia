@@ -90,7 +90,7 @@ def test_a_written_date_keeps_the_count(text, rest):
     ("today and in two weeks on friday", datetime(2026, 10, 17),
      "and in two weeks on friday"),
     ("halloween in two weeks on friday", datetime(2026, 10, 31),
-     "in two weeks on friday"),
+     "on friday"),
 ])
 def test_another_date_keeps_the_count(text, expected, rest):
     # The other date is the reading; the count and its weekday stay

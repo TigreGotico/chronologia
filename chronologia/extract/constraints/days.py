@@ -72,10 +72,15 @@ def names_year(fact: Fact) -> bool:
     return fact.resolution.value.end - fact.resolution.value.start > timedelta(days=31)
 
 
-def is_instant(fact: Fact, spec: LangSpec) -> bool:
+def is_instant(match: Match, spec: LangSpec) -> bool:
     """Whether a count of hours or minutes reaches a time and no day: "in two hours"."""
-    return (fact.match.construction == "relative_offset"
-            and _unit(fact.match, spec) in _SUBDAY_OFFSET_UNITS)
+    return (match.construction == "relative_offset"
+            and _unit(match, spec) in _SUBDAY_OFFSET_UNITS)
+
+
+def counts_days(match: Match, spec: LangSpec) -> bool:
+    """Whether a count of days reaches one day: "in two days", not "in two weeks"."""
+    return match.construction == "relative_offset" and _unit(match, spec) == "day"
 
 
 def _unit(match: Match, spec: LangSpec) -> Optional[str]:

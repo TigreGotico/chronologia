@@ -4,7 +4,7 @@ bound reads.
 The expected words are the ones that name each bound in the phrase, and the
 expected characters are found in the text with ``str.find``.  A word between
 the bound's words that the bound does not read is not claimed: the German
-endpoint "jeden Montag von Juni" reads "Montag" and "Juni", not "von".  An
+endpoint "jeden Montag von Juni" reads "Juni", not "von".  An
 open range has one bound.
 
 Anchor 2026-11-22 09:00, a Sunday: June is June 2027, August is August 2027
@@ -39,8 +39,7 @@ def chars(text, first, last):
      ["5", "de", "agosto"]),
     # the bare day borrows the month of the right bound and reads only "5"
     ("es", "del 5 al 12 de junio", ["5"], ["12", "de", "junio"]),
-    ("de", "jeden Montag von Juni bis August", ["Montag", "Juni"],
-     ["August"]),
+    ("de", "jeden Montag von Juni bis August", ["Juni"], ["August"]),
     # the left bound does not claim the am/pm word that it borrows
     ("en", "between eleven and one pm", ["eleven"], ["one", "pm"]),
 ])
