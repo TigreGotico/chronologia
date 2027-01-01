@@ -35,6 +35,7 @@ class Words(NamedTuple):
     ends: FrozenSet[str]        # to, until: also fr "à", which is "at" too
     clock_ends: FrozenSet[str]  # the same with the "to" of a clock: pt "das 9 às 11"
     opens: FrozenSet[str]       # from, by: "friday from 9"
+    between: FrozenSet[str]     # "between 2 and 4"
     governs: FrozenSet[str]     # until, since, from: "until friday" is no time of an event
     for_day: FrozenSet[str]     # by, before: also sv "för", which is "for"
     limits: FrozenSet[str]      # before, after: an operator only behind "not"
@@ -91,6 +92,7 @@ def _read_words(spec: LangSpec) -> Words:
         ends=of("to", "until"),
         clock_ends=of("to", "until", "to_clock"),
         opens=opens,
+        between=of("between"),
         governs=(of(*_OPERATORS, "before", "after") | spec.exclusion_triggers | opens)
         - of("of", "on", "in", "at", "article", "every"),
         for_day=of("by", "before", "after"),

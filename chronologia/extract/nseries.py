@@ -20,7 +20,7 @@ from typing import List, NamedTuple, Optional, Tuple, Union
 
 import numtag
 
-from chronologia.astrodate import _WEEKDAY_NAMES_FULL, DateSpan
+from chronologia.astrodate import _WEEKDAY_NAMES_FULL, DateSpan, civil_add
 from chronologia.dayparts import DAY_PARTS
 from chronologia.extract.anchored import (_CALENDAR_UNIT_MONTHS,
                                           _is_ordinal_surface,
@@ -1260,9 +1260,11 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
     # a clock that is no event of its own can end a range: fr "demain au bureau | 18h"
     ends = [(match, res.value) for match, res in resolved
             if match.construction == "clock_time" and read.isdisjoint(range(*match.span))]
+    range_ends_only = {match.span for match, _ in ends
+                       if ends_unread_range(match, tokens, words_of(spec),
+                                            [other for other in matches if other is not match])}
     out += [(match.span, span, sure(*match.span)) for match, span in ends
-            if ends_unread_range(match, tokens, words_of(spec),
-                                 [other for other in matches if other is not match])]
+            if match.span in range_ends_only]
     for n, (own, event) in enumerate(events):
         if event is None:
             # a contradiction, "15:00 in the morning": each part is a mention
@@ -1295,6 +1297,10 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
     # A "from A to B" / "between A and B" pair of mentions is one range span: collapse adjacent mentions
     # the single-span range detector accepts ("monday and wednesday" stays two).
     out = _merge_ranges(out, tokens, raw, text, engine, anchor, apart)
+    # the end of a range with an unread start is no time beside its day: pt "consulta das 8
+    # às 10 | amanhã"
+    out = [one for one in out if one[0] not in range_ends_only or not any(
+        touches(one[0], other[0], tokens, words_of(spec)) for other in out if other is not one)]
 
     # Drop a mention governed by a leading negation or exclusion ("not tomorrow", "any day but Friday");
     # the residue is the text since the previous mention, so a bound ("not before Monday") stays.
@@ -1466,7 +1472,26 @@ def _merge_ranges(out, tokens, raw, text, engine, anchor, joined_spans=()):
                     continue
         merged.append(out[i])
         i += 1
-    return merged
+    return _on_day_of_range_in_front(merged, clocks, tokens, words_of(spec))
+
+
+def _on_day_of_range_in_front(out, dated, tokens, words):
+    """The mentions, with a range of hours that stands directly behind one with a day on
+    that day too: "from 9 to 12 on thursday, | from 2 to 5 pm"; not behind other words,
+    "on thursday i work, from 2 pm to 5 pm"."""
+    kept = out[:1]
+    for (extent, span, conf) in out[1:]:
+        front, day, _ = kept[-1]
+        if (all(token.text in words.joins for token in tokens[front[1]:extent[0]])
+                and dated.get(front) and not dated.get(extent)
+                and tokens[extent[0]].text in words.opens | words.between
+                and front[1] <= extent[0] and not any(map(words.is_day, tokens[slice(*extent)]))
+                and span.end - span.start > timedelta(minutes=1)):
+            shift = (day.start.datetime().date() - span.start.datetime().date()).days
+            span = DateSpan(civil_add(span.start, days=shift), civil_add(span.end, days=shift))
+            dated[extent] = True
+        kept.append((extent, span, conf))
+    return kept
 
 
 def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
@@ -1685,6 +1710,11 @@ def _range_to_clock(own, ends, tokens, raw, text, engine, anchor):
             t.text for t in tokens[first.span[1]:clock.span[opens] - opens]):
         return None
     hi = max(clock.span[1], own[-1].span[1])
+    # "thursday, from 2 | to 5 pm": the clock ends a range with a start of its own
+    opening = words.opens | words.between
+    if any(one.text in opening and (two.is_number or two.text[0].isdigit())
+           for one, two in zip(tokens[first.span[1]:hi], tokens[first.span[1] + 1:hi])):
+        return None
     start, end = tokens[lo - opens].char_start, tokens[hi - 1].char_end
     if start is None or end is None:
         return None
