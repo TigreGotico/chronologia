@@ -282,8 +282,6 @@ def test_a_rule_ends_in_the_week_that_is_named(text):
     assert "UNTIL=20260621" in rule
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="chronologia#2520")
 @pytest.mark.parametrize("text,start,end", [
     ("de lundi matin à mercredi soir la semaine prochaine", (15, 4), (18, 0)),
     ("de lundi à mercredi la semaine prochaine", (15, 0), (18, 0)),

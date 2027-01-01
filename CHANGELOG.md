@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.94.40a1](https://github.com/TigreGotico/chronologia/tree/0.94.40a1) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.39a1...0.94.40a1)
+
+**Merged pull requests:**
+
+- fix: "the end of the week" and "la semana que viene" are no length of 7 days [\#2626](https://github.com/TigreGotico/chronologia/pull/2626) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.39a1](https://github.com/TigreGotico/chronologia/tree/0.94.39a1) (2026-12-31)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.38a1...0.94.39a1)
@@ -785,10 +793,6 @@
 ## [0.84.30a1](https://github.com/TigreGotico/chronologia/tree/0.84.30a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.29a1...0.84.30a1)
-
-**Merged pull requests:**
-
-- fix: a word lent to the end of a range raises no error [\#2255](https://github.com/TigreGotico/chronologia/pull/2255) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.29a1](https://github.com/TigreGotico/chronologia/tree/0.84.29a1) (2026-12-27)
 
