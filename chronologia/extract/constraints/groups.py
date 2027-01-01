@@ -4,9 +4,11 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import List, Optional, Sequence, Tuple
 
-from chronologia.extract.constraints.gaps import (Event, beside_reminder, dates_a_noun,
-                                                  has, is_frame, labels, names_past, names_period,
-                                                  names_topic, says_only_time,
+from chronologia.extract.constraints.gaps import (Event, Gap, beside_reminder,
+                                                  dates_a_noun, gap_between, has,
+                                                  is_frame, is_weekday_of_date, labels,
+                                                  names_past, names_period, names_topic,
+                                                  one_day_each, says_only_time,
                                                   sentence_ends)
 from chronologia.extract.constraints.solve import (SMALL_HOURS_END, is_single_day,
                                                    misfit_weekdays, solve)
@@ -170,7 +172,7 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
     stop = text.startswith(".", tokens[event[-1].match.span[1] - 1].char_end)
     said = [replace(fact, days=DaySet((fact.resolution.value,)))
             if fact.kind is Kind.DAY else fact for fact in event] if stop else event
-    shares = _shares_time((*_agreeing(said), *_agreeing(part)))
+    shares = _share_time(said, part)
     if dates_a_noun(event, tokens, words) and (has(part, Kind.DAY) or names_period(event)):
         return NEW_CLAUSE, False
     if labels(event, part, tokens, words) and (shares or not stop) \
@@ -190,62 +192,66 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
     decided = _touch_rule(event, phrase, tokens, words, text)
     if decided is not None:
         return decided
-    end, start = event[-1].match.span[1], phrase[0].match.span[0]
-    closing = phrase[-1].match.span[1]
-    gap = [token.text for token in tokens[end:start]]
-    opening = start     # with the function words in front of the phrase
-    while opening > end and not tokens[opening].break_before \
-            and tokens[opening - 1].text in words.glue:
-        opening -= 1
-    lead = tokens[opening - 1].text if opening > end else ""
-    breaks = [at for at in range(end, start + 1) if tokens[at].break_before]
+    gap = gap_between(event, phrase, tokens, words)
     frame = is_frame(event, tokens, words)
+    closing = phrase[-1].match.span[1]
     ends_text = closing == len(tokens) or tokens[closing].break_before
     # "party on saturday, 8 pm at tom's place", but not "exam tomorrow at 9, in the
     # evening we celebrate"
-    clock_beside = opening == end and all(fact.kind is Kind.CLOCK for fact in phrase)
-    if not words.clause.isdisjoint(gap) or lead in words.joins \
-            or opening in breaks and not (ends_text or frame or clock_beside):
+    clock_beside = gap.at_end and all(fact.kind is Kind.CLOCK for fact in phrase)
+    if not words.clause.isdisjoint(gap.words) or gap.lead in words.joins \
+            or gap.breaks_at_phrase and not (ends_text or frame or clock_beside):
         return NEW_CLAUSE, False
 
-    one_clause = all(at == opening or at == end and frame for at in breaks)
     # "on friday, at 9 we meet"; not "at 8 we watch the morning show"
-    closes = ends_text or tokens[closing].text in words.tails or frame and opening == end \
-        or clock_beside or not breaks and has(phrase, Kind.CLOCK)
-    # de "Freitag Nacht, morgens um 2": the clock can bring a part of the day of its own
-    new_kinds = {fact.kind for fact in event} & {fact.kind for fact in phrase} <= {Kind.PART}
-    # pt "lembra-me às 9 de ligar à mãe esta noite" is one time, "remind me at 9 about the
-    # party tonight" is not
-    topic = names_topic(end, start, tokens, words)
-    about_a_thing = topic and not (not words.deeds.isdisjoint(gap)
-                                   if has(event, Kind.CLOCK) else
-                                   phrase[0].kind is phrase[-1].kind is Kind.CLOCK)
-    in_named_time = _in_named_time(event, phrase, topic)
-    if one_clause and closes and new_kinds and not about_a_thing \
-            and in_named_time \
-            and lead not in words.operators and not names_period(event + phrase):
+    closes = ends_text or clock_beside or tokens[closing].text in words.tails \
+        or frame and gap.at_end
+    unbroken = not (gap.breaks_at_end or gap.breaks_at_phrase or gap.breaks_between)
+    topic = names_topic(event[-1].match.span[1], phrase[0].match.span[0], tokens, words)
+    if not (closes or unbroken and has(phrase, Kind.CLOCK)) \
+            or not _brings_new_kind(event, phrase) \
+            or not _in_named_time(event, phrase, topic):
+        return UNDECIDED, False
+    one_clause = not gap.breaks_between and (
+        gap.at_end or frame or not gap.breaks_at_end)
+    if one_clause and gap.lead not in words.operators \
+            and not (topic and _is_of_the_topic(event, phrase, gap, words)) \
+            and not names_period(event + phrase):
         return FILLS_KIND, True
     # "we have guests tomorrow, wake me at 7"
     return UNDECIDED, (
-        breaks == [end] and closes and new_kinds and has(phrase, Kind.CLOCK)
-        and in_named_time
-        and not names_period(event))
+        gap.breaks_at_end and not gap.breaks_between
+        and (gap.at_end or not gap.breaks_at_phrase)
+        and has(phrase, Kind.CLOCK) and not names_period(event))
 
 
-def _agreeing(event: Sequence[Fact]) -> Sequence[Fact]:
-    """The facts of an event without the weekday that is not the one of its date:
-    "friday, july 13 at 9" has a clock on july 13."""
-    misfits = misfit_weekdays(event, event[0].resolution.value.start)
-    return [fact for fact in event if fact not in misfits]
+def _brings_new_kind(event: Event, phrase: Event) -> bool:
+    """Whether the phrase repeats no day and no clock.  A clock can bring a part of the
+    day of its own: de "Freitag Nacht, morgens um 2"."""
+    return {fact.kind for fact in event} & {fact.kind for fact in phrase} <= {Kind.PART}
 
 
-def _shares_time(event: Sequence[Fact]) -> bool:
-    """Whether one time obeys every fact, a weekday beside its date included.  The
-    repeating days are counted from the day of the first fact."""
+def _is_of_the_topic(event: Event, phrase: Event, gap: Gap, words: Words) -> bool:
+    """Whether the time behind "about" is that of the thing.  Behind a clock, a part of
+    the day is not when something to do stands there: pt "lembra-me às 9 de ligar à mãe
+    esta noite", but "remind me at 9 about the party tonight"."""
+    if has(event, Kind.CLOCK):
+        return words.deeds.isdisjoint(gap.words)
+    return any(fact.kind is not Kind.CLOCK for fact in phrase)
+
+
+def _share_time(*sides: Sequence[Fact]) -> bool:
+    """Whether one time obeys every fact.  A weekday has to fit the date of the other
+    side, but not the one of its own: "friday, july 13 at 9" has a clock on july 13.
+    The repeating days are counted from the day of the first fact."""
+    event = [fact for side in sides for fact in side]
     if {fact.kind for fact in event} == {Kind.DAY, Kind.CLOCK} and len(event) == 2 \
             and any(fact.days.spans or fact.is_weekday() for fact in event if fact.days):
         return True     # each hour is on each day
     start = event[0].resolution.value.start
+    own = [fact for side in sides if len(sides) > 1
+           for fact in misfit_weekdays(side, side[0].resolution.value.start)]
+    event = [fact for fact in event if fact not in own]
     return not misfit_weekdays(event, start) and next(solve(event, start), None) is not None
 
 
@@ -268,11 +274,11 @@ def _in_named_time(event: Event, phrase: Event, topic: bool) -> bool:
 def _same_date(event: Event, part: Event) -> bool:
     """Whether the days of two sentences are one written date: "dentist on june 12.
     at 9 on friday", when june 12 is a friday."""
-    sides = [[fact for fact in side if fact.kind is Kind.DAY] for side in (event, part)]
-    dates = [fact for days in sides for fact in days if fact.is_written_date()]
-    return (all(sides) and len(dates) == 1 and is_single_day(dates[0].resolution.value)
-            and _shares_time((*sides[0], *sides[1]))
-            and not (has(event, Kind.CLOCK) and has(part, Kind.CLOCK)))
+    pair = one_day_each(event, part)
+    return (pair is not None and is_weekday_of_date(*pair)
+            and not (has(event, Kind.CLOCK) and has(part, Kind.CLOCK))
+            and all(is_single_day(day.resolution.value) for day in pair)
+            and _share_time(pair))
 
 
 def _contradicts_own_part(event: Event, part: Event) -> bool:
@@ -280,4 +286,4 @@ def _contradicts_own_part(event: Event, part: Event) -> bool:
     the morning" is one event with no time (ruling 20)."""
     beside = [fact for fact in event if fact.match is event[-1].match]
     pair = [fact for fact in (*beside, *part) if fact.kind is not Kind.DAY]
-    return has(pair, Kind.CLOCK) and has(pair, Kind.PART) and not _shares_time(pair)
+    return has(pair, Kind.CLOCK) and has(pair, Kind.PART) and not _share_time(pair)
