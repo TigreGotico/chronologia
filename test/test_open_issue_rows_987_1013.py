@@ -177,6 +177,14 @@ def test_span_rows(lang, text, start, end, remainder, anchor):
         assert found.remainder == remainder
 
 
+# Length rows that read right on dev.
+FIXED_DURATIONS = {
+    "la semana pasada",
+    "la semana que viene",
+    "a semana pasada",
+    "ezen a héten",
+}
+
 # issue, lang, text, expected length or None, expected remainder or None
 DURATIONS = [
     (1004, "es", "la semana pasada", None, None),
@@ -189,7 +197,7 @@ DURATIONS = [
 @pytest.mark.parametrize(
     "lang,text,length,remainder",
     [("an", "tres segundos", timedelta(seconds=3), None)]
-    + [_case((), issue, lang, text, length, rem)
+    + [_case(FIXED_DURATIONS, issue, lang, text, length, rem)
        for issue, lang, text, length, rem in DURATIONS])
 def test_duration_rows(lang, text, length, remainder):
     found = extract_duration(text, lang, anchor=ANCHOR)
