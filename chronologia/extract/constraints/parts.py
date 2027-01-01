@@ -131,5 +131,8 @@ def part_facts(match: Match, resolution: Resolution, spec: LangSpec,
         if (anchor.hour < DAY_BREAK and is_night(spec, word)
                 and named == on_date(AstroDate.from_datetime(anchor))):
             spans += (on_date(named.start, -1),)
+        elif _hour_in_daypart(spec.dayparts[word], 0) and not of_today \
+                and not is_night(spec, word):
+            spans += (on_date(named.start, 1),)     # pt "esta madrugada às 3"
         facts.append(Fact(Kind.DAY, match, resolution, days=DaySet(spans)))
     return facts

@@ -6,7 +6,10 @@ from dataclasses import replace
 from typing import Callable
 
 from chronologia.extract.constraints.compose import compose
-from chronologia.extract.constraints.gaps import names_clock_range, opens_at_hour
+from chronologia.extract.constraints.gaps import (dates_a_noun, names_clock_range,
+                                                  opens_at_hour)
+from chronologia.extract.constraints.values import Fact, Kind
+from chronologia.extract.constraints.words import words_of
 
 
 def adapter(old: Callable, fold_year_holiday: Callable,
@@ -31,7 +34,8 @@ def adapter(old: Callable, fold_year_holiday: Callable,
         resolved, apposed = fold_apposed_weekday(resolved, spec, tokens, text)
         if resolved is None:
             return None, set(), None
-        if len(resolved) > 2:   # a weekday, its time and a period
+        if len(resolved) > 2 and not _dates_a_thing(resolved, tokens, spec):
+            # a weekday, its time and a period
             read, week = fold_period(resolved, spec, tokens, text)
             if not week and len(read) < len(resolved):
                 # "friday evening in october" is october
@@ -44,6 +48,18 @@ def adapter(old: Callable, fold_year_holiday: Callable,
         winner, joining, match = compose(resolved, spec, tokens, anchor, text, is_night_of_clock)
         return winner, joining | apposed, match
     return core
+
+
+def _dates_a_thing(resolved, tokens, spec) -> bool:
+    """Whether a past period stands behind a noun and a word such as "from": ru "счета за
+    прошлый месяц".  Behind "of" the period stays the time: "the invoices of last december"."""
+    words, read = words_of(spec), {at for match, _ in resolved for at in range(*match.span)}
+    return any(dates_a_noun((Fact(Kind.DAY, match, res),), tokens, words)
+               and any(at not in read and tokens[at].text not in words.glue | words.source
+                       for at in range(match.span[0]))
+               and words.of.isdisjoint(
+                   token.text for token in tokens[max(match.span[0] - 1, 0):match.span[0] + 1])
+               for match, res in resolved)
 
 
 def _counts_from_a_day(resolved) -> bool:

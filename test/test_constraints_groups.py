@@ -294,7 +294,7 @@ def test_no_facts_give_no_event():
     ("pt", "sexta à noite às 2", Kind.DAY),
     ("pt", "na noite de sexta às 2", Kind.DAY),
     ("ru", "в пятницу ночью в 2", Kind.DAY),
-    ("ru", "в пятницу в 2 ночью", Kind.CLOCK),
+    ("ru", "в пятницу в 2 ночью", Kind.DAY),
 ])
 def test_part_belongs_to(lang, text, owner):
     tokens, words, found = facts_of(text, lang)

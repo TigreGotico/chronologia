@@ -89,6 +89,9 @@ def main_event(events: Sequence[Event], tokens: Sequence[Token],
     if asked:
         return asked
     first = events[0]
+    joined = _first_of_two_parts(events, tokens, words)
+    if joined:
+        return joined
     if not has(first, Kind.CLOCK):
         # "the exam is on friday, we meet this evening at 8"
         first = next((event for event in events
@@ -121,6 +124,27 @@ def main_event(events: Sequence[Event], tokens: Sequence[Token],
     return first
 
 
+def _first_of_two_parts(events: Sequence[Event], tokens: Sequence[Token],
+                        words: Words) -> Optional[Event]:
+    """What a day and its part give when "and" joins another part to them: the whole day
+    for "tomorrow morning and evening", and the first part when the other one has a day of
+    its own, "yesterday evening and this morning at 8"."""
+    first = events[0]
+    parts = [fact for event in events for fact in event if fact.kind is Kind.PART]
+    days = tuple(fact for fact in first if fact.kind is Kind.DAY
+                 and all(fact.match is not part.match for part in parts))
+    if not days or has(first, Kind.CLOCK) or not has(first, Kind.PART):
+        return None
+    read = {at for part in parts for at in range(*part.match.span)}
+    for event in events[1:]:
+        own = [fact for fact in event if fact not in first]
+        gap = [token.text for token in tokens[first[-1].match.span[1]:own[0].match.span[0]]
+               if token.index not in read]
+        if not words.joins.isdisjoint(gap) and words.joins | words.glue >= set(gap):
+            return first if has(own, Kind.DAY) else days if has(own, Kind.PART) else None
+    return None
+
+
 def part_belongs_to(part: Fact, event: Event, tokens: Sequence[Token],
                     words: Words) -> Kind:
     """Whether the word ``part`` of an event with a day and a clock belongs to
@@ -137,6 +161,8 @@ def part_belongs_to(part: Fact, event: Event, tokens: Sequence[Token],
         return Kind.DAY     # "tomorrow we meet at night at 2"
     behind_clock = (last is not None and last.kind is Kind.CLOCK
                     and touches(last.match.span, part.match.span, tokens, words))
+    if behind_clock and part.part.offset and any(fact.kind is Kind.DAY for fact in before):
+        return Kind.DAY     # ru "завтра в 2 ночью": that night starts after its day
     for day in days:
         first, second = sorted((day, part), key=lambda fact: fact.match.span)
         gap = tokens[first.match.span[1]:second.match.span[0]]
@@ -189,6 +215,8 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
            or has(day, Kind.CLOCK) and names_period(period, YEAR)
            for day, period in ((event, part), (part, event))):
         return UNDECIDED, False
+    if _is_another_weekday(event, part):
+        return NOTHING_SHARED, False
     # "tomorrow next monday" is no one day
     marked = "REL_MARKER" in part[0].match.slots
     one_date = labels(event, part, tokens, words) and (shares or not (stop or marked)) \
@@ -256,6 +284,15 @@ def _is_of_the_topic(event: Event, phrase: Event, gap: Gap, words: Words) -> boo
     if has(event, Kind.CLOCK):
         return words.deeds.isdisjoint(gap.words)
     return any(fact.kind is not Kind.CLOCK for fact in phrase)
+
+
+def _is_another_weekday(event: Event, part: Event) -> bool:
+    """Whether the weekday behind a day number is not that of its next day: pt "o dia 20,
+    terça".  "Friday the 13th" waits for a friday."""
+    pair = one_day_each(event, part)
+    return (pair is not None and pair[0].days.day is not None
+            and pair[0].days.month is None and pair[1].is_weekday()
+            and len({day.resolution.value.start.weekday() for day in pair}) == 2)
 
 
 def _share_time(*sides: Sequence[Fact]) -> bool:

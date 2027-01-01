@@ -102,10 +102,11 @@ class _Event:
             _wall(start))
 
     def _stays(self, solution: Solution) -> bool:
-        """Whether a passed time of the named day gives no other day: a day that the
+        """Whether a passed time gives no other day: a day that the
         words fix (ruling 16), and a date that is the day of the anchor (ruling 1:
         "june 27 at 9").  "today" moves to its other half (ruling 26)."""
-        if self.is_today:
+        if self.is_today or _clock(solution) and any(
+                _wall(span.start) > solution.named for span in self.fixed[1:]):
             return False
         return bool(self.fixed) or (
             self.names_date and solution.named == self.midnight)
