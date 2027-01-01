@@ -12,7 +12,7 @@ from chronologia.extract.constraints.gaps import (Event, dates_a_noun, has,
                                                   names_period)
 from chronologia.extract.constraints.groups import (main_event, part_belongs_to,
                                                      split_events)
-from chronologia.extract.constraints.solve import solve
+from chronologia.extract.constraints.solve import SMALL_HOURS_END, solve
 from chronologia.extract.constraints.values import (NO_SINGLE_DAY, OTHER_WEEKDAY,
                                                      EventMatch, Fact, Kind,
                                                      Solution)
@@ -98,16 +98,15 @@ def with_clock_parts(event: Sequence[Fact], tokens: Sequence[Token],
                      words: Words) -> List[Fact]:
     """The event, with each part of the day on the date that its words give (ruling 40):
     "at 2 friday night" is on Saturday, "friday at 2 at night" and "2 at night on june 5"
-    are on the named day.  With no clock, a written date holds its own small hours: ru
+    are on the named day.  So is each hour of a night that starts a written date: ru
     "ночью 3 июня"."""
     days = {fact.match.construction for fact in event if fact.kind is Kind.DAY}
-    if not days:
-        return list(event)
-    timed, dated = has(event, Kind.CLOCK), days.isdisjoint(_NIGHT_AFTER)
+    dated, timed = bool(days) and days.isdisjoint(_NIGHT_AFTER), has(event, Kind.CLOCK)
     return [replace(fact, part=fact.part.on_the_date())
             if fact.kind is Kind.PART and fact.match.construction == "daypart_ref"
-            and (part_belongs_to(fact, event, tokens, words) is Kind.CLOCK if timed
-                 else dated) else fact
+            and (dated and fact.part.answer.start.hour < SMALL_HOURS_END
+                 or days and timed
+                 and part_belongs_to(fact, event, tokens, words) is Kind.CLOCK) else fact
             for fact in event]
 
 
