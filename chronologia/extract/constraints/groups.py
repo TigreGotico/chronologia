@@ -110,7 +110,12 @@ def main_event(events: Sequence[Event], tokens: Sequence[Token],
                 and has(event, Kind.PART) and any(fact.is_weekday() for fact in event):
             return event    # "this weekend friday evening"
         if has(event, Kind.CLOCK) and not of_a_thing and (
-                not has(first, Kind.DAY) or has(own, Kind.DAY) or names_period(first, MONTH)
+                not has(first, Kind.DAY) or has(own, Kind.DAY)
+                # "the summer concert starts at 6 pm", and not "in summer we start at 9"
+                or names_period(first, MONTH) and words.on.isdisjoint(
+                    token.text for token in tokens[max(first[0].match.span[0] - 1, 0):start])
+                and first[0].resolution.value.contains(
+                    own[0].resolution.value.start.replace(tzinfo=None))
                 or has(event, Kind.DAY) and is_frame(first, tokens, words)):
             return event
     return first

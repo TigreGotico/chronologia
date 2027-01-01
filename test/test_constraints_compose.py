@@ -702,7 +702,14 @@ def test_an_evening_with_its_clock_and_the_day_in_front(read, lang, text, start)
 @pytest.mark.parametrize("lang, text, start", [
     # a season or a decade beside a clock names a thing
     ("en", "the summer concert starts at 6 pm", "2017-06-27 18:00"),
+    ("en", "the summer concert starts at 6 pm CET", "2017-06-27 18:00"),
     ("en", "at 8 the 80s party starts", "2017-06-27 20:00"),
+    # but one that leads the sentence is its time
+    ("en", "in summer the concert starts at 6 pm", "2017-06-01 00:00"),
+    ("en", "in 2018 we start at 9 am", "2018-01-01 00:00"),
+    ("en", "winter evenings at 7", "2017-12-01 00:00"),
+    ("en", "send the invoices for last month on friday at 9 am", "2017-06-30 09:00"),
+    ("en", "what was on my calendar for last week on friday at 9 am", "2017-06-23 09:00"),
     ("en", "at 12 midnight", "2017-06-28 00:00"),
     ("en", "this weekend friday evening", "2017-06-30 18:00"),
     ("en", "tomorrow next monday", "2017-06-28 00:00"),
