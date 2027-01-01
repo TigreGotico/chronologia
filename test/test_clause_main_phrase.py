@@ -7,9 +7,13 @@ import pytest
 from chronologia import extract_timespan
 
 
-def start(lang, text, hour):
+def both(lang, text, hour):
     span = extract_timespan(text, lang, datetime(2017, 6, 27, hour, 0)).span
-    return span.start.datetime().strftime("%m-%d %H:%M")
+    return tuple(d.datetime().strftime("%m-%d %H:%M") for d in (span.start, span.end))
+
+
+def start(lang, text, hour):
+    return both(lang, text, hour)[0]
 
 
 @pytest.mark.parametrize("hour", [9, 14, 22])
@@ -61,3 +65,84 @@ def test_a_told_clause_keeps_its_clock(lang, text):
 
 def test_a_relative_clause_with_the_day_in_it():
     assert start("pt", "o relatório que tenho que entregar amanhã às 8", 14) == "06-28 08:00"
+
+
+SATURDAY, WEDNESDAY = ("07-01 00:00", "07-02 00:00"), ("06-28 00:00", "06-29 00:00")
+HOURS = pytest.mark.parametrize("hour", [9, 14, 22])
+
+
+@HOURS
+@pytest.mark.parametrize("lang, text, day", [
+    ("pt", "no sábado tenho que trabalhar das 9 às 17", SATURDAY),
+    ("pt", "segunda tenho que trabalhar das duas às seis", ("07-03 00:00", "07-04 00:00")),
+    ("pt", "amanhã tenho que trabalhar da uma às três", WEDNESDAY),
+    ("pt", "amanhã tenho que trabalhar das 9 às 12 da manhã", WEDNESDAY),
+    ("pt", "amanhã trabalho das duas às seis", WEDNESDAY),
+    ("pt", "no sábado tenho de trabalhar das 9 às 17", SATURDAY)])
+def test_the_end_of_a_range_is_no_time_of_the_day(lang, text, day, hour):
+    assert both(lang, text, hour) == day
+
+
+@pytest.mark.xfail(strict=True, reason="#2632: a range of two bare hours is not read")
+@pytest.mark.parametrize("text", ["no sábado tenho que trabalhar das 9 às 17",
+                                  "no sábado trabalho das 9 às 17"])
+def test_a_range_of_two_bare_hours(text):
+    assert both("pt", text, 9) == ("07-01 09:00", "07-01 17:01")
+
+
+@HOURS
+@pytest.mark.parametrize("lang, text, expected", [
+    ("pt", "amanhã tenho que trabalhar das 9h às 12h", ("06-28 09:00", "06-28 12:01")),
+    ("pt", "amanhã tenho que trabalhar das 9 e meia às 17", ("06-28 09:30", "06-28 17:01")),
+    ("pt", "amanhã tenho que trabalhar das 9 às 5 da tarde", ("06-28 09:00", "06-28 17:01")),
+    ("es", "mañana tengo que trabajar de las 9 a las 12", ("06-28 09:00", "06-28 12:01")),
+    ("es", "mañana hay que estar en casa entre las 9 y las 12", ("06-28 09:00", "06-28 12:01")),
+    ("fr", "demain il faut que je travaille de 9h à 12h", ("06-28 09:00", "06-28 12:01")),
+    ("it", "domani bisogna che io lavori dalle 9 alle 12", ("06-28 09:00", "06-28 12:01")),
+    # a number of something is no start of a range
+    ("pt", "amanhã tenho que ir à sala 9 às 17", ("06-28 17:00", "06-28 17:01"))])
+def test_a_range_on_the_day(lang, text, expected, hour):
+    assert both(lang, text, hour) == expected
+
+
+@HOURS
+@pytest.mark.parametrize("lang, text, evening", [
+    ("pt", "esta noite tenho que sair às 2", "06-27 19:00"),
+    ("pt", "hoje à noite tenho que sair à uma", "06-27 19:00"),
+    ("pt", "esta noite tenho que sair às 2 da manhã", "06-27 19:00"),
+    ("pt", "esta noite tenho que trabalhar das 10 às 6", "06-27 19:00"),
+    ("pt", "amanhã à noite saio às 2", "06-28 19:00"),
+    ("es", "esta noche tengo que salir a las 3", "06-27 20:00"),
+    ("es", "esta noche tengo que salir a las 2 de la madrugada", "06-27 20:00"),
+    ("fr", "ce soir il faut que je sorte à 3 heures", "06-27 18:00"),
+    ("it", "stasera bisogna che esca alle 3", "06-27 18:00"),
+    ("it", "stasera esco alle 3", "06-27 18:00"),
+    ("en", "tomorrow evening we meet at 2", "06-28 18:00"),
+    ("ru", "сегодня вечером мне надо уйти в 2", "06-27 18:00")])
+def test_an_evening_holds_no_small_hour(lang, text, evening, hour):
+    # the English evening ends at 21:00
+    first, last = both(lang, text, hour)
+    assert (first, last[6:]) == (evening, "21:00" if lang == "en" else "00:00")
+
+
+@HOURS
+@pytest.mark.parametrize("lang, text, expected", [
+    ("pt", "esta noite tenho que ligar ao João às 9", "06-27 21:00"),
+    ("pt", "esta noite tenho que sair às 12", "06-28 00:00"),
+    ("es", "esta noche tengo que tomar la pastilla a las 11", "06-27 23:00"),
+    ("fr", "ce soir est-ce que tu viens à 8 heures", "06-27 20:00"),
+    ("it", "stasera bisogna che chiami alle 9", "06-27 21:00"),
+    # five in the afternoon is said of an evening from 18:00
+    ("en", "this evening we meet at 5", "06-27 17:00"),
+    # a clock that contradicts the part of the day leaves it alone
+    ("pt", "amanhã de manhã tenho que sair às 15h", "06-28 06:00")])
+def test_an_hour_of_the_evening(lang, text, expected, hour):
+    assert start(lang, text, hour) == expected
+
+
+@pytest.mark.xfail(strict=True, reason="#2633: a limit reads as the clock itself")
+@pytest.mark.parametrize("text", [
+    "mañana tengo que terminar antes de las 8", "mañana termino antes de las 8",
+    "mañana tengo que llamar después de las 8", "mañana hay que llamar a partir de las 8"])
+def test_a_limit_is_no_time_of_the_event(text):
+    assert both("es", text, 9) != ("06-28 08:00", "06-28 08:01")

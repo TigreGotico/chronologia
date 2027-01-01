@@ -6718,6 +6718,20 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
         return (_daypart_pm_side(name) and _hour_in_daypart(name, hour)
                 and not _hour_in_daypart(name, hour + 12))
 
+    def _is_outside(clk_res, joined, dp_res, word):
+        # whether a clock later in the clause is not of the part of the day
+        if joined is None:
+            # "ce soir je sors à 9 heures du matin".  A night with a day that
+            # is not read stays without a reading: fr "la nuit du 24 à 23h"
+            return not (clk_res.value.start.hour >= 12
+                        and _hour_in_daypart(spec.dayparts[word], 0))
+        # "esta noite saio às 2": 14:00 is in no evening.  The last hour before
+        # the band is said of it: "this evening we meet at 5"
+        return (12 < joined.value.start.hour
+                < min(12 + spec.conventions.night_pm_floor,
+                      dp_res.value.start.hour - 1)
+                and evening_or_night_word(spec, word))
+
     _articles = frozenset(spec.connectors.get("article", ()))
     _day_leads = {w for k in ("on", "at", "article")
                   for w in spec.connectors.get(k, ())}
@@ -7028,6 +7042,12 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
             # hour, so the two stay apart
             return _compose(given, engine, tokens, anchor, text, endpoint,
                             from_joins=False, no_range=no_range)
+        if (not (_clock_date_daypart or _clock_then_daypart
+                 or _clock_apart_daypart or _adjacent(dp_match, clk_match))
+                and _is_outside(clk_res, merged_clock, dp_res, dp_word)):
+            return _compose([p for p in given if p[0] is not clk_match],
+                            engine, tokens, anchor, text, endpoint,
+                            from_joins, no_range)
         if merged_clock is None:
             # A genuine contradiction ("morning at 9pm") -- decline the
             # whole reading rather than guess a winner (R57 convention).
@@ -7418,7 +7438,8 @@ def _closes_clause_of(tokens, day_end, start, end, spec,
     A break or the end follows it, or a word of ``clock_tails``; if not, a
     report opens at it ("Monday he said at 3 o'clock he left").  Only the word
     after the day may carry a break, and no word between them joins two
-    references (the connector keys ``joins``) or opens a clause.
+    references (the connector keys ``joins``) or opens a clause.  The end of a
+    range with an unread start closes nothing: pt "das 9 às 17".
     """
     if not (day_end < start <= day_end + _FRONTED_GAP) \
             or tokens[start].break_before \
@@ -7433,6 +7454,10 @@ def _closes_clause_of(tokens, day_end, start, end, spec,
              | spec.subordinators)
     between = tokens[day_end:start]
     if any(t.break_before for t in between[1:]):
+        return False
+    # directly behind the day the number is its date: fr "la nuit du 24 à 23h"
+    if (len(between) > 2 and between[-1].is_number and between[-1].value <= 24
+            and between[-2].text in spec.connectors.get("from", ())):
         return False
     # da "om" is "if", and "in" directly before a part of the day: "om aftenen"
     if tokens[start].text in spec.dayparts \
