@@ -19,12 +19,14 @@ def has(event: Event, kind: Kind) -> bool:
 
 
 def sentence_ends(last: Fact, first: Fact, tokens, text: str) -> bool:
+    """Whether a sentence ends between two facts.  A semicolon parts clauses."""
     end = last.match.span[1]
     ends = [at for at in range(end, first.match.span[0] + 1)
-            if tokens[at].sentence_break_before]
-    # de "am Freitag dem 13. um 9": the stop is of the ordinal, and its token holds it
+            if tokens[at].sentence_break_before
+            and text[tokens[at - 1].char_end:tokens[at].char_start].strip() != ";"]
+    # de "am Freitag, dem 13., um 9": the stop is of the ordinal, and its token holds it
     if ends[:1] == [end] and last.kind is Kind.DAY and tokens[end - 1].ordinal \
-            and not text[tokens[end - 1].char_end:tokens[end].char_start].strip():
+            and not text[tokens[end - 1].char_end:tokens[end].char_start].strip(" ,)"):
         ends = ends[1:]
     return bool(ends)
 

@@ -11,6 +11,7 @@ from chronologia import extract_recurrence, extract_timespan, extract_timespans
 from chronologia.extract.constraints.facts import facts_of
 from chronologia.extract.constraints.groups import split_events
 from chronologia.extract.constraints.values import Kind
+from chronologia.extract.constraints.words import without_short_stops, words_of
 from chronologia.extract.pipeline import prematch_tokens
 from chronologia.extract.timespan import _compose_core, _timespan_engine
 
@@ -169,8 +170,9 @@ def kinds(lang, text):
     tokens = prematch_tokens(text, engine.spec)
     resolved, _ = _compose_core(tokens, engine, anchor, text=text)
     facts = facts_of(resolved, engine.spec, tokens, anchor, text)
+    tokens = without_short_stops(tokens, facts, engine.spec, text)
     return [[fact.kind for fact in event]
-            for event in split_events(facts, tokens, engine.spec, text)[0]]
+            for event in split_events(facts, tokens, words_of(engine.spec), text)[0]]
 
 
 DAY, CLOCK, PART = Kind.DAY, Kind.CLOCK, Kind.PART

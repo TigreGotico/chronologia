@@ -34,8 +34,9 @@ def split_events(facts: Sequence[Fact], tokens: Sequence[Token], words: Words,
     day, has the day fact of that one too, but no past day: "tomorrow evening i eat
     at noon", "tomorrow morning or evening".
 
-    ``tokens`` come from :func:`without_short_stops`.  Facts that touch bind first, so that "in the afternoon about the meeting on
-    friday at 10" compares the afternoon with "friday at 10" as a whole.
+    ``tokens`` come from :func:`without_short_stops`.  Facts that touch bind first, so
+    that "in the afternoon about the meeting on friday at 10" compares the afternoon with
+    "friday at 10" as a whole.
     """
     events: List[Event] = []
     for fact in sorted(facts, key=lambda fact: (fact.match.span, fact.kind.value)):
@@ -170,7 +171,11 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
         return NEW_CLAUSE, False
     if labels(event, part, tokens, words) and (shares or not stop) \
             or touches(event[-1].match.span, part[0].match.span, tokens, words) and (
-                shares or _contradicts_own_part(event, part)):
+                shares or _contradicts_own_part(event, part)) \
+            or has(part, Kind.CLOCK) and _same_date(event, part) and all(
+                # "dentist on june 12, at 9 on friday"
+                token.text in words.glue
+                for token in tokens[event[-1].match.span[1]:part[0].match.span[0]]):
         return TOUCH, True
     return None if shares else (NOTHING_SHARED, False)
 
@@ -192,21 +197,25 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
     breaks = [at for at in range(end, start + 1) if tokens[at].break_before]
     frame = is_frame(event, tokens, words)
     ends_text = closing == len(tokens) or tokens[closing].break_before
+    # "party on saturday, 8 pm at tom's place", but not "exam tomorrow at 9, in the
+    # evening we celebrate"
+    clock_beside = opening == end and all(fact.kind is Kind.CLOCK for fact in phrase)
     if not words.clause.isdisjoint(gap) or lead in words.joins \
-            or opening in breaks and not (ends_text or frame):
+            or opening in breaks and not (ends_text or frame or clock_beside):
         return NEW_CLAUSE, False
 
     one_clause = all(at == opening or at == end and frame for at in breaks)
     # "on friday, at 9 we meet"; not "at 8 we watch the morning show"
     closes = ends_text or tokens[closing].text in words.tails or frame and opening == end \
-        or not breaks and has(phrase, Kind.CLOCK)
+        or clock_beside or not breaks and has(phrase, Kind.CLOCK)
     # de "Freitag Nacht, morgens um 2": the clock can bring a part of the day of its own
     new_kinds = {fact.kind for fact in event} & {fact.kind for fact in phrase} <= {Kind.PART}
     # pt "lembra-me às 9 de ligar à mãe esta noite" is one time, "remind me at 9 about the
     # party tonight" is not
     topic = names_topic(end, start, tokens, words)
     about_a_thing = topic and not (not words.deeds.isdisjoint(gap)
-                                   if has(event, Kind.CLOCK) else phrase[0].kind is phrase[-1].kind is Kind.CLOCK)
+                                   if has(event, Kind.CLOCK) else
+                                   phrase[0].kind is phrase[-1].kind is Kind.CLOCK)
     in_named_time = _in_named_time(event, phrase, topic)
     if one_clause and closes and new_kinds and not about_a_thing \
             and in_named_time \
