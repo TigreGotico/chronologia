@@ -189,12 +189,14 @@ def dates_a_noun(event: Event, tokens, words: Words) -> bool:
     last = event[-1]
     if last.kind is not Kind.DAY or not names_past(last, words):
         return False
-    at = last.match.span[0]
-    if tokens[at].text not in words.source:     # de "vom letzten Monat", pt "de ontem"
+    at, leads = last.match.span[0], words.source
+    if names_period((last,), WEEK):     # "the invoices for last month", not "for last week"
+        leads = leads | words.planned_for
+    if tokens[at].text not in leads:    # de "vom letzten Monat", pt "de ontem"
         at -= 1
-        while at >= 0 and tokens[at].text in words.glue - words.source:
+        while at >= 0 and tokens[at].text in words.glue - leads:
             at -= 1
-    return at > 0 and tokens[at].text in words.source
+    return at > 0 and tokens[at].text in leads
 
 
 def is_frame(event: Event, tokens, words: Words) -> bool:
@@ -221,8 +223,10 @@ def names_period(event: Event, longer_than: timedelta = _ONE_DAY) -> bool:
 def opens_at_hour(resolved, tokens: Sequence[Token], spec: LangSpec) -> bool:
     """Whether a day has an opening hour, a range with no end: de "heute ab 9 Uhr", ru
     "сегодня с 20:00".  A word that is also "of" opens none: pt "das"."""
+    if len(resolved) < 2:
+        return False
     opening = spec.connectors.get("from", frozenset()) - words_of(spec).glue
-    return len(resolved) > 1 and any(
+    return any(
         match.construction == "clock_time" and match.span[0]
         and tokens[match.span[0] - 1].text in opening for match, _ in resolved)
 
@@ -246,7 +250,7 @@ def names_clock_range(tokens: Sequence[Token], spec: LangSpec) -> bool:
 
     def hour_behind(at):
         """An hour or a noon word, with at most one function word in front."""
-        return any(token.is_number or token.text in hours
+        return any(token.text[:1].isdigit() or token.is_number or token.text in hours
                    for token in tokens[at + 1:at + 3])
 
     ends = surfaces("to", "until")

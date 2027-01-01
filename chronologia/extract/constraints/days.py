@@ -1,6 +1,7 @@
 """What the words of a day allow: a weekday, a date, a count of days, a day number."""
 from __future__ import annotations
 
+from calendar import mdays
 from dataclasses import replace
 from datetime import datetime
 from itertools import islice
@@ -127,7 +128,8 @@ def day_numbers(facts: Sequence[Fact], resolved: Sequence[Tuple[Match, Resolutio
                and at not in read and token.value in range(1, 32)
                and "/" not in token.raw
                # "the 31st of february" is no day
-               and not any(after.text in spec.months for after in tokens[at + 1:at + 3])
+               and not any(token.value > mdays[spec.months[after.text]]
+                           for after in tokens[at + 1:at + 3] if after.text in spec.months)
                ] if beside else []
     if not numbers:
         return []

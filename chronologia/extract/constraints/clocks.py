@@ -163,7 +163,8 @@ def _reads_as_written(match: Match, said: time, spec: LangSpec,
     day does (rulings 17 and 23)."""
     slots, conventions = match.slots, spec.conventions
     if ("ZONE" in slots or "LANDMARK" in slots
-            or said.hour == 12 and conventions.lone_twelve_noon):
+            # de "halb eins" says one, and no twelve
+            or conventions.lone_twelve_noon and _written_hour(match) == 12):
         return True
     direction = slots.get("CLOCKDIR")
     adds_minutes = (conventions.clock_word_minutes_24h and "MINUTE" in slots

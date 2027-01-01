@@ -41,7 +41,7 @@ class Words(NamedTuple):
     tails: FrozenSet[str]       # in, with: the clause goes on behind a clock
     of: FrozenSet[str]          # of, but no word that is also "in"
     on: FrozenSet[str]          # on, in, at
-    source: FrozenSet[str]      # of, from, for, ru "за": a past day behind it can belong to a thing
+    source: FrozenSet[str]      # of, from, ru "за": a past day behind it can belong to a thing
     articles: FrozenSet[str]    # a: "july 13, a friday"
     of_part: FrozenSet[str]     # in: "in the evening"
     hours: FrozenSet[str]       # de "Uhr", which the clock "9:30" leaves over
@@ -86,7 +86,7 @@ def _read_words(spec: LangSpec) -> Words:
             "article", "clause_opener"),
         on=of("on", "in", "at"),
         of=of("of") - of("on", "in", "at"),
-        source=of("of", "from", "recur_for", "offset_lead") - of("on", "in", "at"),
+        source=of("of", "from", "offset_lead") - of("on", "in", "at"),
         articles=of("indef") | {"1"},   # the numeral "a" or "one"
         of_part=of("in"),
         hours=of("oclock", "hours"),

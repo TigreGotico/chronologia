@@ -702,7 +702,15 @@ def test_an_evening_with_its_clock_and_the_day_in_front(read, lang, text, start)
 @pytest.mark.parametrize("lang, text, start", [
     # a season or a decade beside a clock names a thing
     ("en", "the summer concert starts at 6 pm", "2017-06-27 18:00"),
+    ("en", "the summer concert starts at 6 pm CET", "2017-06-27 18:00"),
     ("en", "at 8 the 80s party starts", "2017-06-27 20:00"),
+    ("en", "friday the 13th in october", "2017-10-13 00:00"),
+    # but one that leads the sentence is its time
+    ("en", "in summer the concert starts at 6 pm", "2017-06-01 00:00"),
+    ("en", "in 2018 we start at 9 am", "2018-01-01 00:00"),
+    ("en", "winter evenings at 7", "2017-12-01 00:00"),
+    ("en", "send the invoices for last month on friday at 9 am", "2017-06-30 09:00"),
+    ("en", "what was on my calendar for last week on friday at 9 am", "2017-06-23 09:00"),
     ("en", "at 12 midnight", "2017-06-28 00:00"),
     ("en", "this weekend friday evening", "2017-06-30 18:00"),
     ("en", "tomorrow next monday", "2017-06-28 00:00"),
@@ -712,6 +720,31 @@ def test_an_evening_with_its_clock_and_the_day_in_front(read, lang, text, start)
 ])
 def test_words_beside_a_time_that_are_no_part_of_it(read, lang, text, start):
     assert (read(text, lang) or [None])[0] == start
+
+
+@pytest.mark.parametrize("lang, text, start, remainder", [
+    # no ruling decides: the reading of the released reader stays
+    ("de", "halb eins", "2017-06-28 00:30", ""),
+    ("de", "viertel nach zwölf", "2017-06-28 12:15", ""),
+    ("pt", "esta madrugada às 3", "2017-06-28 03:00", ""),
+    ("pt", "às 3 esta madrugada", "2017-06-27 03:00", ""),
+    ("pt", "esta madrugada", "2017-06-27 00:00", ""),
+    ("pt", "o dia 20, terça", "2017-07-20 00:00", "terça"),
+    ("pt", "terça, dia 20", "2018-02-20 00:00", ""),
+    ("pt", "o dia 20, quinta", "2017-07-20 00:00", ""),
+    ("ru", "завтра в 2 ночью", "2017-06-29 02:00", ""),
+    ("ru", "в 2 ночью завтра", "2017-06-28 02:00", ""),
+    ("hr", "sutra u 2 noću", "2017-06-28 02:00", ""),
+    # docs/extraction-dates.md: two parts of one day, and of two days
+    ("en", "tomorrow morning and evening", "2017-06-28 00:00", "morning and evening"),
+    ("en", "yesterday evening and this morning at 8", "2017-06-26 18:00",
+     "and this morning at 8"),
+    # the past month is that of the bills
+    ("ru", "отправь счета за прошлый месяц в понедельник в 10 утра", "2017-07-03 10:00",
+     "отправь счета за прошлый месяц"),
+])
+def test_a_reading_that_stays(read, lang, text, start, remainder):
+    assert read(text, lang) == (start, remainder)
 
 
 def test_the_words_in_front_of_a_part_of_the_day_apart_from_its_clock(read):
