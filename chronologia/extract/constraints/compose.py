@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 from datetime import datetime, timedelta
-from typing import List, Optional, Sequence, Set, Tuple
+from typing import Callable, List, Optional, Sequence, Set, Tuple
 
 from chronologia.astrodate import AstroDate
 from chronologia.extract.constraints.choose import best
@@ -23,11 +23,14 @@ from chronologia.extract.model import LangSpec, Match, Resolution, Token
 #: the days whose night follows their evening; "tonight" is its own day
 _NIGHT_AFTER = frozenset({"named_day", "weekday_ref", "daypart_ref"})
 
+#: from this hour a clock is in the evening and not in de "Nacht"
+_LATE = 21
+
 Pairs = Sequence[Tuple[Match, Resolution]]
 
 
 def compose(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
-            anchor: datetime, text: str
+            anchor: datetime, text: str, is_night_of_clock: Callable = lambda *_: True
             ) -> Tuple[Optional[Resolution], Set[int], Optional[Match]]:
     """The :func:`main_event` of a text, as ``(resolution, positions of the function words
     that it takes, representative match)``.  One whose facts contradict each other refuses
@@ -47,8 +50,12 @@ def compose(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
         events = [event for event in events if not _counts_back(event, anchor)] or events
         event = _with_later_period(main_event(events, tokens, words), events, tokens)
         event = with_clock_parts(event, tokens, words)
-        if _in_another_night(event, facts, tokens, words, spec):
-            return None, set(), None
+        late = _late_night(event)
+        # "in der Nacht um 23 Uhr, Freitag frei": with no day of its own, every day counts
+        near = event if has(event, Kind.DAY) else facts
+        if late and not is_night_of_clock(*late, [(fact.match, fact.resolution) for fact in near],
+                                          tokens, spec):
+            return None, set(), None    # ruling 36
         if not has(event, Kind.PART) and any(
                 fact.kind is Kind.PART or "MERIDIEM" in fact.match.slots for fact in facts):
             # "alarm for 7 and dinner at 8 pm": the other half would have been said
@@ -116,28 +123,15 @@ def with_clock_parts(event: Sequence[Fact], tokens: Sequence[Token],
             for fact in event]
 
 
-def _in_another_night(event: Sequence[Fact], facts: Sequence[Fact],
-                      tokens: Sequence[Token], words: Words, spec: LangSpec) -> bool:
-    """Whether an unread word can put a late hour into another night.  The band of de
-    "Nacht" starts after midnight, so 23:00 is not in it: "in der Nacht vor der Hochzeit
-    um 23 Uhr", "Freitag Feier in der Nacht um 23 Uhr", "am 24. in der Nacht um 23 Uhr"."""
-    night = next((fact for fact in event if fact.kind is Kind.PART and fact.part.yields_to
-                  and fact.part.answer.start.hour < SMALL_HOURS_END), None)
-    if night is None or not any(fact.kind is Kind.CLOCK and fact.times[0].hour > 12
-                                for fact in event):
-        return False
-    start, end = event[0].match.span[0], event[-1].match.span[1]
-    days = [fact.match.span for fact in event if fact.kind is Kind.DAY]
-    if any(first <= night.match.span[0] <= last for first, last in days):
-        return False        # "heute Nacht", "Freitag Nacht"
-    read = {at for fact in facts for at in range(*fact.match.span)}
-    return any(token.text not in words.glue
-               # the night before Friday: "in der Nacht auf Freitag"
-               or token.text not in words.of | words.day_articles
-               and any(night.match.span[1] <= at < day for day, _ in days) if start < at < end
-               else token.text in spec.day_or_longer
-               or not days and token.is_number and (token.ordinal or token.value != 1)
-               for at, token in enumerate(tokens) if at not in read)
+def _late_night(event: Event) -> Optional[Tuple[Match, Match]]:
+    """The clock and the night of de "in der Nacht um 23 Uhr", where the band of the night
+    starts after midnight and its words name no day of their own."""
+    dated = [fact.match for fact in event if fact.kind is Kind.DAY]
+    return next(((clock.match, night.match) for night in event for clock in event
+                 if clock.kind is Kind.CLOCK and clock.times[0].hour >= _LATE
+                 and night.kind is Kind.PART and night.part.yields_to
+                 and night.part.answer.start.hour < SMALL_HOURS_END
+                 and night.match not in dated), None)
 
 
 def _counts_back(event: Event, anchor: datetime) -> bool:

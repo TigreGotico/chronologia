@@ -20,7 +20,8 @@ def test_punctuation_between_a_day_and_its_clock(
         monkeypatch, lang, text, anchor, expected):
     monkeypatch.setattr(timespan, "_compose", adapter(
         timespan._compose, timespan._fold_year_holiday, timespan._fold_apposed_weekday,
-        timespan._spoken_hours.get))
+        timespan._spoken_hours.get,
+        timespan._is_night_of_clock))
     span = extract_timespan(text.replace("\\n", "\n"), lang,
                             datetime.fromisoformat(anchor)).span
     assert "/".join(at.isoformat()[:16] for at in (span.start, span.end)) == expected

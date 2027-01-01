@@ -50,7 +50,8 @@ READERS = (extract_timespan, extract_timespans, extract_candidates)
 
 ORIGINALS = {name: vars(timespan)[name] for name in ("_compose", "_lone_spoken_hour")}
 core_compose = adapter(ORIGINALS["_compose"], timespan._fold_year_holiday,
-                       timespan._fold_apposed_weekday, timespan._spoken_hours.get)
+                       timespan._fold_apposed_weekday, timespan._spoken_hours.get,
+                       timespan._is_night_of_clock)
 # the modules that hold a function by name must be there before it is replaced
 for reader_module in ("reading", "nseries"):
     import_module(f"chronologia.extract.{reader_module}")

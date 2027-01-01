@@ -10,12 +10,14 @@ from chronologia.extract.constraints.gaps import names_clock_range
 
 
 def adapter(old: Callable, fold_year_holiday: Callable,
-            fold_apposed_weekday: Callable, as_written: Callable[[], bool]) -> Callable:
+            fold_apposed_weekday: Callable, as_written: Callable[[], bool],
+            is_night_of_clock: Callable) -> Callable:
     """A function with the signature of the composer ``old``.
 
     ``old`` reads a range of hours, each part of a range, and the hours of a rule, which
     are ``as_written``: "every day from 9 to 5".  The two passes make one date of two
-    matches: "this year at christmas" and "tomorrow, sunday"."""
+    matches: "this year at christmas" and "tomorrow, sunday".
+    ``is_night_of_clock`` tells whether de "Nacht" takes a clock from 21:00 (ruling 36)."""
 
     def core(resolved, engine, tokens, anchor=None, text=None, endpoint=False,
              from_joins=True, no_range=False):
@@ -31,6 +33,6 @@ def adapter(old: Callable, fold_year_holiday: Callable,
             resolved = [(replace(match, span=(match.span[0], max(apposed) + 1))
                          if match.construction == "named_day" else match, res)
                         for match, res in resolved]
-        winner, joining, match = compose(resolved, spec, tokens, anchor, text)
+        winner, joining, match = compose(resolved, spec, tokens, anchor, text, is_night_of_clock)
         return winner, joining | apposed, match
     return core

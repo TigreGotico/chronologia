@@ -33,7 +33,8 @@ ROWS = _rows()
 def core(monkeypatch):
     monkeypatch.setattr(timespan, "_compose", adapter(
         timespan._compose, timespan._fold_year_holiday, timespan._fold_apposed_weekday,
-        timespan._spoken_hours.get))
+        timespan._spoken_hours.get,
+        timespan._is_night_of_clock))
 
 
 @pytest.mark.parametrize("lang", sorted(ROWS))
