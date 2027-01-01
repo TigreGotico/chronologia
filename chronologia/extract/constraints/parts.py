@@ -27,21 +27,15 @@ _SAID_HOURS: dict[tuple[int, str], tuple[LangSpec, SaidHours]] = {}
 
 
 def said_hours(spec: LangSpec, word: str) -> SaidHours:
-    """The time that each said hour from 0 to 23 names beside the part-of-day
-    ``word``, a key of ``spec.meridiems`` or ``spec.dayparts``.
+    """The time that each said hour from 0 to 23 names beside the part-of-day ``word``, a
+    key of ``spec.meridiems`` or ``spec.dayparts``: the hour, and the days from the named
+    day to it, as a word of the DAY.  "At 2 friday night" is ``(2, 1)``, Saturday 02:00
+    (ruling 40).
 
-    A value is the hour from 0 to 23 and the days from the named day to it.  It is
-    ``None`` where the two give no time: an hour that the language does not say
-    with the word (Danish "klokken otte om natten"), a 24-hour clock that
-    contradicts it ("15:00 da manhã", ruling 20), and an hour from 1 to 11 beside
-    a noon word ("mittags"), which sets no half of the day.
-
-    The days are those of a word that belongs to the DAY: "at 2 friday night" is
-    ``(2, 1)``, Saturday 02:00 (ruling 40); see :meth:`PartOfDay.on_the_date`.
-
-    Minutes change nothing: "half past twelve at night" takes the entry of 12.  A
-    clock counted back from one ("halb eins abends") is said with the hour 12,
-    not with the 0 that the resolver gives it.
+    ``None`` stands for an hour that the language does not say with the word (Danish
+    "klokken otte om natten"), a 24-hour clock that contradicts it (ruling 20), and an hour
+    from 1 to 11 beside a noon word ("mittags").  Minutes change nothing, and "halb eins
+    abends" is said with the hour 12.
     """
     key = id(spec), word
     if key not in _SAID_HOURS:
@@ -63,8 +57,11 @@ def _is_morning_mark(spec: LangSpec, word: str) -> bool:
 
 def part_of_day(spec: LangSpec, word: str, answer: DateSpan, offset: int) -> PartOfDay:
     """A morning has noon at twelve as a word of the day, and midnight as a word of the
-    clock.  One that holds midnight (pt "madrugada") has midnight in both."""
-    hours, twelve = _hours_beside(spec, word), None
+    clock.  One that holds midnight (pt "madrugada") has midnight in both.  A noon word
+    says nothing about the hours from 1 to 11."""
+    hours, twelve = said_hours(spec, word), None
+    if word in spec.noon_meridiems:
+        hours = {said: read for said, read in hours.items() if not 1 <= said <= 11}
     if (_is_morning_mark(spec, word) and word in spec.dayparts
             and not _hour_in_daypart(spec.dayparts[word], 0)):
         hours, twelve = {**hours, 12: (12, 0)}, hours[12]
@@ -118,15 +115,6 @@ def is_night(spec: LangSpec, word: str) -> bool:
     (es "madrugada")."""
     return (word in spec.am_night_meridiems
             or _night_word(spec, word) and evening_or_night_word(spec, word))
-
-
-def _hours_beside(spec: LangSpec, word: str) -> SaidHours:
-    """:func:`said_hours`, with no entry for the hours that a noon word says
-    nothing about."""
-    hours = said_hours(spec, word)
-    if word not in spec.noon_meridiems:
-        return hours
-    return {said: read for said, read in hours.items() if not 1 <= said <= 11}
 
 
 def part_facts(match: Match, resolution: Resolution, spec: LangSpec,

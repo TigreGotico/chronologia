@@ -83,8 +83,8 @@ def _in_past_period(events: Sequence[Event], tokens: Sequence[Token], words: Wor
 
 def _with_later_period(event: Event, events: Sequence[Event],
                        tokens: Sequence[Token]) -> Event:
-    """A clock with no day, and the month or the week behind it in the sentence: "at ten
-    the whole week in april" is not today."""
+    """A clock with no day, and the month or the week behind it in the sentence: "i work
+    at 7 am all next week" is not today."""
     if not has(event, Kind.CLOCK) or has(event, Kind.DAY):
         return event
     end = event[-1].match.span[1]

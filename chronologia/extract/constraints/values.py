@@ -63,8 +63,9 @@ class DaySet:
         month, reach = _month(anchor), YEARS_AHEAD * 12
         passed, ahead = self._around(anchor, month - reach, month + reach)
         yield from islice(passed, 1)
-        last = civil_add(AstroDate(anchor.year, anchor.month, anchor.day), years=YEARS_AHEAD)
-        yield from takewhile(lambda day: day.start <= last, ahead)
+        last = anchor.year + YEARS_AHEAD, anchor.month, anchor.day
+        yield from takewhile(
+            lambda day: (day.start.year, day.start.month, day.start.day) <= last, ahead)
 
     def within(self, span: DateSpan, anchor) -> Iterator[DateSpan]:
         """The parts of a repeating day that lie in ``span``: the last one not after

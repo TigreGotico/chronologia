@@ -277,7 +277,7 @@ def test_this_part_of_the_day_stays_today_in_each_order(read, lang, text, hour):
     ("en", "friday in 2017", "2017-06-30 00:00"),
     # no word stands in front of the year
     ("en", "2030 is the year that we look at", "2030-01-01 00:00"),
-    ("en", "2030 on friday what are you looking at", "2030-01-04 00:00"),
+    ("en", "2030 on friday what are you looking at", "2017-06-30 00:00"),
 ])
 def test_four_digits_behind_at_are_no_year(read, lang, text, start):
     assert read(text, lang)[0] == start
@@ -345,7 +345,7 @@ def test_no_clock_that_the_text_does_not_say(read, lang, text, start):
     ("ru", "запиши меня на пятое в 9 утра", "2017-07-05 09:00", "запиши меня на"),
     ("ru", "что у меня на двадцать второе в 9 утра", "2017-07-22 09:00", "что у меня на"),
     ("uk", "о 23:00 24-го", "2017-07-24 23:00", ""),
-    ("cs", "24. ve 23 hodin", "2017-07-24 23:00", ""),
+    ("cs", "zkouška, 24. ve 23 hodin", "2017-07-24 23:00", "zkouška"),
     # friday the 13th is in october
     ("ru", "в пятницу 13-го в 18:30", "2017-10-13 18:30", ""),
     ("ro", "pe 24 la ora 23", "2017-07-24 23:00", ""),
@@ -494,3 +494,28 @@ def test_noon_beside_a_clock_is_the_part_of_the_day(read, lang, text, start):
 ])
 def test_noon_apart_from_a_clock_is_a_clock(read, lang, text, start, remainder):
     assert read(text, lang) == (start, remainder)
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    ("de", "1. Um 9 Uhr Zahnarzt\n2. Um 11 Uhr Friseur", "2017-06-28 09:00"),
+    ("de", "Plan:\n1. 9 Uhr Zahnarzt\n2. 11 Uhr Friseur", "2017-06-28 09:00"),
+    ("pt", "1. às 7h acordar\n2. às 8h autocarro", "2017-06-28 07:00"),
+    ("pt", "1.º às 9h dentista, 2.º às 11h barbeiro", "2017-06-28 09:00"),
+    # an article, a lead word or another clause
+    ("de", "der 20. um 9 Uhr", "2017-07-20 09:00"),
+    ("de", "am 20. um 9 Uhr", "2017-07-20 09:00"),
+    ("de", "Prüfung, 24. um 9 Uhr", "2017-07-24 09:00"),
+])
+def test_the_number_of_a_list_is_no_day(read, lang, text, start):
+    assert read(text, lang)[0] == start
+
+
+@pytest.mark.parametrize("text, start, remainder", [
+    ("i'm on the third at 8 pm tomorrow", "2017-06-28 20:00", "i'm on the third"),
+    ("tomorrow the 28th at 8 pm", "2017-06-28 20:00", ""),
+    ("the 24th at 9 pm next month", "2017-07-24 21:00", ""),
+    ("1500 on friday what are you looking at", "2017-06-30 00:00",
+     "1500 what are you looking at"),
+])
+def test_a_number_beside_a_sure_day(read, text, start, remainder):
+    assert read(text, "en") == (start, remainder)

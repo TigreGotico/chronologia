@@ -144,7 +144,7 @@ def day_numbers(facts: Sequence[Fact], resolved: Sequence[Tuple[Match, Resolutio
         neuter = start and start - 1 not in read and not tokens[start].break_before \
             and tokens[start - 1].text in words.neuter_leads \
             and _is_neuter_ordinal(number, spec, text)
-        if not (genitive or neuter or _names_day(start, at, tokens, read, facts, words)) \
+        if not (genitive or neuter or _names_day(start, at, tokens, read, facts, words, text)) \
                 or end < len(tokens) and end not in read \
                 and not tokens[end].break_before and tokens[end].text not in words.glue \
                 or not any(touches((at, end), span, tokens, words) for span in beside):
@@ -153,6 +153,12 @@ def day_numbers(facts: Sequence[Fact], resolved: Sequence[Tuple[Match, Resolutio
                 and tokens[start - 1].text in words.date_leads:
             start -= 1
         days = DaySet(day=int(number.value))
+        if any(fact.days.spans and not any(
+                day for span in fact.days.spans for day in days.within(span, anchor))
+               and not any(token.break_before for token in tokens[
+                   min(end, fact.match.span[1]):max(start, fact.match.span[0]) + 1])
+               for fact in facts if fact.kind is Kind.DAY):
+            continue    # "i'm on the third at 8 pm tomorrow"
         coming = next((day for day in days.candidates(anchor)
                        if day.end > AstroDate.from_datetime(anchor.replace(tzinfo=None))))
         found.append(Fact(Kind.DAY, Match("month_day_ref", (start, end), {"DAY": number}),
@@ -171,13 +177,14 @@ def _is_neuter_ordinal(number: Token, spec: LangSpec, text: str) -> bool:
 
 
 def _names_day(start: int, at: int, tokens: Sequence[Token], read: Set[int],
-               facts: Sequence[Fact], words: Words) -> bool:
+               facts: Sequence[Fact], words: Words, text: str) -> bool:
     """Whether the number at ``at``, with its articles from ``start``, can only be a day.
 
     A word that leads a date says so ("on the third", "for the third"), and so does the
     weekday or the month in front of it.  Else an ordinal can count anything: "take two
     pills, the first at 8 am".  One in digits is still a day where it opens its clause:
-    "the 5th at 9 am", not "charles the 3rd at 9 pm" or de "in der 3. um 9 Uhr".
+    "the 5th at 9 am", not "charles the 3rd at 9 pm" or de "in der 3. um 9 Uhr".  With no
+    article at the start of a line it is the number of a list: "1. Um 9 Uhr Zahnarzt".
     """
     number, opens = tokens[at], not start or tokens[start].break_before
     lead = "" if opens or start - 1 in read else tokens[start - 1].text
@@ -196,4 +203,6 @@ def _names_day(start: int, at: int, tokens: Sequence[Token], read: Set[int],
         return True
     # the token of a word is as long as the word
     in_digits = number.ordinal and number.char_end - number.char_start == len(number.raw)
-    return in_digits and not lead
+    opens_line = not start or tokens[start].sentence_break_before \
+        or "\n" in text[tokens[start - 1].char_end:number.char_start]
+    return in_digits and not lead and (start < at or not opens_line)

@@ -17,14 +17,11 @@ SMALL_HOURS_END = 6
 
 
 def solve(group: Sequence[Fact], anchor) -> Iterator[Solution]:
-    """Every span that obeys all facts of ``group``.
+    """Every span that obeys all facts of ``group``, also one that has passed.
 
-    They come in time order, but for a repeating day in a fixed span: there the
-    ones near the anchor come first (:meth:`DaySet.within`).  ``anchor`` changes no
-    other thing for fixed days.  A solution that has passed is a solution, and the
-    caller ranks.  The solutions of a group with no fixed day run on for 11 years,
-    so they come one at a time.  Facts that contradict each other have none, but a
-    written date wins over its weekday.
+    They come in time order, for 11 years when no day is fixed; those of a repeating day
+    in a fixed span come nearest the anchor first (:meth:`DaySet.within`).  Facts that
+    contradict each other have none, but a written date wins over its weekday.
     """
     # the order of the text, whatever the order of the group
     facts = sorted(group, key=lambda fact: (fact.match.span, fact.kind.value))
@@ -59,12 +56,12 @@ def solve(group: Sequence[Fact], anchor) -> Iterator[Solution]:
             yield Solution(day, _midnight(day), tuple(dated),
                            tuple((fact, NO_SINGLE_DAY) for fact in timed) + unused)
         else:
+            named = _midnight(day)
             for at, shift, width, basis in timings:
                 date = civil_add(day.start, days=shift) if shift else day.start
                 begin = AstroDate(date.year, date.month, date.day, at.hour, at.minute,
                                   at.second, at.microsecond, at.tzinfo)
-                yield Solution(DateSpan(begin, begin + width, basis), _midnight(day),
-                               used, unused)
+                yield Solution(DateSpan(begin, begin + width, basis), named, used, unused)
 
 
 def misfit_weekdays(group: Sequence[Fact], anchor) -> List[Fact]:

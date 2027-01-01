@@ -22,13 +22,9 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
              text: Optional[str] = None) -> List[Fact]:
     """The facts of every match, in the order of the text.
 
-    A match that names two things gives two facts with the same ``match``:
-    "tonight" is a day and a part of the day.  A match that is no day, no clock
-    and no part of the day ("next week", "in an hour") is a day fact that holds
-    its span as it is.
-
-    A part of the day is read as a word of the DAY; where it belongs to the
-    clock or to a date, the caller takes :meth:`PartOfDay.on_the_date`.
+    "Tonight" gives two facts with the same ``match``, a day and a part of the day.  "Next
+    week" and "in an hour" are a day fact that holds its span as it is.  A part of the day
+    is a word of the DAY; the caller takes :meth:`PartOfDay.on_the_date` where it is not.
     """
     facts: List[Fact] = []
     for match, resolution in sorted(resolved, key=lambda pair: pair[0].span):
@@ -41,6 +37,9 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
         elif match.construction == "year_ref" and len(resolved) > 1 and match.span[0] \
                 and tokens[match.span[0] - 1].text in spec.connectors.get("at", ()):
             facts += four_digit_clock(match, resolution, anchor)
+        elif match.construction == "year_ref" and not match.span[0] and len(resolved) == 2 \
+                and any(other.construction == "weekday_ref" for other, _ in resolved):
+            continue    # no year of a weekday: "1500 on friday"
         else:
             days = day_set(match, resolution, spec, anchor)
             if anchor.hour < DAY_BREAK and _is_today_of_a_night(match, resolved, spec):

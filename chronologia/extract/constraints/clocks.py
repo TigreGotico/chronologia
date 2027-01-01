@@ -74,31 +74,26 @@ def clock_facts(match: Match, resolution: Resolution, spec: LangSpec,
     return facts
 
 
-def noon_as_part(facts: Sequence[Fact], spec: LangSpec,
-                 tokens: Sequence[Token]) -> List[Fact]:
+def noon_as_part(facts: List[Fact], spec: LangSpec, tokens: Sequence[Token]) -> List[Fact]:
     """The facts, with "noon" or "midnight" as the part of the day of a clock beside it
     that is at most an hour away: de "Freitagmittag um 1" is 13:00.  Else the word is a
     clock of its own: "lunch at noon, meeting at 1"."""
-    named = {id(fact) for fact in facts if fact.kind is Kind.CLOCK
-             and fact.match.slots.keys() == {"LANDMARK"}}
-    clocks = [fact for fact in facts if fact.kind is Kind.CLOCK and id(fact) not in named]
-    if not named or not clocks:
-        return list(facts)
-    words, read = words_of(spec), []
-    for fact in facts:
-        if id(fact) in named:
-            centre = fact.times[0].hour
-            # the keys are the hour on the dial, and the hour from 13
-            hours = {said: (hour, 0) for hour in range(centre - 1, centre + 2) if hour >= 0
-                     for said in (hour, hour % 12 or 12)}
-            if any(hours.get(clock.times[0].hour) in {(at.hour, 0) for at in clock.times}
-                   and touches(fact.match.span, clock.match.span, tokens, words)
-                   for clock in clocks):
-                word = fact.match.slots["LANDMARK"].text
-                fact = Fact(Kind.PART, fact.match, fact.resolution, part=PartOfDay(
-                    word, fact.resolution.value, 0, hours, of_clock=True))
-        read.append(fact)
-    return read
+    clocks = [fact for fact in facts if fact.kind is Kind.CLOCK]
+    for noon in clocks if len(clocks) > 1 else ():
+        if noon.match.slots.keys() != {"LANDMARK"}:
+            continue
+        centre = noon.times[0].hour
+        # the keys are the hour on the dial, and the hour from 13
+        hours = {said: (hour, 0) for hour in range(max(centre - 1, 0), centre + 2)
+                 for said in (hour, hour % 12 or 12)}
+        if any(hours.get(clock.times[0].hour) in {(at.hour, 0) for at in clock.times}
+               and touches(noon.match.span, clock.match.span, tokens, words_of(spec))
+               for clock in clocks if clock is not noon):
+            part = PartOfDay(noon.match.slots["LANDMARK"].text, noon.resolution.value, 0,
+                             hours, of_clock=True)
+            facts = [Fact(Kind.PART, noon.match, noon.resolution, part=part)
+                     if fact is noon else fact for fact in facts]
+    return facts
 
 
 def four_digit_clock(match: Match, resolution: Resolution,
