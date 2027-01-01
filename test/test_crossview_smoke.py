@@ -1,8 +1,9 @@
 """The cross-view harness runs end to end and normalises results exactly."""
 import pytest
 
-from benchmark.crossview import (ANCHORS, SEEDS, VIEWS, MODES, diff, disagreements,
-                                 grid_inputs, read_rows, run, write_rows)
+from benchmark.crossview import (ANCHORS, CALLS, SEEDS, diff, disagreements, file_inputs,
+                                 file_rows, grid_inputs, read_rows, run, run_at, score,
+                                 write_rows)
 
 INPUTS = set(SEEDS) | {("en", "tomorrow"), ("en", "every friday"),
                        ("en", "the 30th of february"), ("en", "next friday"),
@@ -37,7 +38,7 @@ def test_exact_normalised_values(rows):
 
 
 def test_run_is_sorted_with_one_row_per_call(rows):
-    assert len(rows) == len(INPUTS) * len(VIEWS) * len(MODES)
+    assert len(rows) == len(INPUTS) * len(CALLS)
     assert rows == sorted(rows, key=lambda row: row[:5])
 
 
@@ -73,3 +74,30 @@ def test_diff_counts_and_classes(rows, tmp_path, capsys):
 def test_grid_covers_the_bound_languages():
     langs = {lang for lang, _ in grid_inputs()}
     assert {"en", "pt", "es", "de", "fr", "it", "nl", "ca", "gl"} <= langs
+
+
+CASES = """lang\ttext\tanchor\texpected\theld
+en\tnext friday\t2026-11-22T09:00\t2026-11-27T00:00/2026-11-28T00:00\t0
+en\tcall at 9 ; lunch tomorrow\t2026-11-22T08:00\t2026-11-22T09:00/2026-11-22T09:01 + open\t0
+en\ttomorrow\t2026-11-22T09:00\t2026-11-23T00:00/2026-11-24T00:00\t1
+en\tno date here\t2026-11-22T09:00\tnone\t0
+en\ttwo hours\tnone\tDURATION:PT2H\t0
+"""
+
+
+def test_the_score_counts_what_each_tree_reads_right(tmp_path, capsys):
+    path = tmp_path / "cases.tsv"
+    path.write_text(CASES, encoding="utf-8")
+    assert len(file_inputs([str(path)])) == 4
+    base = run_at(file_inputs([str(path)]))
+    head = [row[:5] + ("none",) + row[6:] if row[2] == "timespan" else row for row in base]
+    assert score(file_rows([str(path)]), base, head) == 3
+    out = capsys.readouterr().out
+    assert "lost\ten\t2026-11-22T09:00\tnext friday\t2026-11-27T00:00/2026-11-28T00:00\tnone" in out
+    assert "\ttomorrow\t" not in out     # a held case is never printed
+    assert "all\t4\t4\t1\t0\t3\n5 cases, 4 scored\n" in out
+
+
+def test_a_file_with_no_language_or_anchor(tmp_path):
+    (tmp_path / "de.tsv").write_text("text\nmorgen\n", encoding="utf-8")
+    assert file_inputs([str(tmp_path / "de.tsv")]) == {("de", "morgen", a) for a in ANCHORS}
