@@ -4,22 +4,15 @@
 # necessary", "Hay que estudiar mucho para ser médico"; "hacer falta": "No
 # hace falta que me lo digas" (https://en.wiktionary.org/wiki/tener_que, /haber_que,
 # /hacer_falta).
+# Only forms of the present, the future and the conditional: a bare hour with
+# "today" is the next such hour, and a past form, "hoy tuve que levantarme a las 6",
+# is about an hour that is over.
 tengo que
 tienes que
 tiene que
 tenemos que
 tenéis que
 tienen que
-tenía que
-tenías que
-teníamos que
-teníais que
-tenían que
-tuve que
-tuviste que
-tuvo que
-tuvimos que
-tuvieron que
 tendré que
 tendrás que
 tendrá que
@@ -31,8 +24,6 @@ tendríamos que
 tendrían que
 tener que
 hay que
-había que
-hubo que
 habrá que
 habría que
 hace falta que
