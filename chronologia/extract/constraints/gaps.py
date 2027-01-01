@@ -126,8 +126,14 @@ def times_the_clock(event: Event, phrase: Event, gap: Gap, tokens, words: Words)
     if gap.at_end or tokens[end].text in words.planned_for and tokens[end + 1].is_number \
             or at_a_place:
         return True
-    deed = any(token.text in words.reminders for token in tokens[:start]) \
-        and (not words.to_do or tokens[end].text in words.to_do)
+    reminder = any(token.text in words.reminders for token in tokens[:start])
+    after = next((at for at in range(end, phrase[0].match.span[0])
+                  if tokens[at].text in words.limits), None)
+    if reminder and words.bounds and after is not None:
+        # a deed after the dinner of tonight is in the evening too; "before" is a bound
+        return _of_another_thing(words).isdisjoint(
+            {token.text for token in tokens[end:after]} - words.to_do)
+    deed = reminder and (not words.to_do or tokens[end].text in words.to_do)
     return (deed or named == end + 1) and gap.lead not in words.source \
         and _of_another_thing(words).isdisjoint(gap.words - words.to_do)
 

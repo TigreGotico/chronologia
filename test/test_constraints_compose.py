@@ -803,6 +803,18 @@ def test_what_belongs_to_another_thing(read, lang, text, start):
     assert read(text, lang)[0] == start
 
 
+@pytest.mark.parametrize("said_at", ["07:00", "14:00", "19:00"])
+@pytest.mark.parametrize("lang, text", [
+    ("en", "remind me at 9 to take my pill after dinner tonight"),
+    ("de", "erinnere mich um 9 die pille zu nehmen nach dem essen heute abend"),
+    ("pt", "lembra-me às 9 de tomar o comprimido depois do jantar hoje à noite"),
+    ("ru", "напомни в 9 принять таблетку после ужина сегодня вечером"),
+])
+def test_a_deed_after_a_thing_of_the_evening_is_in_the_evening(read, lang, text, said_at):
+    anchor = datetime.fromisoformat(f"2027-09-15T{said_at}")
+    assert read(text, lang, anchor)[0] == "2027-09-15 21:00"
+
+
 def test_the_words_in_front_of_a_part_of_the_day_apart_from_its_clock(read):
     assert read("see you at 8 in the cinema in the evening", "en") \
         == ("2017-06-27 20:00", "see you in the cinema")

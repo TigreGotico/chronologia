@@ -3,11 +3,14 @@
 # me at 6 to shower before the concert tonight".
 # Where the word leads the part itself, list it with the words between them: "unless it is
 # tonight" needs none, because marker_exclusion_filler.voc holds "it is".
+# The word "after" is not here.  What comes after the dinner of tonight
+# is in the evening too, so the evening gives the clock its half: "remind
+# me at 9 to take my pill after dinner tonight" is 21:00.
 # A locale with no such file has no such rule: the part of the day joins the clock or leaves
 # it as written, by the words that the other files hold.
-# https://en.wiktionary.org/wiki/before, /after, /until, /till, /unless, /because_of, /except, /but and /not.
+# https://en.wiktionary.org/wiki/before, /until, /till, /unless,
+# /because_of, /except, /but and /not.
 before
-after
 until
 till
 unless
