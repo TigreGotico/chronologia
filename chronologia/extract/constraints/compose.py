@@ -47,6 +47,8 @@ def compose(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
         events = [event for event in events if not _counts_back(event, anchor)] or events
         event = _with_later_period(main_event(events, tokens, words), events, tokens)
         event = with_clock_parts(event, tokens, words)
+        if _in_another_night(event, facts, tokens, words, spec):
+            return None, set(), None
         other = _in_past_period(events, tokens, words, anchor, spec)
     solution = best(solve(event, anchor), anchor, spec)
     if solution is None:
@@ -108,6 +110,30 @@ def with_clock_parts(event: Sequence[Fact], tokens: Sequence[Token],
                  or days and timed
                  and part_belongs_to(fact, event, tokens, words) is Kind.CLOCK) else fact
             for fact in event]
+
+
+def _in_another_night(event: Sequence[Fact], facts: Sequence[Fact],
+                      tokens: Sequence[Token], words: Words, spec: LangSpec) -> bool:
+    """Whether an unread word can put a late hour into another night.  The band of de
+    "Nacht" starts after midnight, so 23:00 is not in it: "in der Nacht vor der Hochzeit
+    um 23 Uhr", "Freitag Feier in der Nacht um 23 Uhr", "am 24. in der Nacht um 23 Uhr"."""
+    night = next((fact for fact in event if fact.kind is Kind.PART and fact.part.yields_to
+                  and fact.part.answer.start.hour < SMALL_HOURS_END), None)
+    if night is None or not any(fact.kind is Kind.CLOCK and fact.times[0].hour > 12
+                                for fact in event):
+        return False
+    start, end = event[0].match.span[0], event[-1].match.span[1]
+    days = [fact.match.span for fact in event if fact.kind is Kind.DAY]
+    if any(first <= night.match.span[0] <= last for first, last in days):
+        return False        # "heute Nacht", "Freitag Nacht"
+    read = {at for fact in facts for at in range(*fact.match.span)}
+    return any(token.text not in words.glue
+               # the night before Friday: "in der Nacht auf Freitag"
+               or token.text not in words.of | words.day_articles
+               and any(night.match.span[1] <= at < day for day, _ in days) if start < at < end
+               else token.text in spec.day_or_longer
+               or not days and token.is_number and (token.ordinal or token.value != 1)
+               for at, token in enumerate(tokens) if at not in read)
 
 
 def _counts_back(event: Event, anchor: datetime) -> bool:
