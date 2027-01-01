@@ -62,6 +62,11 @@ def test_the_month_of_the_start(lang, text):
     assert _read(text, lang) == (datetime(2026, 7, 3), datetime(2026, 8, 1))
 
 
+def test_a_french_week_end():
+    assert _read("vacances à partir de jeudi au week-end", "fr",
+                 datetime(2026, 6, 14, 9)) == (datetime(2026, 6, 18), NEXT_MONDAY)
+
+
 def test_the_month_of_a_start_in_the_next_year():
     assert _read("book a room from january 3 to the end of the month", "en",
                  datetime(2026, 12, 10, 9)) == (datetime(2027, 1, 3), datetime(2027, 2, 1))

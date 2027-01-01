@@ -4305,9 +4305,10 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
     # "from monday to the end of the week": the week that holds the start.  A
     # start that is this period's own, read a year ahead ("from june 1 to the
     # end of the month" said on june 10), is for the year pull below.
-    longest = _longest_period(right_tok, spec)
+    longest = _longest_period(fold(right_tok), spec)
     if (end <= start and longest and following is not None and not since
             and right[2] == "dated" and not right[3] and not shared_right
+            and (monthly is None or monthly(right_tok) is None)
             and not _definite_endpoint(right_tok, spec)):
         pulled = None if left[3] else _minus_one_year(start)
         if pulled is None or end - pulled > longest:
