@@ -5,7 +5,7 @@ from dataclasses import replace
 from typing import List, Optional, Sequence, Tuple
 
 from chronologia.extract.constraints.gaps import (Event, dates_a_noun, has, is_frame,
-                                                  labels, names_past, names_period,
+                                                  labels, names_period,
                                                   names_topic, says_only_time,
                                                   sentence_ends)
 from chronologia.extract.constraints.solve import (SMALL_HOURS_END, is_single_day,
@@ -31,7 +31,7 @@ def split_events(facts: Sequence[Fact], tokens: Sequence[Token], words: Words,
     ``n + 1``.
 
     An event that shares no time with the one before it in its clause, and names no
-    day, has the day fact of that one too, but no past day: "tomorrow evening i eat
+    day, has the day fact of that one too: "tomorrow evening i eat
     at noon", "tomorrow morning or evening".
 
     ``tokens`` come from :func:`without_short_stops`.  Facts that touch bind first, so
@@ -67,8 +67,7 @@ def _with_day_before(events: List[Event], rules: Sequence[str], tokens,
                 and all(fact.match is not part for part in parts)]
         if rules[matches - 1] == NOTHING_SHARED and not has(following, Kind.DAY) \
                 and not any(token.break_before for token in gap) \
-                and words.clause.isdisjoint(token.text for token in gap) \
-                and not any(names_past(day, words) for day in days):
+                and words.clause.isdisjoint(token.text for token in gap):
             following = (*days, *following)
         dated.append(following)
     return dated

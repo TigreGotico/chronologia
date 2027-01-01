@@ -1,5 +1,4 @@
-"""Order the solutions of one event by the rulings of docs/rulings.md, and say how
-well each one fits the moment of speaking."""
+"""The best solution of one event, by the rulings of docs/rulings.md."""
 from __future__ import annotations
 
 from datetime import datetime, timedelta
@@ -10,15 +9,8 @@ from chronologia.astrodate import AstroDate
 from chronologia.extract.constraints.values import Fact, Kind, Solution
 from chronologia.extract.model import LangSpec, Match
 
-#: factor of a reading that has ended, where no word names the past
-ENDED = 0.1
-#: factors of the two days of one day word, just after midnight: the day that the
-#: rulings give, and the other one
-THIS_DAY, OTHER_DAY = 0.7, 0.3
 #: the most readings of a repeating day: "a friday of a past century" has 5,200
 MOST = 100
-#: the least factor of the later of two readings
-LEAST = 0.01
 
 
 #: a solution, and whether its time has passed
@@ -27,30 +19,12 @@ Dated = Tuple[Solution, bool]
 
 def best(solutions: Iterator[Solution], anchor: datetime,
          spec: LangSpec) -> Optional[Solution]:
-    """The first solution of :func:`rank`."""
-    event, kept = _allowed(solutions, anchor, spec)
-    return min(kept, key=event.order)[0] if kept else None
-
-
-def rank(solutions: Iterator[Solution], anchor: datetime,
-         spec: LangSpec) -> List[Tuple[Solution, float]]:
-    """The solutions, the best first, each with its "moment" factor in (0, 1].
-
-    The rulings give the order.  The factor says only how well a reading fits the
-    moment of speaking, and never rises along the list, so it cannot change the
-    order.  Of a repeating day the list holds the last occurrence and the next one.
-    When its period has passed, the list holds the days of the period, the nearest
-    first.
+    """The solution that the rulings put first.  Of a repeating day the last occurrence
+    and the next one count.  When its period has passed, the days of the period count,
+    the nearest first.
     """
     event, kept = _allowed(solutions, anchor, spec)
-    if not kept:
-        return []
-    kept.sort(key=event.order)
-    ranked, limit = [], 1.0
-    for dated in kept:
-        limit = min(limit, event.moment(dated, kept))
-        ranked.append((dated[0], limit))
-    return ranked
+    return min(kept, key=event.order)[0] if kept else None
 
 
 def _allowed(solutions: Iterator[Solution], anchor: datetime,
@@ -83,9 +57,6 @@ class _Event:
         self.names_day = bool(days) and not self.is_today
         self.names_date = self.in_period or any(
             fact.days.day or fact.days.nth for fact in days)
-        #: "yesterday", "last friday", "two hours ago"
-        self.names_past = bool(spans) and all(
-            _wall(span.end) <= self.now for span in spans)
 
     def nearest(self, solutions: Iterable[Solution]) -> List[Dated]:
         """The solutions up to the first one that repeats a time still ahead."""
@@ -152,27 +123,6 @@ class _Event:
             return -1
         return next((index for index, span in enumerate(self.fixed)
                      if _wall(span.start) <= named < _wall(span.end)), len(self.fixed))
-
-    def moment(self, dated: Dated, ranked: Sequence[Dated]) -> float:
-        """How well ``dated``, one of ``ranked``, fits the moment of speaking."""
-        solution, passed = dated
-        if self.names_past:
-            return 1.0
-        if passed:
-            return ENDED
-        ahead = [other for other, other_passed in ranked if not other_passed]
-        if len(self.fixed) > 1:
-            day = ahead[0].named
-            if all(other.named == day for other in ahead):
-                return 1.0
-            return THIS_DAY if solution.named == day else OTHER_DAY
-        if self.names_day or len(ahead) < 2:
-            return 1.0
-        # the two halves of the day: the nearer one is the surer one
-        waits = [(_wall(other.span.start) - self.now).total_seconds()
-                 for other in ahead]
-        other = waits[1] if solution is ahead[0] else waits[0]
-        return max(other / sum(waits), LEAST)
 
 
 def _is_today(match: Match, spec: LangSpec) -> bool:
