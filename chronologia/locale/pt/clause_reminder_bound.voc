@@ -3,9 +3,12 @@
 # às 6 de tomar banho antes do concerto hoje à noite".
 # Where the word leads the part itself, list it with the words between them: "a não ser que seja
 # hoje à noite".
+# The words "depois de" and "após" ("after") are not here.  What comes after the dinner of
+# tonight is never in the morning.  Only beside a morning are they such words, and the code
+# reads marker_after.voc for that.
 # A locale with no such file has no such rule: the part of the day joins the clock or leaves
 # it as written, by the words that the other files hold.
-# https://en.wiktionary.org/wiki/antes "before", /depois "after", /até "until",
+# https://en.wiktionary.org/wiki/antes "before", /até "until",
 # /por_causa_de "because of", /a_não_ser_que "unless".
 antes de
 antes do
@@ -13,11 +16,6 @@ antes da
 antes dos
 antes das
 antes que
-depois de
-depois do
-depois da
-depois dos
-depois das
 até
 por causa de
 por causa do
