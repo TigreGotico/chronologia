@@ -9,8 +9,9 @@ from chronologia.astrodate import AstroDate
 from chronologia.extract.constraints.choose import best
 from chronologia.extract.constraints.days import on_date
 from chronologia.extract.constraints.facts import facts_of
-from chronologia.extract.constraints.gaps import (MONTH, Event, dates_a_noun, has,
-                                                  is_of_the_deed, names_period, weeks_with)
+from chronologia.extract.constraints.gaps import (MONTH, WEEK, Event, dates_a_noun,
+                                                  has, is_of_the_deed, names_period,
+                                                  weeks_with)
 from chronologia.extract.constraints.groups import (main_event, part_belongs_to,
                                                      split_events)
 from chronologia.extract.constraints.solve import SMALL_HOURS_END, solve
@@ -159,7 +160,8 @@ def _on_first_day(event: Sequence[Fact]) -> List[Fact]:
     """The event, with its one month or year as the first day when a clock stands beside
     it: pt "junho às três".  With a part of the day the period stays: "march evening"."""
     days = [fact for fact in event if fact.kind is Kind.DAY]
-    if len(days) != 1 or not has(event, Kind.CLOCK) or not names_period(days) \
+    if len(days) != 1 or not has(event, Kind.CLOCK) \
+            or not names_period(days, WEEK) \
             or days[0].match.construction not in ("calendar_date", "year_ref"):
         return event
     first = DaySet((on_date(days[0].resolution.value.start),))
