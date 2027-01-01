@@ -560,6 +560,8 @@ def test_noon_beside_a_clock_is_the_part_of_the_day(read, lang, text, start):
     ("es", "mañana a medianoche a las tres", "2017-06-28 00:00", "a medianoche a las tres"),
     # at 13:04 only 17:00 is left of today
     ("nl", "vandaag om vijf uur in de middag", "2017-06-27 17:00", "in de middag"),
+    ("nl", "zet een wekker voor vier uur in de middag op dinsdag", "2017-06-27 16:00",
+     "zet een wekker voor in de middag"),
     # with no day the clock is the next one
     ("nl", "om drie uur in de middag", "2017-06-27 15:00", "in de middag"),
 ])
@@ -604,6 +606,7 @@ def test_a_clock_on_every_day_of_a_period(read, lang, text, start, remainder):
      "een vergadering van twee uur"),
     ("nl", "morgen een vergadering van twee uur in de ochtend", "2017-06-28 06:00",
      "een vergadering van twee uur"),
+    ("nl", "een afspraak van twaalf uur op zaterdag", "2017-07-01 12:00", "een afspraak van"),
     ("fr", "2h le 9 juin à 14h", "2018-06-09 14:00", "2h"),
     # the one that is known is at that hour
     ("fr", "mon alarme de huit heures demain", "2017-06-28 08:00", "mon alarme de"),
