@@ -1,0 +1,58 @@
+# Words that can follow a clock time with minutes and that no number counts, so
+# the number before them is the minutes: "в шесть тридцать на вокзале", not "в шесть
+# тридцать человек".
+# A closed list: prepositions, conjunctions and "please".
+в
+во
+на
+с
+со
+у
+к
+ко
+от
+до
+из
+для
+без
+перед
+после
+около
+при
+под
+над
+через
+чтобы
+что
+если
+когда
+пока
+где
+а
+но
+пожалуйста
+# An imperative is never counted, and a count from five takes the genitive
+# plural, so these nominatives are not counted either.
+по
+разбуди
+разбудите
+напомни
+напомните
+поставь
+поставьте
+установи
+установите
+включи
+включите
+выключи
+выключите
+позвони
+позвоните
+встреча
+тренировка
+совещание
+собрание
+
+# with clause_number_join.voc: "and at seven fifteen"
+и
+или

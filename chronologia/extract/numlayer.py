@@ -772,11 +772,14 @@ Claims = Tuple[Set[int], Set[int], Dict[int, int]]
 
 
 @lru_cache(maxsize=None)
-def locale_words(lang: str, *prefixes: str) -> FrozenSet[str]:
-    """The surfaces of every ``locale/<lang>/<prefix>*.voc`` file."""
+def locale_words(lang: str, *prefixes: str,
+                 without: Tuple[str, ...] = ()) -> FrozenSet[str]:
+    """The surfaces of every ``locale/<lang>/<prefix>*.voc`` file, less the
+    files whose name starts with a prefix of ``without``."""
     out = set()
     for path in sorted((_LOCALE_DIR / lang).glob("*.voc")):
-        if path.name.startswith(prefixes):
+        if (path.name.startswith(prefixes)
+                and not path.name.startswith(without)):
             for template in read_resource_file(path):
                 out.update(s.lower() for s in expand(template, {}))
     return frozenset(out)

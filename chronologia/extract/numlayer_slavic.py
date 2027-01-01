@@ -63,12 +63,20 @@ _CLOCK_PREPOSITION = {"be": ("а", "аб"), "cs": ("o",), "pl": ("o",), "sk": ("
 _ORDINAL_HOUR_ENDING = {"be": ("ай", "ой", "яй"), "pl": "ej", "sk": "ej", "uk": "ій"}
 
 
+# The files of the words around a clock with minutes.  By themselves these are
+# no words of a date: "купить первый или второй том".  Polish reads them, because
+# its hour behind "na" is an ordinal: "na szóstą nad ranem".
+_CLOCK_CONTEXT = ("clause_clock_follow", "clause_count_tail",
+                  "clause_number_join")
+
+
 def _date_words(lang: str) -> Callable[[Tuple[Token, ...]], Claims]:
     fractions = locale_words(lang, "clock_fraction_", "marker_half",
                              "period_part_")
     decades = locale_words(lang, "decade_word_")
     # The names of things in these files are no words of a date.
-    vocabulary = locale_words(lang, "") - locale_words(
+    vocabulary = locale_words(
+        lang, "", without=() if lang == "pl" else _CLOCK_CONTEXT) - locale_words(
         lang, "marker_counted_", "marker_year_counted_noun")
     prepositions = _CLOCK_PREPOSITION.get(lang, ())
     ending = _ORDINAL_HOUR_ENDING.get(lang)

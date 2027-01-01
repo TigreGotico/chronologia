@@ -176,7 +176,7 @@ KNOWN_GROUPS: FrozenSet[str] = frozenset({"classical"})
 CONSTRUCTION_FLAG_KEYS: FrozenSet[str] = frozenset(
     {"prefer_future", "group", "calendar", "calendar_year_range",
      "lead_orders", "closed_orders", "alone_orders", "hour_word_orders",
-     "article_free_orders"})
+     "article_free_orders", "minute_needs_zero"})
 
 TOP_LEVEL_KEYS: FrozenSet[str] = frozenset({
     "tokenizer", "constructions", "conventions", "quantifiers", "guards",

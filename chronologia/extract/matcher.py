@@ -1072,6 +1072,9 @@ class ConstructionMatcher:
         self._hour_word_orders = frozenset(
             self.spec.construction_flags.get("clock_time", {}).get(
                 "hour_word_orders", ()))
+        # a minute under ten has its zero: "ноль пять"
+        self._zero_minutes = self.spec.construction_flags.get(
+            "clock_time", {}).get("minute_needs_zero", False)
         self._alone_orders = frozenset(self.spec.construction_flags.get(
             "clock_time", {}).get("alone_orders", ()))
         self._lead_words = frozenset().union(
@@ -1776,6 +1779,26 @@ class ConstructionMatcher:
                                 not in ((None, "minute", "hour")
                                         if _m == _h + 1
                                         else (None, "minute"))):
+                            continue
+                        # ru "в два три дня" is two or three days, and uk
+                        # "о восьмій двадцятого" is at eight on the twentieth;
+                        # bg "в 9 и 11" in digits is two hours
+                        if (self._zero_minutes and _m > _h
+                                and "CLOCKDIR" not in slots
+                                and (tokens[_m].ordinal
+                                     or tokens[_m].day_ordinal
+                                     or tokens[_m].trailing_percent
+                                     or tokens[_m].trailing_currency
+                                     or any(t.break_before
+                                            for t in tokens[_h + 1:_m + 1])
+                                     or len(tokens[_m].raw)
+                                     == tokens[_m].char_end
+                                     - tokens[_m].char_start
+                                     and tokens[_m - 1].text in self.spec
+                                     .connectors.get("and", ())
+                                     or tokens[_m].value < 10
+                                     and "MINZERO" not in slots
+                                     and not tokens[_m].raw.startswith("0"))):
                             continue
                         # de "um 8 Uhr ein": a minute that stands alone is
                         # "eins" (``marker_minute_article.voc``)
