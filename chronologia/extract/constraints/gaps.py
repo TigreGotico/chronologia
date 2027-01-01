@@ -113,19 +113,24 @@ def gap_between(event: Event, phrase: Event, tokens, words: Words) -> Gap:
 
 
 def times_the_clock(event: Event, phrase: Event, gap: Gap, tokens, words: Words) -> bool:
-    """Whether a part of the day behind other words is that of the clock: only a place,
-    company, the deed of a reminder or the thing with that hour stands between them: "at 8
-    in the cinema tonight", "remind me at 8 to call mum tonight", "the 9 o'clock news
-    tonight"; not "at 8 with ideas for tonight"."""
+    """Whether a part of the day behind other words is that of the clock: a place, company,
+    a number of people, one word or the deed of a reminder stands in front of it, and no
+    word that opens another thing: "at 11 we meet in the bar tonight", "at 8 for two people
+    tonight", "remind me at 8 to call mum tonight"; not "at 8 with ideas for tonight"."""
     start, end = event[-1].match.span
     named = min(token.index for token in phrase[0].match.slots.values())
     other = (words.topics | words.operators | words.limits | words.planned_for
              | words.clause | words.joins)
-    return gap.at_end or _is_place_phrase(tokens, end, named, words.spec) or (
-        any(token.text in words.reminders for token in tokens[:start])
+    if gap.at_end or tokens[end].text in words.planned_for and tokens[end + 1].is_number:
+        return True
+    if any(_is_place_phrase(tokens, at, named, words.spec)
+           and other.isdisjoint(token.text for token in tokens[end:at])
+           for at in range(end, named)):
+        return True
+    deed = any(token.text in words.reminders for token in tokens[:start]) \
         and (not words.to_do or tokens[end].text in words.to_do)
-        and gap.lead not in words.source and other.isdisjoint(gap.words - words.to_do)) or (
-        named == end + 1 and start > 0 and tokens[start - 1].text in words.day_articles)
+    return (deed or named == end + 1) and gap.lead not in words.source \
+        and other.isdisjoint(gap.words - words.to_do)
 
 
 def says_only_time(event: Event, tokens, words: Words) -> bool:
