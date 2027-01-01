@@ -12,13 +12,7 @@ WEDNESDAY = datetime(2027, 2, 10, 9)
 
 
 @pytest.fixture
-def read(monkeypatch):
-    def with_core(resolved, engine, tokens, anchor=None, text=None, *args, **kwargs):
-        return read_event(resolved, engine.spec, tokens, anchor, text,
-                       timespan._is_night_of_clock)
-
-    monkeypatch.setattr(timespan, "_compose", with_core)
-
+def read():
     def read(text, lang, anchor=TUESDAY):
         got = extract_timespan(text, lang, anchor)
         return got and (f"{got.span.start.datetime():%Y-%m-%d %H:%M}", got.remainder)

@@ -22,15 +22,14 @@ def in_order(solutions, anchor, spec):
 
 @pytest.fixture
 def read(monkeypatch):
-    """The ranked readings of the matches that the composer gets."""
-    original = timespan._compose
+    """The ranked readings of the matches that :func:`read_event` gets."""
     calls = []
 
-    def recorded(resolved, engine, tokens, *args, **kwargs):
-        calls.append((resolved, engine.spec, tokens))
-        return original(resolved, engine, tokens, *args, **kwargs)
+    def recorded(*event, **kwargs):
+        calls.append(event[:3])
+        return read_event(*event, **kwargs)
 
-    monkeypatch.setattr(timespan, "_compose", recorded)
+    monkeypatch.setattr(timespan, "read_event", recorded)
 
     def readings(lang, text, said):
         calls.clear()
@@ -47,11 +46,8 @@ def read(monkeypatch):
 
 
 @pytest.fixture
-def first(monkeypatch):
+def first():
     """The start of the reading of a whole text, with the event rules."""
-    monkeypatch.setattr(timespan, "_compose", lambda resolved, engine, tokens, anchor=None,
-                        text=None, *_, **__: read_event(resolved, engine.spec, tokens, anchor, text))
-
     def reading(lang, text, said):
         got = extract_timespan(text, lang, datetime.fromisoformat(said))
         return got and f"{got.span.start.datetime():%Y-%m-%d %H:%M}"

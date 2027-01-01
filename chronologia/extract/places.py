@@ -39,3 +39,13 @@ def _is_place_phrase(tokens, start, end, spec):
     if start < end - 1:
         start += (tokens[start].spelled or tokens[start].text) in spec.determiners
     return start < end and all(t.text in glue for t in tokens[start + 1:end])
+
+
+def postposition_at(tokens, end, spec):
+    """How many words the postposition at ``end`` has.  It takes the part of the
+    day in front of it off the clock: tr "saat 9'da bu akşam hariç" (except), hu
+    "9-kor ma este helyett" (instead of).
+    """
+    if end == len(tokens) or tokens[end].break_before:
+        return 0
+    return _match_conn_at(tokens, end, [w.split() for w in spec.postpositions])

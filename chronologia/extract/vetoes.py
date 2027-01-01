@@ -2626,7 +2626,7 @@ def _indefinite_daypart_phrase(tokens, consumed, text, spec):
     Hindi "सर्दियों की एक सुबह" and Kabyle "yiwet n tṣebḥit n tegrest" are
     "one winter morning": the marker makes the morning indefinite, so the
     phrase names no date.  The test reads the written surface, because the
-    number fold turns the marker into 1.  It looks from three tokens before
+    number fold turns the marker into 1.  It looks from four tokens before
     the consumed tokens to three tokens after them, and lets one word stand
     between the marker and the daypart ("एक धुंधली सुबह", "yiwet n tṣebḥit").
     A marker behind an "at" word is a clock hour ("ɣef yiwet n tmeddit").
@@ -2666,7 +2666,7 @@ def _indefinite_daypart_phrase(tokens, consumed, text, spec):
         return None
     at = spec.connectors.get("at", frozenset())
     n = len(tokens)
-    for k in range(max(0, min(consumed) - 3), min(n, max(consumed) + 4)):
+    for k in range(max(0, min(consumed) - 4), min(n, max(consumed) + 4)):
         t = tokens[k]
         if (t.char_start is not None
                 and text[t.char_start:t.char_end].lower() in indef

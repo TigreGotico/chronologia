@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from calendar import mdays
 from dataclasses import replace
-from datetime import datetime
+from datetime import datetime, timedelta
 from itertools import islice
 from typing import List, Optional, Sequence, Tuple
 
@@ -14,7 +14,8 @@ from chronologia.extract.constraints.values import DAY_BREAK, DaySet, Fact, Kind
 from chronologia.extract.constraints.words import Words, touches, words_of
 from chronologia.extract.model import LangSpec, Match, Resolution, Token
 from chronologia.extract.resolver import _week_span, scoped_ordinal_n
-from chronologia.extract.vetoes import _SUBDAY_OFFSET_UNITS
+from chronologia.extract.vetoes import (_SUBDAY_OFFSET_UNITS,
+                                         _exclusion_governing_veto)
 
 #: units of a count that reaches a calendar week
 _WEEK_COUNT_UNITS = frozenset({"week", "fortnight"})
@@ -66,6 +67,17 @@ def _repeating_day(match: Match, start: AstroDate) -> Optional[DaySet]:
     return None
 
 
+def names_year(fact: Fact) -> bool:
+    """Whether the days are longer than any month."""
+    return fact.resolution.value.end - fact.resolution.value.start > timedelta(days=31)
+
+
+def is_instant(fact: Fact, spec: LangSpec) -> bool:
+    """Whether a count of hours or minutes reaches a time and no day: "in two hours"."""
+    return (fact.match.construction == "relative_offset"
+            and _unit(fact.match, spec) in _SUBDAY_OFFSET_UNITS)
+
+
 def _unit(match: Match, spec: LangSpec) -> Optional[str]:
     slots = match.slots
     return (spec.singular_units.get(slots["USG"].text) if "USG" in slots
@@ -92,6 +104,9 @@ def weekday_facts(fact: Fact, resolved: Sequence[Tuple[Match, Resolution]],
     would be wrong.  "last monday" and "second monday" alone stay as they are."""
     weekday = fact.match.slots.get("WEEKDAYFULL") or fact.match.slots["WEEKDAY"]
     word = tokens[weekday.index - 1]
+    if any(other is not fact.match and word.index in range(*other.span)
+           for other, _ in resolved):
+        return [fact]       # fr "du mois dernier vendredi"
     is_last = word.text in spec.connectors.get("ordlast", ())
     if (weekday.index == 0 or tokens[weekday.index].break_before
             or not is_last and not word.ordinal):
@@ -118,7 +133,11 @@ def day_numbers(facts: Sequence[Fact], resolved: Sequence[Tuple[Match, Resolutio
     clock or a month: "the 24th at 23:00", de "am 24. um 23 Uhr", "january the third".
     An unread word behind the number is the thing that it counts: "5. Stock".
     """
-    clocks = [fact.match.span for fact in facts if fact.kind is Kind.CLOCK]
+    words = words_of(spec)
+    # fr "le 5 à 7" and it "il 3 a 2" are no clocks on a day
+    clocks = [fact.match.span for fact in facts if fact.kind is Kind.CLOCK
+              and not (fact.match.slots.keys() == {"HOUR"} and len(fact.resolution.consumed) == 2
+                       and tokens[fact.match.span[0]].text in words.ends)]
     beside = clocks + [fact.match.span for fact in facts if fact.kind is Kind.DAY
                        and fact.days == DaySet(month=fact.days.month)]
     # with the ordinal of "second monday", which its fact holds and its match does not
@@ -133,7 +152,6 @@ def day_numbers(facts: Sequence[Fact], resolved: Sequence[Tuple[Match, Resolutio
                ] if beside else []
     if not numbers:
         return []
-    words = words_of(spec)
     found = []
     for at in numbers:
         number, end = tokens[at], at + 1
@@ -157,12 +175,15 @@ def day_numbers(facts: Sequence[Fact], resolved: Sequence[Tuple[Match, Resolutio
         if lead in words.date_leads:
             start -= 1
         days = DaySet(day=int(number.value))
-        if any(fact.days.spans and not any(
-                day for span in fact.days.spans for day in days.within(span, anchor))
+        if _exclusion_governing_veto(tokens, set(range(start, end)), text, spec):
+            continue    # it "mai il 24 alle 9"
+        # "i'm on the third at 8 pm tomorrow", fr "l'année prochaine le 24": no month
+        if any(fact.days.spans and (names_year(fact) or not any(
+                day for span in fact.days.spans for day in days.within(span, anchor)))
                and not any(token.break_before for token in tokens[
                    min(end, fact.match.span[1]):max(start, fact.match.span[0]) + 1])
                for fact in facts if fact.kind is Kind.DAY):
-            continue    # "i'm on the third at 8 pm tomorrow"
+            continue
         coming = next((day for day in days.candidates(anchor)
                        if day.end > AstroDate.from_datetime(anchor.replace(tzinfo=None))))
         found.append(Fact(Kind.DAY, Match("month_day_ref", (start, end), {"DAY": number}),
@@ -190,8 +211,9 @@ def _names_day(start: int, at: int, lead: str, tokens: Sequence[Token],
     "in der 3. um 9 Uhr" or the number of a list, "1. Um 9 Uhr Zahnarzt".
     """
     number, opens = tokens[at], not start or tokens[start].break_before
-    if lead in words.date_leads or any(
-            token.text in words.date_leads for token in tokens[start:at]):
+    # es "sube a 22", "9:30 a 11": "a" is a date lead, and "to" as well
+    leads = words.date_leads - words.ends
+    if lead in leads or any(token.text in leads for token in tokens[start:at]):
         return True
     if not (number.ordinal or number.day_ordinal or number.trailing_hyphen):
         return False

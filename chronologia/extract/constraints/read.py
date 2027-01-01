@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 from datetime import datetime, timedelta
-from typing import Callable, List, Optional, Sequence, Set, Tuple
+from typing import List, Optional, Sequence, Set, Tuple
 
 from chronologia.astrodate import AstroDate
 from chronologia.extract.constraints.choose import best
@@ -14,6 +14,7 @@ from chronologia.extract.constraints.gaps import (MONTH, WEEK, Event, dates_a_no
                                                   weeks_with)
 from chronologia.extract.constraints.groups import (main_event, part_belongs_to,
                                                      split_events)
+from chronologia.extract.constraints.nights import holds_clock, late_night
 from chronologia.extract.constraints.solve import SMALL_HOURS_END, solve
 from chronologia.extract.constraints.values import (NO_SINGLE_DAY, OTHER_WEEKDAY,
                                                      DaySet, EventMatch, Fact, Kind,
@@ -25,15 +26,12 @@ from chronologia.extract.model import LangSpec, Match, Resolution, Token
 #: the days whose night follows their evening; "tonight" is its own day
 _NIGHT_AFTER = frozenset({"named_day", "weekday_ref", "daypart_ref"})
 
-#: from this hour a clock is in the evening and not in de "Nacht"
-_LATE = 21
-
 Pairs = Sequence[Tuple[Match, Resolution]]
 
 
 def read_event(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
-            anchor: datetime, text: str, is_night_of_clock: Callable = lambda *_: True,
-            as_written: bool = False) -> Tuple[Optional[Resolution], Set[int], Optional[Match]]:
+               anchor: datetime, text: str, as_written: bool = False
+               ) -> Tuple[Optional[Resolution], Set[int], Optional[Match]]:
     """The :func:`main_event` of a text, as ``(resolution, positions of the function words
     that it takes, representative match)``.  One whose facts contradict each other refuses
     the whole text: "15:00 in the morning" (ruling 20).
@@ -59,12 +57,11 @@ def read_event(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
         events = [event for event in events if not _counts_back(event, anchor)] or events
         event = _with_later_period(main_event(events, tokens, words), events, tokens)
         event = with_clock_parts(event, tokens, words)
-        event = _month_of_a_weekday(event, tokens, anchor, spec) or event
-        late = _late_night(event)
+        event = _month_of_a_weekday(event, tokens, anchor, spec, as_written) or event
+        late = late_night(event)
         # "in der Nacht um 23 Uhr, Freitag frei": with no day of its own, every day counts
         near = event if has(event, Kind.DAY) else facts
-        if late and not is_night_of_clock(*late, [(fact.match, fact.resolution) for fact in near],
-                                          tokens, spec):
+        if late and not holds_clock(*late, near, tokens, words):
             return None, set(), None    # ruling 36
         halved = [other for other in events if any(
             fact.kind is Kind.PART or "MERIDIEM" in fact.match.slots for fact in other)]
@@ -136,39 +133,28 @@ def with_clock_parts(event: Sequence[Fact], tokens: Sequence[Token],
             for fact in event]
 
 
-def _late_night(event: Event) -> Optional[Tuple[Match, Match]]:
-    """The clock and the night of de "in der Nacht um 23 Uhr", where the band of the night
-    starts after midnight and its words name no day of their own.  An evening beside them
-    holds the clock: "am Freitagabend in der Nacht um 23 Uhr"."""
-    dated = [fact.match for fact in event if fact.kind is Kind.DAY]
-    if sum(fact.kind is Kind.PART for fact in event) > 1:
-        return None
-    return next(((clock.match, night.match) for night in event for clock in event
-                 if clock.kind is Kind.CLOCK and clock.times[0].hour >= _LATE
-                 and night.kind is Kind.PART and night.part.yields_to
-                 and night.part.answer.start.hour < SMALL_HOURS_END
-                 and night.match not in dated), None)
-
-
 def _month_of_a_weekday(event: Event, tokens: Sequence[Token], anchor: datetime,
-                        spec: LangSpec) -> List[Fact]:
+                        spec: LangSpec, as_written: bool) -> List[Fact]:
     """The month of "friday in october at 8 pm", which names no one day.  "Friday this
-    month" is the next one, and "every friday in april" starts on the first."""
+    month" is the next one, and "every friday in april" starts on the first.  The end of
+    "every friday until june" is june."""
     now = AstroDate.from_datetime(anchor.replace(tzinfo=None))
     return [fact for fact in weeks_with(event, event)
             if fact.resolution.value.end - fact.resolution.value.start < timedelta(days=32)
             and not (fact.match.construction == "rel_period"
                      and fact.resolution.value.contains(now))
-            and not any(is_repeated(day.match, tokens, spec) for day in event)]
+            and (as_written or not any(
+                is_repeated(day.match, tokens, spec) for day in event))]
 
 
 def _on_first_day(event: Sequence[Fact]) -> List[Fact]:
-    """The event, with its one month or year as the first day when a clock stands beside
-    it: pt "junho às três".  With a part of the day the period stays: "march evening"."""
+    """The event, with its one month, year or weekend as the first day when a clock stands
+    beside it: pt "junho às três".  With a part of the day the period stays: "march evening"."""
     days = [fact for fact in event if fact.kind is Kind.DAY]
     if len(days) != 1 or not has(event, Kind.CLOCK) \
-            or not names_period(days, WEEK) \
-            or days[0].match.construction not in ("calendar_date", "year_ref"):
+            or not (names_period(days, WEEK) or days[0].match.construction == "weekend_ref") \
+            or days[0].match.construction not in (
+                "calendar_date", "year_ref", "weekend_ref"):
         return event
     first = DaySet((on_date(days[0].resolution.value.start),))
     return [replace(fact, days=first) if fact is days[0] else fact for fact in event]
@@ -208,7 +194,7 @@ def _joining_words(facts: Sequence[Fact], tokens: Sequence[Token], words: Words,
         return set()
     taken = set()
     for (_, end), (start, _) in zip(spans, spans[1:]):
-        if all(token.text in words.glue for token in tokens[end:start]):
+        if all(token.text in words.glue | words.opens for token in tokens[end:start]):
             taken.update(range(end, start))
     for start in {fact.match.span[0] for fact in facts if fact.kind is Kind.PART
                   } - {spans[0][0]}:

@@ -11,6 +11,7 @@ from chronologia import extract_timespan
 from chronologia.extract import timespan
 from chronologia.extract.constraints.facts import facts_of
 from chronologia.extract.constraints.solve import solve
+from chronologia.extract.constraints.read import read_event
 from chronologia.extract.constraints.values import SAYS_NOTHING, DaySet, Kind
 
 PROBES = Path(__file__).resolve().parent / "probes" / "readings"
@@ -20,16 +21,14 @@ TUESDAY = datetime(2017, 6, 27, 13, 4)
 @pytest.fixture
 def facts(monkeypatch):
     """The matches that the composer gets, and their facts."""
-    original = timespan._compose
-
     def read(text, lang, anchor=TUESDAY):
         calls = []
 
-        def recorded(resolved, engine, *args, **kwargs):
-            calls.append((resolved, engine.spec, args[0]))
-            return original(resolved, engine, *args, **kwargs)
+        def recorded(*event, **kwargs):
+            calls.append(event[:3])
+            return read_event(*event, **kwargs)
 
-        monkeypatch.setattr(timespan, "_compose", recorded)
+        monkeypatch.setattr(timespan, "read_event", recorded)
         extract_timespan(text, lang, anchor)
         if not calls:
             return [], []
