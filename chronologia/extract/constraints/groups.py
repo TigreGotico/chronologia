@@ -5,7 +5,7 @@ from typing import List, Optional, Sequence, Tuple
 
 from chronologia.extract.constraints.clocks import is_noon
 from chronologia.extract.constraints.days import counts_days, is_instant
-from chronologia.extract.constraints.gaps import (MONTH, WEEK, YEAR, Event, Gap, beside_reminder,
+from chronologia.extract.constraints.gaps import (MONTH, YEAR, Event, Gap, beside_reminder,
                                                   dates_a_noun, gap_between, has,
                                                   is_frame, labels, names_past,
                                                   names_period, names_topic,
@@ -113,35 +113,30 @@ def _between(one: Event, other: Event) -> range:
 
 
 def _without_today(events: List[Event], tokens, words: Words) -> List[Event]:
-    """The matches, with "tonight" as an evening alone when another day beside it ends the
-    clause, "at 12 tonight tomorrow", or stands before its clock: "tomorrow at 7 tonight"."""
-    def yields(event, day):
-        return (len(event) > 1 and event[0].match.construction == "daypart_ref"
-                and len(day) == 1 and day[0].kind is Kind.DAY and not names_period(day)
-                and touches(event[0].match.span, day[0].match.span, tokens, words)
-                and phrase_end(day, tokens, words)[1])
+    """The matches, with "tonight" as an evening alone beside a day that it is not on.  That
+    day ends the clause, "at 12 tonight tomorrow", or stands in front of the two words, sv
+    "på julaften i kveld klokken 21", "tomorrow at 7 tonight"."""
+    def is_day(event):
+        return len(event) == 1 and event[0].kind is Kind.DAY and not names_period(event)
 
-    def leads(event, day, clock):
-        # sv "på julaften i kveld klokken 21"
-        return (len(event) > 1 and event[0].match.construction == "daypart_ref"
-                and len(day) == 1 and day[0].kind is Kind.DAY and not names_period(day)
-                and has(clock, Kind.CLOCK) and not _share_time(day, event)
-                and touches(day[0].match.span, event[0].match.span, tokens, words)
-                and touches(event[0].match.span, clock[0].match.span, tokens, words))
+    def touch(*row):
+        return all(touches(one[0].match.span, other[0].match.span, tokens, words)
+                   for one, other in zip(row, row[1:]))
 
-    def times(event, clock, day):
-        return (len(event) > 1 and event[0].match.construction == "daypart_ref"
-                and len(clock) == len(day) == 1 and clock[0].kind is Kind.CLOCK
-                and day[0].kind is Kind.DAY and not names_period(day)
-                and touches(day[0].match.span, clock[0].match.span, tokens, words)
-                and touches(clock[0].match.span, event[0].match.span, tokens, words)
-                and not _share_time(day, event))
-
-    return [tuple(fact for fact in event if fact.kind is not Kind.DAY)
-            if yields(event, following) or times(event, before, first)
-            or leads(event, before, following) else event
-            for event, following, before, first in zip(
-                events, [*events[1:], ()], [(), *events], [(), (), *events])]
+    kept = []
+    padded = [(), (), *events, ()]
+    for first, before, event, following in zip(padded, padded[1:], padded[2:], padded[3:]):
+        is_tonight = len(event) > 1 and event[0].match.construction == "daypart_ref"
+        if is_tonight and (
+                is_day(following) and touch(event, following)
+                and phrase_end(following, tokens, words)[1]
+                or is_day(before) and has(following, Kind.CLOCK)
+                and touch(before, event, following) and not _share_time(before, event)
+                or is_day(first) and len(before) == 1 and has(before, Kind.CLOCK)
+                and touch(first, before, event) and not _share_time(first, event)):
+            event = tuple(fact for fact in event if fact.kind is not Kind.DAY)
+        kept.append(event)
+    return kept
 
 
 def _with_day_before(events: List[Event], rules: Sequence[str], tokens,
@@ -212,9 +207,6 @@ def _yields_to(first: Event, event: Event, before: Event, tokens, words: Words) 
     ``before`` is the one in front of that."""
     own = [fact for fact in event if fact not in before]
     start, end = before[-1].match.span[1], own[0].match.span[0]
-    if names_period(first) and not names_period(first, WEEK) \
-            and has(event, Kind.PART) and any(fact.is_weekday() for fact in event):
-        return True     # "this weekend friday evening"
     if not has(event, Kind.CLOCK) \
             or any(token.text in words.subordinators for token in tokens[start:end]) \
             or has(first, Kind.DAY) and not names_period(first) \
@@ -321,6 +313,9 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
     if has(event, Kind.CLOCK) and has(part, Kind.PART) and postposition_at(
             tokens, part[-1].match.span[1], words.spec):
         return UNDECIDED, False     # hu "9 órakor ma este helyett"
+    behind = tokens[event[-1].match.span[1]:part[0].match.span[0]]
+    if has(event, Kind.DAY) and any(token.text in words.spec.distal_words for token in behind[:1]):
+        return UNDECIDED, False     # fr "ce jour-là | à 15h"
     # "am 12. Jun. Samstag Abend": the stop can be a sentence end
     stop = text.startswith(".", tokens[event[-1].match.span[1] - 1].char_end)
     shares = _share_time(event, part)
@@ -452,15 +447,13 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
 
 def _is_governed(event: Event, phrase: Event, tokens, words: Words) -> bool:
     """Whether a word makes the day a bound or leaves it out: "until friday we eat in the
-    evening at 8", hu "péntek helyett", "monday to friday we open at 9".  A word such as
+    evening at 8", "monday to friday we open at 9".  A word such as
     "by" can also say for which day: ru "к завтрашней встрече на семь утра"."""
     if not all(fact.kind is Kind.DAY for fact in event):
         return False
     at = event[0].match.span[0] - 1
     while at >= 0 and tokens[at].text in words.glue - words.governs - words.ends:
         at -= 1
-    if postposition_at(tokens, event[-1].match.span[1], words.spec):
-        return True
     # de "von freitag an", bg "след петък": with no noun in front, it governs the day
     before = event[0].match.span[0] - 1
     if before >= 0 and phrase[0].kind is Kind.PART \

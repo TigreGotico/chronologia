@@ -1698,11 +1698,14 @@ def _sentence_period_between(tokens, lo_idx, hi_idx, text):
 def _range_to_clock(own, ends, tokens, raw, text, engine, anchor):
     """The range from the day that opens an event to its clock, or to an unread one behind
     it, and the end of its words, when "to" or "until" stands between them: "tomorrow until
-    dinner at 8".  Behind "from" it can stand in the clock: "from monday at 9 to 5 pm"."""
+    dinner at 8", fr "demain au marché le matin".  Behind "from" it can stand in the
+    clock: "from monday at 9 to 5 pm"."""
     (first, *others), words = own, words_of(engine.spec)
-    clock = next((match for match in others or ends if match.construction == "clock_time"
+    clock = next((match for match in others or ends
+                  if match.construction in ("clock_time", "daypart_ref")
                   and match.span[0] >= first.span[1]), None)
-    if clock is None or first.construction not in ("named_day", "weekday_ref"):
+    if clock is None or first.construction not in (
+            "named_day", "weekday_ref", "daypart_ref"):
         return None
     lo = first.span[0]
     opens = lo > 0 and tokens[lo - 1].text in words.opens - words.glue
