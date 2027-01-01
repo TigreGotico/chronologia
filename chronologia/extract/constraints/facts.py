@@ -38,8 +38,8 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
                 facts += clock_facts(match, resolution, spec, tokens, anchor, text, others)
         elif match.construction == "daypart_ref":
             facts += part_facts(match, resolution, spec, anchor)
-        elif match.construction == "year_ref" and len(resolved) > 1 and tokens[
-                match.slots["GYEAR"].index - 1].text in spec.connectors.get("at", ()):
+        elif match.construction == "year_ref" and len(resolved) > 1 and match.span[0] \
+                and tokens[match.span[0] - 1].text in spec.connectors.get("at", ()):
             facts += four_digit_clock(match, resolution, anchor)
         else:
             days = day_set(match, resolution, spec, anchor)

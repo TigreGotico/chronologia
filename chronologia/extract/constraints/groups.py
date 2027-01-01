@@ -194,6 +194,8 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
             and tokens[opening - 1].text in words.glue:
         opening -= 1
     lead = tokens[opening - 1].text if opening > end else ""
+    if lead in words.limits and opening - 1 > end:
+        lead = tokens[opening - 2].text     # "not before 11 am"
     breaks = [at for at in range(end, start + 1) if tokens[at].break_before]
     frame = is_frame(event, tokens, words)
     ends_text = closing == len(tokens) or tokens[closing].break_before
@@ -217,14 +219,15 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
                                    if has(event, Kind.CLOCK) else
                                    phrase[0].kind is phrase[-1].kind is Kind.CLOCK)
     in_named_time = _in_named_time(event, phrase, topic)
+    limited = lead in words.operators
     if one_clause and closes and new_kinds and not about_a_thing \
             and in_named_time \
-            and lead not in words.operators and not names_period(event + phrase):
+            and not limited and not names_period(event + phrase):
         return FILLS_KIND, True
     # "we have guests tomorrow, wake me at 7"
     return UNDECIDED, (
         breaks == [end] and closes and new_kinds and has(phrase, Kind.CLOCK)
-        and in_named_time
+        and in_named_time and not limited
         and not names_period(event))
 
 

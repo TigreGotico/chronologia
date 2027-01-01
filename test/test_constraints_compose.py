@@ -244,6 +244,9 @@ def test_this_part_of_the_day_stays_today_in_each_order(read, lang, text, hour):
     ("ru", "в пятницу в 1430", "2017-06-30 14:30"),
     ("en", "friday at 1575", "2017-06-30 00:00"),
     ("en", "friday in 2017", "2017-06-30 00:00"),
+    # no word stands in front of the year
+    ("en", "2030 is the year that we look at", "2030-01-01 00:00"),
+    ("en", "2030 on friday what are you looking at", "2030-01-04 00:00"),
 ])
 def test_four_digits_behind_at_are_no_year(read, lang, text, start):
     assert read(text, lang)[0] == start
@@ -351,6 +354,27 @@ def test_a_day_number_beside_a_clock_or_a_month(read, lang, text, start, remaind
     ("en", "he was the 24th, at 9 pm we left", "2017-06-27 21:00"),
 ])
 def test_a_number_that_is_no_day(read, lang, text, start):
+    assert read(text, lang)[0] == start
+
+
+@pytest.mark.parametrize("lang, text, remainder", [
+    ("en", "we open late on monday, not before 11 am", "we open late not before 11 am"),
+    ("en", "on monday not before 11 am", "not before 11 am"),
+    ("en", "on monday, not after 5 pm", "not after 5 pm"),
+    ("en", "on monday, no later than 5 pm", "no later than 5 pm"),
+    ("de", "am Montag, nicht vor 11 Uhr", "nicht vor 11 Uhr"),
+    ("pt", "na segunda, não antes das 11", "não antes das 11"),
+])
+def test_a_limit_with_not_is_no_clock_of_the_day(read, lang, text, remainder):
+    assert read(text, lang) == ("2017-07-03 00:00", remainder)
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    ("en", "on monday before 11 am", "2017-07-03 11:00"),
+    ("en", "on monday, after 5 pm", "2017-07-03 17:00"),
+    ("en", "not before 11 am", "2017-06-28 11:00"),
+])
+def test_another_limit_is_the_clock(read, lang, text, start):
     assert read(text, lang)[0] == start
 
 

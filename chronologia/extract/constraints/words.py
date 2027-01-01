@@ -31,6 +31,7 @@ class Words(NamedTuple):
     clause: FrozenSet[str]      # but, that, because
     subordinators: FrozenSet[str]   # that, because
     operators: FrozenSet[str]   # to, until, except
+    limits: FrozenSet[str]      # before, after: an operator only behind "not"
     reminders: FrozenSet[str]   # remind, reminder
     topics: FrozenSet[str]      # about: behind a reminder word, the time is that of a thing
     deeds: FrozenSet[str]       # pt "de", sv "att": the topics that also open a deed
@@ -55,6 +56,7 @@ def words_of(spec: LangSpec) -> Words:
         clause=spec.contrast_words | spec.subordinators,
         subordinators=spec.subordinators,
         operators=(of(*_OPERATORS) | spec.exclusion_triggers) - glue,
+        limits=of("before", "after") - glue,
         reminders=spec.reminders,
         topics=spec.request_topics | spec.request_deeds,
         deeds=spec.request_deeds,
