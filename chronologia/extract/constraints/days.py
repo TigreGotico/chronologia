@@ -4,7 +4,7 @@ from __future__ import annotations
 from dataclasses import replace
 from datetime import datetime
 from itertools import islice
-from typing import List, Optional, Sequence, Set, Tuple
+from typing import List, Optional, Sequence, Tuple
 
 from numtag import SpokenForm, spell
 
@@ -136,19 +136,18 @@ def day_numbers(facts: Sequence[Fact], resolved: Sequence[Tuple[Match, Resolutio
         while start and start - 1 not in read and not tokens[start].break_before \
                 and tokens[start - 1].text in words.day_articles:
             start -= 1
+        lead = "" if not start or start - 1 in read or tokens[start].break_before \
+            else tokens[start - 1].text
         # ruling 7: ru "24-го в 23:00"; "пятого в 9" can count any noun
         genitive = end - at == 2 and tokens[at + 1].text in words.day_genitives and any(
             touches((at, end), clock, tokens, words) for clock in clocks)
-        neuter = start and start - 1 not in read and not tokens[start].break_before \
-            and tokens[start - 1].text in words.neuter_leads \
-            and _is_neuter_ordinal(number, spec, text)
-        if not (genitive or neuter or _names_day(start, at, tokens, read, facts, words, text)) \
+        neuter = lead in words.neuter_leads and _is_neuter_ordinal(number, spec, text)
+        if not (genitive or neuter or _names_day(start, at, lead, tokens, facts, words, text)) \
                 or end < len(tokens) and end not in read \
                 and not tokens[end].break_before and tokens[end].text not in words.glue \
                 or not any(touches((at, end), span, tokens, words) for span in beside):
             continue
-        if start and start - 1 not in read and not tokens[start].break_before \
-                and tokens[start - 1].text in words.date_leads:
+        if lead in words.date_leads:
             start -= 1
         days = DaySet(day=int(number.value))
         if any(fact.days.spans and not any(
@@ -174,7 +173,7 @@ def _is_neuter_ordinal(number: Token, spec: LangSpec, text: str) -> bool:
         case="accusative", first=True)[0].text
 
 
-def _names_day(start: int, at: int, tokens: Sequence[Token], read: Set[int],
+def _names_day(start: int, at: int, lead: str, tokens: Sequence[Token],
                facts: Sequence[Fact], words: Words, text: str) -> bool:
     """Whether the number at ``at``, with its articles from ``start``, can only be a day.
 
@@ -184,7 +183,6 @@ def _names_day(start: int, at: int, tokens: Sequence[Token], read: Set[int],
     "in der 3. um 9 Uhr" or the number of a list, "1. Um 9 Uhr Zahnarzt".
     """
     number, opens = tokens[at], not start or tokens[start].break_before
-    lead = "" if opens or start - 1 in read else tokens[start - 1].text
     if lead in words.date_leads or any(
             token.text in words.date_leads for token in tokens[start:at]):
         return True

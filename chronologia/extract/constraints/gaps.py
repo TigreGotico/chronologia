@@ -109,11 +109,8 @@ def gap_between(event: Event, phrase: Event, tokens, words: Words) -> Gap:
 def says_only_time(event: Event, tokens, words: Words) -> bool:
     """Whether the sentence of ``event`` holds time words and function words alone:
     "at 9 on friday"."""
-    start, end = event[0].match.span[0], event[-1].match.span[1]
-    while start and not tokens[start].sentence_break_before:
-        start -= 1
-    while end < len(tokens) and not tokens[end].sentence_break_before:
-        end += 1
+    start, _ = _sentence(event[0].match.span[0], tokens)
+    _, end = _sentence(event[-1].match.span[1] - 1, tokens)
     said = {at for fact in event for at in range(*fact.match.span)}
     return all(at in said or tokens[at].text in words.glue for at in range(start, end))
 
