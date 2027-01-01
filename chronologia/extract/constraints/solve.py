@@ -124,14 +124,16 @@ def _clock_readings(clock: Fact, parts: List[PartOfDay],
         return {(at, 0) for at in clock.times}
     said, readings = clock.times[0].hour, set()
     for at in clock.times:
-        agreeing = [part for part in parts if (part.hours[said] or (None,))[0] == at.hour]
-        if len(agreeing) == len(parts):
-            of_day = [part for part in parts if not part.of_clock] or parts
-            readings.add((at, min(part.hours[said][1] for part in of_day)))
-        elif (at.hour < SMALL_HOURS_END and (agreeing or has_day and len(clock.times) == 1)
-              # a word whose twelve is the midnight that ends the day is an evening
-              and all(part in agreeing or part.hours.get(12) == (0, 1) for part in parts)):
-            readings.add((at, 1))
+        agreeing = [(part.hours[said] or (None,))[0] == at.hour for part in parts]
+        if all(agreeing) or (
+                at.hour < SMALL_HOURS_END
+                and (any(agreeing) or has_day and len(clock.times) == 1)
+                # a word whose twelve is the midnight that ends the day is an evening
+                and all(agrees or part.hours.get(12) == (0, 1)
+                        for part, agrees in zip(parts, agreeing))):
+            after = [(part.of_clock, part.hours[said][1] if agrees else 1)
+                     for part, agrees in zip(parts, agreeing)]
+            readings.add((at, min(after)[1]))
     return readings
 
 

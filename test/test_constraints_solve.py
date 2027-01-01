@@ -534,6 +534,17 @@ def test_a_solution_obeys_each_used_fact(given_group):
                            or hour < 6 and f.part.hours[12] == (0, 1) for c in clocks)
 
 
+def test_an_evening_does_not_move_the_midnight_that_another_day_word_dates():
+    first = part(1, 0, 1, {0: (0, 0)})
+    group = [clock(0, 0), first, on(3, (2016, 1, 1))]
+    evening = part(4, 0, 1, {12: (0, 1)}, offset=1)
+    assert read(solve(group, TUESDAY)) == ["2016-01-01 00:00/2016-01-01 00:01"]
+    assert read(solve([*group, evening], TUESDAY)) == ["2016-01-01 00:00/2016-01-01 00:01"]
+    # a word of the clock dates nothing: "friday evening at 1 am"
+    group[1] = replace(first, part=first.part.on_the_date())
+    assert read(solve([*group, evening], TUESDAY)) == ["2016-01-02 00:00/2016-01-02 00:01"]
+
+
 @settings(deadline=None)
 @given(events(fixed=True), st.booleans(), events())
 def test_one_more_fact_adds_no_day_and_no_clock(event, related, other):
