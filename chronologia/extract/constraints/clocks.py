@@ -18,6 +18,9 @@ from chronologia.extract.resolver import Resolver, ends_named_day
 #: a digit clock that can be in both halves of the day
 _DIGIT_CLOCK = re.compile(r"([1-9]|1[01]):[0-5]\d")
 
+#: the symbol of the hour in "8h" and "8h30"
+_HOUR_LETTER = re.compile(r"\d\s*h")
+
 #: connector keys of the words that make the number behind them a clock
 _CLOCK_MARKS = ("at", "at_with_unit", "clock_lead", "clock_article", "clock_approx",
                 "hour_approx", "from", "to", "until", "since", "between", "before", "after")
@@ -146,7 +149,8 @@ def _is_bare_count(match: Match, spec: LangSpec, tokens: Sequence[Token], text: 
     time (ruling 2).  A word such as pt "reunião" names the time beside it."""
     start, end = match.span
     hour, clock = match.slots.get("HOUR"), match.slots.get("CLOCK")
-    counted = (clock is not None and ":" not in text[clock.char_start:clock.char_end]
+    counted = (clock is not None and _HOUR_LETTER.search(
+                   text[clock.char_start:clock.char_end].lower())
                or hour is not None and any(spec.units.get(token.text) == "hour"
                                            for token in tokens[hour.index + 1:end]))
     marks = {word for name in _CLOCK_MARKS for word in spec.connectors.get(name, ())}
