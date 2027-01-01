@@ -186,6 +186,5 @@ def _midnight(day: DateSpan) -> AstroDate:
 
 
 def is_single_day(span: DateSpan) -> bool:
-    start = span.start
-    return (start.hour, start.minute, start.second, start.microsecond) == (0, 0, 0, 0) \
-        and span.end == civil_add(start, days=1)
+    return span.end.toordinal() - span.start.toordinal() == 1 and not any(
+        at.hour or at.minute or at.second or at.microsecond for at in (span.start, span.end))

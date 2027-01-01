@@ -179,10 +179,9 @@ def _names_day(start: int, at: int, tokens: Sequence[Token], read: Set[int],
     """Whether the number at ``at``, with its articles from ``start``, can only be a day.
 
     A word that leads a date says so ("on the third", "for the third"), and so does the
-    weekday or the month in front of it.  Else an ordinal can count anything: "take two
-    pills, the first at 8 am".  One in digits is still a day where it opens its clause:
-    "the 5th at 9 am", not "charles the 3rd at 9 pm" or de "in der 3. um 9 Uhr".  With no
-    article at the start of a line it is the number of a list: "1. Um 9 Uhr Zahnarzt".
+    weekday or the month in front of it.  Else an ordinal can count anything: "the first at 8
+    am".  One in digits is still a day where it opens its clause: "the 5th at 9 am", not de
+    "in der 3. um 9 Uhr" or the number of a list, "1. Um 9 Uhr Zahnarzt".
     """
     number, opens = tokens[at], not start or tokens[start].break_before
     lead = "" if opens or start - 1 in read else tokens[start - 1].text
@@ -201,6 +200,7 @@ def _names_day(start: int, at: int, tokens: Sequence[Token], read: Set[int],
         return True
     # the token of a word is as long as the word
     in_digits = number.ordinal and number.char_end - number.char_start == len(number.raw)
-    opens_line = not start or tokens[start].sentence_break_before \
-        or "\n" in text[tokens[start - 1].char_end:number.char_start]
-    return in_digits and not lead and (start < at or not opens_line)
+    is_listed = start == at and "." in text[number.char_start:number.char_end + 1] and (
+        not start or tokens[start].sentence_break_before
+        or "\n" in text[tokens[start - 1].char_end:number.char_start])
+    return in_digits and not lead and not is_listed

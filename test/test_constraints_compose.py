@@ -505,6 +505,7 @@ def test_noon_apart_from_a_clock_is_a_clock(read, lang, text, start, remainder):
     ("de", "der 20. um 9 Uhr", "2017-07-20 09:00"),
     ("de", "am 20. um 9 Uhr", "2017-07-20 09:00"),
     ("de", "Prüfung, 24. um 9 Uhr", "2017-07-24 09:00"),
+    ("en", "5th at 9 am is ok for me", "2017-07-05 09:00"),
 ])
 def test_the_number_of_a_list_is_no_day(read, lang, text, start):
     assert read(text, lang)[0] == start

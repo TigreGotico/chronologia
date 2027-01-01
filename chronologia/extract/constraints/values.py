@@ -46,7 +46,7 @@ class DaySet:
 
     ``spans`` holds the readings of one day word, the one that the rulings give first.
     Without spans the set repeats: each day with this ``weekday`` (Monday is 0), ``month``,
-    ``day`` and ``nth``, where ``None`` is any.  A ``month`` alone is the whole month.
+    ``day`` and ``nth``, where ``None`` is any.  A lone ``month`` is the whole month.
     """
     spans: Tuple[DateSpan, ...] = ()
     weekday: Optional[int] = None
@@ -106,7 +106,8 @@ class DaySet:
     def _span(self, month: int, day: int) -> DateSpan:
         year, index = divmod(month, 12)
         start = AstroDate(year, index + 1, day)
-        return DateSpan(start, civil_add(start, **{"months" if self._is_month() else "days": 1}))
+        return DateSpan(start, civil_add(start, months=1) if self._is_month()
+                        else AstroDate.fromordinal(start.toordinal() + 1))
 
 
 @dataclass(frozen=True, slots=True)
