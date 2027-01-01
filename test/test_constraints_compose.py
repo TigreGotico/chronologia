@@ -608,3 +608,16 @@ def test_a_day_at_the_start_of_a_line_with_no_article(read):
 ])
 def test_ruling_40_the_night_of_a_written_date(read, lang, text, start):
     assert read(text, lang) == (start, "")
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    # the band of the night word, with no clock: ru and uk 00:00 to 04:00 of the date
+    ("ru", "ночью 11 сентября 2018", "2018-09-11 00:00"),
+    ("ru", "3 июня ночью", "2018-06-03 00:00"),
+    ("uk", "вночі 3 червня", "2018-06-03 00:00"),
+    ("en", "the night of june 3", "2018-06-03 21:00"),
+    # ru "в пятницу ночью" is the night behind the friday
+    ("ru", "в пятницу ночью", "2017-07-01 00:00"),
+])
+def test_the_night_of_a_date_with_no_clock(read, lang, text, start):
+    assert read(text, lang) == (start, "")
