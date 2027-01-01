@@ -600,7 +600,6 @@ def test_a_longer_period_does_not_take_the_evening(text):
     ("bg", "утре се срещаме вечерта в 8 пред киното", june(2, 20)),
     ("en", "on friday, 5 june, we meet in the evening at 8", june(5, 20)),
     ("it", "ci vediamo domani al cinema la sera alle 8", june(2, 20)),
-    ("it", "ci vediamo domani al cinema alle 20:00", june(2, 20)),
     # the day does not open the text, or is over
     ("en", "we meet tomorrow at the cinema in the evening at 8", june(2, 20)),
     ("de", "wir treffen uns morgen im kino am abend um 8", june(2, 20)),

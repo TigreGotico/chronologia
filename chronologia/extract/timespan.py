@@ -2675,11 +2675,15 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
                         engine.matcher.match(fold_tokens(tuple(tokens), spec, text)),
                         fold_tokens(tuple(tokens), spec, text), spec):
                 got = None
-            # "remind me tomorrow to call mom at 8": behind a day, the "to" of
-            # a verb or of a place.  "Tomorrow until the party at 8" is a range
+            # "remind me tomorrow to call mom at 8": between a day and a clock
+            # with no day of its own, the "to" of a verb or of a place.  "Tomorrow
+            # until the party at 8" and "june 1 to our wedding on june 10" are
+            # ranges
             if got is not None and not led and spec.range_end_leads \
                     and conn_words in bare_to_words \
                     and not _is_sub_day(got[3].span) \
+                    and _is_sub_day(got[4].span) \
+                    and not _names_day(right_tok, spec) \
                     and _opens_no_end(right_tok, got[4], spec):
                 got = None
             # pl "10 czerwca | do godziny | 17", "od godziny | 9 do 17 lipca":

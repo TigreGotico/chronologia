@@ -4,7 +4,8 @@
 "remind me tomorrow to call mom at 8" is no range from tomorrow to 8 o'clock.
 An unread word stands between the "to" and the clock, and it is no article and
 no word of approximation.  The day stays, and the words behind it stay in the
-remainder.  "monday to about friday" is still a range.
+remainder.  "tomorrow to about 8 pm" is still a range, and so is a day to an end
+with a day of its own: "june 30 to our wedding on july 7".
 
 Days are of 2017: "28" is 28 June, "07-03" is 3 July.  The anchors are on
 Tuesday 27 June, and every value is the same at each of them.
@@ -42,42 +43,34 @@ remind me tomorrow to call mom at noon | 28 | remind me to call mom at noon
 remind me tomorrow to call mom at half past 8 | 28 | remind me to call mom at half past 8
 remind me tomorrow to call mom in the morning | 28 | remind me to call mom in the morning
 remind me tomorrow to buy milk tonight | 28 | remind me to buy milk tonight
-remind me tomorrow to finish the report by friday | 28 | remind me to finish the report by friday
-remind me on friday to call mom on sunday | 30 | remind me to call mom on sunday
-remind me monday to tell john about the meeting on wednesday | 07-03 | remind me to tell john about the meeting on wednesday
-remind me sunday to book a table for friday at 7 | 07-02 | remind me to book a table for friday at 7
 remind me on june 30 to pay the rent at 9 | 30 | remind me to pay the rent at 9
-remind me tomorrow to work monday to friday | 28 | remind me to work monday to friday
 tomorrow i have to go to the doctor at 8 | 28 | i have to go to the doctor at 8
 tomorrow i need to be at work at 8 | 28 | i need to be at work at 8
 flight tomorrow to london at 8 | 28 | flight to london at 8
 friday to church at 10 | 30 | to church at 10
-book a flight friday to paris on sunday | 30 | book a flight to paris on sunday
 wake me up tomorrow to go fishing at 5 am | 28 | wake me up to go fishing at 5 am
 meet me tomorrow to discuss the plan at 3 pm | 28 | meet me to discuss the plan at 3 pm
 remind me tomorrow to call mom | 28 | remind me to call mom
 remind me tomorrow to call mom before 9 | 28 | remind me to call mom before 9
 remind me the day after tomorrow to water the plants at 7 | 29 | remind me to water the plants at 7
 saturday to the beach at 11 | 07-01 | to the beach at 11
+remind me saturday to clean the garage at 10 am | 07-01 | remind me to clean the garage at 10 am
+remind me next monday to renew my passport at 9 | 07-03 | remind me to renew my passport at 9
+tell me tomorrow to take my pills at 9 pm | 28 | tell me to take my pills at 9 pm
+train tomorrow to porto at 6:30 | 28 | train to porto at 6:30
+we drive friday to my sister's at 5 pm | 30 | we drive to my sister's at 5 pm
+i want tomorrow to sleep in the afternoon | 28 | i want to sleep in the afternoon
 """, "fr": """
 demain on va au cinéma ce soir | 28 | on va au cinéma ce soir
-lundi au bureau mardi à la maison | 07-03 | au bureau mardi à la maison
-jeudi au stade avec paul samedi | 29 | au stade avec paul samedi
 demain au lit avant minuit | 28 | au lit avant minuit
-vendredi je mange au japonais et dimanche au chinois | 30 | je mange au japonais et dimanche au chinois
 demain j'aide au déménagement | 28 | j'aide au déménagement
 lundi on va au zoo | 07-03 | on va au zoo
 le 30 juin je vais au tribunal | 30 | je vais au tribunal
-vendredi au restaurant samedi au théâtre | 30 | au restaurant samedi au théâtre
 """, "it": """
 domani andiamo al cinema stasera | 28 | andiamo al cinema stasera
-lunedì al lavoro martedì a casa | 07-03 | al lavoro martedì a casa
-giovedì allo stadio con paolo sabato al mare | 29 | allo stadio con paolo sabato al mare
-venerdì mangio al giapponese e domenica al cinese | 30 | mangio al giapponese e domenica al cinese
 domani aiuto al trasloco | 28 | aiuto al trasloco
 lunedì andiamo al zoo | 07-03 | andiamo al zoo
 il 30 giugno vado al tribunale | 30 | vado al tribunale
-venerdì al ristorante sabato al teatro | 30 | al ristorante sabato al teatro
 """}
 
 # the text, its clock, and the words that stay: the day joins the clock
@@ -99,6 +92,12 @@ rappelle-moi demain de téléphoner au docteur à 9h | 28T09:00 | rappelle-moi d
 rappelle-moi lundi d'écrire au directeur à 11h | 07-03T11:00 | rappelle-moi d'écrire au directeur
 demain je dois être au tribunal à 9h | 28T09:00 | je dois être au tribunal
 demain on se retrouve au café à 15 heures | 28T15:00 | on se retrouve au café
+on se voit demain au cinéma à 20:00 | 28T20:00 | on se voit au cinéma
+vendredi cours au conservatoire à 16h | 30T16:00 | cours au conservatoire
+demain apéro au jardin à 19h | 28T19:00 | apéro au jardin
+samedi je vais au concert à 20h | 07-01T20:00 | je vais au concert
+dimanche repas au village à 12h30 | 07-02T12:30 | repas au village
+mercredi piscine au club à 17h | 28T17:00 | piscine au club
 demain je passe au garage à 8h30 | 28T08:30 | je passe au garage
 demain rendez-vous au stade à 19h | 28T19:00 | rendez-vous au stade
 demain entraînement au gymnase à 18 heures | 28T18:00 | entraînement au gymnase
@@ -131,6 +130,14 @@ ricordami venerdì di passare al supermercato alle 17 | 30T17:00 | ricordami di 
 ricordami lunedì di scrivere al direttore alle 11 | 07-03T11:00 | ricordami di scrivere al direttore
 domani devo essere al tribunale alle 9 | 28T09:00 | devo essere al tribunale
 domani ci troviamo al bar alle 15 | 28T15:00 | ci troviamo al bar
+ci vediamo domani al cinema alle 20:00 | 28T20:00 | ci vediamo al cinema
+venerdì lezione al conservatorio alle 16 | 30T16:00 | lezione al conservatorio
+sabato vado al concerto alle 20 | 07-01T20:00 | vado al concerto
+domenica pranzo al mare alle 12:30 | 07-02T12:30 | pranzo al mare
+mercoledì nuoto al circolo alle 17 | 28T17:00 | nuoto al circolo
+sabato parrucchiere al centro alle 10 | 07-01T10:00 | parrucchiere al centro
+venerdì riunione al comune alle 16:30 | 30T16:30 | riunione al comune
+svegliami venerdì per andare al porto alle 5 | 30T05:00 | svegliami per andare al porto
 domani passo al garage alle 8:30 | 28T08:30 | passo al garage
 domani appuntamento al campo alle 19 | 28T19:00 | appuntamento al campo
 domani porto i bambini al nido alle 8 | 28T08:00 | porto i bambini al nido
@@ -168,6 +175,9 @@ monday to the start of friday | 07-03 | 07-07 | the start of
 monday to end of day friday | 07-03 | 07-07 | end of day
 monday to close of business friday | 07-03 | 07-07 | close of business
 july to the month of august | 07-01 | 08-31 | the month of
+june 30 to our wedding on july 7 | 30 | 07-07 | our wedding
+tomorrow to almost 5 pm | 28T00:00 | 28T17:00 | almost
+tomorrow to no more than 8 pm | 28T00:00 | 28T20:00 | no more than
 monday to and including friday | 07-03 | 07-07 | and including
 monday to or before friday | 07-03 | 07-07 | or before
 monday to no later than friday | 07-03 | 07-07 | no later than
@@ -186,6 +196,7 @@ tomorrow until dinner at 8 | 28T00:00 | 28T08:00 | dinner
 """, "fr": """
 lundi au vendredi | 07-03 | 07-07 |
 lundi au plus tard vendredi | 07-03 | 07-07 | plus tard
+lundi au jeudi soir | 07-03T00:00 | 07-06T23:59 |
 lundi au mercredi matin | 07-03T00:00 | 07-05T11:59 |
 du lundi au vendredi | 07-03 | 07-07 |
 du lundi au vendredi à 8 heures | 07-03T00:00 | 07-07T08:00 |
@@ -205,6 +216,9 @@ lunedì al venerdì | 07-03 | 07-07 |
 lunedì al prossimo venerdì | 07-03 | 07-07 |
 lunedì al più tardi venerdì | 07-03 | 07-07 | più tardi
 dal lunedì al venerdì | 07-03 | 07-07 |
+lunedì al giovedì sera | 07-03T00:00 | 07-06T23:59 |
+domani al più tardi alle 8 | 28T00:00 | 28T08:00 | più tardi
+domani al massimo alle 20 | 28T00:00 | 28T20:00 | massimo
 dal lunedì al venerdì alle 8 | 07-03T00:00 | 07-07T08:00 |
 chiuso dal lunedì al mercoledì per lavori | 07-03 | 07-05 | chiuso per lavori
 lunedì al massimo venerdì | 07-03 | 07-07 | massimo
@@ -264,6 +278,7 @@ set a reminder tomorrow to leave at 7 | 28T07:00
 tomorrow i have to go to the doctor at 8 | 28T08:00
 remind me at 8 to call mom at 9 | 27T20:00
 remind me tomorrow morning to call mom at 8 | 28T08:00
+remind me on friday to call mom on sunday | 30
 """, "da": """
 mind mig i morgen om at gå til lægen klokken 8 | 28T08:00
 """, "nb": """

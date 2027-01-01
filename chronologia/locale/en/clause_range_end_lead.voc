@@ -1,20 +1,18 @@
-# Words that may stand between the "to" of a range and its end: "monday to about
-# friday".  Any other unread word there makes the "to" the sign of a verb or a
-# preposition of place: "tomorrow to call mom at 8", "tomorrow to london at 8".
+# Words that may stand between the "to" of a range and its last clock: "tomorrow
+# to about 8 pm".  Any other unread word there makes the "to" the sign of a verb
+# or a preposition of place: "tomorrow to call mom at 8".
 about
-and
+after
+almost
 approximately
 around
 as
 at
 before
-business
 early
 either
-end
-eod
+exactly
 hopefully
-including
 just
 late
 later
@@ -27,7 +25,7 @@ most
 nearly
 no
 not
-or
+past
 perhaps
 possibly
 potentially
@@ -38,6 +36,5 @@ say
 sometime
 somewhere
 than
-through
+well
 whenever
-with
