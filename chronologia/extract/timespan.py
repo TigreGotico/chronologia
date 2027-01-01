@@ -3986,8 +3986,8 @@ _PERIOD_DAYS = {"week": timedelta(days=7), "month": timedelta(days=31)}
 
 def _longest_period(sub, spec):
     """The longest week or month of the kind that ``sub`` names, or ``None``."""
-    weekend = spec.connectors.get("weekend", ())
-    kinds = ("week" if t.text in weekend else spec.units.get(t.text) for t in sub)
+    kinds = ("week" if t.text in spec.weekend_words else spec.units.get(t.text)
+             for t in sub)
     return next((_PERIOD_DAYS[k] for k in kinds if k in _PERIOD_DAYS), None)
 
 

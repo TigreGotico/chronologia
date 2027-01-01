@@ -62,9 +62,16 @@ def test_the_month_of_the_start(lang, text):
     assert _read(text, lang) == (datetime(2026, 7, 3), datetime(2026, 8, 1))
 
 
-def test_a_french_week_end():
-    assert _read("vacances à partir de jeudi au week-end", "fr",
-                 datetime(2026, 6, 14, 9)) == (datetime(2026, 6, 18), NEXT_MONDAY)
+@pytest.mark.parametrize("lang, text", [
+    ("es", "vacaciones a partir del jueves al fin de semana"),
+    ("fr", "vacances à partir de jeudi au week-end"),
+    ("it", "vacanza da giovedì al fine settimana"),
+    ("it", "vacanza da giovedì fino al weekend"),
+    ("nl", "vakantie vanaf donderdag tot het weekend"),
+    ("pt", "férias a partir de quinta até ao fim de semana"),
+])
+def test_the_weekend_of_the_start(lang, text):
+    assert _read(text, lang, datetime(2026, 6, 14, 9)) == (datetime(2026, 6, 18), NEXT_MONDAY)
 
 
 def test_the_month_of_a_start_in_the_next_year():
