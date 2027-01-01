@@ -547,11 +547,6 @@ def test_the_ordinals_of_a_thing_with_or_are_no_hour(read):
 
 @pytest.mark.parametrize("lang, text, start, remainder", [
     # noon and three share no time: no clock, and the day stays
-    ("nl", "morgen om drie uur in de middag", "2017-06-28 00:00", "om drie uur in de middag"),
-    ("nl", "morgenmiddag om drie uur", "2017-06-28 00:00", "middag om drie uur"),
-    ("nl", "morgen om drie uur dertig in de middag", "2017-06-28 00:00",
-     "om drie uur dertig in de middag"),
-    ("nl", "woensdagmiddag om vier uur", "2017-06-28 00:00", "middag om vier uur"),
     ("pl", "w niedzielę w południe o drugiej po południu", "2017-07-02 00:00",
      "w południe o drugiej po południu"),
     ("es", "este domingo al mediodía dos p. m.", "2017-07-02 00:00", "al mediodía dos p. m"),
@@ -563,20 +558,24 @@ def test_the_ordinals_of_a_thing_with_or_are_no_hour(read):
     ("en", "tomorrow noon 1 am", "2017-06-28 00:00", "noon 1 am"),
     ("en", "tomorrow at midnight at 3", "2017-06-28 00:00", "at midnight at 3"),
     ("es", "mañana a medianoche a las tres", "2017-06-28 00:00", "a medianoche a las tres"),
-    # at 13:04 only 17:00 is left of today
-    ("nl", "vandaag om vijf uur in de middag", "2017-06-27 17:00", "in de middag"),
-    ("nl", "zet een wekker voor vier uur in de middag op dinsdag", "2017-06-27 16:00",
-     "zet een wekker voor in de middag"),
-    # with no day the clock is the next one
-    ("nl", "om drie uur in de middag", "2017-06-27 15:00", "in de middag"),
 ])
 def test_noon_beside_a_clock_far_from_it(read, lang, text, start, remainder):
     assert read(text, lang) == (start, remainder)
 
 
-def test_noon_beside_a_clock_of_today_with_two_readings_left(read):
-    assert read("vandaag om vijf uur in de middag", "nl", datetime(2017, 6, 27, 2)) == (
-        "2017-06-27 00:00", "om vijf uur in de middag")
+@pytest.mark.parametrize("said_at", ["2017-06-27T02:00", "2017-06-27T13:04"])
+@pytest.mark.parametrize("text, start, remainder", [
+    ("om drie uur in de middag", "2017-06-27 15:00", ""),
+    ("vandaag om vijf uur in de middag", "2017-06-27 17:00", ""),
+    ("zet een wekker voor vier uur in de middag op dinsdag", "2017-06-27 16:00",
+     "zet een wekker voor"),
+    ("morgen om drie uur in de middag", "2017-06-28 15:00", ""),
+    ("morgen om drie uur dertig in de middag", "2017-06-28 15:30", ""),
+    ("morgenmiddag om drie uur", "2017-06-28 15:00", ""),
+    ("woensdagmiddag om vier uur", "2017-06-28 16:00", ""),
+])
+def test_nl_middag_behind_a_day_or_in_de_is_the_afternoon(read, text, start, remainder, said_at):
+    assert read(text, "nl", datetime.fromisoformat(said_at)) == (start, remainder)
 
 
 @pytest.mark.parametrize("lang, text, start", [
