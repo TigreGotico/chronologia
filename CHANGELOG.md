@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.94.41a2](https://github.com/TigreGotico/chronologia/tree/0.94.41a2) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.41a1...0.94.41a2)
+
+**Merged pull requests:**
+
+- perf\(astrodate\): compare and add dates with fewer steps [\#2638](https://github.com/TigreGotico/chronologia/pull/2638) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(de\): read "drei viertel neun" in two words as 08:45 [\#2637](https://github.com/TigreGotico/chronologia/pull/2637) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.41a1](https://github.com/TigreGotico/chronologia/tree/0.94.41a1) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.40a1...0.94.41a1)
+
 ## [0.94.40a1](https://github.com/TigreGotico/chronologia/tree/0.94.40a1) (2027-01-01)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.39a1...0.94.40a1)
@@ -770,17 +783,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.33a1...0.84.34a1)
 
-**Merged pull requests:**
-
-- fix: "tomorrow I have a meeting from 6 to 8 pm" is tomorrow [\#2265](https://github.com/TigreGotico/chronologia/pull/2265) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.84.33a1](https://github.com/TigreGotico/chronologia/tree/0.84.33a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.32a1...0.84.33a1)
-
-**Merged pull requests:**
-
-- fix: "14-täglich" is every two weeks, not every day [\#2260](https://github.com/TigreGotico/chronologia/pull/2260) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.32a1](https://github.com/TigreGotico/chronologia/tree/0.84.32a1) (2026-12-27)
 
