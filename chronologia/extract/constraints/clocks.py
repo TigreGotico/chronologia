@@ -181,7 +181,9 @@ def _leaves_minutes(match: Match, spec: LangSpec, tokens: Sequence[Token],
 
     return (minutes_at(start - 1) and start > 1 and tokens[start - 2].text in spec.clock_dirs
             or minutes_behind()
-            or minutes_at(start - 1) and not tokens[start - 1].is_number)
+            # he "quarter to six" is 0.25 and 6
+            or minutes_at(start - 1) and not (tokens[start - 1].is_number
+                                              and tokens[start - 1].value >= 1))
 
 
 def _is_bare_count(match: Match, spec: LangSpec, tokens: Sequence[Token], text: str,
