@@ -126,6 +126,7 @@ def test_until_tomorrow_stays(lang, text):
 @pytest.mark.parametrize("lang,text,first,last", [
     ("de", "am Morgen", 5, 10), ("nl", "in de morgen", 6, 12),
     ("fy", "yn 'e moarn", 6, 12), ("is", "um morguninn", 6, 12)])
-def test_the_phrase_alone_is_the_morning(lang, text, first, last):
-    assert read(text, lang) == (DAY + timedelta(hours=first),
-                                DAY + timedelta(hours=last), "")
+def test_the_phrase_alone_is_the_next_morning(lang, text, first, last):
+    next_day = DAY + timedelta(days=1)
+    assert read(text, lang) == (next_day + timedelta(hours=first),
+                                next_day + timedelta(hours=last), "")

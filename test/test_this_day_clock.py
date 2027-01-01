@@ -44,6 +44,8 @@ def test_this_day_alone_or_with_distal_particle_stays_the_day(text, lang):
     assert (got.start.day, got.start.hour, got.end.day, got.end.hour) == (27, 0, 28, 0)
 
 
-def test_this_week_does_not_take_a_clock():
-    got = extract_timespan("cette semaine à 15h", lang="fr", anchor=ANCHOR).span
-    assert (got.start.day, got.end.day) == (26, 3)
+def test_the_clock_beside_this_week_is_the_next_one():
+    # as en "at 10 this week": the clock of today is in the week
+    got = extract_timespan("cette semaine à 15h", lang="fr", anchor=ANCHOR)
+    assert got.span.start.datetime() == datetime(2017, 6, 27, 15)
+    assert got.remainder == "cette semaine"

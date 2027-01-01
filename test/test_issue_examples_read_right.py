@@ -72,7 +72,7 @@ def test_greeting_names_no_part_of_the_day(greeting, anchor, start):
         start, start + MINUTE, f"{greeting}, set an alarm")
 
 
-# The es morning band is 06:00 to 12:00.
+# The es morning band is 06:00 to 12:00, and that of the anchor day has ended.
 @pytest.mark.parametrize("text,remainder", [
     ("salió de mañana", "salió"),
     ("muy de mañana", "muy"),
@@ -81,7 +81,7 @@ def test_greeting_names_no_part_of_the_day(greeting, anchor, start):
 ])
 def test_de_manana_after_a_verb_is_the_morning_1469(text, remainder):
     assert _read("es", text, THU) == (
-        datetime(2026, 11, 26, 6), datetime(2026, 11, 26, 12), remainder)
+        datetime(2026, 11, 27, 6), datetime(2026, 11, 27, 12), remainder)
 
 
 def test_de_manana_after_a_noun_is_tomorrow_1469():
