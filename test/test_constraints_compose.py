@@ -195,6 +195,8 @@ def test_the_time_of_a_thing_is_not_the_main_one(read, lang, text, start):
     ("en", "remind me in the evening, the dentist is on friday at 9 am", "2027-02-12 09:00"),
     ("en", "remind me this week, the dentist is on friday at 9", "2027-02-12 09:00"),
     # the reminder of another sentence
+    ("en", "on monday the dentist is closed, remind me. tomorrow at 9 i work",
+     "2027-02-15 00:00"),
     ("ru", "аренду платить 1 марта. напомни в понедельник в 9 утра", "2027-03-01 00:00"),
 ])
 def test_the_time_beside_the_reminder_word(read, lang, text, start):
@@ -210,6 +212,9 @@ def test_the_time_beside_the_reminder_word(read, lang, text, start):
      "2027-03-01 00:00"),
     ("en", "rent is due on march 1. on monday at 9 i pay", "2027-03-01 00:00"),
     ("en", "Dentist on March 5. At 9 on Friday", "2027-03-05 09:00"),
+    ("en", "dentist on friday at 9 am, march 5 is my birthday", "2027-02-12 09:00"),
+    # two clauses
+    ("en", "party on saturday, in the evening at 8 at tom's place", "2027-02-13 20:00"),
 ])
 def test_two_sentences_share_a_date_only_when_one_says_nothing_else(read, lang, text, start):
     assert read(text, lang, WEDNESDAY)[0] == start

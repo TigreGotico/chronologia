@@ -38,12 +38,6 @@ def one_day_each(event: Event, part: Event) -> Optional[Tuple[Fact, Fact]]:
     return None if more or others or last is None or first is None else (last, first)
 
 
-def is_weekday_of_date(one: Fact, other: Fact) -> bool:
-    """Whether one fact is a weekday and the other a written date."""
-    return (one.is_weekday() and other.is_written_date()
-            or other.is_weekday() and one.is_written_date())
-
-
 def labels(event: Event, part: Event, tokens, words: Words) -> bool:
     """A weekday beside a written date, or behind a day word (ruling 15a), names
     the same day.  Between the weekday and the date can stand a comma, a part of the day
@@ -57,7 +51,8 @@ def labels(event: Event, part: Event, tokens, words: Words) -> bool:
         return first.is_weekday() and all(token.text in words.glue for token in between)
     parts = {id(token) for fact in (*event, *part) if fact.kind is Kind.PART
              for token in tokens[slice(*fact.match.span)]}
-    return is_weekday_of_date(last, first) and all(
+    return (last.is_weekday() and first.is_written_date()
+            or first.is_weekday() and last.is_written_date()) and all(
         id(token) in parts or token.text in words.glue
         # the tokens write de "einem", pt "um" as the number one
         or token.text in words.articles or token.text == "1" for token in between)

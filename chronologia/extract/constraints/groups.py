@@ -6,10 +6,9 @@ from typing import List, Optional, Sequence, Tuple
 
 from chronologia.extract.constraints.gaps import (Event, Gap, beside_reminder,
                                                   dates_a_noun, gap_between, has,
-                                                  is_frame, is_weekday_of_date, labels,
-                                                  names_period, names_topic, one_day_each,
-                                                  says_only_time,
-                                                  sentence_ends)
+                                                  is_frame, labels, names_period,
+                                                  names_topic, one_day_each,
+                                                  says_only_time, sentence_ends)
 from chronologia.extract.constraints.solve import (SMALL_HOURS_END, is_single_day,
                                                    misfit_weekdays, solve)
 from chronologia.extract.constraints.values import DaySet, Fact, Kind
@@ -197,7 +196,7 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
     ends_text = closing == len(tokens) or tokens[closing].break_before
     # "party on saturday, 8 pm at tom's place", but not "exam tomorrow at 9, in the
     # evening we celebrate"
-    clock_beside = gap.at_end and all(fact.kind is Kind.CLOCK for fact in phrase)
+    clock_beside = gap.at_end and has(phrase, Kind.CLOCK)
     if not words.clause.isdisjoint(gap.words) or gap.lead in words.joins \
             or gap.breaks_at_phrase and not (ends_text or frame or clock_beside):
         return NEW_CLAUSE, False
@@ -271,11 +270,12 @@ def _in_named_time(event: Event, phrase: Event, topic: bool) -> bool:
 
 
 def _same_date(event: Event, part: Event) -> bool:
-    """Whether the days of two sentences are one written date: "dentist on june 12.
-    at 9 on friday", when june 12 is a friday."""
+    """Whether the days of two sentences are one day: "dentist on june 12. at 9 on
+    friday", when june 12 is a friday."""
     pair = one_day_each(event, part)
-    return (pair is not None and is_weekday_of_date(*pair)
+    return (pair is not None
             and not (has(event, Kind.CLOCK) and has(part, Kind.CLOCK))
+            # not "we are away in july. On friday at 9"
             and all(is_single_day(day.resolution.value) for day in pair)
             and _share_time(pair))
 
