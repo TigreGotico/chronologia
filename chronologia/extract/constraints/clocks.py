@@ -89,7 +89,8 @@ def noon_as_part(facts: List[Fact], spec: LangSpec, tokens: Sequence[Token],
     share no time, and a day beside them has no clock: nl "morgen om drie uur in de
     middag".  Today, a clock with one reading still to come keeps that one.  Apart, the
     word is a clock of its own: "lunch at noon, meeting at 1"."""
-    today = DaySet((on_date(AstroDate.from_datetime(anchor)),))
+    today = (DaySet((on_date(AstroDate.from_datetime(anchor)),)),
+             DaySet(weekday=anchor.weekday()))
     clocks = [fact for fact in facts if fact.kind is Kind.CLOCK]
     for noon in clocks if len(clocks) > 1 else ():
         if noon.match.slots.keys() != {"LANDMARK"}:
@@ -107,10 +108,10 @@ def noon_as_part(facts: List[Fact], spec: LangSpec, tokens: Sequence[Token],
             facts = [Fact(Kind.PART, noon.match, noon.resolution, part=part)
                      if fact is noon else fact for fact in facts]
         elif beside and any(fact.kind is Kind.DAY for fact in facts):
-            sure = all(fact.days == today for fact in facts if fact.kind is Kind.DAY) and all(
+            sure = all(fact.days in today for fact in facts if fact.kind is Kind.DAY) and all(
                 clock.times[0].hour < anchor.hour < clock.times[-1].hour for clock in beside)
-            facts = [fact for fact in facts
-                     if fact is not noon and (sure or fact not in beside)]
+            facts = [replace(fact, times=fact.times[-1:]) if fact in beside else fact
+                     for fact in facts if fact is not noon and (sure or fact not in beside)]
     return facts
 
 
@@ -149,7 +150,8 @@ def is_other_count(match: Match, spec: LangSpec, tokens: Sequence[Token],
                    text: Optional[str], others: Sequence[Match]) -> bool:
     """Whether the number of a clock is a try or a length: pt "hoje à primeira", "amanhã
     jornada de 8h", ru "завтра спать 9 часов", fr "une réunion de deux heures".  "La
-    réunion de deux heures" is the one at two."""
+    réunion de deux heures" is the one at two, and so is nl "een afspraak van twaalf uur
+    op zaterdag"."""
     start, end = match.span
     said, words = " " + (text or "")[:tokens[end - 1].char_end].lower(), words_of(spec)
     return ("MERIDIEM" not in match.slots
@@ -160,6 +162,7 @@ def is_other_count(match: Match, spec: LangSpec, tokens: Sequence[Token],
             or _has_hour_unit(match, spec, tokens, text or "") and (
                 start > 2 and tokens[start - 1].text in words.of
                 and tokens[start - 3].text in words.articles
+                and tokens[min(end, len(tokens) - 1)].text not in spec.connectors.get("on", ())
                 or _is_bare_count(match, spec, tokens, others)))
 
 
