@@ -8,8 +8,9 @@ and the ``ass-a`` ("today") prefix both mean "this <part> of today".
 
 Band boundaries fall back to chronologia's default day-period convention
 (morning 06-12, evening 18-21, night 21-06 crossing midnight); the native
-speaker did not supply Kabyle-specific clock boundaries. Gold is the anchor
-day (2017-06-27) since a bare daypart is not future-shifted within the day.
+speaker did not supply Kabyle-specific clock boundaries. The anchor is
+2017-06-27 13:04: a bare morning is the one of the next day, and "-a" and
+"ass-a" name the day of the anchor.
 """
 from datetime import datetime, timedelta
 
@@ -38,14 +39,14 @@ def _band(day, part):
 # every daypart, plain + '-a' proximal suffix + 'ass-a ' ("today") prefix
 _SURFACES = []
 for _p in BANDS:
-    _SURFACES.append((_p, _p))
-    _SURFACES.append(("%s-a" % _p, _p))
-    _SURFACES.append(("ass-a %s" % _p, _p))
+    _SURFACES.append((_p, _p, int(BANDS[_p][1] == 12)))
+    _SURFACES.append(("%s-a" % _p, _p, 0))
+    _SURFACES.append(("ass-a %s" % _p, _p, 0))
 
 
-@pytest.mark.parametrize("text,part", _SURFACES)
-def test_daypart_band(text, part):
+@pytest.mark.parametrize("text,part,offset", _SURFACES)
+def test_daypart_band(text, part, offset):
     sp = span(text)
-    s, e = _band(_TODAY, part)
+    s, e = _band(_TODAY + timedelta(days=offset), part)
     assert sp.start_datetime == s
     assert sp.end_datetime == e

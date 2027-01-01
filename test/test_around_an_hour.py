@@ -248,19 +248,19 @@ def test_around_reads_as_at_beside_a_night(lang, text, around, at, hour, anchor)
             == _starts(text.format(at, hour), lang, anchor))
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="https://github.com/TigreGotico/chronologia/issues/2402")
 @pytest.mark.parametrize("lang,text,day,hour", [
     ("fr", "cette nuit aux environs de 11 heures", 1, 23),
     ("fr", "cette nuit aux alentours de 10 heures", 1, 22),
-    ("nl", "'s nachts rond 2 uur", 2, 2),
-    ("cs", "dnes v noci kolem 11 hodin", 1, 23),
     ("cs", "dnes v noci kolem 23 hodin", 1, 23),
     ("cs", "v pátek v noci okolo 22 hodin", 5, 22),
-    ("cs", "v noci kolem 2 hodin", 2, 2),
     ("bg", "в петък през нощта около 23 часа", 5, 23),
+    *(pytest.param(*row, marks=pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="https://github.com/TigreGotico/chronologia/issues/2402")) for row in [
+    ("nl", "'s nachts rond 2 uur", 2, 2),
+    ("cs", "dnes v noci kolem 11 hodin", 1, 23),
+    ("cs", "v noci kolem 2 hodin", 2, 2),
     ("bg", "през нощта около 2 часа", 2, 2),
-])
+])])
 def test_a_night_phrase_that_around_parts_from_its_hour(lang, text, day, hour):
     got = extract_timespan(text, lang, datetime(2026, 6, 1, 9))
     assert got.span.start.datetime() == datetime(2026, 6, day, hour)

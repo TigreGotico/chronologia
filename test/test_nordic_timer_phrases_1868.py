@@ -184,7 +184,8 @@ def test_nb_bare_tidlig_is_no_date(text):
 @pytest.mark.parametrize("text,start,end", [
     ("i morgen tidlig", (10, 5), (10, 10)),
     ("på lørdag morgen", (12, 5), (12, 10)),
-    ("morgen", (9, 5), (9, 10)),
+    # said at 10:00, when the morning of the 9th has ended
+    ("morgen", (10, 5), (10, 10)),
 ])
 def test_da_morning_is_unchanged(text, start, end):
     assert _band(text, "da") == (AstroDate(2026, 12, *start, 0),

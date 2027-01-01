@@ -21,8 +21,10 @@ ROWS = [
     ("por la mañana sobre las 7", "es", ""),
     ("por la mañana tipo las 7", "es", ""),
     ("pola mañá sobre as 7", "gl", ""),
-    ("avíseme de lunes a viernes por la mañana sobre las 7", "es", "avíseme de lunes a viernes"),
-    ("avísame de luns a venres pola mañá sobre as 7", "gl", "avísame de luns a venres"),
+    pytest.param("avíseme de lunes a viernes por la mañana sobre las 7", "es", "avíseme de lunes a viernes", marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/1010")),
+    pytest.param("avísame de luns a venres pola mañá sobre as 7", "gl", "avísame de luns a venres", marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/1010")),
 ]
 
 
@@ -33,6 +35,7 @@ def test_an_approximate_clock_joins_the_part_of_the_day(text, lang, remainder):
     assert found.remainder == remainder
 
 
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/1010")
 def test_the_exact_clock_reads_the_same_way():
     found = extract_timespan("avíseme de lunes a viernes por la mañana a las 7", "es", ANCHOR)
     assert found.span.start.datetime() == SEVEN

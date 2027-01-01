@@ -34,9 +34,10 @@ MARKED = [("um fünf nachmittags", "2017-06-27T17:00:00")]
 #: a bare numeral names no time at all.
 BARE = ["fünf"]
 
-#: the daypart band itself, which the clock reading must not swallow.
+#: the daypart band itself, which the clock reading must not swallow. At 13:04
+#: a night with no day is the next one (ruling 28).
 BANDS = [
-    ("nachts", "2017-06-27T00:00:00"),
+    ("nachts", "2017-06-28T00:00:00"),
     ("heute nacht", "2017-06-27T00:00:00"),
 ]
 

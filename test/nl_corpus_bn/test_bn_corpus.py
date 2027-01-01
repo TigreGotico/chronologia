@@ -103,13 +103,14 @@ def test_no_date(text):
     nomatch(text)
 
 
-@pytest.mark.parametrize("text,h", [
-    ("রাতে পাড়ার মাঠে গানের আসর বসবে।", 20),
-    ("সন্ধ্যায় পাড়ার মাঠে নাটক হবে।", 18),
-    ("চলো। সকালে বাজারে যাব।", 6),
+@pytest.mark.parametrize("text,offset,h", [
+    ("রাতে পাড়ার মাঠে গানের আসর বসবে।", 0, 20),
+    ("সন্ধ্যায় পাড়ার মাঠে নাটক হবে।", 0, 18),
+    # the morning has ended at the anchor
+    ("চলো। সকালে বাজারে যাব।", 1, 6),
 ])
-def test_bare_day_part_at_sentence_start_is_today(text, h):
-    assert start(text) == day(0, h)
+def test_bare_day_part_at_sentence_start_is_the_next_one(text, offset, h):
+    assert start(text) == day(offset, h)
 
 
 @pytest.mark.parametrize("text", [

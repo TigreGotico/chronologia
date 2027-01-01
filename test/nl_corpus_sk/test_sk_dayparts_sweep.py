@@ -35,7 +35,8 @@ def test_relative_day_band(day, band):
 
 
 @pytest.mark.parametrize("band", list(_BAND))
-def test_bare_band_today(band):
-    """A bare daypart lands on the anchor day at its band edges."""
+def test_bare_band(band):
+    """The morning has ended at the anchor, 13:04, so "ráno" is the next one."""
     s = span(band)
-    assert (s.start, s.end) == _expected("dnes", band), band
+    day = "zajtra" if band == "ráno" else "dnes"
+    assert (s.start, s.end) == _expected(day, band), band

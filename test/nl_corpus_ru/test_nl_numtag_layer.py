@@ -53,7 +53,6 @@ def test_hour_and_minute_clock():
     assert start("в девять тридцать") == ad(datetime(2017, 6, 27, 21, 30))
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True, reason="https://github.com/TigreGotico/chronologia/issues/1194")
 def test_known_gap_first_half_of_the_day():
     result = parse("в первой половине дня", datetime(2026, 11, 18, 8, 0))
     assert result is None or result.span.start != ad(datetime(2026, 11, 18, 13, 0))

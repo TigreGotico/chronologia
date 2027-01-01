@@ -111,9 +111,8 @@ def test_a_length_before_a_date_and_its_clock():
     ("cours : 2h le 9 juin à 14h", _june(9, 14), _june(9, 14, 1), "cours : 2h"),
     pytest.param("2h le 9 juin à 14h", _june(9, 14), _june(9, 14, 1), "2h",
                  marks=pytest.mark.xfail(strict=True, reason="#2147")),
-    pytest.param("8h de travail le 5 mai", datetime(2027, 5, 5),
-                 datetime(2027, 5, 6), "8h de travail",
-                 marks=pytest.mark.xfail(strict=True, reason="#2147")),
+    ("8h de travail le 5 mai", datetime(2027, 5, 5),
+                 datetime(2027, 5, 6), "8h de travail"),
 ])
 def test_a_clock_at_the_start_of_its_text(text, start, end, rest):
     assert _read(text) == (start, end, rest)
@@ -146,9 +145,8 @@ def test_a_clock_between_a_relative_day_and_a_date(text, first):
         (_june(first), _june(first + 1)), (_june(7), _june(8))]
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="#2147")
 @pytest.mark.parametrize("text,start", [
-    ("absent ce matin à 18h le 7 juin", _june(1, 4)),
+    pytest.param("absent ce matin à 18h le 7 juin", _june(1, 4), marks=pytest.mark.xfail(strict=True, raises=AssertionError, reason="#2147")),
     ("fermé demain 9h à 18h le 7 juin", _june(2, 9)),
 ])
 def test_the_first_time_before_a_clock_and_a_date(text, start):

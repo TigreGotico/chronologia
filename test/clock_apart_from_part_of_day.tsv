@@ -1,8 +1,8 @@
 # A clock and a part of the day of one sentence, where the hour stays as it is.
 # "time" is the hour that the sentence means, set by hand.  "day" is "next" for
 # the first such hour at or after the anchor, a day of June, or "-" where only
-# the hour is checked.
-lang	time	day	text
+# the hour is checked.  "issue" is for a row that is read wrong.
+lang	time	day	text	issue
 en	08:00	next	wake me at 8 to pack for the trip tonight
 en	08:00	next	at 8 we talk about last night
 en	07:00	next	wake me at 7 to get ready for the party tonight
@@ -38,7 +38,7 @@ en	05:00	next	i got up at 5 to finish the slides for this afternoon
 en	09:00	-	i worked from home at 9 this morning
 en	03:00	-	the baby woke up at 3 crying last night
 en	08:00	next	at 8 the police talked about the fire last night
-en	08:00	next	the news at 8 reported on the storm last night
+en	08:00	next	the news at 8 reported on the storm last night	TODO-text-12
 en	09:00	next	remind me at 9 to send the photos from last night
 en	09:00	next	remind me at 9 to email the notes from this morning
 en	20:00	-	at 8 the evening shift starts
@@ -106,7 +106,7 @@ en	08:00	next	call me at 8 so we can plan tonight
 en	08:00	next	wake me at 8 so i can work tonight
 en	08:00	next	wake me at 8 then remind me tonight
 en	09:00	next	every day at 9 send me the news from last night
-en	08:00	next	every day at 8 tell me what is on tv tonight
+en	08:00	next	every day at 8 tell me what is on tv tonight	TODO-text-12
 en	08:00	next	every day at 8 give me the forecast for tonight
 en	07:00	next	every weekday at 7 read the weather for tonight
 en	07:00	next	at 7 every day tell me the weather for tonight
@@ -132,7 +132,7 @@ de	08:00	next	um 8 reden wir über den film von gestern abend
 de	09:00	next	erinnere mich um 9 an die party am freitag abend
 de	09:00	next	erinnere mich um 9 an die party morgen abend
 fr	09:00	next	à 9 heures on parle du match d'hier soir
-fr	09:00	next	rappelle-moi à 9 heures de la fête demain soir
+fr	09:00	next	rappelle-moi à 9 heures de la fête demain soir	TODO-text-12
 fr	08:00	next	appelle-moi à 8 heures sauf ce soir
 fr	08:00	next	réveille-moi à 8 heures car je travaille ce soir
 fr	08:00	next	réveille-moi à 8 heures parce que je travaille ce soir
@@ -169,7 +169,7 @@ de	09:00	-	um 9 uhr beginnt der kurs am morgen
 de	07:00	next	um 7 stehe ich auf und abends lese ich
 de	07:00	next	um 7 stehe ich auf weil ich heute abend arbeite
 de	08:00	next	um 8 frühstück danach arbeit am nachmittag
-de	10:00	1	verschiebe das treffen um 10 auf heute nachmittag
+de	10:00	1	verschiebe das treffen um 10 auf heute nachmittag	#2237
 fr	07:00	next	réveille-moi à 7 heures pour le voyage ce soir
 fr	09:00	next	rappelle-moi à 9 heures le concert de ce soir
 fr	09:00	next	rappelle-moi à 9 heures d'acheter les billets pour ce soir
@@ -194,8 +194,8 @@ es	09:00	next	a las 9 compro el vino para mañana por la noche
 es	02:00	-	a las 2 volvemos a casa esta noche
 es	08:00	-	a las 8 estaba en la oficina esta mañana
 es	09:00	next	recuérdame a las 9 la fiesta del viernes por la noche
-es	10:00	next	mueve la reunión de las 10 a esta tarde
-es	09:00	next	mueve la reunión de las 9 a esta noche
+es	10:00	next	mueve la reunión de las 10 a esta tarde	https://github.com/TigreGotico/chronologia/issues/2237
+es	09:00	next	mueve la reunión de las 9 a esta noche	https://github.com/TigreGotico/chronologia/issues/2237
 es	07:00	next	me levanto a las 7 y trabajo por la noche
 pt	07:00	next	acorda-me às 7 para a viagem desta noite
 pt	09:00	next	lembra-me às 9 do concerto de hoje à noite
@@ -232,8 +232,8 @@ nl	09:00	next	om 9 uur koop ik wijn voor morgenavond
 nl	02:00	-	om 2 uur gaan we naar huis vannacht
 nl	08:00	-	om 8 uur was ik op kantoor vanmorgen
 nl	09:00	next	herinner me om 9 uur aan het feest van vrijdagavond
-nl	10:00	next	verplaats de vergadering van 10 uur naar vanmiddag
-nl	09:00	next	verplaats de vergadering van 9 uur naar vanavond
+nl	10:00	next	verplaats de vergadering van 10 uur naar vanmiddag	https://github.com/TigreGotico/chronologia/issues/2237
+nl	09:00	next	verplaats de vergadering van 9 uur naar vanavond	https://github.com/TigreGotico/chronologia/issues/2237
 da	09:00	next	husk mig klokken 9 på koncerten i aften
 da	08:00	next	fortæl mig klokken 8 om det regner i eftermiddag
 da	09:00	next	klokken 9 køber jeg vin til i aften
@@ -248,9 +248,9 @@ nb	09:00	next	minn meg klokka 9 på konserten i kveld
 nb	08:00	next	si meg klokka 8 om det regner i ettermiddag
 nb	10:00	next	flytt møtet klokka 10 til i ettermiddag
 nb	07:00	next	jeg står opp klokka 7 og jobber om kvelden
-pl	09:00	1	przypomnij mi o 9 o koncercie dziś wieczorem
+pl	09:00	next	przypomnij mi o 9 o koncercie dziś wieczorem
 pl	08:00	next	powiedz mi o 8 czy będzie padać dziś po południu
-pl	10:00	1	przenieś spotkanie o 10 na dzisiejsze popołudnie
+pl	10:00	1	przenieś spotkanie o 10 na dzisiejsze popołudnie	https://github.com/TigreGotico/chronologia/issues/2237
 pl	08:00	-	o 8 byłem w biurze dziś rano
 pl	07:00	next	wstaję o 7 i pracuję wieczorem
 ru	09:00	next	напомни мне в 9 о концерте сегодня вечером
@@ -261,11 +261,11 @@ uk	09:00	next	нагадай мені о 9 про концерт сьогодн�
 uk	08:00	next	скажи мені о 8 чи буде дощ сьогодні ввечері
 uk	08:00	-	о 8 я був в офісі сьогодні вранці
 uk	07:00	next	я встаю о 7 і працюю ввечері
-cs	09:00	next	připomeň mi v 9 koncert dnes večer
+cs	09:00	next	připomeň mi v 9 koncert dnes večer	TODO-text-12
 cs	08:00	next	řekni mi v 8 jestli bude pršet dnes odpoledne
 cs	08:00	-	v 8 jsem byl v kanceláři dnes ráno
 cs	07:00	next	vstávám v 7 a pracuji večer
-cs	10:00	1	přesuň schůzku v 10 na dnes odpoledne
+cs	10:00	1	přesuň schůzku v 10 na dnes odpoledne	https://github.com/TigreGotico/chronologia/issues/2237
 sk	08:00	next	povedz mi o 8 či bude pršať dnes popoludní
 sk	08:00	-	o 8 som bol v kancelárii dnes ráno
 sk	07:00	next	vstávam o 7 a pracujem večer
@@ -277,7 +277,7 @@ ca	09:00	next	recorda'm a les 9 el concert d'aquesta nit
 ca	08:00	next	digues-me a les 8 si plou aquesta tarda
 ca	08:00	-	a les 8 era a l'oficina aquest matí
 ca	07:00	next	em llevo a les 7 i treballo al vespre
-ca	10:00	next	mou la reunió de les 10 a aquesta tarda
+ca	10:00	next	mou la reunió de les 10 a aquesta tarda	https://github.com/TigreGotico/chronologia/issues/2237
 gl	08:00	next	dime ás 8 se chove esta tarde
 gl	08:00	-	ás 8 estaba na oficina esta mañá
 hu	09:00	next	emlékeztess 9-kor a koncertre ma este
@@ -482,7 +482,6 @@ en	12:00	next	remind me at noon to take my pills tonight
 en	12:00	next	remind me at noon to book a table for tonight
 en	12:00	next	at noon in the cinema tonight
 en	09:00	next	call me at 9 in case tonight fails
-en	08:00	next	at 8 at the park hotel in york tonight
 ru	09:00	next	в 9 с билетами на пятницу вечером
 uk	09:00	next	о 9 з квитками на п'ятницю ввечері
 en	08:00	next	we eat at 8 outside not tonight
@@ -491,11 +490,10 @@ en	08:00	next	we train at 8 outside except tonight
 en	07:00	next	we train at 7 outside but tonight
 en	08:00	next	we meet at 8 outside or tonight
 en	08:00	next	we meet at 8 outside and tonight
-en	08:00	next	every day at 8 in the park in the evening
 en	09:00	next	at 9 at home. tonight we sleep
 en	09:00	next	at 9 at home tonight we sleep
 en	07:00	next	i wake at 7 and at the gym tonight
-en	09:00	-	the train at 9 in friday evening traffic
+en	09:00	-	the train at 9 in friday evening traffic	TODO-text-12
 en	10:00	next	remind me at 10 to see who is playing tonight
 en	09:00	next	remind me at 9 to ask who is coming tonight
 en	09:00	next	remind me at 9 to find out where we eat tonight

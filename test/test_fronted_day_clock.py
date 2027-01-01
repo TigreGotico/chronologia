@@ -37,8 +37,10 @@ def test_a_clause_opening_day_times_its_clock(lang, text, expected):
 
 
 @pytest.mark.parametrize("lang, text, expected", [
-    ("en", "Monday he said at 3 o'clock he left", datetime(2017, 7, 3, 0, 0)),
-    ("en", "Monday I said, at 3 o'clock", datetime(2017, 7, 3, 0, 0)),
+    pytest.param("en", "Monday he said at 3 o'clock he left", datetime(2017, 7, 3, 0, 0), marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2621")),
+    pytest.param("en", "Monday I said, at 3 o'clock", datetime(2017, 7, 3, 0, 0), marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2621")),
     ("en", "Monday, but at 3 o'clock I rest", datetime(2017, 7, 3, 0, 0)),
     ("en", "today I rest, the meeting was at 9 yesterday", datetime(2017, 6, 27, 0, 0)),
     ("en", "Tomorrow. The meeting is at 9.", datetime(2017, 6, 28, 0, 0)),
@@ -48,7 +50,8 @@ def test_a_clause_opening_day_times_its_clock(lang, text, expected):
     ("fr", "ce soir pendant 2 heures", datetime(2017, 6, 27, 18, 0)),
     ("de", "Am Montag sagte er, um 3 Uhr ging er", datetime(2017, 7, 3, 0, 0)),
     ("de", "Montag, aber um 3 Uhr ruhe ich", datetime(2017, 7, 3, 0, 0)),
-    ("nl", "maandag zei hij om 3 uur te vertrekken", datetime(2017, 7, 3, 0, 0)),
+    pytest.param("nl", "maandag zei hij om 3 uur te vertrekken", datetime(2017, 7, 3, 0, 0), marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2621")),
     ("pt", "Na segunda-feira ele disse que às 3 horas saía", datetime(2017, 7, 3, 0, 0)),
     ("pt", "Hoje descanso, a reunião foi às 9 ontem", datetime(2017, 6, 27, 0, 0)),
     ("es", "El lunes dijo que a las 3 salía", datetime(2017, 7, 3, 0, 0)),

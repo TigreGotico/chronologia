@@ -48,13 +48,9 @@ ANCHOR = datetime(2017, 6, 27, 13, 4)
     # "dnia" with no date behind it is a noun
     ("Przypomnij każdego dnia o dziewiątej rano", datetime(2017, 6, 28, 9),
      "Przypomnij każdego dnia"),
-    pytest.param("o godzinie 10 następnego dnia", datetime(2017, 6, 28, 10),
-                 "", marks=pytest.mark.xfail(
-                     strict=True, raises=AssertionError, reason=(
-                         "https://github.com/TigreGotico/chronologia/issues/2206"))),
-    pytest.param("jutro w południe o godzinie 12", datetime(2017, 6, 28, 12), "",
-                 marks=pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-                     "https://github.com/TigreGotico/chronologia/issues/2195"))),
+    ("o godzinie 10 następnego dnia", datetime(2017, 6, 28, 10),
+                 ""),
+    ("jutro w południe o godzinie 12", datetime(2017, 6, 28, 12), ""),
     # 11135195
     ("Czy ty kończysz zwykle pracę o godzinie 17:30?",
      datetime(2017, 6, 27, 17, 30), "Czy ty kończysz zwykle pracę"),

@@ -109,7 +109,7 @@ python -m benchmark.crossview run base.tsv --rows test/constraints_cases.tsv
 python -m benchmark.crossview score test/constraints_cases.tsv --base base.tsv --head head.tsv
 ```
 
-The command `score` needs a column `expected`, with one `start/end` for each event, joined by " + ", or `none`. It prints each case that only the base reads right, then the number of cases that each tree reads right, for each language. A case with `held` 1 is counted and never printed. The command exits with 1 when a case is lost.
+The command `score` needs a column `expected`, with one `start/end` for each event, joined by " + ", or `none`. The form `not:start/end` accepts every other reading. It prints each case that only the base reads right, then the number of cases that each tree reads right, for each language. A case with `held` 1 is counted and never printed. The command exits with 1 when a case is lost.
 
 The command `run` prints the number of phrases and rows it wrote. The command `diff` prints the row counts and the changed rows. It groups the changed rows by view, mode and kind of change. It also prints the median and p95 time per call of each side.
 

@@ -7,7 +7,7 @@ nl: night 00-06, morning 06-12, afternoon 12-18, evening 18-24) and the surfaces
 are Frisian (Frysk Wurdboek).  Gold is the band boundary, independent of the
 extractor.
 """
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pytest
 
@@ -28,7 +28,9 @@ def test_fy_daypart_bands(surface, start_h, end_h):
     r = extract_timespan(surface, "fy", _A)
     assert r is not None
     s, e = r[0].start_datetime, r[0].end_datetime
-    assert s.hour == start_h % 24 and s.date() == _A.date()
+    # ruling 28: a band that has ended at 13:04 is the one of the next day
+    day = _A + timedelta(days=end_h <= 13)
+    assert s.hour == start_h % 24 and s.date() == day.date()
     assert (e.hour == end_h % 24) or (end_h == 24 and e.hour == 0)
 
 

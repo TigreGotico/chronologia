@@ -46,8 +46,8 @@ def test_last_weekday_of_the_period(text, lang, day):
 
 
 @pytest.mark.parametrize("text, lang, day, rest", [
-    ("the first monday of the month this year", "en", (2026, 11, 2),
-     "this year"),
+    # the month is in this year
+    ("the first monday of the month this year", "en", (2026, 11, 2), ""),
     ("pay rent the first friday of the month this time", "en",
      (2026, 11, 6), "pay rent this time"),
     ("the second tuesday of the month this time", "en", (2026, 11, 10),
@@ -56,7 +56,7 @@ def test_last_weekday_of_the_period(text, lang, day):
      "last year"),
     ("the last friday of the month next year", "en", (2026, 10, 30),
      "next year"),
-    ("el primer lunes del mes este año", "es", (2026, 11, 2), "este año"),
+    ("el primer lunes del mes este año", "es", (2026, 11, 2), ""),
     ("der erste Montag des Monats nächstes Jahr", "de", (2026, 11, 2),
      "nächstes Jahr"),
     ("de eerste maandag van de maand volgend jaar", "nl", (2026, 11, 2),

@@ -184,12 +184,19 @@ def test_no_reading(text):
 @HOURS
 @pytest.mark.parametrize("text,day", [
     ("jutro za pięć ósma rano", 2), ("jutro nad ranem", 2),
-    ("we wtorek drugiego rano", 2), ("we wtorek drugiego nad ranem", 2),
+    ("we wtorek drugiego nad ranem", 2),
     ("stolik jutro na cztery osoby", 2), ("jutro spotkanie na piątym", 2), ("jutro na piątą dwadzieścia osób", 2),
     ("na pierwszą środę miesiąca", 3), ("na pierwszą sobotę czerwca", 6), ("bilet na piątego czerwca", 5)])
 def test_the_day_stays_a_day(text, day, anchor):
     got = extract_timespan(text, "pl", anchor)
     assert _bounds(got.span) == (datetime(2026, 6, day), datetime(2026, 6, day + 1))
+
+
+@HOURS
+def test_the_morning_of_a_numbered_weekday(anchor):
+    # 2 June 2026 is a Tuesday
+    got = extract_timespan("we wtorek drugiego rano", "pl", anchor)
+    assert _bounds(got.span) == (datetime(2026, 6, 2, 6), datetime(2026, 6, 2, 12))
 
 
 @HOURS

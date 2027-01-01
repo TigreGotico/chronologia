@@ -79,7 +79,7 @@ UNCHANGED = [
     ("es", "mañana temprano o esta noche", TOMORROW),
     ("es", "mañana temprano y por la tarde", TOMORROW),
     ("da", "i morgen tidlig eller i aften", TOMORROW),
-    ("da", "i morgen tidlig, om eftermiddagen hviler jeg", TOMORROW),
+    ("da", "i morgen tidlig, om eftermiddagen hviler jeg", DA_TOMORROW_MORNING),
     ("gl", "mañá, cedo", band("06-28", 6, 12)),
 ]
 

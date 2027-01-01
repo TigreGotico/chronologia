@@ -21,7 +21,8 @@ a header with ``text`` and, optionally, ``lang`` and ``anchor``; without ``lang`
 file name is the language, and a row with no anchor is read at both anchors.
 ``score`` takes files of that form with a column ``expected`` and counts the rows that
 each tree reads right.  ``expected`` is one ``start/end`` for each event, joined by
-" + ", or ``none``; ``open`` stands for an event that nobody settled.
+" + ", or ``none``; ``open`` stands for an event that nobody settled, and
+``not:start/end`` is any other reading.
 """
 from __future__ import annotations
 
@@ -315,6 +316,8 @@ def events(result: str) -> List[str]:
 
 def is_right(expected: str, first: List[str], spans: List[str]) -> bool:
     """Beside an open event only the first event counts."""
+    if expected.startswith("not:"):
+        return first != [expected[len("not:"):]]
     parts = expected.split(" + ")
     if parts == ["none"]:
         return not first
@@ -331,8 +334,9 @@ def score(cases: List[Dict[str, str]], base: List[Row], head: List[Row]) -> int:
     counts = collections.defaultdict(collections.Counter)
     lost = 0
     for row in cases:
-        if (row["expected"] in ("", "open") or row["anchor"] == "none"
-                or row["expected"].startswith(("RRULE:", "DURATION:"))):
+        # a rule or a length has views of its own
+        if (row["expected"] in ("", "-", "open") or row["anchor"] == "none"
+                or row["expected"].startswith(("RRULE:", "rule:", "DURATION:"))):
             continue
         when = datetime.fromisoformat(row["anchor"]).strftime(MINUTE)
         text = flat(row["text"].replace("\\n", "\n"))
