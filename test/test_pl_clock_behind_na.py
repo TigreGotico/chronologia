@@ -31,6 +31,8 @@ def _bounds(span):
     ("alarm na siódmą czterdzieści pięć jutro", 2, 7, 45, "alarm"),
     ("alarm na trzecią trzydzieści po południu w piątek", 5, 15, 30, "alarm"),
     ("alarm jutro na piątą nad ranem", 2, 5, 0, "alarm"),
+    ("alarm jutro na ósmą dla dzieci", 2, 8, 0, "alarm dla dzieci"),
+    ("alarm jutro na godzinę ósmą bez radia", 2, 8, 0, "alarm bez radia"),
     ("alarm jutro o czwartej nad ranem", 2, 4, 0, "alarm"),
     ("alarm jutro na za kwadrans czwartą nad ranem", 2, 3, 45, "alarm"),
     ("alarm na czwartą trzydzieści nad ranem", 2, 4, 30, "alarm"),

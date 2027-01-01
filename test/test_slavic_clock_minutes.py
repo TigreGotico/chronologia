@@ -147,12 +147,54 @@ def test_every_hour_with_its_minutes(lang, lead, hours, minute):
     ("sr", "sutra u šest i trideset ljudi dolazi", 6, "i trideset ljudi dolazi"),
     ("sr", "sutra u sedam i petnaest ljudi", 7, "i petnaest ljudi"),
     ("sr", "sutra u dva i tri", 2, "i tri"),
+    ("ru", "завтра в шесть двадцать с лишним человек", 6, "двадцать с лишним человек"),
+    ("ru", "завтра в семь двадцать с небольшим человек", 7, "двадцать с небольшим человек"),
+    ("uk", "завтра о шостій двадцять з гаком людей", 6, "двадцять з гаком людей"),
+    ("uk", "завтра о шостій двадцять із лишком людей", 6, "двадцять із лишком людей"),
+    ("uk", "завтра о шостій двадцять з лишнім людей", 6, "двадцять з лишнім людей"),
+    ("bg", "утре в шест и двадесет и няколко души", 6, "и двадесет и няколко души"),
+    ("bg", "утре в шест и двадесет и кусур души", 6, "и двадесет и кусур души"),
+    ("sr", "sutra u šest i dvadeset i nešto ljudi", 6, "i dvadeset i nešto ljudi"),
+    ("sr", "sutra u šest i dvadeset i kusur ljudi", 6, "i dvadeset i kusur ljudi"),
+    ("sr", "сутра у шест и двадесет и кусур људи", 6, "и двадесет и кусур људи"),
+    # an hour, and no multiple of five: two hours
+    ("bg", "утре в девет и единадесет", 9, "и единадесет"),
+    ("bg", "утре в осем и двадесет и две", 8, "и двадесет и две"),
+    ("sr", "sutra u devet i jedanaest", 9, "i jedanaest"),
+    ("sr", "sutra u devet i dvadeset dva", 9, "i dvadeset dva"),
     # digits on both sides of "and" are two hours: "в 9 и 11 през нощта"
     ("bg", "утре в 6 и 30", 6, "и 30"), ("sr", "sutra u 6 i 30", 6, "i 30"),
 ])
 def test_a_count_behind_the_hour_is_no_minute(lang, text, hour, rest, anchor):
     got = extract_timespan(text, lang, anchor)
     assert (_start(got), got.remainder) == (datetime(2026, 3, 5, hour), rest)
+
+
+@HOURS
+@pytest.mark.parametrize("lang,text,hour,rest", [
+    ("ru", "приём в 7 20-го", 7, "приём 20-го"),
+    ("ru", "встреча в 7 20го", 7, "встреча 20го"),
+    ("ru", "встреча в семь 20-го в офисе", 7, "встреча 20-го в офисе"),
+    ("uk", "о 7 30-й автобус", 7, "30-й автобус"),
+    ("uk", "о 7 30й автобус", 7, "30й автобус"),
+])
+def test_digits_with_an_ending_are_no_minute(lang, text, hour, rest, anchor):
+    got = extract_timespan(text, lang, anchor)
+    assert (_start(got), got.remainder) == (_next(anchor, hour, 0), rest)
+
+
+@pytest.mark.parametrize("lang,text,clocks", [
+    ("bg", "в десет и единадесет сутринта", [(10, 0), (11, 0)]),
+    ("bg", "в девет и десет сутринта", [(9, 10)]),
+    ("bg", "в осем и петнадесет сутринта", [(8, 15)]),
+    ("bg", "в осем и двадесет и шест сутринта", [(8, 26)]),
+    ("sr", "u deset i jedanaest ujutru", [(10, 0), (11, 0)]),
+    ("sr", "u devet i deset ujutru", [(9, 10)]),
+    ("sr", "u osam i dvadeset šest ujutru", [(8, 26)]),
+])
+def test_a_second_hour_behind_and(lang, text, clocks):
+    got = extract_timespans(text, lang, datetime(2026, 3, 4, 0, 30))
+    assert [_start(m) for m in got] == [datetime(2026, 3, 4, h, m) for h, m in clocks]
 
 
 @HOURS

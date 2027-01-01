@@ -1780,25 +1780,10 @@ class ConstructionMatcher:
                                         if _m == _h + 1
                                         else (None, "minute"))):
                             continue
-                        # ru "в два три дня" is two or three days, and uk
-                        # "о восьмій двадцятого" is at eight on the twentieth;
-                        # bg "в 9 и 11" in digits is two hours
                         if (self._zero_minutes and _m > _h
                                 and "CLOCKDIR" not in slots
-                                and (tokens[_m].ordinal
-                                     or tokens[_m].day_ordinal
-                                     or tokens[_m].trailing_percent
-                                     or tokens[_m].trailing_currency
-                                     or any(t.break_before
-                                            for t in tokens[_h + 1:_m + 1])
-                                     or len(tokens[_m].raw)
-                                     == tokens[_m].char_end
-                                     - tokens[_m].char_start
-                                     and tokens[_m - 1].text in self.spec
-                                     .connectors.get("and", ())
-                                     or tokens[_m].value < 10
-                                     and "MINZERO" not in slots
-                                     and not tokens[_m].raw.startswith("0"))):
+                                and self._is_no_minute(
+                                    tokens, _h, _m, "MINZERO" in slots)):
                             continue
                         # de "um 8 Uhr ein": a minute that stands alone is
                         # "eins" (``marker_minute_article.voc``)
@@ -2217,6 +2202,29 @@ class ConstructionMatcher:
         return bool(after) and not after[0].break_before and (
             after[0].text in self._counted
             or number.value == 1 and after[0].text in self.spec.counted_one)
+
+    def _is_no_minute(self, tokens: Tuple[Token, ...], hour: int, minute: int,
+                      zero: bool) -> bool:
+        """Whether the number at ``minute`` behind the hour is a day, a count
+        or a second hour (``minute_needs_zero``).  ``zero`` is true when a word
+        for zero stands between the two."""
+        number = tokens[minute]
+        if (number.ordinal or number.day_ordinal or number.trailing_percent
+                or number.trailing_currency or number.trailing_hyphen
+                or any(t.break_before for t in tokens[hour + 1:minute + 1])):
+            return True
+        if (minute + 1 < len(tokens)
+                and tokens[minute + 1].char_start == number.char_end):
+            # ru "в 9 20го", as "в 9 20-го" above, is a day
+            return True
+        if tokens[minute - 1].text in self.spec.connectors.get("and", ()):
+            # bg "в 9 и 11" in digits is two hours, and so is "в девет и
+            # единадесет"; "в девет и десет" is 9:10
+            digits = number.char_end - number.char_start == len(number.raw)
+            if digits or 10 < number.value < 24 and number.value % 5:
+                return True
+        # ru "в два три дня" is two or three days
+        return number.value < 10 and not zero and not number.raw.startswith("0")
 
     def _clock_ends(self, tokens: Tuple[Token, ...], end: int) -> bool:
         """Whether the words from ``end`` leave the number before them to
