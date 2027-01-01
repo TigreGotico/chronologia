@@ -18,6 +18,10 @@ from chronologia.extract.resolver import Resolver, ends_named_day
 #: a digit clock that can be in both halves of the day
 _DIGIT_CLOCK = re.compile(r"([1-9]|1[01]):[0-5]\d")
 
+#: connector keys of the words that make the number behind them a clock
+_CLOCK_MARKS = ("at", "at_with_unit", "clock_lead", "clock_article", "clock_approx", "from",
+                "to", "until", "since", "between", "before", "after")
+
 #: "at 8 this morning"
 THIS_PART = "clock_this_daypart"
 
@@ -123,16 +127,38 @@ def counts_next_word(match: Match, spec: LangSpec, tokens: Sequence[Token],
 
 
 def is_other_count(match: Match, spec: LangSpec, tokens: Sequence[Token],
-                   text: Optional[str]) -> bool:
+                   text: Optional[str], others: Sequence[Match]) -> bool:
     """Whether the number of a clock is a try or a length: pt "hoje à primeira", "amanhã
-    jornada de 8h"."""
+    jornada de 8h", ru "завтра спать 9 часов"."""
     start, end = match.span
     said = " " + (text or "")[:tokens[end - 1].char_end].lower()
     return ("MERIDIEM" not in match.slots
             and any(said.endswith(" " + phrase) for phrase in spec.first_try)
             or start > 1 and tokens[start].text[0].isdigit()
             and tokens[start - 1].text in spec.connectors.get("of", ())
-            and tokens[start - 2].text in spec.connectors.get("length_noun", ()))
+            and tokens[start - 2].text in spec.connectors.get("length_noun", ())
+            or _is_bare_count(match, spec, tokens, text or "", others))
+
+
+def _is_bare_count(match: Match, spec: LangSpec, tokens: Sequence[Token], text: str,
+                   others: Sequence[Match]) -> bool:
+    """Whether an hour with its unit has no clock word and stands apart from every other
+    time (ruling 2).  A word such as pt "reunião" names the time beside it."""
+    start, end = match.span
+    hour, clock = match.slots.get("HOUR"), match.slots.get("CLOCK")
+    counted = (clock is not None and ":" not in text[clock.char_start:clock.char_end]
+               or hour is not None and any(spec.units.get(token.text) == "hour"
+                                           for token in tokens[hour.index + 1:end]))
+    marks = {word for name in _CLOCK_MARKS for word in spec.connectors.get(name, ())}
+    if not counted or not match.slots.keys() <= {"HOUR", "CLOCK"} \
+            or not marks.isdisjoint(token.text for token in tokens[max(start - 1, 0):end - 1]):
+        return False
+    linking = words_of(spec).glue.union(*(
+        spec.connectors.get(name, ()) for name in ("cued_day_cue", "cued_day_cue_before")))
+    return not any(
+        all(token.text in linking for token in tokens[min(end, other.span[1]):
+                                                      max(start, other.span[0])])
+        for other in others)
 
 
 def _written_hour(match: Match) -> Optional[int]:

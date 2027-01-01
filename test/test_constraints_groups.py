@@ -194,10 +194,22 @@ SPLIT = [
     ("en", "meeting tomorrow about the project at 6 pm", ["tomorrow at 6 pm"], groups.FILLS_KIND),
     ("en", "see you at 8 in the cinema on friday", ["at 8 friday"], groups.FILLS_KIND),
     ("en", "tomorrow we go to the cinema at 8", ["tomorrow at 8"], groups.FILLS_KIND),
-    ("de", "morgen treffen wir uns um 8 im kino abends", ["morgen um 8 abends"],
+    # a day with its clock is complete: a part of the day behind other words is of a thing
+    ("de", "morgen treffen wir uns um 8 im kino abends", ["morgen um 8", "abends"],
+     groups.UNDECIDED),
+    ("pt", "amanhã às 8 no cinema à noite", ["amanhã às 8", "à noite"], groups.UNDECIDED),
+    ("ru", "завтра в 8 в кино вечером", ["завтра в 8", "вечером"], groups.UNDECIDED),
+    ("de", "das treffen am nachmittag ist auf morgen um 9 uhr verschoben",
+     ["nachmittag", "morgen um 9 uhr"], groups.UNDECIDED),
+    ("pt", "a aula da noite passou para quinta às 15h", ["da noite", "quinta às 15:00"],
+     groups.UNDECIDED),
+    ("en", "tomorrow we have in the evening a meeting at 8", ["tomorrow evening at 8"],
      groups.FILLS_KIND),
-    ("pt", "amanhã às 8 no cinema à noite", ["amanhã às 8 à noite"], groups.FILLS_KIND),
-    ("ru", "завтра в 8 в кино вечером", ["завтра в 8 вечером"], groups.FILLS_KIND),
+    # "and" with other words behind it opens a clause
+    ("en", "i saw him on monday and call at 9 am", ["monday", "at 9 am"], groups.NEW_CLAUSE),
+    ("en", "friday!!! 10 am??", ["friday 10 am"], groups.TOUCH),
+    ("en", "dentist on friday. 10 am. bring the card", ["friday 10 am"], groups.TOUCH),
+    ("en", "dentist on friday. at 9, please", ["friday", "at 9"], groups.SENTENCE_END),
     ("en", "tomorrow's meeting at 9 is cancelled", ["tomorrow's at 9"], groups.FILLS_KIND),
     ("en", "tonight we meet at 8 please", ["tonight at 8"], groups.FILLS_KIND),
     ("de", "heute Abend treffen wir uns um 8 bitte", ["heute abend um 8"], groups.FILLS_KIND),
@@ -245,7 +257,6 @@ def test_a_clause_with_no_mark(lang, text, expected):
 @pytest.mark.xfail(strict=True, reason="#2621")
 @pytest.mark.parametrize("lang, text, expected", [
     ("en", "Monday I said, at 3 o'clock", ["monday", "at 3 o'clock"]),
-    ("en", "i saw him on monday and call at 9 am", ["monday", "at 9 am"]),
     ("de", "Treffen im Jun. Samstagabend Party", ["im jun", "samstag abend"]),
 ])
 def test_read_wrong(lang, text, expected):
