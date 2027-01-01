@@ -608,11 +608,32 @@ def _opens_no_end(tokens, bound, spec):
     in ``tokens``: "tomorrow to | call mom | at 8"."""
     first = min(bound.pieces)[0]
     of = spec.connectors.get("of", frozenset())
+    until = spec.connectors.get("until", frozenset())
     passed = (spec.range_end_leads | spec.units.keys() | of
               | spec.connectors.get("article", frozenset()))
-    # "to the start of friday": the word before an "of" is a noun, no verb
-    return any(t.text not in passed and not t.is_number and after.text not in of
-               for t, after in zip(tokens, tokens[1:]) if t.char_start < first)
+    unread = False
+    for t, after in zip(tokens, tokens[1:]):
+        if t.char_start >= first:
+            break
+        if t.text in until:
+            # "tomorrow to work | until 6 pm": the end has its own word
+            unread = False
+        # "to the start of friday": the word before an "of" is a noun, no verb
+        elif t.text not in passed and not t.is_number and after.text not in of:
+            unread = True
+    return unread
+
+
+def _number_hides_date(left, right, spec):
+    """Whether a number in ``right`` takes the date in ``left`` away when the
+    two are no range.  In "june 15 | to five ish" the two numbers are a clock,
+    and a counted group ("il 20 giugno | al numero 5 di via Roma") vetoes the
+    day of a month."""
+    of = spec.connectors.get("of", frozenset())
+    return left[-1].is_number and right[0].is_number or (
+        any(t.text in spec.months for t in left)
+        and any(t.is_number and after.text in of
+                for t, after in zip(right, right[1:])))
 
 
 def _is_start_clock(tokens, left_start, p, to_surf, spec):
@@ -2684,7 +2705,8 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
                     and not _is_sub_day(got[3].span) \
                     and _is_sub_day(got[4].span) \
                     and not _names_day(right_tok, spec) \
-                    and _opens_no_end(right_tok, got[4], spec):
+                    and _opens_no_end(right_tok, got[4], spec) \
+                    and not _number_hides_date(fold(left_tok), fold(right_tok), spec):
                 got = None
             # pl "10 czerwca | do godziny | 17", "od godziny | 9 do 17 lipca":
             # the noun makes the number behind it an hour and no part of a

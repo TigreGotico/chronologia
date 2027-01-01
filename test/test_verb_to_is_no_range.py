@@ -79,6 +79,7 @@ remind me tomorrow at 8 to call | 28T08:00 | remind me to call
 remind me to call mom tomorrow at 8 | 28T08:00 | remind me to call mom
 """, "fr": """
 demain au bureau à 8 heures | 28T08:00 | au bureau
+demain au petit déjeuner à 8h | 28T08:00 | au petit déjeuner
 demain je vais au médecin à 8h | 28T08:00 | je vais au médecin
 demain je vais au marché à 9 heures | 28T09:00 | je vais au marché
 demain on mange au restaurant à 20h | 28T20:00 | on mange au restaurant
@@ -116,6 +117,8 @@ rappelle-moi demain d'appeler paul au bureau à 10h | 28T10:00 | rappelle-moi d'
 rappelle-moi samedi de mettre le rôti au four à 11h | 07-01T11:00 | rappelle-moi de mettre le rôti au four
 rappelle-moi lundi de répondre au notaire à 15h | 07-03T15:00 | rappelle-moi de répondre au notaire
 le 30 juin je vais au tribunal à 9h | 30T09:00 | je vais au tribunal
+le 20 juillet au 5 rue de rome à 8h | 07-20T08:00 | au 5 rue de rome
+demain au 5 rue de rome à 8h | 28T08:00 | au 5 rue de rome
 """, "it": """
 domani al lavoro alle 8 | 28T08:00 | al lavoro
 domani vado al mare alle 8 | 28T08:00 | vado al mare
@@ -155,6 +158,7 @@ ricordami domani di chiamare paolo al lavoro alle 10 | 28T10:00 | ricordami di c
 ricordami sabato di mettere l'arrosto al forno alle 11 | 07-01T11:00 | ricordami di mettere l'arrosto al forno
 ricordami lunedì di rispondere al notaio alle 15 | 07-03T15:00 | ricordami di rispondere al notaio
 il 30 giugno vado al tribunale alle 9 | 30T09:00 | vado al tribunale
+domani al 5 di via roma alle 8 | 28T08:00 | al 5 di via roma
 """}
 
 # the text, its first and last day or clock, and the words that stay
@@ -193,6 +197,22 @@ remind me to call the bank tomorrow morning | 28T06:00 | 28T11:59 | remind me to
 monday 9 am to early evening friday | 07-03T09:00 | 07-07T20:59 | early
 tomorrow until the party at 8 | 28T00:00 | 28T08:00 | the party
 tomorrow until dinner at 8 | 28T00:00 | 28T08:00 | dinner
+tomorrow to approx 6 pm | 28T00:00 | 28T18:00 | approx
+tomorrow to precisely 6 pm | 28T00:00 | 28T18:00 | precisely
+saturday to shortly before 5 pm | 07-01T00:00 | 07-01T17:00 | shortly before
+tomorrow to slightly before 5 pm | 28T00:00 | 28T17:00 | slightly before
+tomorrow to a bit after 5 pm | 28T00:00 | 28T17:00 | a bit after
+tomorrow to a little after 5 pm | 28T00:00 | 28T17:00 | a little after
+tomorrow to only 5 pm | 28T00:00 | 28T17:00 | only
+tomorrow to high noon | 28T00:00 | 28T12:00 | high
+open tomorrow to like 6 pm | 28T00:00 | 28T18:00 | open like
+closed tomorrow to very early morning | 28T00:00 | 28T11:59 | closed very early
+tomorrow to 8 or 9 pm | 28T00:00 | 28T21:00 | 8 or
+going tomorrow to the beach until 6 pm | 28T00:00 | 28T18:00 | going the beach until
+remind me tomorrow to work until 6 pm | 28T00:00 | 28T18:00 | remind me work until
+remind me tomorrow to work till 6 pm | 28T00:00 | 28T18:00 | remind me work till
+remind me tomorrow to work until about 6 pm | 28T00:00 | 28T18:00 | remind me work until about
+block my calendar tomorrow to prepare the talk until 3 pm | 28T00:00 | 28T15:00 | block my calendar prepare the talk until
 """, "fr": """
 lundi au vendredi | 07-03 | 07-07 |
 lundi au plus tard vendredi | 07-03 | 07-07 | plus tard
@@ -211,6 +231,14 @@ congés lundi au jeudi | 07-03 | 07-06 | congés
 stage lundi au vendredi à lyon | 07-03 | 07-07 | stage à lyon
 1er juillet au 5 juillet | 07-01 | 07-05 |
 mercredi au samedi | 28 | 07-01 |
+demain au petit matin | 28T00:00 | 28T11:59 | petit
+ouvert demain au grand maximum 18h | 28T00:00 | 28T18:00 | ouvert grand maximum
+demain au beau milieu de l'après-midi | 28T00:00 | 28T17:59 | beau milieu de l
+demain au tout début de l'après-midi | 28T00:00 | 28T17:59 | tout début de l
+demain au bureau jusqu'à 18h | 28T00:00 | 28T18:00 | bureau jusqu'à
+demain au bureau jusqu'à environ 18h | 28T00:00 | 28T18:00 | bureau jusqu'à environ
+samedi au marché jusqu'à midi | 07-01T00:00 | 07-01T12:00 | marché jusqu'à
+ouvert demain au grand maximum jusqu'à 18h | 28T00:00 | 28T18:00 | ouvert grand maximum jusqu'à
 """, "it": """
 lunedì al venerdì | 07-03 | 07-07 |
 lunedì al prossimo venerdì | 07-03 | 07-07 |
@@ -230,6 +258,15 @@ ferie lunedì al giovedì | 07-03 | 07-06 | ferie
 corso lunedì al venerdì a milano | 07-03 | 07-07 | corso a milano
 1 luglio al 5 luglio | 07-01 | 07-05 |
 mercoledì al sabato | 28 | 07-01 |
+domani al tardo pomeriggio | 28T00:00 | 28T17:59 | tardo
+domani al lavoro fino alle 18 | 28T00:00 | 28T18:00 | lavoro fino
+domani al lavoro sino alle 18 | 28T00:00 | 28T18:00 | lavoro sino
+domani al mare fino alle 18 | 28T00:00 | 28T18:00 | mare fino
+sabato al parco fino a mezzogiorno | 07-01T00:00 | 07-01T12:00 | parco fino
+il negozio è aperto domani al massimo fino alle 20 | 28T00:00 | 28T20:00 | il negozio è aperto massimo fino
+blocca l'agenda domani al mattino fino alle 11 | 28T00:00 | 28T11:00 | blocca l'agenda mattino fino
+domani in ufficio fino alle 18 | 28T00:00 | 28T18:00 | in ufficio
+domenica sino alle 18 | 07-02T00:00 | 07-02T18:00 |
 """}
 
 
@@ -267,6 +304,28 @@ def test_the_to_of_a_verb_or_a_place(lang, text, value, remainder, anchor):
 @pytest.mark.parametrize("lang,text,first,last,remainder", _rows(RANGES))
 def test_the_to_of_a_range(lang, text, first, last, remainder, anchor):
     _check(lang, text, _value(first)[0], _value(last)[1], remainder, anchor)
+
+
+# without the range "15 to five" is a clock of another day, and "5 di" vetoes the
+# date of a month; the end of these ranges is not right
+@pytest.mark.parametrize("anchor", ANCHORS, ids="{:%H}h".format)
+@pytest.mark.parametrize("lang,text,day", [
+    ("en", "july 15 to five ish in the evening", "07-15"),
+    ("en", "july 15 to around five ish in the evening", "07-15"),
+    ("en", "july 15 to five or six in the evening", "07-15"),
+    ("en", "july 15 to first thing in the evening", "07-15"),
+    ("en", "july fifteen to five ish in the evening", "07-15"),
+    ("en", "remind me on july 20 to 5 star hotel at 8 pm", "07-20"),
+    ("en", "remind me on 20 july to 5 star hotel at 8 pm", "07-20"),
+    ("en", "remind me on july 20 to ten pin bowling at 8 pm", "07-20"),
+    ("en", "remind me on july 20 to a 5 star hotel at 8 pm", "07-20"),
+    ("en", "remind me on july 20 to call 5 of my friends at 8 pm", "07-20"),
+    ("fr", "le 20 juillet au 5 de la rue de rome à 8h", "07-20"),
+    ("it", "il 20 luglio al 5 di via roma alle 8", "07-20"),
+    ("it", "il 20 luglio al bar 5 di via roma alle 8", "07-20"),
+])
+def test_a_number_behind_a_month_date_keeps_the_day(lang, text, day, anchor):
+    assert extract_timespan(text, lang, anchor).span.start == _day(day)
 
 
 # the day joins the clock behind the verb; the anchor is 13:04

@@ -1,6 +1,8 @@
 # Words that may stand between "al" and the end of a range: "lunedì al più tardi
 # venerdì".  Another unread word there makes "al" a preposition of place:
 # "domani al lavoro alle 8".
+# tardo: "Avanzato, inoltrato nel tempo: [...] nel t. pomeriggio" (Treccani,
+# s.v. "tardo", 3).
 circa
 fine
 forse
@@ -12,4 +14,5 @@ più
 presto
 quasi
 tardi
+tardo
 verso
