@@ -528,22 +528,22 @@ def test_a_night_named_from_the_day_before_it(lang, text, anchor):
     assert _read(lang, text, anchor)[:2] == _minute(datetime(2026, 6, 1, hour))
 
 
-@_wrong(2511)
 @pytest.mark.parametrize("lang,text", [
-    ("de", "samstags in der nacht um 23 uhr"),
     ("sv", "på lördagar på natten klockan 23"),
+    ("it", "la vigilia di natale di notte alle 23"),
+    ("sv", "häromdagen på natten klockan 23"),
+    *(pytest.param(*row, marks=_wrong(2511)) for row in [
+    ("de", "samstags in der nacht um 23 uhr"),
     ("nl", "zaterdags in de nacht om 23 uur"),
     ("fr", "tous les vendredis dans la nuit à 23 heures"),
     ("fr", "le lendemain dans la nuit à 23 heures"),
     ("fr", "la veille dans la nuit à 23 heures"),
-    ("it", "la vigilia di natale di notte alle 23"),
     ("de", "an meinem geburtstag in der nacht um 23 uhr"),
     ("de", "am monatsende in der nacht um 23 uhr"),
     ("de", "am wochenanfang in der nacht um 23 uhr"),
     ("de", "neulich in der nacht um 23 uhr"),
     ("de", "demnächst in der nacht um 23 uhr"),
-    ("sv", "häromdagen på natten klockan 23"),
-])
+])])
 def test_a_day_word_that_is_not_read_is_not_tonight(lang, text):
     assert extract_timespan(text, lang, datetime(2026, 6, 1, 9)) is None
 

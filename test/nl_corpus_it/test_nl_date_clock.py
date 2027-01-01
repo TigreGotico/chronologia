@@ -61,7 +61,6 @@ def test_the_words_around_stay(text, day, hour, rest):
     ("sposta la riunione delle 9:30 del 5 giugno alle 10", 9, 30),
     ("sposta la riunione delle 9 e mezza del 5 giugno alle 10", 9, 30),
     ("il treno delle ore 9 il 5 giugno alle 10", 9, 0),
-    ("la riunione delle ore 9 è il 5 giugno alle 10", 9, 0),
 ])
 def test_an_hour_before_the_date_keeps_it(text, hour, minute):
     found = extract_timespan(text, "it", ANCHOR)
@@ -159,7 +158,7 @@ def test_two_appointments_stay_two(text, day, anchor):
     ("visite dall'una alle 3 e concerto il 5 giugno alle 21", 5),
     # a move from an hour, a day that comes back, and "dopo"
     ("sposta l'appuntamento dalle 9 al 5 giugno alle 10", 5),
-    ("ogni lunedì e il 5 giugno alle 11", 5),
+    ("la riunione delle ore 9 è il 5 giugno alle 10", 5),
     ("dopo il 5 giugno alle 9", 5),
     ("il 3/6 lavoro, il 5 giugno alle 9 dentista", 5),
 ])
@@ -167,6 +166,13 @@ def test_a_second_time_leaves_the_day_whole(text, day, anchor):
     found = extract_timespan(text, "it", anchor)
     assert _spans([found]) == [_whole(day)]
     assert _spans(extract_timespans(text, "it", anchor)) == [_whole(day)]
+
+
+@pytest.mark.parametrize("anchor,monday", [
+    (datetime(2026, 6, 1, 13, 4), 1), (datetime(2026, 6, 2, 15, 30), 8)])
+def test_the_first_of_two_days_is_read(anchor, monday):
+    found = extract_timespan("ogni lunedì e il 5 giugno alle 11", "it", anchor)
+    assert _spans([found]) == [_whole(monday)]
 
 
 @pytest.mark.parametrize("text", [

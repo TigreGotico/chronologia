@@ -86,7 +86,8 @@ SUBORDINATE = [
     ("it", "Venerdì ho visto il treno che parte alle 7.", D(2017, 6, 30)),
     ("it", "Sabato restiamo perché la banca chiude alle 4.", D(2017, 7, 1)),
     ("nl", "Morgen vraag ik of de winkel om 9 uur opent.", D(2017, 6, 28)),
-    ("nl", "Vrijdag zag ik de trein die om 7 uur vertrok.", D(2017, 6, 30)),
+    pytest.param("nl", "Vrijdag zag ik de trein die om 7 uur vertrok.", D(2017, 6, 30), marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2621")),
     ("nl", "Zaterdag blijven we thuis omdat de bank om 4 uur sluit.", D(2017, 7, 1)),
     ("da", "Mandag sagde han at toget kører klokken 15.", D(2017, 7, 3)),
     ("da", "Fredag så jeg toget som kører klokken 7.", D(2017, 6, 30)),

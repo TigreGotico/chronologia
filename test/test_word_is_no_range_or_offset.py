@@ -185,8 +185,6 @@ def test_neighbour_readings(lang, text, start, end):
     assert _read(lang, text) == (start, end)
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True,
-    reason="https://github.com/TigreGotico/chronologia/issues/1950")
 @pytest.mark.parametrize("lang, text, start, end", [
     ("es", "la primera vez el lunes", dt(2017, 7, 3), dt(2017, 7, 4)),
     ("ca", "la primera vegada dilluns", dt(2017, 7, 3), dt(2017, 7, 4)),

@@ -596,12 +596,13 @@ def test_a_longer_period_does_not_take_the_evening(text):
         assert got.span.start_datetime == evening_after(hour)
 
 
-@pytest.mark.xfail(strict=True, reason=ISSUE + "2554")
 @pytest.mark.parametrize("lang,text,expected", [
+    ("en", "on friday, 5 june, we meet in the evening at 8", june(5, 20)),
+    ("en", "every friday we meet in the evening at 8", june(5, 20)),
+    *(pytest.param(*row, marks=pytest.mark.xfail(strict=True, reason=ISSUE + "2554")) for row in [
     ("en", "tomorrow we meet in the evening at 8 at the cinema", june(2, 20)),
     ("es", "mañana nos vemos por la noche a las 8 en el cine", june(2, 20)),
     ("bg", "утре се срещаме вечерта в 8 пред киното", june(2, 20)),
-    ("en", "on friday, 5 june, we meet in the evening at 8", june(5, 20)),
     ("it", "ci vediamo domani al cinema la sera alle 8", june(2, 20)),
     ("it", "ci vediamo domani al cinema alle 20:00", june(2, 20)),
     # the day does not open the text, or is over
@@ -611,10 +612,9 @@ def test_a_longer_period_does_not_take_the_evening(text):
     ("sk", "stretneme sa zajtra v kine večer o 8", june(2, 20)),
     ("en", "we stay home but on friday we eat out in the evening at 8",
      june(5, 20)),
-    ("en", "every friday we meet in the evening at 8", june(5, 20)),
     ("en", "yesterday we met in the evening at 8",
      datetime(2026, 5, 31, 20)),
-])
+])])
 def test_the_clock_that_still_loses_its_day(lang, text, expected):
     assert starts(text, lang, june(1, 9)) == agree(expected)
 

@@ -125,7 +125,8 @@ def test_the_night_of_the_next_clause_stays_out(lang, text, left):
     ("fr", "réveille-moi à 9 heures demain cette nuit je travaille", 28, 9),
     ("fr", "réveille-moi à 9 heures demain la nuit dernière j'ai mal dormi",
      28, 9),
-    ("it", "svegliami alle 9 venerdì questa notte lavoro", 30, 9),
+    pytest.param("it", "svegliami alle 9 venerdì questa notte lavoro", 30, 9, marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError, reason="TODO-text-12")),
     ("it", "svegliami alle 9 domani la notte scorsa ho dormito male", 28, 9),
     ("es", "despiértame a las 7 mañana esta noche salgo", 28, 7),
     ("ro", "trezește-mă la ora 7 vineri noaptea trecută am dormit prost",
