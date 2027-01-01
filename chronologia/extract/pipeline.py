@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import replace
 from fractions import Fraction
@@ -28,7 +29,7 @@ from typing import List, Optional, Tuple
 from numtag import Kind
 
 from chronologia.dayparts import lookup as daypart_lookup
-from chronologia.extract.matcher import _bind
+from chronologia.extract.matcher import _bind, mark_clock_joins
 from chronologia.extract.model import LangSpec, Token
 from chronologia.extract.normaliser import TemporalNormaliser
 from chronologia.extract.numfold_engine import reindex
@@ -671,6 +672,8 @@ def pretokens(text: str, spec: LangSpec) -> Tuple[Token, ...]:
         tokens = tuple(replace(t, zone_said=True) for t in tokens)
     tokens = attach(_mark_counted_nouns(tokens, text, spec), text,
                     spec.number_lang or spec.lang)
+    if "count_and" in spec.connectors:
+        tokens = _mark_range_joins(tokens, spec)
     if clockless_read.get() and any(t.text in spec.clockless_dayparts
                                     for t in tokens):
         tokens = _name_clockless_dayparts(tokens, text, spec)
@@ -807,6 +810,60 @@ def _name_clockless_dayparts(tokens: Tuple[Token, ...], text: str,
     return (*tokens[:at], replace(tokens[at], text=known), *tokens[at + 1:])
 
 
+#: the character offsets of the words with :attr:`Token.joins_clock`, for a text
+#: that is cut out of a longer one
+_clock_joins_of_cut: ContextVar[frozenset] = ContextVar(
+    "clock_joins_of_cut", default=frozenset())
+
+
+@contextmanager
+def clock_joins_at(offsets):
+    """Read a cut of a longer text, whose words at ``offsets`` join a clock
+    there: ``extract_timespans`` reads "letnayen 5 d 10 n ddqayeq" without the
+    "ar" behind it."""
+    token = _clock_joins_of_cut.set(frozenset(offsets))
+    try:
+        yield
+    finally:
+        _clock_joins_of_cut.reset(token)
+
+
+def range_ends(spec: LangSpec) -> frozenset:
+    """The first word of each "to" and "until" of the locale."""
+    return frozenset(surface.split()[0] for name in ("to", "until")
+                     for surface in spec.connectors.get(name, ()))
+
+
+def _mark_range_joins(tokens: Tuple[Token, ...],
+                      spec: LangSpec) -> Tuple[Token, ...]:
+    """Mark each word of ``marker_count_and.voc`` that stands in a range: behind
+    a "to" word of its sentence, or before one with no "from" word between them.
+
+    "seg 5 d 10 n ddqayeq ar 6" has two clocks, and in "semmus d mraw n ddqayeq
+    seg 5 ar 6" (fifteen minutes from 5 to 6) the "d" is outside the range."""
+    words = spec.connectors
+    to = range_ends(spec)
+    cut = _clock_joins_of_cut.get()
+    out = [replace(t, joins_clock=True) if t.char_start in cut else t
+           for t in tokens]
+    for step in (1, -1):
+        inside = False
+        for i in range(len(out))[::step]:
+            t = tokens[i]
+            # a sentence end stands before its token
+            if step == 1 and t.sentence_break_before:
+                inside = False
+            if t.text in to:
+                inside = True
+            elif t.text in words.get("from", ()):
+                inside = False
+            elif inside and t.text in words["count_and"]:
+                out[i] = replace(t, joins_clock=True)
+            if step == -1 and t.sentence_break_before:
+                inside = False
+    return tuple(out)
+
+
 def _mark_dated_clocks(tokens: Tuple[Token, ...], text: str,
                        spec: LangSpec) -> Tuple[Token, ...]:
     """Mark the "alle" of "il 5 giugno alle 9" when that date is the only time
@@ -923,7 +980,7 @@ def fold_tokens(tokens: Tuple[Token, ...], spec: LangSpec,
     hit = _FOLD_CACHE.get(key)
     if hit is not None:
         return hit[1]
-    folded = _fold_tokens(tokens, spec, text)
+    folded = mark_clock_joins(_fold_tokens(tokens, spec, text), spec)
     if len(_FOLD_CACHE) >= _FOLD_CACHE_MAX:
         _FOLD_CACHE.clear()
     _FOLD_CACHE[key] = (spec, folded)
@@ -958,7 +1015,8 @@ def _mark_spelled(tokens: Tuple[Token, ...], text: str) -> Tuple[Token, ...]:
     out = []
     for t in tokens:
         if t.is_number and t.char_start is not None:
-            word = text[t.char_start:t.char_end].lower()
+            word = unicodedata.normalize(
+                "NFC", text[t.char_start:t.char_end]).lower()
             if word.isalpha():
                 t = replace(t, spelled=word)
         out.append(t)

@@ -2410,7 +2410,7 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
                                  shared_day=shared_day,
                                  ends_day=ends_day, hour_24=hour_24,
                                  dates_end_only=dates_end_only,
-                                 fold=fold)
+                                 fold=fold, in_band=in_band)
         if got is None:
             continue
         # words before the lead that read as a date the range cannot sit
@@ -3389,6 +3389,32 @@ def _hour_24(sub, span, pieces):
         for t in sub if t.char_start in read)
 
 
+def _is_minute_range(left, right, spec):
+    """Whether the number next to the range word counts minutes on one side:
+    Kabyle "seg 5 ar 6 n ddqayeq" and "seg 5 n ddqayeq ar 6" are from 5 to 6
+    minutes.
+
+    The noun after the minutes of a clock ("ssetta u ɛecra n ddqayeq", 6:10)
+    and one farther from the range word ("seg 9 ar 10 ur nesɛi ara ddqayeq",
+    from 9 to 10 we have no minutes) leave the range alone.
+    """
+    words = spec.connectors
+    for side, nearest in ((left, -1), (right, 0)):
+        numbers = [i for i, t in enumerate(side) if t.is_number
+                   or _CLOCK_LITERAL.fullmatch(t.text)]
+        if not numbers or not side[numbers[nearest]].is_number:
+            continue
+        i = numbers[nearest]
+        behind = side[i + 1:]
+        if behind and behind[0].text in words.get("of", ()):
+            behind = behind[1:]
+        if (behind and behind[0].text in words.get("minute_noun", ())
+                and not (i - 2 in numbers
+                         and side[i - 1].text in spec.clock_dirs)):
+            return True
+    return False
+
+
 def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
                          shared_day=None, names_date=None, past_midnight=None):
     """A clock range one of whose endpoints writes its hour bare, or ``None``.
@@ -3426,9 +3452,9 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
     # ("cook for 6 to 8 hours" -> 07:54) and stranded the unit in the
     # remainder.  A unit anywhere in either endpoint slice vetoes the clock
     # reading, so the phrase falls through to ``None`` and defers to
-    # :func:`extract_duration`.  A genuine clock range never carries a duration
-    # unit ("6 to 8 pm", "from 9 to 5"), so this leaves every real range intact.
-    # The minute noun of a clock is no such unit: kab "ar lxemsa u ɛecra n ddqayeq" is "to 5:10".
+    # :func:`extract_duration`.  A genuine clock range carries no duration unit
+    # ("6 to 8 pm", "from 9 to 5"), except an hour word (it "dalle ore 9") and
+    # the noun after its minutes (kab "ar lxemsa u ɛecra n ddqayeq", "to 5:10").
     # ru "с 10 до 12 дня" is 12:00, because "to 12 days" has "дней".
     units = ((set(spec.units) | set(spec.singular_units))
              - spec.connectors.get("minute_noun", frozenset())
@@ -3439,6 +3465,14 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
         before_number = [*(t.is_number for t in side[1:]), False]
         if any(t.text in units and not (t.text in hours and counted)
                for t, counted in zip(side, before_number)):
+            return None
+    if "minute_noun" in spec.connectors:
+        left, right = (_cardinals_folded(side, spec, text)
+                       for side in (left_tok, right_tok))
+        # "seg 5 ar 6:15. Mazal 5 n ddqayeq.": the range ends at the full stop
+        end = next((i for i, t in enumerate(right) if i and t.break_before),
+                   len(right))
+        if _is_minute_range(left, right[:end], spec):
             return None
     # the number behind a day label ("el día 3") is a day, never an hour
     day_labels = spec.connectors.get("day_label", ())
@@ -3967,7 +4001,7 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
                    bare_of=_lone_numeral, monthly=None, previous=None,
                    daily=None, since=False, following=None, holding=None,
                    shared_day=None, ends_day=None, hour_24=None,
-                   dates_end_only=None, fold=tuple):
+                   dates_end_only=None, fold=tuple, in_band=False):
     """Resolve two endpoint sub-slices into ``(span, remainder, extent, left,
     right)``, or ``None``; ``left`` and ``right`` are its two
     :class:`RangeBound` readings.
@@ -4199,6 +4233,14 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
             and _names_date(right_tok, right[5], right_span, endpoint, daily))
         first_words = _words_at(left_tok, left[5])
         last_words = _words_at(fold(right_tok), right[5])
+        # the noun after the minutes: kab "ttmanya u 20 n ddqayeq".  In a band
+        # the part of the day behind it ("n ṣṣbeḥ") is cut off
+        if last_words and not in_band and last_words[-1].text \
+                in spec.connectors.get("minute_noun", ()):
+            last_words = last_words[:-1]
+            if last_words and last_words[-1].text \
+                    in spec.connectors.get("of", ()):
+                last_words = last_words[:-1]
         rolled = None
         if (left[2] == "clock" and right_span.end - right_span.start
                 == left_span.end - left_span.start == timedelta(minutes=1)
