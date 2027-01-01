@@ -6683,7 +6683,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
         if "CLOCK" in clk.slots and not has_at:
             # "8h" without an "at" word is a count of hours, not "8:00"
             tok = clk.slots["CLOCK"]
-            if ":" not in text[tok.char_start:tok.char_end]:
+            if (":" not in text[tok.char_start:tok.char_end]
+                    and not tok.half_said):
                 return False
         return (has_at
                 or any(k in clk.slots
@@ -7743,7 +7744,7 @@ def _lone_spoken_hour(res, rep, anchor, spec, tokens, matches, text=None):
             return res
     elif (clock is None or not _DIGIT_CLOCK.fullmatch(clock.raw)
           or clock.char_start is None or text is None
-          or unicodedata.normalize(
+          or not clock.half_said and unicodedata.normalize(
               "NFKC", text[clock.char_start:clock.char_end]).lower() != clock.raw):
         return res
     if clock is not None and any(t.text.replace(".", "") in ("am", "pm")

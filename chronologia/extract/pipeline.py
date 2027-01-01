@@ -664,12 +664,12 @@ def pretokens(text: str, spec: LangSpec) -> Tuple[Token, ...]:
         Tokenizer(spec.tokenizer).tokenize(text))
     # a range splits this stream, and its end lends "p.m." to its start
     tokens = _join_dotted_meridiems(tokens, text, spec)
+    if any(t.text in spec.zone_words for t in tokens):
+        tokens = tuple(replace(t, zone_said=True) for t in tokens)
     if spec.pre_hook is not None:
         tokens = spec.pre_hook(tokens)
     tokens = _sign_leading_count(_join_mixed_numbers(tokens, text, spec),
                                  text, spec)
-    if any(t.text in spec.zone_words for t in tokens):
-        tokens = tuple(replace(t, zone_said=True) for t in tokens)
     tokens = attach(_mark_counted_nouns(tokens, text, spec), text,
                     spec.number_lang or spec.lang)
     if "count_and" in spec.connectors:

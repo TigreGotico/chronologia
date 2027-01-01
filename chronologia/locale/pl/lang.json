@@ -138,6 +138,7 @@
   "bare_year_min_digits": 4
  },
  "hook": "chronologia.extract.numlayer_slavic:fold_pl",
+ "pre_hook": "chronologia.extract.numlayer_slavic:pl_half_clocks",
  "base_grammar": {
   "override": {
    "scoped_ordinal": [
