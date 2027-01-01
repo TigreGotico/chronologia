@@ -183,6 +183,15 @@ remind me tomorrow to be there no later than 9 am | 28T00:00 | 28T09:00 | remind
 open saturday to closing time at 6 pm | 07-01T00:00 | 07-01T18:00 | open closing time
 open saturday to circa 6 pm | 07-01T00:00 | 07-01T18:00 | open circa
 open saturday to dusk at 8 pm | 07-01T00:00 | 07-01T20:00 | open dusk
+open tomorrow to something like 7 pm | 28T00:00 | 28T19:00 | open something like
+open tomorrow to as late as 6 pm | 28T00:00 | 28T18:00 | open as late as
+open tomorrow to and including 6 pm | 28T00:00 | 28T18:00 | open and including
+open tomorrow to beyond 9 pm | 28T00:00 | 28T21:00 | open beyond
+going tomorrow to a conference ending at 6 pm | 28T00:00 | 28T18:00 | going a conference ending
+open tomorrow to the public to 6 pm | 28T00:00 | 28T18:00 | open the public to
+open tomorrow to the public to 18:00 | 28T00:00 | 28T18:00 | open the public to
+open tomorrow to the public to six pm | 28T00:00 | 28T18:00 | open the public to
+i want tomorrow to sleep in to noon | 28T00:00 | 28T12:00 | i want sleep in to
 """, "fr": """
 lundi au vendredi | 07-03 | 07-07 |
 lundi au plus tard vendredi | 07-03 | 07-07 | plus tard
@@ -226,6 +235,20 @@ demain au bureau pas plus tard que 18h | 28T00:00 | 28T18:00 | bureau pas plus t
 demain au bureau l'après-midi | 28T00:00 | 28T17:59 | bureau l
 demain au marché le matin | 28T00:00 | 28T11:59 | marché
 demain au bureau la nuit | 28T00:00 | 28T03:59 | bureau la
+demain au bureau jusqua 18h | 28T00:00 | 28T18:00 | bureau jusqua
+demain au bureau jusquà 18h | 28T00:00 | 28T18:00 | bureau jusquà
+samedi au parc jusqua midi | 07-01T00:00 | 07-01T12:00 | parc jusqua
+demain au bureau jusquau dîner à 20h | 28T00:00 | 28T20:00 | bureau jusquau dîner
+demain au bureau jusquaux vêpres à 18h | 28T00:00 | 28T18:00 | bureau jusquaux vêpres
+demain au bureau à peu près 18h | 28T00:00 | 28T18:00 | bureau à peu près
+demain au bureau a peu pres 18h | 28T00:00 | 28T18:00 | bureau a peu pres
+demain au bureau pas après 18h | 28T00:00 | 28T18:00 | bureau pas après
+demain au bureau pas apres 18h | 28T00:00 | 28T18:00 | bureau pas apres
+demain au bureau au maxi 18h | 28T00:00 | 28T18:00 | bureau au maxi
+ouvert demain au pire à 18h | 28T00:00 | 28T18:00 | ouvert pire
+demain au bureau au mieux 18h | 28T00:00 | 28T18:00 | bureau au mieux
+demain au bureau fin à 17h | 28T00:00 | 28T17:00 | bureau fin
+demain au bureau dici 9h | 28T00:00 | 28T09:00 | bureau dici
 """}
 
 

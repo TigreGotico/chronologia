@@ -1,23 +1,38 @@
-# Words that say that the end of a range follows, or that go with one: "demain
-# au bureau jusqu'à 18h".  One of them anywhere between "au" and the end
-# keeps the range, so a word too many keeps a range and never takes one away.
+# Words that say that the end of a range follows, or that go with one: "demain au
+# bureau jusqu'à 18h".
+# They only cancel a refusal: with one of them between "au" and the end, the
+# range reads as if the rule of clause_range_end_lead.voc did not exist.  A row
+# states no fact about its word and can open no range, so it names no source, and
+# a word too many costs only a false range that stays.
 # Write a space for an apostrophe or a hyphen: "d ici" is "d'ici".
-# l, le, la nuit: "demain au bureau l'après-midi" and "demain au marché le
-# matin" keep the end of that part of the day.
+# Each word with an accent stands here a second time without it.
+# l, le, la nuit: "demain au bureau l'après-midi" and "demain au marché le matin"
+# keep the end of that part of the day.
+a peu pres
 alentours
 avant
 d ici
 dans la
-en fin
+dici
 environs
+fin
 jusqu
+jusqua
+jusquau
+jusquaux
 jusque
+jusquà
 l
 la nuit
 le
 lendemain
 max
+maxi
 maximum
+mieux
+pas apres
+pas après
+pire
 plus tard
 pour
 vers
