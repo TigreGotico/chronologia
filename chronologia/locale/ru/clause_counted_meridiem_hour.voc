@@ -1,0 +1,27 @@
+# The hours of a word of clause_counted_meridiem.voc.  Behind another hour 2, 3 and 4
+# count the word: "в семь тридцать два дня подряд" is 7:30 for two days.
+# "дня": the afternoon is 12:00 to 18:00 (Unicode CLDR 47 Day Period Rules, locale ru),
+# as "Встреча началась в пять часов дня." (Tatoeba, sentence 8878456).
+12 дня
+1 дня
+2 дня
+3 дня
+4 дня
+5 дня
+# "ночи": the small hours, twelve, and "11 часов ночи" (clock_meridiem_night.voc).
+11 ночи
+12 ночи
+1 ночи
+2 ночи
+3 ночи
+4 ночи
+5 ночи
+# "вечера": the evening is 18:00 to 24:00 (CLDR), and "Сейчас пять вечера." (Tatoeba,
+# sentence 5574403).
+5 вечера
+6 вечера
+7 вечера
+8 вечера
+9 вечера
+10 вечера
+11 вечера

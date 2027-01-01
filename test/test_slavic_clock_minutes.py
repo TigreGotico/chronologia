@@ -260,3 +260,79 @@ def test_two_approximate_numbers_are_no_minutes(anchor):
     "работаю до шести тридцати", "завтра в час тридцать дня"])
 def test_the_hour_one_and_a_bound(text):
     assert _start(extract_timespan(text, "ru", datetime(2026, 3, 4, 9))).minute == 30
+
+
+@HOURS
+@pytest.mark.parametrize("lang,text,hour,rest", [
+    ("ru", "завтра в семь тридцать два дня подряд", 7, "тридцать два дня подряд"),
+    ("ru", "завтра в пять двадцать четыре вечера подряд", 5, "двадцать четыре вечера подряд"),
+    ("ru", "завтра в четыре двадцать два дня отпуска", 4, "двадцать два дня отпуска"),
+])
+def test_days_and_nights_in_a_row_are_a_count(lang, text, hour, rest, anchor):
+    got = extract_timespan(text, lang, anchor)
+    assert (_start(got), got.remainder) == (datetime(2026, 3, 5, hour), rest)
+
+
+@HOURS
+@pytest.mark.parametrize("lang,text", [
+    ("ru", "завтра в семь тридцать три ночи подряд"),
+    ("uk", "завтра о сьомій тридцять дві ночі поспіль"),
+])
+def test_nights_in_a_row_leave_the_hour(lang, text, anchor):
+    assert [_start(m) for m in extract_timespans(text, lang, anchor)] == [datetime(2026, 3, 5, 7)]
+
+
+def test_an_event_keeps_its_days_in_a_row():
+    text = "поставь будильник в семь тридцать два дня подряд"
+    span = extract_event(text, "ru", datetime(2026, 3, 4, 9)).span
+    assert span.start.datetime() == datetime(2026, 3, 4, 19)
+    assert span.end.datetime() == datetime(2026, 4, 5, 19)
+
+
+@HOURS
+@pytest.mark.parametrize("lang,text,hour,minute", [
+    ("ru", "завтра в два двадцать два дня", 14, 22),
+    ("ru", "завтра в девять двадцать три вечера", 21, 23),
+    ("ru", "завтра в три двадцать четыре ночи", 3, 24),
+    ("ru", "завтра в двенадцать тридцать два дня", 12, 32),
+    ("uk", "завтра о третій двадцять два дня", 15, 22),
+    ("uk", "завтра о другій двадцять дві ночі", 2, 22),
+])
+def test_a_part_of_the_day_with_its_hour_is_a_clock(lang, text, hour, minute, anchor):
+    got = extract_timespan(text, lang, anchor)
+    assert (_start(got), got.remainder) == (datetime(2026, 3, 5, hour, minute), "")
+
+
+_COUNTS = pytest.mark.xfail(strict=True, raises=AssertionError,
+                            reason="https://github.com/TigreGotico/chronologia/issues/2647")
+
+
+@_COUNTS
+@pytest.mark.parametrize("lang,text", [
+    ("bg", "сложи две аларми в девет и десет сутринта"),
+    ("sr", "postavi dva alarma u devet i deset ujutru"),
+    ("sr", "podseti me dvaput u devet i deset ujutru"),
+])
+def test_two_alarms_are_two_hours(lang, text):
+    got = extract_timespans(text, lang, datetime(2026, 3, 4, 0, 30))
+    assert [_start(m) for m in got] == [datetime(2026, 3, 4, 9), datetime(2026, 3, 4, 10)]
+
+
+@_COUNTS
+@pytest.mark.parametrize("lang,text", [
+    ("ru", "завтра в шесть двадцать из тридцати учеников"),
+    ("uk", "завтра о шостій двадцять із тридцяти учнів"),
+    ("bg", "утре в шест и двадесет от тридесет ученици"),
+    ("sr", "sutra u šest i dvadeset od trideset učenika"),
+])
+def test_a_part_of_a_group_is_no_minute(lang, text):
+    got = extract_timespan(text, lang, datetime(2026, 3, 4, 9))
+    assert _start(got) == datetime(2026, 3, 5, 6)
+
+
+@_COUNTS
+@pytest.mark.parametrize("text", [
+    "tajmer na pet i dvadeset", "podeli na pet i dvadeset",
+    "temperatura na dvadeset i dvadeset pet"])
+def test_a_setting_is_no_clock(text):
+    assert extract_timespan(text, "sr", datetime(2026, 3, 4, 9)) is None

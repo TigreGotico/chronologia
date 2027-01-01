@@ -1,0 +1,17 @@
+# The hours of a word of clause_counted_meridiem.voc.  Behind another hour 2, 3 and 4
+# count the word: "о сьомій тридцять дві ночі поспіль" is 7:30 for two nights.
+# "ночі": the small hours, twelve, and "об 11 ночі" (clock_meridiem_night.voc).
+11 ночі
+12 ночі
+1 ночі
+2 ночі
+3 ночі
+4 ночі
+5 ночі
+# "дня": the afternoon is 12:00 to 18:00 (Unicode CLDR 47 Day Period Rules, locale uk).
+12 дня
+1 дня
+2 дня
+3 дня
+4 дня
+5 дня

@@ -63,27 +63,16 @@ _CLOCK_PREPOSITION = {"be": ("а", "аб"), "cs": ("o",), "pl": ("o",), "sk": ("
 _ORDINAL_HOUR_ENDING = {"be": ("ай", "ой", "яй"), "pl": "ej", "sk": "ej", "uk": "ій"}
 
 
-# The files of the words around a clock with minutes.  By themselves these are
-# no words of a date: "купить первый или второй том".  Behind an hour that a
-# clock lead names they are: "na ósmą dla dzieci".
-_CLOCK_CONTEXT = ("clause_clock_follow", "clause_count_tail",
-                  "clause_number_join")
-
-
 def _date_words(lang: str) -> Callable[[Tuple[Token, ...]], Claims]:
     fractions = locale_words(lang, "clock_fraction_", "marker_half",
                              "period_part_")
     decades = locale_words(lang, "decade_word_")
-    # The names of things in these files are no words of a date.  The first word
-    # of a part of the day is one: "na szóstą nad ranem".
-    vocabulary = (locale_words(lang, "", without=_CLOCK_CONTEXT)
-                  - locale_words(lang, "marker_counted_",
-                                 "marker_year_counted_noun")
-                  | {phrase.split()[0]
-                     for phrase in locale_words(lang, "clock_meridiem_")})
-    leads = {phrase.split()[-1]
-             for phrase in locale_words(lang, "marker_clock_lead")}
-    follow = locale_words(lang, "clause_clock_follow")
+    # The names of things in these files are no words of a date, and the words
+    # around the minutes are none by themselves: "первый или второй том".
+    vocabulary = locale_words(
+        lang, "", without=("clause_minute_follow", "clause_count_tail",
+                           "clause_number_join")) - locale_words(
+        lang, "marker_counted_", "marker_year_counted_noun")
     prepositions = _CLOCK_PREPOSITION.get(lang, ())
     ending = _ORDINAL_HOUR_ENDING.get(lang)
     toward = fractions | locale_words(lang, "marker_na.voc")
@@ -118,9 +107,7 @@ def _date_words(lang: str) -> Callable[[Tuple[Token, ...]], Claims]:
                 if (nxt is not None and not nxt.is_number
                         and nxt.mention is None and not nxt.break_before
                         and nxt.text.isalpha()
-                        and nxt.text not in vocabulary
-                        and not (nxt.text in follow and first
-                                 and tokens[first - 1].text in leads)):
+                        and nxt.text not in vocabulary):
                     claimed.update(range(first, i + 1))
         return claimed, set(), {}
 

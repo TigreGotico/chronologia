@@ -580,6 +580,8 @@ class LangSpec:
     # Киеву", "6 вечера мск"), and the words of a day that no reader takes
     # ("к среде").
     counted_meridiems: FrozenSet[str] = field(default_factory=frozenset)
+    # The hours said with such a part of the day ("3 дня", never "7 дня")
+    counted_meridiem_hours: FrozenSet[str] = field(default_factory=frozenset)
     hour_endings: FrozenSet[str] = field(default_factory=frozenset)
     # Number words that are no hour of a clock (ro "o seara", "a doua seara")
     not_hours: FrozenSet[str] = field(default_factory=frozenset)

@@ -1855,8 +1855,7 @@ class ConstructionMatcher:
                             continue
                         if (self._zero_minutes and _m > _h
                                 and "CLOCKDIR" not in slots
-                                and self._is_no_minute(
-                                    tokens, _h, _m, "MINZERO" in slots)):
+                                and self._is_no_minute(tokens, end, slots)):
                             continue
                         # de "um 8 Uhr ein": a minute that stands alone is
                         # "eins" (``marker_minute_article.voc``)
@@ -2276,12 +2275,12 @@ class ConstructionMatcher:
             after[0].text in self._counted
             or number.value == 1 and after[0].text in self.spec.counted_one)
 
-    def _is_no_minute(self, tokens: Tuple[Token, ...], hour: int, minute: int,
-                      zero: bool) -> bool:
-        """Whether the number at ``minute`` behind the hour is a day, a count
-        or a second hour (``minute_needs_zero``).  ``zero`` is true when a word
-        for zero stands between the two."""
-        number = tokens[minute]
+    def _is_no_minute(self, tokens: Tuple[Token, ...], end: int,
+                      slots: Dict[str, Token]) -> bool:
+        """Whether the number behind the hour of a clock that ends before
+        ``end`` is a day, a count or a second hour (``minute_needs_zero``)."""
+        number, part = slots["MINUTE"], slots.get("MERIDIEM")
+        hour, minute = slots["HOUR"].index, number.index
         if (number.ordinal or number.day_ordinal or number.trailing_percent
                 or number.trailing_currency or number.trailing_hyphen
                 or any(t.break_before for t in tokens[hour + 1:minute + 1])):
@@ -2296,13 +2295,23 @@ class ConstructionMatcher:
             digits = number.char_end - number.char_start == len(number.raw)
             if digits or 10 < number.value < 24 and number.value % 5:
                 return True
+        # ru "в семь тридцать два дня подряд" is two days: 2, 3 and 4 count the
+        # word, and seven is no hour of "дня"
+        if (part is not None and part.text in self.spec.counted_meridiems
+                and number.value % 10 in (2, 3, 4)
+                and number.value not in (12, 13, 14)
+                and not (f"{slots['HOUR'].value:.0f} {part.text}"
+                         in self.spec.counted_meridiem_hours
+                         and self._clock_ends(tokens, end))):
+            return True
         # ru "в два три дня" is two or three days
-        return number.value < 10 and not zero and not number.raw.startswith("0")
+        return (number.value < 10 and "MINZERO" not in slots
+                and not number.raw.startswith("0"))
 
     def _clock_ends(self, tokens: Tuple[Token, ...], end: int) -> bool:
         """Whether the words from ``end`` leave the number before them to
         the clock: the clause ends, or a word follows that no number counts
-        (``clause_clock_follow.voc``)."""
+        (``clause_clock_follow.voc``, ``clause_minute_follow.voc``)."""
         if end == len(tokens) or tokens[end].break_before:
             return True
         words = self.spec.connectors
