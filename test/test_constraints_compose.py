@@ -520,3 +520,35 @@ def test_the_number_of_a_list_is_no_day(read, lang, text, start):
 ])
 def test_a_number_beside_a_sure_day(read, text, start, remainder):
     assert read(text, "en") == (start, remainder)
+
+
+@pytest.mark.xfail(strict=True, reason="#2553: the number of a list is written the same way")
+def test_a_day_at_the_start_of_a_line_with_no_article(read):
+    assert read("24. ve 23 hodin", "cs")[0] == "2017-07-24 23:00"
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    # ruling 40: the night begins on the evening of the date
+    ("en", "the night of june 3 at 1 am", "2018-06-04 01:00"),
+    ("en", "at 1 am on the night of june 3", "2018-06-04 01:00"),
+    ("en", "june 3 night at 1", "2018-06-04 01:00"),
+    ("en", "the night of june 3 at 11 pm", "2018-06-03 23:00"),
+    ("de", "Nacht vom 3. Juni um 1 Uhr", "2018-06-04 01:00"),
+    ("de", "3. Juni Nacht um 1", "2018-06-04 01:00"),
+    ("pt", "na noite de 3 de junho à 1 da manhã", "2018-06-04 01:00"),
+    ("pt", "3 de junho à noite às 2", "2018-06-04 02:00"),
+    ("ru", "ночью 3 июня в 2", "2018-06-04 02:00"),
+    ("ru", "3 июня ночью в 2", "2018-06-04 02:00"),
+    # no night word, or one that belongs to the clock
+    ("en", "june 3 at 1 am", "2018-06-03 01:00"),
+    ("en", "june 3 at 1 at night", "2018-06-03 01:00"),
+    ("en", "at 1 at night on june 3", "2018-06-03 01:00"),
+    ("de", "am 3. Juni um 1 Uhr", "2018-06-03 01:00"),
+    ("de", "am 3. Juni um 1 Uhr nachts", "2018-06-03 01:00"),
+    ("pt", "3 de junho às 2 da manhã", "2018-06-03 02:00"),
+    ("pt", "na madrugada de 3 de junho às 2", "2018-06-03 02:00"),
+    ("ru", "3 июня в 2", "2018-06-03 02:00"),
+    ("ru", "3 июня в 2 ночи", "2018-06-03 02:00"),
+])
+def test_ruling_40_the_night_of_a_written_date(read, lang, text, start):
+    assert read(text, lang) == (start, "")

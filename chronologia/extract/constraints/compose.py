@@ -20,9 +20,6 @@ from chronologia.extract.constraints.words import (Words, without_short_stops,
                                                     words_of)
 from chronologia.extract.model import LangSpec, Match, Resolution, Token
 
-#: the days whose night follows their evening; "tonight" is its own day
-_NIGHT_AFTER = frozenset({"named_day", "weekday_ref", "daypart_ref"})
-
 Pairs = Sequence[Tuple[Match, Resolution]]
 
 
@@ -97,14 +94,13 @@ def _with_later_period(event: Event, events: Sequence[Event],
 def with_clock_parts(event: Sequence[Fact], tokens: Sequence[Token],
                      words: Words) -> List[Fact]:
     """The event, with each part of the day on the date that its words give (ruling 40):
-    "at 2 friday night" is on Saturday, "friday at 2 at night" on Friday, and so is
-    "2 at night on june 5", because a date has its own small hours."""
-    days = {fact.match.construction for fact in event if fact.kind is Kind.DAY}
-    dated = bool(days) and days.isdisjoint(_NIGHT_AFTER)
+    "at 2 friday night" is on Saturday, "friday at 2 at night" and "2 at night on june 5"
+    are on the named day."""
+    if not (has(event, Kind.DAY) and has(event, Kind.CLOCK)):
+        return list(event)
     return [replace(fact, part=fact.part.on_the_date())
             if fact.kind is Kind.PART and fact.match.construction == "daypart_ref"
-            and (dated or has(event, Kind.DAY) and has(event, Kind.CLOCK)
-                 and part_belongs_to(fact, event, tokens, words) is Kind.CLOCK) else fact
+            and part_belongs_to(fact, event, tokens, words) is Kind.CLOCK else fact
             for fact in event]
 
 
