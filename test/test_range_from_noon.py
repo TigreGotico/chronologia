@@ -100,8 +100,10 @@ def test_noon_of_a_named_day(lang, text, day, hour, clock):
     ("bg", "всяка нощ от 12 до 2", 2, 2, "всяка нощ"),
     ("hr", "u noći od 12 do 2", 2, 2, "u noći"),
     ("hr", "u petak u noći od 12 do 2", 5, 2, "u noći"),
-    ("de", "freitagnacht von 12 bis 2", 2, 2, "freitagnacht"),
-    ("de", "freitagabend von 12 bis 2", 2, 2, "freitagabend"),
+    ("de", "freitagnacht von 12 bis 2", 5, 2, ""),
+    pytest.param("de", "freitagabend von 12 bis 2", 6, 2, "",
+                 marks=pytest.mark.xfail(strict=True, raises=AssertionError,
+                                         reason="chronologia#2186")),
     ("pt", "todas as noites das 12 às 2", 2, 2, "todas as noites"),
     ("es", "todas las noches de 12 a 2", 2, 2, "todas las noches"),
 ])

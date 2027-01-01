@@ -223,8 +223,6 @@ def test_nl_a_day_before_a_range_that_ends_at_midnight():
         dt(2017, 6, 30, 22), dt(2017, 7, 1, 0, 1))
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True,
-    reason="https://github.com/TigreGotico/chronologia/issues/1946")
 @pytest.mark.parametrize("text, start", [
     ("am Freitagabend um 12", dt(2017, 7, 1)),
     ("am Freitagabend um 8", dt(2017, 6, 30, 20)),

@@ -167,6 +167,30 @@
     "compounds": [
       {
         "heads": {
+          "måndags": "måndag",
+          "tisdags": "tisdag",
+          "onsdags": "onsdag",
+          "torsdags": "torsdag",
+          "fredags": "fredag",
+          "lördags": "lördag",
+          "söndags": "söndag"
+        },
+        "tails": [
+          "kväll",
+          "kvällen",
+          "morgon",
+          "morgonen",
+          "förmiddag",
+          "förmiddagen",
+          "eftermiddag",
+          "eftermiddagen",
+          "natt",
+          "natten"
+        ],
+        "source": "Tatoeba has \"fredagskväll\", \"fredagskvällar\" and \"söndagsmorgon\"."
+      },
+      {
+        "heads": {
           "halv": "halv"
         },
         "tails": [

@@ -213,7 +213,11 @@ Once dates work, you can teach clock times and parts of the day. These are optio
 | `clause_request.voc` | (optional, where the word "to" of a range also marks a verb) a verb and its person that open a request: English `remind me`. In "remind me at 8 to call mum tonight" the range word ends no range, and "tonight" belongs to the clock |
 | `clause_determiner.voc` | (optional, with `clause_place_lead.voc`) the articles and possessives that may stand before the noun: English `my` in "at 8 at my place tonight". Leave out a word that is also an object pronoun: "at 9 with her except tonight" excludes the evening |
 | `clause_postposition.voc` | (optional, where such words stand behind the noun) the words for "except", "instead of", "because of", "before" and "after": Turkish `hariç`. In "saat 9'da bu akşam hariç" the evening does not belong to the clock |
-| `clause_request_topic.voc` | (optional, with `clause_request.voc`) words that give the evening to a thing: English `for`, `about`, `regarding` in "remind me at 8 to buy wine for tonight" |
+| `clause_request_topic.voc` | (optional, with `clause_request.voc` or `clause_reminder.voc`) words that give the time behind them to a thing: English `for`, `about`, `regarding` in "remind me at 8 to buy wine for tonight" |
+| `clause_request_deed.voc` | (optional, with `clause_reminder.voc`) words behind a request to remind that open something to do or a told clause: Portuguese `de` in "lembra-me às 9 de ligar à mãe esta noite", which is 21:00. A word that can also mean "about" stands here only. Add the word for "that" when `clause_subordinator.voc` does not hold it |
+| `clause_choice.voc` | (where `marker_month_or.voc` is not possible) the word for "or": English `or`, Russian `или`. In "call me at 3 pm or on tuesday" the clock does not go to Tuesday |
+| `clause_reminder.voc` | (optional, with `clause_request_topic.voc`) the forms of "to remind" and the noun for a reminder: English `remind`, `reminder`, German `erinnere`. A topic word counts behind one of them, so German `an` is no topic in "wir treffen uns morgen an der Schule" |
+| `clause_reminder_bound.voc` | (optional, with `clause_reminder.voc`) words of limit or cause: English `before`, `because of`, German `wegen`. In "remind me at 6 to shower before the concert tonight" the evening belongs to the concert, so the clock reads as it does with no part of the day. Without this file the locale has no such rule |
 | `clause_ring_once.voc` | (optional, where the word "to" of a range also counts minutes before the hour) the words of an alarm or a reminder: English `wake`, `alarm`, `remind`, Croatian `probudi`, Czech `budík`. An alarm rings once, so "wake me up every weekday 5 to 7 am" is 06:55, and "gym every weekday 5 to 7 am" is a range |
 | `clause_not_hour.voc` | (optional) number words that are no hour of a clock, alone or with the word before them. Romanian `o` and `a doua`: `o seara` is an evening and `a doua seara` the second one, but `ora unu` is 1 o'clock. Portuguese `para dois` is for two people, because the hour is `duas` |
 | `clause_not_lone_hour.voc` | (optional) the same where the hour stands alone, with no minutes and no part of the day. Polish `na 5` is a count or a setting, and `na 5 rano` is a clock |
@@ -269,7 +273,7 @@ The word before it decides:
 
 The file can also hold a preposition that opens a day-part phrase. Asturian lists *de*, *d* and *del*, so *el llunes de mañana* is Monday morning, and *a partir de mañana* is from tomorrow. List such a word in `marker_of.voc` too, and keep the `of DAYPART` order of the first way. Do not put it in a `daypart_*.voc` file. It opens the day part only directly after a weekday or a word from a `named_day_*.voc` file, not after a date.
 
-The second way does not read a word for tomorrow after *today*. German says *heute Morgen*, and that phrase is the whole day, with *Morgen* in the remainder. German lists *früh* in the two files, so *heute früh* is this morning, and gives up *Morgen*. Losing one phrase is a fair price for never turning "morgen" into the wrong day.
+The second way does not read a word for tomorrow after *today*. For that, use the `after_day` rows of `number_fold` (below). German *heute Morgen* is this morning, and *morgen* stays tomorrow in all other places.
 
 ### The clock-fraction words and the convention flags
 
@@ -522,7 +526,8 @@ The object lists what the `.voc` files cannot say. Every key is optional:
 - `word_numbers`: rows `{"words": {word: value}, "ordinal": bool}` for words numtag does not read, as in `{"words": {"annen": 2, "annet": 2}, "ordinal": true}`.
 - `ordinal_suffixes`: the lone suffixes of a digit ordinal. The tokenizer reads "21e" as "21" and "e", and a suffix in this list merges back into an ordinal.
 - `phrase_numbers`: rows `{"words": "een paar", "value": 2}` for two words that name one number.
-- `compounds`: rows `{"heads": {head: reading}, "tails": [...]}`. A word that is exactly a head and a tail splits into two tokens before range detection, so "morgenochtend" reads as "morgen" and "ochtend".
+- `compounds`: rows `{"heads": {head: reading}, "tails": [...]}`. A word that is exactly a head and a tail splits into two tokens before range detection, so "morgenochtend" reads as "morgen" and "ochtend". `tails` can also be an object `{tail: reading}` for a tail that reads as another word: German "Montagmorgen" is "Montag" and "am morgen", because "morgen" alone is tomorrow. A word with a hyphen and a noun behind it is part of a name and stays whole: "Samstagabend-Film".
+- `after_day`: rows `{"days": [...], "words": {word: reading}}` for a word that has another reading right after a day: German "heute Morgen" reads as "heute am morgen". A word after a comma keeps its own reading. `not_in_list_with` holds the days that make the phrase a list, as in "heute morgen und übermorgen".
 - `fraction_counts`: rows that fold the count 1 and a fraction word into the fraction. A row names `word` and `value`. A row with `unit` makes the fraction word name that unit ("en kvart" is a quarter of an hour), unless the next word is in `not_before`.
 - `h_clock_markers`: the words before which "21h30" is a clock time. Without a marker "21h30" is a duration.
 

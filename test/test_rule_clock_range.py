@@ -98,9 +98,9 @@ def rule_of(text, lang, anchor=AT_NINE):
     ("en", "every friday 18 to 8 pm", "FREQ=WEEKLY;BYDAY=FR;BYHOUR=19;BYMINUTE=42", ""),
     # each end has its own part of the day
     ("de", "jeden Freitag morgens von 6:30 bis 8 Uhr abends",
-     "FREQ=WEEKLY;BYDAY=FR;BYHOUR=6;BYMINUTE=30", "morgens"),
+     "FREQ=WEEKLY;BYDAY=FR;BYHOUR=6;BYMINUTE=30", ""),
     ("de", "jeden Freitag morgens von 6 bis 8 Uhr abends",
-     "FREQ=WEEKLY;BYDAY=FR;BYHOUR=6", "morgens"),
+     "FREQ=WEEKLY;BYDAY=FR;BYHOUR=6", ""),
     ("nl", "yoga elke vrijdag van 9 tot 6 uur 's avonds",
      "FREQ=WEEKLY;BYDAY=FR;BYHOUR=9", "yoga"),
     ("de", "mittagessen jeden freitag von 12 bis 1 uhr",

@@ -59,16 +59,25 @@ def split_events(facts: Sequence[Fact], tokens: Sequence[Token], words: Words,
 
 def _without_today(events: List[Event], tokens, words: Words) -> List[Event]:
     """The matches, with "tonight" as an evening alone when another day beside it ends the
-    clause: "at 12 tonight tomorrow"."""
+    clause, "at 12 tonight tomorrow", or stands before its clock: "tomorrow at 7 tonight"."""
     def yields(event, day):
         return (len(event) > 1 and event[0].match.construction == "daypart_ref"
                 and len(day) == 1 and day[0].kind is Kind.DAY and not names_period(day)
                 and touches(event[0].match.span, day[0].match.span, tokens, words)
                 and phrase_end(day, tokens, words)[1])
 
+    def times(event, clock, day):
+        return (len(event) > 1 and event[0].match.construction == "daypart_ref"
+                and len(clock) == len(day) == 1 and clock[0].kind is Kind.CLOCK
+                and day[0].kind is Kind.DAY and not names_period(day)
+                and touches(day[0].match.span, clock[0].match.span, tokens, words)
+                and touches(clock[0].match.span, event[0].match.span, tokens, words)
+                and not _share_time(day, event))
+
     return [tuple(fact for fact in event if fact.kind is not Kind.DAY)
-            if yields(event, following) else event
-            for event, following in zip(events, [*events[1:], ()])]
+            if yields(event, following) or times(event, before, first) else event
+            for event, following, before, first in zip(
+                events, [*events[1:], ()], [(), *events], [(), (), *events])]
 
 
 def _with_day_before(events: List[Event], rules: Sequence[str], tokens,

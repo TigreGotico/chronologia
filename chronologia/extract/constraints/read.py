@@ -18,8 +18,8 @@ from chronologia.extract.constraints.solve import SMALL_HOURS_END, solve
 from chronologia.extract.constraints.values import (NO_SINGLE_DAY, OTHER_WEEKDAY,
                                                      DaySet, EventMatch, Fact, Kind,
                                                      Solution)
-from chronologia.extract.constraints.words import (Words, without_short_stops,
-                                                    words_of)
+from chronologia.extract.constraints.words import (Words, is_repeated,
+                                                    without_short_stops, words_of)
 from chronologia.extract.model import LangSpec, Match, Resolution, Token
 
 #: the days whose night follows their evening; "tonight" is its own day
@@ -152,8 +152,7 @@ def _month_of_a_weekday(event: Event, tokens: Sequence[Token], anchor: datetime,
             if fact.resolution.value.end - fact.resolution.value.start < timedelta(days=32)
             and not (fact.match.construction == "rel_period"
                      and fact.resolution.value.contains(now))
-            and all(tokens[max(day.match.span[0] - 1, 0)].text
-                    not in spec.connectors.get("every", ()) for day in event)]
+            and not any(is_repeated(day.match, tokens, spec) for day in event)]
 
 
 def _on_first_day(event: Sequence[Fact]) -> List[Fact]:
@@ -178,8 +177,9 @@ def _counts_back(event: Event, anchor: datetime) -> bool:
 
 def _in_running_period(solution: Solution, event: Sequence[Fact], anchor: datetime,
                        spec: LangSpec) -> Solution:
-    """"At 5 am this week" is the next 5 am, when that is in the week.  Another period
-    names no day for the clock, and stays without it."""
+    """"At 5 am this week" is the next 5 am, when that is in the week.  The week stays in
+    the remainder, as in "every day this week".  Another period names no day for the
+    clock, and stays without it."""
     now = AstroDate.from_datetime(anchor.replace(tzinfo=None))
     timed = [fact for fact in event if fact.kind is not Kind.DAY]
     if (all(reason is not NO_SINGLE_DAY for _, reason in solution.unused)
@@ -188,7 +188,8 @@ def _in_running_period(solution: Solution, event: Sequence[Fact], anchor: dateti
     timed_alone = best(solve(timed, anchor), anchor, spec)
     if timed_alone is None or not solution.span.contains(timed_alone.span.start):
         return solution
-    return replace(timed_alone, used=tuple(event))
+    return replace(timed_alone, used=tuple(
+        fact for fact in event if fact.match.construction != "rel_period"))
 
 
 def _joining_words(facts: Sequence[Fact], tokens: Sequence[Token], words: Words,

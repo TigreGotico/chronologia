@@ -17,6 +17,7 @@ from typing import FrozenSet, List, Optional, Tuple
 
 from chronologia.astrodate import DateSpan
 from chronologia.extract.confidence import score_candidates
+from chronologia.extract.constraints.values import EventMatch
 from chronologia.extract.matcher import week_idiom_state
 from chronologia.extract.model import Match, Token
 from chronologia.extract.pipeline import (consumed_extent, fold_tokens,
@@ -310,7 +311,13 @@ def _read(text, lang, anchor, jurisdiction, enable, scale, first, endpoint):
     if rep is not None:
         composed = _composed_reasons(resolved, won)
         wide = replace(rep, span=(min(won), max(won) + 1))
+        if all(m is not rep for m, _ in resolved):
+            # the composer made the match: "the 24th at 23:00" has none for the day
+            resolved = [(rep, res), *resolved]
         resolved = [(wide, res) if m is rep else (m, r) for m, r in resolved]
+        if isinstance(rep, EventMatch):
+            resolved += [(replace(rep, span=(min(r.consumed), max(r.consumed) + 1)), r)
+                         for r in rep.others]
     chosen = {id(m): r for m, r in resolved}
     flagged = (_with_reasons(tokens, c.match, spec)
                for c in engine.matcher._candidates(tokens))
@@ -325,8 +332,9 @@ def _read(text, lang, anchor, jurisdiction, enable, scale, first, endpoint):
         if res is None:
             res = engine.resolver.resolve(match, anchor, scale_mode,
                                            jurisdiction)
-        if res is None:
-            return None
+        # the winner has its hour: "at 12 at noon"
+        if res is None or match is wide:
+            return res
         return _lone_spoken_hour(res, match, anchor, spec, tokens, matches,
                                  text)
 
