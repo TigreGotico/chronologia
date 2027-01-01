@@ -9,9 +9,9 @@ from typing import List, Optional, Sequence, Tuple
 
 from chronologia.astrodate import AstroDate, DateSpan
 from chronologia.extract.constraints.days import on_date
-from chronologia.extract.constraints.parts import part_facts, part_of_day
+from chronologia.extract.constraints.parts import is_form_of_part, part_facts, part_of_day
 from chronologia.extract.constraints.values import DaySet, Fact, Kind, PartOfDay
-from chronologia.extract.constraints.words import touches, words_of
+from chronologia.extract.constraints.words import Words, touches, words_of
 from chronologia.extract.model import LangSpec, Match, Resolution, Token
 from chronologia.extract.resolver import Resolver, ends_named_day
 
@@ -154,10 +154,40 @@ def is_other_count(match: Match, spec: LangSpec, tokens: Sequence[Token],
                 and tokens[start].text in spec.connectors.get("article", ())
                 and tokens[end].text not in words_of(spec).glue)
             or _leaves_minutes(match, spec, tokens, others)
+            or _ends_unread_range(match, tokens, words_of(spec), others)
+            or "MERIDIEM" not in match.slots and _leaves_part(
+                match, spec, tokens, others)
             or start > 1 and tokens[start].text[0].isdigit()
             and tokens[start - 1].text in spec.connectors.get("of", ())
             and tokens[start - 2].text in spec.connectors.get("length_noun", ())
             or _is_bare_count(match, spec, tokens, text or "", others))
+
+
+def _ends_unread_range(match: Match, tokens: Sequence[Token], words: Words,
+                       others: Sequence[Match]) -> bool:
+    """Whether the clock is the end of a range with an unread start: ru "с пяти | до шести
+    часов вечера"."""
+    start = match.span[0]
+    end = next((at for at in (start, start - 1) if at > 0 and tokens[at].text in words.ends), 0)
+    read = {at for other in others for at in range(*other.span)}
+    for at in range(end - 1, 0, -1):
+        if tokens[at].break_before or at in read:
+            return False
+        if tokens[at - 1].text in words.opens:
+            return tokens[at].is_number or tokens[at].text in words.spec.clock_landmarks
+    return False
+
+
+def _leaves_part(match: Match, spec: LangSpec, tokens: Sequence[Token],
+                 others: Sequence[Match]) -> bool:
+    """Whether an unread word behind the clock holds a part of the day, which would say its
+    half: hr "u 8 sati | u večer"."""
+    at, glue = match.span[1], words_of(spec).glue
+    while at < len(tokens) and tokens[at].text in glue and not tokens[at].break_before:
+        at += 1
+    return (at < len(tokens) and not tokens[at].break_before
+            and not any(other.span[0] <= at < other.span[1] for other in others)
+            and is_form_of_part(tokens[at].text, spec))
 
 
 def _leaves_minutes(match: Match, spec: LangSpec, tokens: Sequence[Token],
@@ -173,14 +203,9 @@ def _leaves_minutes(match: Match, spec: LangSpec, tokens: Sequence[Token],
             tokens[at].is_number or tokens[at].text in spec.clock_fractions) \
             and not tokens[max(at, start)].break_before
 
-    def minutes_behind():
-        """Not pt "às 8 para duas pessoas", where a thing follows the number."""
-        return (end + 1 < len(tokens) and tokens[end].text in spec.clock_dirs
-                and tokens[end].text not in words_of(spec).ends and tokens[end + 1].is_number
-                and (end + 2 == len(tokens) or end + 2 in read or tokens[end + 2].break_before))
-
     return (minutes_at(start - 1) and start > 1 and tokens[start - 2].text in spec.clock_dirs
-            or minutes_behind()
+            or end < len(tokens) and end not in read and not tokens[end].break_before
+            and tokens[end].text in spec.clock_fractions
             # he "quarter to six" is 0.25 and 6
             or minutes_at(start - 1) and not (tokens[start - 1].is_number
                                               and tokens[start - 1].value >= 1))
@@ -200,8 +225,12 @@ def _is_bare_count(match: Match, spec: LangSpec, tokens: Sequence[Token], text: 
     if not counted or not match.slots.keys() <= {"HOUR", "CLOCK"} \
             or not marks.isdisjoint(token.text for token in tokens[max(start - 1, 0):end - 1]):
         return False
+    if hour is not None and hour.value == 1 and any(
+           other.construction == match.construction and other.slots.keys() & {"HOUR", "CLOCK"}
+           and not marks.isdisjoint(token.text for token in tokens[slice(*other.span)])
+           for other in others):
+        return True     # fr "une heure après demain à 9h"
     linking = words_of(spec).glue.union(
-        (word for word, shift in spec.rel_markers.items() if shift == 0),   # vi "chiều nay"
         *(spec.connectors.get(name, ()) for name in ("cued_day_cue", "cued_day_cue_before")))
     return not any(
         all(token.text in linking for token in tokens[min(end, other.span[1]):

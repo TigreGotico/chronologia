@@ -69,7 +69,7 @@ def _is_plain_night(clock: Match, night: Match, tokens: Sequence[Token],
     if lead > 0 and tokens[lead].text in words.day_articles:
         lead -= 1
     opens = (at in (0, clock.span[1]) or tokens[at].break_before
-             or tokens[lead].text in words.on | words.of)
+             or tokens[lead].text in words.on | words.of | words.date_leads - words.day_articles)
     return bool(words.spec.day_or_longer) and opens and all(
         token.text in words.glue | words.operators | words.source
         for token in tokens[night.span[1]:clock.span[0]])

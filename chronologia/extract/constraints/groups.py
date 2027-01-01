@@ -276,6 +276,8 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
         return (TOUCH, True) if goes_on else (SENTENCE_END, False)
     if has(event, Kind.CLOCK) and has(part, Kind.CLOCK):
         return TWO_CLOCKS, False
+    if has(event, Kind.CLOCK) and has(part, Kind.DAY) and _opens_next_range(part, tokens, words):
+        return UNDECIDED, False
     if has(event, Kind.CLOCK) and has(part, Kind.PART) and postposition_at(
             tokens, part[-1].match.span[1], words.spec):
         return UNDECIDED, False     # hu "9 órakor ma este helyett"
@@ -345,8 +347,16 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
             or gap.breaks_at_phrase and not (ends_text or frame or clock_beside):
         return NEW_CLAUSE, False
 
-    if _opens_at(event, phrase, gap, tokens, words):
-        return FILLS_KIND, True
+    between = tokens[event[-1].match.span[1]:phrase[0].match.span[0]]
+    if any(number.is_number and number.index not in read and word.text in words.ends
+           for number, word in zip(between, between[1:])):
+        return UNDECIDED, False     # es "a las 8 15 al 20 de mayo"
+    if _is_governed(event, tokens, words):
+        return UNDECIDED, False
+    if gap.lead in words.opens - words.glue:
+        # de "morgen ab 9 uhr", and not "jeden tag um 9 ab montag"
+        opens = _opens_at(event, phrase, gap, tokens, words)
+        return (FILLS_KIND if opens else UNDECIDED), opens
 
     # "the class in the evening is moved to friday at 9": a day with its clock is complete
     if not gap.at_end and (
@@ -384,15 +394,42 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
     return (FILLS_KIND if joins else UNDECIDED), joins
 
 
+def _is_governed(event: Event, tokens, words: Words) -> bool:
+    """Whether a word makes the day a bound or leaves it out: "until friday we eat in the
+    evening at 8", hu "péntek helyett"."""
+    if not all(fact.kind is Kind.DAY for fact in event):
+        return False
+    at = event[0].match.span[0] - 1
+    while at >= 0 and tokens[at].text in words.glue - words.governs:
+        at -= 1
+    return (at >= 0 and tokens[at].text in words.governs
+            or postposition_at(tokens, event[-1].match.span[1], words.spec) > 0)
+
+
 def _opens_at(event: Event, phrase: Event, gap: Gap, tokens, words: Words) -> bool:
     """Whether "from" opens the hours of one day: hr "u petak od 20 sati".  With an end
-    behind it, it is a range."""
+    behind it, it is a range.  "Today from 9" can be either half of the day, and the end
+    of a range keeps its day: de "von montag bis freitag ab 9 uhr"."""
     start, end = event[-1].match.span[1], phrase[-1].match.span[1]
-    return (has(event, Kind.DAY) and not has(event, Kind.CLOCK) and not names_period(event)
+    today = not has(event, Kind.PART) and any(len(fact.times) > 1 for fact in phrase) and any(
+        words.spec.named_days.get(tokens[fact.match.span[0]].text) == 0 for fact in event)
+    return (not today and not any(fact.as_written for fact in event) and not has(event, Kind.CLOCK) and not names_period(event)
             and {fact.kind for fact in phrase} == {Kind.CLOCK}
             and gap.words <= words.opens | words.glue
             and not any(token.break_before for token in tokens[start:end])
             and words.ends.isdisjoint(token.text for token in tokens[start:end + 1]))
+
+
+def _opens_next_range(part: Event, tokens, words: Words) -> bool:
+    """Whether the day has hours of its own behind it: "friday from 9 to 11 | tomorrow
+    from 14:00 to 16:00"."""
+    at = part[-1].match.span[1]
+    if at == len(tokens) or tokens[at].break_before \
+            or tokens[at].text not in words.opens - words.glue:
+        return False
+    while at < len(tokens) and tokens[at].text in words.opens | words.glue:
+        at += 1
+    return at < len(tokens) and (tokens[at].is_number or tokens[at].text[0].isdigit())
 
 
 def _is_of_the_topic(event: Event, phrase: Event, gap: Gap, words: Words) -> bool:

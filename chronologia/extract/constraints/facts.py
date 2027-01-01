@@ -36,7 +36,10 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
     for match, resolution in sorted(resolved, key=lambda pair: pair[0].span):
         if match.construction in _CLOCKS:
             others = [other for other, _ in resolved if other is not match]
-            match, resolution = _own_words(match, resolution, spec, tokens)
+            own = _own_words(match, resolution, spec, tokens)
+            if own is None:
+                continue
+            match, resolution = own
             if not counts_next_word(match, spec, tokens, others) \
                     and not (others and is_other_count(match, spec, tokens, text, others)):
                 facts += clock_facts(match, resolution, spec, tokens, anchor, text, others)
@@ -63,7 +66,7 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
 
 
 def _own_words(clock: Match, resolution: Resolution, spec: LangSpec,
-               tokens: Sequence[Token]) -> Tuple[Match, Resolution]:
+               tokens: Sequence[Token]) -> Optional[Tuple[Match, Resolution]]:
     """The clock without a word behind a comma, it "alle 9, | la prossima settimana", and
     without the day of a month as its minutes, it "alle 9 | e l'8 giugno"."""
     start, end = clock.span
@@ -77,6 +80,9 @@ def _own_words(clock: Match, resolution: Resolution, spec: LangSpec,
             name: token for name, token in slots.items() if token.index <= hour.index}
         begin = value.start.replace(minute=0)
         value = replace(value, start=begin, end=begin + (value.end - value.start))
+        if hour.index and tokens[hour.index - 1].text in \
+                words_of(spec).date_leads - spec.connectors.get("at", frozenset()):
+            return None     # it "tra il dieci e il tredici maggio"
     if cut == end:
         return clock, resolution
     return (replace(clock, span=(start, cut), slots=slots),
@@ -95,8 +101,11 @@ def _part_beside(match: Match, resolution: Resolution,
         day = on_date(AstroDate.from_datetime(anchor), spec.named_days[word])
         return [Fact(Kind.DAY, match, resolution, days=DaySet((day,)))]
     # da "i formiddag" is today, "om formiddagen" and "i nat" are the next one
-    of_today = start > 0 and not is_night(spec, word) and tokens[start - 1].text in \
-        spec.connectors.get("thisdeixis", ())
+    # vi "chiều nay" has it behind
+    apart = {at for other, _ in resolved if other is not match for at in range(*other.span)}
+    of_today = not is_night(spec, word) and any(
+        tokens[at].text in spec.connectors.get("thisdeixis", ())
+        for at in (start - 1, end) if 0 <= at < len(tokens) and at not in apart)
     facts = part_facts(match, resolution, spec, anchor, of_today)
     if len(facts) == 1 and is_night(spec, word) and any(
             spec.rel_markers.get(token.text, 0) < 0 for token in tokens[end:end + 1]):

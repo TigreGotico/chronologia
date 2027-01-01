@@ -137,7 +137,8 @@ def day_numbers(facts: Sequence[Fact], resolved: Sequence[Tuple[Match, Resolutio
     # fr "le 5 à 7" and it "il 3 a 2" are no clocks on a day
     clocks = [fact.match.span for fact in facts if fact.kind is Kind.CLOCK
               and not (fact.match.slots.keys() == {"HOUR"} and len(fact.resolution.consumed) == 2
-                       and tokens[fact.match.span[0]].text in words.ends)]
+                       and tokens[fact.match.span[0]].text
+                       in words.ends - spec.hour_leads)]
     beside = clocks + [fact.match.span for fact in facts if fact.kind is Kind.DAY
                        and fact.days == DaySet(month=fact.days.month)]
     # with the ordinal of "second monday", which its fact holds and its match does not
@@ -175,7 +176,8 @@ def day_numbers(facts: Sequence[Fact], resolved: Sequence[Tuple[Match, Resolutio
         if lead in words.date_leads:
             start -= 1
         days = DaySet(day=int(number.value))
-        if _exclusion_governing_veto(tokens, set(range(start, end)), text, spec):
+        if tokens[max(start - 1, 0)].text in spec.day_excluders or _exclusion_governing_veto(
+                tokens, set(range(start, end)), text, spec):
             continue    # it "mai il 24 alle 9"
         # "i'm on the third at 8 pm tomorrow", fr "l'année prochaine le 24": no month
         if any(fact.days.spans and (names_year(fact) or not any(

@@ -3356,6 +3356,9 @@ def _shared_day(left_tok, left_pieces, right_tok, right_span, pieces,
     stop = max((p[1] for p in pieces), default=0)
     named = tuple(t for t in right_tok[end:] if t.char_start < stop)
     day = endpoint(named) if named else None
+    if day is None and any(t.is_number for t in named):
+        # nl "op de 14e": only with a clock does the number name a day
+        return right_span.start.toordinal() != endpoint(left_tok)[0].start.toordinal()
     if day is None or day[0].end - day[0].start < timedelta(days=1):
         return False
     start = day[0].start.replace(tzinfo=right_span.start.tzinfo)
@@ -3968,6 +3971,16 @@ def _starts_with_weekday(tokens, pieces, spec):
     return behind is not None and not behind.break_before
 
 
+def _names_the_month(tokens, spec):
+    """Whether ``tokens`` say "the month" and not which one: "the end of the month", but
+    not "the end of next month" or "in two months"."""
+    return any(spec.units.get(token.text) == "month" and at
+               and not tokens[at - 1].is_number
+               for at, token in enumerate(tokens)) \
+        and not any(token.text in spec.rel_markers or token.text in spec.months
+                    for token in tokens)
+
+
 def _in_period_of_end(left_tok, left, right_tok, right, borrowed, daily, spec):
     """The two ends of a range of weekdays, one of them with a time of day,
     read in the week or the month behind the second one, or ``None``.
@@ -4146,6 +4159,13 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
                 left = None
     if left is None or right is None:
         return None
+    if following and left[0].end - left[0].start <= timedelta(days=1) \
+            and _names_the_month(right_tok, spec):
+        # "from july 3 to the end of the month" (ruling 1)
+        first = left[0].start
+        there = following(right_tok, first)
+        if there and (there[0].start.year, there[0].start.month) == (first.year, first.month):
+            right = there
     parts = spec.meridiems.keys() | spec.dayparts
     number = left_tok[-1]
     if (right[2] == "clock" and len(left_tok) > 1
@@ -6748,9 +6768,10 @@ def _compose_with(tokens, engine, anchor, enable, jurisdiction, text,
         return resolved, None
     # widen a date carrying the locale's "week of" marker to its whole week
     resolved = _apply_week_of(tokens, resolved, engine.spec)
-    res, joining, rep = read_event(resolved, engine.spec, tokens, anchor, text,
-                                   as_written=endpoint or _spoken_hours.get())
-    return resolved, res and (res, {*res.consumed, *joining}, rep)
+    got = read_event(resolved, engine.spec, tokens, anchor, text,
+                     as_written=endpoint or _spoken_hours.get())
+    return resolved, got and (
+        got.resolution, {*got.resolution.consumed, *got.joining}, got.match)
 
 
 @dataclass(frozen=True)

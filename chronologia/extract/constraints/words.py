@@ -16,7 +16,7 @@ _GLUE = (
     "at", "at_with_unit", "clock_lead", "clock_link", "clock_of", "to_clock",
     "clock_adverb", "clock_approx", "hour_approx", "oclock", "hours", "hour_span",
     "for", "for_date", "every", "na", "holiday_cue", "offsetlink", "postposition",
-    "day_label", "dayframe", "weekday_link", "thisdeixis")
+    "day_label", "dayframe", "weekday_link", "thisdeixis", "ng")
 #: connector keys of the words that lead a day of the month
 _DATE_LEADS = ("date_article", "day_article", "date_lead", "date_lead_dative",
                "date_lead_no_deixis", "day_label")
@@ -33,7 +33,8 @@ class Words(NamedTuple):
     subordinators: FrozenSet[str]   # that, because
     operators: FrozenSet[str]   # to, until, except
     ends: FrozenSet[str]        # to, until: also fr "à", which is "at" too
-    opens: FrozenSet[str]       # from, since: "friday from 9"
+    opens: FrozenSet[str]       # from, by: "friday from 9"
+    governs: FrozenSet[str]     # until, since, from: "until friday" is no time of an event
     limits: FrozenSet[str]      # before, after: an operator only behind "not"
     particles: FrozenSet[str]   # de "nicht": before a limit it can negate the verb
     reminders: FrozenSet[str]   # remind, reminder
@@ -72,6 +73,7 @@ def _read_words(spec: LangSpec) -> Words:
         return frozenset().union(*(spec.connectors.get(key, ()) for key in keys))
 
     glue = of(*_GLUE)
+    opens = frozenset(word for phrase in of("from", "by") for word in phrase.split())
     return Words(
         spec=spec,
         glue=glue,
@@ -80,7 +82,9 @@ def _read_words(spec: LangSpec) -> Words:
         subordinators=spec.subordinators,
         operators=(of(*_OPERATORS) | spec.exclusion_triggers) - glue,
         ends=of("to", "until"),
-        opens=frozenset(word for phrase in of("from", "since") for word in phrase.split()),
+        opens=opens,
+        governs=(of(*_OPERATORS, "before", "after") | spec.exclusion_triggers | opens)
+        - of("of", "on", "in", "at", "article", "every"),
         limits=of("before", "after") - glue,
         particles=spec.exclusion_particles,
         reminders=spec.reminders,
