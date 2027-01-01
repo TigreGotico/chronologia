@@ -1,6 +1,6 @@
 text	start	end	remainder	note
 Saat 9-da görüşümüz var.	2017-06-27T21:00:00	2017-06-27T21:01:00	görüşümüz var	
-Sabah muzey saat 10-da açılır.	2017-06-28T00:00:00	2017-06-29T00:00:00	muzey saat 10-da açılır	wrong?
+Sabah muzey saat 10-da açılır.	2017-06-28T10:00:00	2017-06-28T10:01:00	muzey açılır	
 Ayın 14-də həkimə gedəcəyəm.	none			wrong?
 Konsert 3 martdadır.	none			wrong?
 O, 1998-ci ildə bura köçdü.	1998-01-01T00:00:00	1999-01-01T00:00:00	O ci ildə bura köçdü	
@@ -25,11 +25,11 @@ Bu bazar günü nənəmgilə gedib bağda bir yerdə çay içməyi planlaşdır�
 Elə bu bazar günü nənəmgilə gedib bağda bir yerdə çay içməyi planlaşdırırıq.	2017-07-02T00:00:00	2017-07-03T00:00:00	Elə günü nənəmgilə gedib bağda bir yerdə çay içməyi planlaşdırırıq	
 Kitabxanadakı şeir axşamı bu gün günorta saat üçdən altıya qədər davam edəcək.	2017-06-27T00:00:00	2017-06-28T00:00:00	Kitabxanadakı şeir axşamı günorta saat üçdən altıya qədər davam edəcək	wrong?
 Hovuz bu günortadan sonra saat ikidən üçə qədər təmizlik işlərinə görə bağlı qalacaq.	2017-06-27T14:00:00	2017-06-27T14:01:00	Hovuz bu günortadan sonra üçə qədər təmizlik işlərinə görə bağlı qalacaq	wrong?
-Kitabxanada şeir gecəsi bu gün günortadan sonra saat dörddən altıya qədər davam edəcək.	2017-06-27T00:00:00	2017-06-28T00:00:00	Kitabxanada şeir gecəsi günortadan sonra saat dörddən altıya qədər davam edəcək	wrong?
+Kitabxanada şeir gecəsi bu gün günortadan sonra saat dörddən altıya qədər davam edəcək.	2017-06-27T16:00:00	2017-06-27T16:01:00	Kitabxanada şeir gecəsi günortadan sonra altıya qədər davam edəcək	
 Kəndimizdə toy şənlikləri qədim adətə görə düz on gün davam edir.	none			
 Bu çayı dəmləmək cəmi beş dəqiqə çəkir, ona görə də tələsməyə ehtiyac yoxdur.	none			
 Bu çayın tam dəmlənməsi təxminən on dəqiqə çəkir, ona görə də bir az səbirli olmalısan.	none			
-Hər bazar günü səhər saat səkkizdə nənəm bağçadakı güllərə su verir.	2017-07-02T00:00:00	2017-07-03T00:00:00	Hər günü səhər saat səkkizdə nənəm bağçadakı güllərə su verir	
+Hər bazar günü səhər saat səkkizdə nənəm bağçadakı güllərə su verir.	2017-07-02T08:00:00	2017-07-02T08:01:00	Hər günü nənəm bağçadakı güllərə su verir	
 Kitabxanamızda uşaqlar üçün nağıl saatı hər cümə səhər saat ondа başlayır.	2017-06-30T00:00:00	2017-07-01T00:00:00	Kitabxanamızda uşaqlar üçün nağıl saatı hər səhər saat ondа başlayır	wrong?
 Bacım üç gündən sonra yeni işinə başlayacaq.	none			wrong?
 Üç gündən sonra qardaşım uzun səfərdən evə qayıdacaq.	none			wrong?

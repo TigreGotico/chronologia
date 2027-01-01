@@ -17,6 +17,8 @@ LAST_WEEK = datetime(2017, 6, 19), datetime(2017, 6, 26)
 NEXT_WEEK = datetime(2017, 7, 3), datetime(2017, 7, 10)
 NEXT_MONTH = datetime(2017, 7, 1), datetime(2017, 8, 1)
 WEEKEND = datetime(2017, 7, 1), datetime(2017, 7, 3)
+# a clock beside a weekend is on its first day
+SATURDAY_AT_10 = datetime(2017, 7, 1, 10), datetime(2017, 7, 1, 10, 1)
 
 
 def day(number, hour):
@@ -33,8 +35,8 @@ def day(number, hour):
     ("en", "at 10 am next month", NEXT_MONTH, "at 10 am"),
     ("de", "Wir treffen uns um 10 Uhr nächste Woche.", NEXT_WEEK,
      "Wir treffen uns um 10 Uhr"),
-    ("pl", "Zadzwoń o 10 w weekend.", WEEKEND, "Zadzwoń o 10"),
-    ("de", "um 10 Uhr am Wochenende", WEEKEND, "um 10 Uhr"),
+    ("pl", "Zadzwoń o 10 w weekend.", SATURDAY_AT_10, "Zadzwoń"),
+    ("de", "um 10 Uhr am Wochenende", SATURDAY_AT_10, ""),
     ("nl", "We spreken af om 10 uur volgende week.", NEXT_WEEK,
      "We spreken af om 10 uur"),
     ("fr", "Je passe à 10 heures la semaine prochaine.", NEXT_WEEK,
@@ -104,20 +106,15 @@ def day(number, hour):
      "Встретимся в 10 в офисе"),
     ("ro", "Ne vedem la ora 10 săptămâna viitoare la birou.", NEXT_WEEK,
      "Ne vedem la ora 10 la birou"),
-    *(pytest.param(*row, marks=pytest.mark.xfail(
-        strict=True, raises=AssertionError,
-        reason="https://github.com/TigreGotico/chronologia/issues/2206"))
-      for row in [
-          ("en", "at 10 next week please", NEXT_WEEK, "at 10 please"),
-          ("en", "Lunch at 10 next week with Anna", NEXT_WEEK,
-           "Lunch at 10 with Anna"),
-          ("de", "Um 10 nächste Woche treffen wir uns.", NEXT_WEEK,
-           "Um 10 treffen wir uns"),
-          ("sv", "Vi ses klockan 10 nästa vecka på kontoret.", NEXT_WEEK,
-           "Vi ses klockan 10 på kontoret"),
-          ("fr", "Je passe à 10 heures la semaine prochaine au bureau.",
-           NEXT_WEEK, "Je passe à 10 heures au bureau"),
-      ]),
+    ("en", "at 10 next week please", NEXT_WEEK, "at 10 please"),
+    ("en", "Lunch at 10 next week with Anna", NEXT_WEEK,
+     "Lunch at 10 with Anna"),
+    ("de", "Um 10 nächste Woche treffen wir uns.", NEXT_WEEK,
+     "Um 10 treffen wir uns"),
+    ("sv", "Vi ses klockan 10 nästa vecka på kontoret.", NEXT_WEEK,
+     "Vi ses klockan 10 på kontoret"),
+    ("fr", "Je passe à 10 heures la semaine prochaine au bureau.",
+     NEXT_WEEK, "Je passe à 10 heures au bureau"),
 ])
 def test_the_week_is_read_and_the_clock_is_left_over(lang, text, span, left):
     found = extract_timespan(text, lang, ANCHOR)

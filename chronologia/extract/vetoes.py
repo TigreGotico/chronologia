@@ -1282,7 +1282,7 @@ def _subday_named_day_idiom_veto(match, spec) -> bool:
     against the general offset reading, the resolver then drops it, and
     "in an hour today" loses both the offset and the day.  Vetoing it lets
     the matcher read "in an hour" and "today" as two references, which
-    :func:`_compose` joins.
+    the constraint core joins.
     """
     if match.construction != "named_day_span_idiom":
         return False
@@ -2601,7 +2601,7 @@ def _year_follows(tokens, end, spec) -> bool:
 
 #: sub-day offset units -- a ``relative_offset`` bound to one of these is
 #: already a clock-level point ("2 saat əvvəl" == an hour-wide span, not a
-#: day), so :func:`_compose` never treats it as a composable date; only a
+#: day), so it takes no clock; only a
 #: day-or-coarser offset ("3 gün əvvəl") is a whole day a trailing clock can pin a minute on.
 _SUBDAY_OFFSET_UNITS = frozenset({"second", "minute", "hour"})
 

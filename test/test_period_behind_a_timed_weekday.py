@@ -118,7 +118,7 @@ def test_a_month_is_the_reading(text, lang, start, end, left, hour):
 
 
 @pytest.mark.parametrize("text,day,start,end,left", [
-    ("friday evening this month", 12, 18, 21, "this month"),
+    ("friday evening this month", 12, 18, 21, ""),
     ("friday evening, next week we travel", 12, 18, 21, "next week we travel"),
     ("friday evening next month we move", 12, 18, 21, "next month we move"),
     ("friday evening and next week", 12, 18, 21, "and next week"),
@@ -264,9 +264,8 @@ def test_a_longer_period_is_the_reading(text, lang, span, day):
      "в пятницу вечером в году"),
     ("у п'ятницю ввечері у 2027 році", "uk", NEXT_YEAR,
      "у п'ятницю ввечері у році"),
-    pytest.param("divendres al vespre el mes que ve", "ca", NEXT_MONTH,
-                 "divendres al vespre",
-                 marks=pytest.mark.xfail(reason="#2551", strict=True)),
+    ("divendres al vespre el mes que ve", "ca", NEXT_MONTH,
+                 "divendres al vespre"),
     pytest.param("perjantai-iltana ensi kuussa", "fi", NEXT_MONTH,
                  "perjantai-iltana",
                  marks=pytest.mark.xfail(reason="#2551", strict=True)),
@@ -717,13 +716,13 @@ WEDNESDAY = datetime(2026, 6, 10, 9)
 
 @pytest.mark.parametrize("text,lang,anchor,start,end,left", [
     ("from friday evening next week to sunday", "en", WEDNESDAY,
-     (12, 18), (15, 0), "next week"),
+     (19, 18), (22, 0), ""),
     ("i am away from friday evening to monday morning this week", "en",
-     WEDNESDAY, (12, 18), (15, 12), "i am away this week"),
+     WEDNESDAY, (12, 18), (15, 12), "i am away"),
     ("from saturday evening to monday morning this week", "en", WEDNESDAY,
-     (13, 18), (15, 12), "this week"),
+     (13, 18), (15, 12), ""),
     ("van vrijdagavond tot maandagochtend deze week", "nl", WEDNESDAY,
-     (12, 18), (15, 12), "deze week"),
+     (12, 18), (15, 12), ""),
     ("we are away from friday evening to sunday evening and back next week",
      "en", SUNDAY, (19, 18), (21, 21), "we are away and back next week"),
     ("from friday evening to sunday evening, next week i work", "en", SUNDAY,
@@ -735,7 +734,7 @@ WEDNESDAY = datetime(2026, 6, 10, 9)
     ("from friday evening to friday next week", "en", SUNDAY,
      (19, 18), (20, 0), ""),
 ])
-def test_a_range_leaves_the_week_unread(text, lang, anchor, start, end, left):
+def test_the_week_beside_a_range(text, lang, anchor, start, end, left):
     got = extract_timespan(text, lang, anchor)
     assert (got.span.start_datetime, got.span.end_datetime) == (
         june(*start), june(*end))

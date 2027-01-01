@@ -258,11 +258,10 @@ def test_the_other_readers():
         == june(5, 14)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE + "2495")
 @pytest.mark.parametrize("lang,text,start", [
     ("en", "from 14:00 to 16:00 i have a meeting tomorrow", (4, 14)),
 ])
-def test_known_ranges_without_their_day(lang, text, start):
+def test_a_day_in_the_clause_behind_the_range(lang, text, start):
     assert read(text, lang)[0] == june(*start)
 
 
