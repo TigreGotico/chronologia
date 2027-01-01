@@ -32,8 +32,10 @@ def test_daypart_narrows_the_named_day_to_its_band(day, part):
 
 
 @pytest.mark.parametrize("part", ['moarns', 'middeis', 'jûns', 'nachts'])
-def test_bare_daypart_resolves_to_todays_band(part):
+def test_bare_daypart_resolves_to_the_band_that_has_not_ended(part):
     sh, eh = _BAND[part]
     midnight = ANCHOR.replace(hour=0, minute=0, second=0, microsecond=0)
+    if eh <= 13:
+        midnight += timedelta(days=1)
     assert start(part) == ad(midnight + timedelta(hours=sh))
     assert span(part).width == timedelta(hours=eh - sh)

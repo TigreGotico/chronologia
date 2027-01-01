@@ -77,6 +77,6 @@ def test_daypart_inside_sentence_binds_the_band():
     r = parse("τρώω μήλα κάθε πρωί")
     assert r is not None
     sp, remainder = r
-    assert sp.start == AstroDate(2017, 6, 27, 4, 0)
-    assert sp.end == AstroDate(2017, 6, 27, 12, 0)
+    assert sp.start == AstroDate(2017, 6, 28, 4, 0)
+    assert sp.end == AstroDate(2017, 6, 28, 12, 0)
     assert remainder == "τρώω μήλα κάθε"

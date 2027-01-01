@@ -36,7 +36,7 @@ _BANDS = [
     ('i aften', AstroDate(2017, 6, 27, 18, 0), AstroDate(2017, 6, 28)),
     ('igår aften', AstroDate(2017, 6, 26, 18, 0), AstroDate(2017, 6, 27)),
     ('imorgen aften', AstroDate(2017, 6, 28, 18, 0), AstroDate(2017, 6, 29)),
-    ('i nat', AstroDate(2017, 6, 27), AstroDate(2017, 6, 27, 5, 0)),
+    ('i nat', AstroDate(2017, 6, 28), AstroDate(2017, 6, 28, 5, 0)),
 ]
 
 
@@ -46,7 +46,7 @@ def test_daypart_band(text, start, end):
 
 
 def test_bare_morgen_is_the_morning_band():
-    _band('morgen', AstroDate(2017, 6, 27, 5, 0), AstroDate(2017, 6, 27, 10, 0))
+    _band('morgen', AstroDate(2017, 6, 28, 5, 0), AstroDate(2017, 6, 28, 10, 0))
 
 
 @pytest.mark.parametrize("text", [
