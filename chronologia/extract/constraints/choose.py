@@ -80,7 +80,9 @@ class _Event:
         """A lone clock passes at its start (rulings C and 37).  Any other span that
         holds the anchor is the current one (rulings 1 and 6)."""
         if _clock(solution) and not self.names_day:
-            return _wall(solution.span.start) < self.now
+            start = _wall(solution.span.start)
+            # "12 at night" said at midnight is the end of the day that begins (ruling 40)
+            return start < self.now or start == self.midnight > solution.named
         return _wall(solution.span.end) <= self.now
 
     def order(self, dated: Dated) -> tuple:

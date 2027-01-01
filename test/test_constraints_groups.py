@@ -217,7 +217,7 @@ SPLIT = [
     ("en", "remind me at 9 about the party on friday", ["at 9", "friday"], groups.UNDECIDED),
     ("en", "tonight we eat out, wake me at 7", ["tonight", "at 7"], groups.UNDECIDED),
     # a clause ends right behind the day: the composer joins the two
-    ("en", "we have guests tomorrow, wake me at 7", ["tomorrow at 7"], groups.UNDECIDED),
+    ("en", "we have guests tomorrow, wake me at 7", ["tomorrow at 7"], groups.FILLS_KIND),
 ]
 
 

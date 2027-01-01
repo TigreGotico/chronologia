@@ -3,11 +3,13 @@ from __future__ import annotations
 
 from typing import List, Optional, Sequence, Tuple
 
-from chronologia.extract.constraints.gaps import (Event, Gap, beside_reminder,
+from chronologia.extract.constraints.gaps import (MONTH, WEEK, YEAR, Event, Gap, beside_reminder,
                                                   dates_a_noun, gap_between, has,
-                                                  is_frame, labels, names_period,
-                                                  names_topic, one_day_each, opens_clause,
-                                                  phrase_end, says_only_time, sentence_ends)
+                                                  is_frame, labels, names_past,
+                                                  names_period, names_topic,
+                                                  one_day_each, opens_clause,
+                                                  phrase_end, says_only_time, sentence_ends,
+                                                  times_the_clock, weeks_with)
 from chronologia.extract.constraints.solve import (SMALL_HOURS_END, is_single_day,
                                                    misfit_weekdays, solve)
 from chronologia.extract.constraints.values import Fact, Kind
@@ -43,11 +45,13 @@ def split_events(facts: Sequence[Fact], tokens: Sequence[Token], words: Words,
     if len(events) < 2:
         return events, []
     rules: List[Optional[str]] = [None] * (len(events) - 1)
-    for decide in (_date_rule, _touch_rule, _clause_rule):
+    # the clause twice, for a phrase that gets its clock only in the first pass:
+    # "tomorrow we have [in the evening a meeting at 8]"
+    for decide in (_date_rule, _touch_rule, _clause_rule, _clause_rule):
         events, decided = _join(
             events, lambda event, part: decide(event, part, tokens, words, text))
         left = iter(decided)
-        rules = [rule if rule == TOUCH else next(left) for rule in rules]
+        rules = [rule if rule in (TOUCH, FILLS_KIND) else next(left) for rule in rules]
     return _with_day_before(events, rules, tokens, words), rules
 
 
@@ -85,6 +89,12 @@ def main_event(events: Sequence[Event], tokens: Sequence[Token],
     if asked:
         return asked
     first = events[0]
+    if not has(first, Kind.CLOCK):
+        # "the exam is on friday, we meet this evening at 8"
+        first = next((event for event in events
+                      if has(event, Kind.CLOCK) and has(event, Kind.PART)
+                      and not any(fact.is_weekday() or names_past(fact, words)
+                                  for fact in event)), first)
     if has(first, Kind.CLOCK) or not has(first, Kind.PART) and (
             # "in twelve weeks" counts to a day
             first[0].match.construction == "relative_offset" or not names_period(first)):
@@ -96,8 +106,11 @@ def main_event(events: Sequence[Event], tokens: Sequence[Token],
             any(token.text in words.subordinators for token in tokens[start:end])
             or has(first, Kind.DAY) and not names_period(first)
             and names_topic(start, end, tokens, words))
+        if names_period(first) and not names_period(first, WEEK) \
+                and has(event, Kind.PART) and any(fact.is_weekday() for fact in event):
+            return event    # "this weekend friday evening"
         if has(event, Kind.CLOCK) and not of_a_thing and (
-                not has(first, Kind.DAY) or has(own, Kind.DAY)
+                not has(first, Kind.DAY) or has(own, Kind.DAY) or names_period(first, MONTH)
                 or has(event, Kind.DAY) and is_frame(first, tokens, words)):
             return event
     return first
@@ -115,6 +128,8 @@ def part_belongs_to(part: Fact, event: Event, tokens: Sequence[Token],
         return Kind.CLOCK
     before = [fact for fact in event if fact.match.span[1] <= part.match.span[0]]
     last = max(before, key=lambda fact: fact.match.span, default=None)
+    if last is not None and last.kind is Kind.DAY:
+        return Kind.DAY     # "tomorrow we meet at night at 2"
     behind_clock = (last is not None and last.kind is Kind.CLOCK
                     and touches(last.match.span, part.match.span, tokens, words))
     for day in days:
@@ -164,7 +179,14 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
     shares = _share_time(event, part)
     if dates_a_noun(event, tokens, words) and (has(part, Kind.DAY) or names_period(event)):
         return NEW_CLAUSE, False
-    one_date = labels(event, part, tokens, words) and (shares or not stop) \
+    if any(len(day) > 1 and weeks_with(day, period)
+           # "at 8 the 80s party starts"
+           or has(day, Kind.CLOCK) and names_period(period, YEAR)
+           for day, period in ((event, part), (part, event))):
+        return UNDECIDED, False
+    # "tomorrow next monday" is no one day
+    marked = "REL_MARKER" in part[0].match.slots
+    one_date = labels(event, part, tokens, words) and (shares or not (stop or marked)) \
         or (has(part, Kind.CLOCK) or phrase_end(part, tokens, words)[1]) \
         and _same_date(event, part) \
         and {token.text for token in tokens[event[-1].match.span[1]:part[0].match.span[0]]} \
@@ -192,6 +214,12 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
             or gap.breaks_at_phrase and not (ends_text or frame or clock_beside):
         return NEW_CLAUSE, False
 
+    if has(event, Kind.CLOCK) and has(phrase, Kind.PART) and not times_the_clock(
+            event, phrase, gap, tokens, words) \
+            or has(phrase, Kind.CLOCK) and phrase[0].kind is Kind.PART and (
+                not (frame or gap.at_end) or any(names_past(fact, words) for fact in event)):
+        return UNDECIDED, False
+
     # "on friday, at 9 we meet"; not "at 8 we watch the morning show"
     closes = ends_text or clock_beside or tokens[closing].text in words.tails \
         or frame and gap.at_end
@@ -210,10 +238,10 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
             and not names_period(event + phrase):
         return FILLS_KIND, True
     # "we have guests tomorrow, wake me at 7"
-    return UNDECIDED, (
-        gap.breaks_at_end and not gap.breaks_between
-        and (gap.at_end or not gap.breaks_at_phrase)
-        and has(phrase, Kind.CLOCK) and not names_period(event))
+    joins = (gap.breaks_at_end and not gap.breaks_between
+             and (gap.at_end or not gap.breaks_at_phrase)
+             and has(phrase, Kind.CLOCK) and not names_period(event))
+    return (FILLS_KIND if joins else UNDECIDED), joins
 
 
 def _is_of_the_topic(event: Event, phrase: Event, gap: Gap, words: Words) -> bool:

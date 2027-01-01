@@ -32,7 +32,8 @@ def clock_facts(match: Match, resolution: Resolution, spec: LangSpec,
     meridiem = match.slots.get("MERIDIEM")
     word = meridiem.text if meridiem else ""
     written = _written_hour(match)
-    on_dial = written is not None and 1 <= written <= 12
+    on_dial = written is not None and 1 <= written <= 12 \
+        and "LANDMARK" not in match.slots       # "12 midnight"
     apart = meridiem is not None and _is_word_apart(match, meridiem, spec, tokens, others)
     if on_dial and (apart or not _decides_half(meridiem, match, spec)):
         # "quarter to one" is 00:45 for the resolver and twelve on the dial
@@ -119,6 +120,19 @@ def counts_next_word(match: Match, spec: LangSpec, tokens: Sequence[Token],
     hour, word = tokens[end - 1], tokens[end]
     return (hour.spelled in spec.connectors.get("minute_article", ())
             or hour.ordinal and spec.clock_fractions.get(word.text) == 30)
+
+
+def is_other_count(match: Match, spec: LangSpec, tokens: Sequence[Token],
+                   text: Optional[str]) -> bool:
+    """Whether the number of a clock is a try or a length: pt "hoje à primeira", "amanhã
+    jornada de 8h"."""
+    start, end = match.span
+    said = " " + (text or "")[:tokens[end - 1].char_end].lower()
+    return ("MERIDIEM" not in match.slots
+            and any(said.endswith(" " + phrase) for phrase in spec.first_try)
+            or start > 1 and tokens[start].text[0].isdigit()
+            and tokens[start - 1].text in spec.connectors.get("of", ())
+            and tokens[start - 2].text in spec.connectors.get("length_noun", ()))
 
 
 def _written_hour(match: Match) -> Optional[int]:

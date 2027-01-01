@@ -6,7 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from chronologia import extract_candidates, extract_duration, extract_timespan
+from chronologia import (extract_candidates, extract_duration, extract_recurrence,
+                         extract_timespan)
 from chronologia.extract import timespan
 from chronologia.extract.constraints.adapter import adapter
 
@@ -31,7 +32,10 @@ ROWS = _rows()
 @pytest.fixture(autouse=True)
 def core(monkeypatch):
     monkeypatch.setattr(timespan, "_compose", adapter(
-        timespan._compose, timespan._fold_year_holiday, timespan._fold_apposed_weekday))
+        timespan._compose, timespan._fold_year_holiday, timespan._fold_apposed_weekday,
+        timespan._spoken_hours.get,
+        timespan._is_night_of_clock,
+        timespan._fold_period_of_timed_weekday))
 
 
 @pytest.mark.parametrize("lang", sorted(ROWS))
@@ -85,3 +89,48 @@ def test_noon_beside_a_clock_comes_first(lang, text, hour):
 ])
 def test_the_weekday_behind_a_day_word_belongs_to_it(lang, text, start):
     assert extract_timespan(text, lang, datetime(2027, 2, 11, 9)).span.start.datetime() == start
+
+
+@pytest.mark.parametrize("text, lang, rule", [
+    ("every day from 9 to 5", "en", "FREQ=DAILY;BYHOUR=9"),
+    ("jeden Montag von 9 bis 17 Uhr eine Schulung", "de", "FREQ=WEEKLY;BYDAY=MO;BYHOUR=9"),
+    ("todos os dias das 7 às 9 da manhã", "pt", "FREQ=DAILY;BYHOUR=7"),
+])
+def test_the_hours_of_a_rule_are_as_written(text, lang, rule):
+    # at 13:04 a lone "at 9" is 21:00
+    found = extract_recurrence(text, lang, datetime(2017, 6, 27, 13, 4))
+    assert found[0].to_string().removeprefix("RRULE:") == rule
+
+
+@pytest.mark.parametrize("lang, text, month, remainder", [
+    # docs/extraction-dates.md: a month holds many fridays
+    ("en", "friday evening in october", "2017-10-01 00:00", "friday evening"),
+    ("en", "friday at 9 in october", "2017-10-01 00:00", "friday at 9"),
+    ("en", "friday in october at 8 pm", "2017-10-01 00:00", "friday at 8 pm"),
+    ("de", "Freitag im Oktober", "2017-10-01 00:00", "Freitag"),
+    # another word takes the month from the weekday
+    ("en", "friday evening next month we move", "2017-06-30 18:00", "next month we move"),
+    ("en", "friday evening winter market", "2017-06-30 18:00", "winter market"),
+])
+def test_a_weekday_in_a_month_is_the_month(lang, text, month, remainder):
+    got = extract_timespan(text, lang, datetime(2017, 6, 27, 13, 4))
+    assert (f"{got.span.start.datetime():%Y-%m-%d %H:%M}", got.remainder) == (month, remainder)
+
+
+@pytest.mark.parametrize("lang, text, start, remainder", [
+    # a count beside a day: the written date comes first, and a day that contradicts refuses
+    ("pt", "daqui a uma semana, sexta-feira 7 de julho", "2017-07-07 00:00", "daqui a uma semana"),
+    ("en", "tomorrow in an hour", None, None),
+    # an opening hour is a range with no end
+    ("de", "morgen ab 9 uhr bin ich frei", "2017-06-28 09:00", "bin ich frei"),
+    # a try and a length are no hour
+    ("pt", "hoje à primeira", "2017-06-27 00:00", "à primeira"),
+    ("pt", "amanhã jornada de 8h", "2017-06-28 00:00", "jornada de 8h"),
+    # a pass has moved these to a day that is over
+    ("en", "I have been here since january", "2017-01-01 00:00", "I have been here since"),
+    ("en", "june 30 one week before", "2017-06-23 00:00", ""),
+])
+def test_words_that_the_old_passes_read(lang, text, start, remainder):
+    got = extract_timespan(text, lang, datetime(2017, 6, 27, 13, 4))
+    assert (got and f"{got.span.start.datetime():%Y-%m-%d %H:%M}",
+            got and got.remainder) == (start, remainder)

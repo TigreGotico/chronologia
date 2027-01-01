@@ -26,6 +26,7 @@ _OPERATORS = ("to", "until", "since", "between")
 
 class Words(NamedTuple):
     """The function words of a language, by what they do between two facts."""
+    spec: LangSpec
     glue: FrozenSet[str]
     joins: FrozenSet[str]       # and, or
     clause: FrozenSet[str]      # but, that, because
@@ -35,12 +36,14 @@ class Words(NamedTuple):
     particles: FrozenSet[str]   # de "nicht": before a limit it can negate the verb
     reminders: FrozenSet[str]   # remind, reminder
     topics: FrozenSet[str]      # about: behind a reminder word, the time is that of a thing
+    to_do: FrozenSet[str]       # to: "remind me at 8 to call mum"
     deeds: FrozenSet[str]       # pt "de", sv "att": the topics that also open a deed
     tails: FrozenSet[str]       # in, with: the clause goes on behind a clock
     of: FrozenSet[str]          # of, but no word that is also "in"
     on: FrozenSet[str]          # on, in, at
-    source: FrozenSet[str]      # of, from, ru "за": a past day behind it can belong to a thing
+    source: FrozenSet[str]      # of, from, for, ru "за": a past day behind it can belong to a thing
     articles: FrozenSet[str]    # a: "july 13, a friday"
+    of_part: FrozenSet[str]     # in: "in the evening"
     hours: FrozenSet[str]       # de "Uhr", which the clock "9:30" leaves over
     past: FrozenSet[str]        # last, yesterday
     date_leads: FrozenSet[str]  # de "am": the number behind it is a day of the month
@@ -67,6 +70,7 @@ def _read_words(spec: LangSpec) -> Words:
 
     glue = of(*_GLUE)
     return Words(
+        spec=spec,
         glue=glue,
         joins=of("and") | spec.month_or | spec.choices,
         clause=spec.contrast_words | spec.subordinators,
@@ -77,12 +81,14 @@ def _read_words(spec: LangSpec) -> Words:
         reminders=spec.reminders,
         topics=spec.request_topics | spec.request_deeds,
         deeds=spec.request_deeds,
+        to_do=spec.request_deeds | (of("to") if spec.requests else frozenset()),
         tails=spec.clock_tails | spec.place_leads | of("on", "in", "at") - of(
             "article", "clause_opener"),
         on=of("on", "in", "at"),
         of=of("of") - of("on", "in", "at"),
-        source=of("of", "from", "offset_lead") - of("on", "in", "at"),
+        source=of("of", "from", "recur_for", "offset_lead") - of("on", "in", "at"),
         articles=of("indef") | {"1"},   # the numeral "a" or "one"
+        of_part=of("in"),
         hours=of("oclock", "hours"),
         past=frozenset(word for table in (spec.rel_markers, spec.named_days)
                        for word, shift in table.items() if shift < 0)

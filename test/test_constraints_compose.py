@@ -14,7 +14,8 @@ WEDNESDAY = datetime(2027, 2, 10, 9)
 @pytest.fixture
 def read(monkeypatch):
     def with_core(resolved, engine, tokens, anchor=None, text=None, *args, **kwargs):
-        return compose(resolved, engine.spec, tokens, anchor, text)
+        return compose(resolved, engine.spec, tokens, anchor, text,
+                       timespan._is_night_of_clock)
 
     monkeypatch.setattr(timespan, "_compose", with_core)
 
@@ -589,12 +590,15 @@ def test_a_day_at_the_start_of_a_line_with_no_article(read):
     ("en", "at 1 am on the night of june 3", "2018-06-04 01:00"),
     ("en", "june 3 night at 1", "2018-06-04 01:00"),
     ("en", "the night of june 3 at 11 pm", "2018-06-03 23:00"),
-    ("de", "Nacht vom 3. Juni um 1 Uhr", "2018-06-04 01:00"),
-    ("de", "3. Juni Nacht um 1", "2018-06-04 01:00"),
     ("pt", "na noite de 3 de junho à 1 da manhã", "2018-06-04 01:00"),
     ("pt", "3 de junho à noite às 2", "2018-06-04 02:00"),
-    ("ru", "ночью 3 июня в 2", "2018-06-04 02:00"),
-    ("ru", "3 июня ночью в 2", "2018-06-04 02:00"),
+    # the night of the date holds the hour when it starts after midnight
+    ("de", "Nacht vom 3. Juni um 1 Uhr", "2018-06-03 01:00"),
+    ("de", "Nacht des 3. Juni um 2", "2018-06-03 02:00"),
+    ("de", "3. Juni Nacht um 1", "2018-06-03 01:00"),
+    ("ru", "ночью 3 июня в 2", "2018-06-03 02:00"),
+    ("ru", "3 июня ночью в 2", "2018-06-03 02:00"),
+    ("uk", "вночі 3 червня о 2", "2018-06-03 02:00"),
     # no night word, or one that belongs to the clock
     ("en", "june 3 at 1 am", "2018-06-03 01:00"),
     ("en", "june 3 at 1 at night", "2018-06-03 01:00"),
@@ -621,3 +625,95 @@ def test_ruling_40_the_night_of_a_written_date(read, lang, text, start):
 ])
 def test_the_night_of_a_date_with_no_clock(read, lang, text, start):
     assert read(text, lang) == (start, "")
+
+
+@pytest.mark.parametrize("text, start", [
+    # the band of "Nacht" starts after midnight: an unread word can name another night
+    ("in der Nacht vor der Hochzeit um 23 Uhr", None),
+    ("in der Nacht auf Freitag um 23 Uhr", None),
+    ("Freitag Feier in der Nacht um 23 Uhr", None),
+    ("am 24. in der Nacht um 23 Uhr", None),
+    # no word, or a night that has its day
+    ("in der Nacht am Freitag um 23 Uhr", "2017-06-30 23:00"),
+    ("Freitag Nacht wecke mich um 23 Uhr", "2017-06-30 23:00"),
+    ("stelle einen Wecker in der Nacht um 23 Uhr", "2017-06-27 23:00"),
+    ("Raum 12 heute Nacht um 23 Uhr", "2017-06-27 23:00"),
+])
+def test_a_late_hour_outside_the_band_of_its_night(read, text, start):
+    found = read(text, "de")
+    assert (found and found[0]) == start
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    # a place, company or the deed of a reminder stands between the hour and its evening
+    ("en", "see you at 8 in the cinema tonight", "2027-02-10 20:00"),
+    ("en", "remind me at 8 to call mum tonight", "2027-02-10 20:00"),
+    ("en", "the 9 o'clock news tonight", "2027-02-10 21:00"),
+    ("de", "um 8 ins Kino heute Abend", "2027-02-10 20:00"),
+    ("de", "erinnere mich um 9 meine Tabletten zu nehmen heute Abend", "2027-02-10 21:00"),
+    ("pt", "encontramo-nos às 8 à porta esta noite", "2027-02-10 20:00"),
+    ("pt", "lembra-me às 9 de ligar à mãe esta noite", "2027-02-10 21:00"),
+    ("de", "morgen um 8, am Abend", "2027-02-11 20:00"),
+    ("ru", "завтра в 7, вечером", "2027-02-11 19:00"),
+    ("en", "book a table at 8 for two people tonight", "2027-02-10 20:00"),
+    ("de", "reservier einen Tisch um 8 für zwei Personen heute Abend", "2027-02-10 20:00"),
+    ("pt", "reserva uma mesa às 8 para duas pessoas esta noite", "2027-02-10 20:00"),
+    ("en", "turn off the heating at 11 downstairs tonight", "2027-02-10 23:00"),
+    ("en", "at 11 we meet in the bar tonight", "2027-02-10 23:00"),
+    # the evening of another thing leaves the hour as said: at 09:00, 8 is tomorrow
+    ("en", "call me at 8 with ideas for tonight", "2027-02-11 08:00"),
+    ("de", "erinnere mich um 8 Brot zu kaufen für heute Abend", "2027-02-11 08:00"),
+    ("de", "um 8 im Büro dann Feier heute Abend", "2027-02-11 08:00"),
+    ("en", "remind me at 8 what we are doing tonight", "2027-02-11 08:00"),
+    ("en", "remind me at 8 to send the photos from last night", "2027-02-11 08:00"),
+    ("en", "wake me at 8 and we leave tonight", "2027-02-11 08:00"),
+    ("de", "Termin um 10 mit dem Caterer für Freitag Abend", "2027-02-10 10:00"),
+    ("pt", "às 8 no trabalho e festa hoje à noite", "2027-02-11 08:00"),
+    ("pt", "lembra-me às 8 de comprar bilhetes para hoje à noite", "2027-02-11 08:00"),
+    ("en", "i wake at 8 and work at the gym tonight", "2027-02-11 08:00"),
+    ("en", "set an alarm at 8 for the flight tonight", "2027-02-11 08:00"),
+    ("en", "call me at 8 unless tonight", "2027-02-11 08:00"),
+    ("ru", "я встаю в 8 и работаю вечером", "2027-02-11 08:00"),
+])
+def test_the_evening_behind_other_words_is_of_the_clock_or_not(read, lang, text, start):
+    assert read(text, lang, WEDNESDAY)[0] == start
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    # the day in front opens the sentence
+    ("en", "on friday we meet in the evening at 8", "2027-02-12 20:00"),
+    ("en", "tomorrow we have in the evening a meeting at 8", "2027-02-11 20:00"),
+    ("pt", "amanhã temos à noite uma reunião às 8", "2027-02-11 20:00"),
+    ("en", "tomorrow we meet at night at 2", "2027-02-12 02:00"),
+    # a day that a word excludes, that belongs to another thing, or that is over
+    ("en", "but not on friday, we eat in the evening at 8", "2027-02-10 20:00"),
+    ("de", "nicht am Freitag wir essen am Abend um 8", "2027-02-10 20:00"),
+    ("en", "the exam is on friday, we meet this evening at 8", "2027-02-10 20:00"),
+    ("pt", "o exame é na sexta-feira, encontramo-nos esta noite às 8", "2027-02-10 20:00"),
+    ("en", "yesterday i was ill we eat in the evening at 8", "2027-02-10 20:00"),
+    # the evening of a later weekday, and one that is over, do not lead
+    ("en", "we do it tomorrow. friday evening at 8 is cinema", "2027-02-11 00:00"),
+    ("en", "tomorrow i send what you wrote last night at 8", "2027-02-11 00:00"),
+])
+def test_an_evening_with_its_clock_and_the_day_in_front(read, lang, text, start):
+    assert read(text, lang, WEDNESDAY)[0] == start
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    # a season or a decade beside a clock names a thing
+    ("en", "the summer concert starts at 6 pm", "2017-06-27 18:00"),
+    ("en", "at 8 the 80s party starts", "2017-06-27 20:00"),
+    ("en", "at 12 midnight", "2017-06-28 00:00"),
+    ("en", "this weekend friday evening", "2017-06-30 18:00"),
+    ("en", "tomorrow next monday", "2017-06-28 00:00"),
+    # no day of the month
+    ("en", "annually at 9 on the 31st of february", None),
+    ("pt", "no dia 30/2 \u00e0s 10", "2017-06-27 22:00"),
+])
+def test_words_beside_a_time_that_are_no_part_of_it(read, lang, text, start):
+    assert (read(text, lang) or [None])[0] == start
+
+
+def test_the_words_in_front_of_a_part_of_the_day_apart_from_its_clock(read):
+    assert read("see you at 8 in the cinema in the evening", "en") \
+        == ("2017-06-27 20:00", "see you in the cinema")

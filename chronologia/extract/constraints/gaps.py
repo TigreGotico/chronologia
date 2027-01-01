@@ -2,16 +2,21 @@
 from __future__ import annotations
 
 from datetime import timedelta
-from typing import FrozenSet, NamedTuple, Optional, Sequence, Tuple
+from typing import FrozenSet, List, NamedTuple, Optional, Sequence, Tuple
 
 from chronologia.extract.constraints.values import Fact, Kind
-from chronologia.extract.constraints.words import Words
+from chronologia.extract.constraints.words import Words, words_of
 from chronologia.extract.model import LangSpec, Token
+from chronologia.extract.places import _is_place_phrase
 
 Event = Tuple[Fact, ...]
 
 #: the longest span that names one day
 _ONE_DAY = timedelta(hours=36)
+WEEK = timedelta(days=7)
+YEAR = timedelta(days=366)
+#: a season or a decade beside a clock names a thing: "the summer concert at 6 pm"
+MONTH = timedelta(days=31)
 
 
 def has(event: Event, kind: Kind) -> bool:
@@ -107,6 +112,27 @@ def gap_between(event: Event, phrase: Event, tokens, words: Words) -> Gap:
                end in breaks, opening in breaks, bool(breaks - {end, opening}))
 
 
+def times_the_clock(event: Event, phrase: Event, gap: Gap, tokens, words: Words) -> bool:
+    """Whether a part of the day behind other words is that of the clock: a place, company,
+    a number of people, one word or the deed of a reminder stands in front of it, and no
+    word that opens another thing: "at 11 we meet in the bar tonight", "at 8 for two people
+    tonight", "remind me at 8 to call mum tonight"; not "at 8 with ideas for tonight"."""
+    start, end = event[-1].match.span
+    named = min(token.index for token in phrase[0].match.slots.values())
+    other = (words.topics | words.operators | words.limits | words.planned_for
+             | words.clause | words.joins)
+    if gap.at_end or tokens[end].text in words.planned_for and tokens[end + 1].is_number:
+        return True
+    if any(_is_place_phrase(tokens, at, named, words.spec)
+           and other.isdisjoint(token.text for token in tokens[end:at])
+           for at in range(end, named)):
+        return True
+    deed = any(token.text in words.reminders for token in tokens[:start]) \
+        and (not words.to_do or tokens[end].text in words.to_do)
+    return (deed or named == end + 1) and gap.lead not in words.source \
+        and other.isdisjoint(gap.words - words.to_do)
+
+
 def says_only_time(event: Event, tokens, words: Words) -> bool:
     """Whether the sentence of ``event`` holds time words and function words alone:
     "at 9 on friday"."""
@@ -185,11 +211,29 @@ def is_frame(event: Event, tokens, words: Words) -> bool:
     return True
 
 
-def names_period(event: Event) -> bool:
+def names_period(event: Event, longer_than: timedelta = _ONE_DAY) -> bool:
     """Whether the days of ``event`` are a week, a month or a season, so that no
     one day holds the clock."""
     spans = [fact.resolution.value for fact in event if fact.kind is Kind.DAY]
-    return bool(spans) and all(span.end - span.start > _ONE_DAY for span in spans)
+    return bool(spans) and all(span.end - span.start > longer_than for span in spans)
+
+
+def opens_at_hour(resolved, tokens: Sequence[Token], spec: LangSpec) -> bool:
+    """Whether a day has an opening hour, a range with no end: de "heute ab 9 Uhr", ru
+    "сегодня с 20:00".  A word that is also "of" opens none: pt "das"."""
+    opening = spec.connectors.get("from", frozenset()) - words_of(spec).glue
+    return len(resolved) > 1 and any(
+        match.construction == "clock_time" and match.span[0]
+        and tokens[match.span[0] - 1].text in opening for match, _ in resolved)
+
+
+def weeks_with(day: Event, period: Event) -> List[Fact]:
+    """The month, the season or the year of ``period`` that holds many of the weekday of
+    ``day``, so that "friday in october" names no one day.  A week has one friday."""
+    return [fact for fact in period if fact.kind is Kind.DAY
+            and fact.match.construction != "relative_offset"    # "friday in a month"
+            and fact.resolution.value.end - fact.resolution.value.start > WEEK
+            ] if any(fact.is_weekday() and not fact.days.spans for fact in day) else []
 
 
 def names_clock_range(tokens: Sequence[Token], spec: LangSpec) -> bool:
@@ -198,9 +242,11 @@ def names_clock_range(tokens: Sequence[Token], spec: LangSpec) -> bool:
     def surfaces(*keys):
         return {word for key in keys for word in spec.connectors.get(key, ())}
 
+    hours = spec.noon_meridiems | surfaces("oclock")
+
     def hour_behind(at):
         """An hour or a noon word, with at most one function word in front."""
-        return any(token.is_number or token.text in spec.noon_meridiems
+        return any(token.is_number or token.text in hours
                    for token in tokens[at + 1:at + 3])
 
     ends = surfaces("to", "until")
