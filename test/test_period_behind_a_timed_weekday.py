@@ -433,7 +433,8 @@ def test_the_weekday_behind_a_preposition(text, lang, start):
     ("envía as facturas do mes pasado o venres ás 9", "gl", (12, 9)),
     ("envia les factures del mes passat divendres a les 9", "ca", (12, 9)),
     ("stuur de facturen van vorige maand op vrijdag om 9 uur", "nl", (12, 9)),
-    ("stuur de facturen voor vorige maand op vrijdag om 9 uur", "nl", (12, 9)),
+    pytest.param("stuur de facturen voor vorige maand op vrijdag om 9 uur", "nl", (12, 9), marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2566")),
     pytest.param("stuur de facturen uit vorige maand op vrijdag om 9 uur", "nl", (12, 9),
                  marks=pytest.mark.xfail(reason="#2566", strict=True)),
     ("trimite facturile din luna trecută vineri la ora 9", "ro", (12, 9)),

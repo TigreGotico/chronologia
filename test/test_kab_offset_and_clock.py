@@ -41,19 +41,22 @@ def test_offset_and_clock(text, when):
 
 NO_SOURCE = "kab form with no saved source; ask the native reviewer"
 
-DECLINED = [
+READ = [
     # "ɣef ssaɛa N" (at hour N): no source prints the hour noun before the count
     ("Tamlilt n wegraw n tejmaɛt ad tili deg seṭṭa wussan, ɣef ssaɛa ṛebɛa n tmeddit.",
      datetime(2017, 7, 3, 16, 0)),
     # "ɣer" as the clock "at": Dallet p. 620 gives only «vers»
     ("Ad nemlil deg tlata wussan ɣer sebɛa n tmeddit, ur ttɛeṭṭil ara.",
      datetime(2017, 6, 30, 19, 0)),
+]
+
+DECLINED = [
     # "seg N wussan" as "in N days"
-    pytest.param("Tamlilt n twacult ad tili seg sin wussan ɣef sebɛa n tmeddit, ihi heggit iman-nwen.",
-     datetime(2017, 6, 29, 19, 0), marks=pytest.mark.xfail(strict=True, raises=AssertionError, reason=NO_SOURCE)),
+    ("Tamlilt n twacult ad tili seg sin wussan ɣef sebɛa n tmeddit, ihi heggit iman-nwen.",
+     datetime(2017, 6, 29, 19, 0)),
     # "telt" as a lone "three" before a noun
-    pytest.param("Imeddukal-nneɣ ad d-mlilen deg telt wussan ɣef ɛecṛa n yiḍ zdat lǧameɛ n taddart.",
-     datetime(2017, 6, 30, 22, 0), marks=pytest.mark.xfail(strict=True, raises=AssertionError, reason=NO_SOURCE)),
+    ("Imeddukal-nneɣ ad d-mlilen deg telt wussan ɣef ɛecṛa n yiḍ zdat lǧameɛ n taddart.",
+     datetime(2017, 6, 30, 22, 0)),
 ]
 
 
@@ -62,7 +65,10 @@ def test_one_part_unread_gives_no_reading(text, when):
     assert extract_timespan(text, "kab", ANCHOR) is None
 
 
-@pytest.mark.parametrize("text, when", DECLINED)
+@pytest.mark.parametrize("text, when", [
+    *READ,
+    *(pytest.param(*row, marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError, reason=NO_SOURCE)) for row in DECLINED)])
 def test_one_part_unread_reads_later(text, when):
     found = extract_timespan(text, "kab", ANCHOR)
     assert found is not None, f"no reading for {text!r}"
