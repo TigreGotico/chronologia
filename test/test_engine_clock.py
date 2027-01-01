@@ -1,5 +1,5 @@
 """clock_time stage: minute-wide spans against the fixed anchor
-datetime(2017, 6, 27, 13, 4), plus composition with a date construction
+datetime(2017, 6, 27, 13, 4), a clock on a date,
 and adversarial inputs that must never raise.
 
 The synthetic ``zz`` locale exercises the construction in isolation:
@@ -12,7 +12,7 @@ import pytest
 from engine_helpers import ANCHOR, zz_engine
 
 from chronologia.astrodate import AstroDate
-from chronologia.extract.resolver import compose_date_clock
+from chronologia.extract.timespan import extract_timespan
 
 
 def _one(text, anchor=ANCHOR):
@@ -76,22 +76,15 @@ def test_prefer_future_keeps_future_times():
     assert _one("zat 20").value.start == AstroDate(2017, 6, 27, 20, 0)
 
 
-# -- composition with a date construction ----------------------------------
+# -- a clock on a date: the constraint core joins them, not the engine -------
 
-def test_composes_calendar_date_and_clock():
-    r = _one("zjun 5 2027 zat 15")
-    assert r.value.start == AstroDate(2027, 6, 5, 15, 0)
-    assert r.value.width.total_seconds() == 60
-
-def test_composes_iso_date_and_clock():
-    r = _one("2017-06-30 15:30")
-    assert r.value.start == AstroDate(2017, 6, 30, 15, 30)
-
-def test_compose_helper_intersects_day_and_time():
-    (date_res,) = zz_engine().resolve("zjun 5 2027", ANCHOR)
-    (clock_res,) = zz_engine().resolve("zat 15", datetime(2017, 6, 27, 1, 0))
-    merged = compose_date_clock(date_res, clock_res)
-    assert merged.value.start == AstroDate(2027, 6, 5, 15, 0)
+@pytest.mark.parametrize("text, start", [
+    ("june 5 2027 at 15:00", AstroDate(2027, 6, 5, 15, 0)),
+    ("2017-06-30 15:30", AstroDate(2017, 6, 30, 15, 30))])
+def test_a_clock_on_a_date(text, start):
+    span = extract_timespan(text, "en", ANCHOR).span
+    assert span.start == start
+    assert span.width.total_seconds() == 60
 
 
 # -- adversarial: impossible / garbage never raise -------------------------

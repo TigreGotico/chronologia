@@ -325,22 +325,6 @@ DATE_CONSTRUCTIONS = frozenset({
     "year_ref"})
 
 
-def compose_date_clock(date_res: Resolution, clock_res: Resolution,
-                       next_day: bool = False) -> Resolution:
-    """Intersect a date span with a clock span: the clock time (minute-wide, or an hour
-    wide for an ordinal hour) placed on the day the date construction selected."""
-    d = date_res.value.start
-    if next_day:
-        d = civil_add(d, days=1)
-    c = clock_res.value.start
-    start = AstroDate(d.year, d.month, d.day,
-                      c.hour, c.minute, c.second, c.microsecond,
-                      tzinfo=c.tzinfo)
-    consumed = tuple(sorted(set(date_res.consumed) | set(clock_res.consumed)))
-    width = clock_res.value.end - clock_res.value.start
-    return Resolution(DateSpan(start, start + width), consumed)
-
-
 def _daypart_band(day: AstroDate, name: str,
                   after_evening: bool = False) -> DateSpan:
     """The conventional time-of-day band ``name`` on the civil ``day``. The boundaries come
@@ -351,15 +335,6 @@ def _daypart_band(day: AstroDate, name: str,
     if after_evening and daypart_lookup(name).follows_evening:
         day = civil_add(day, days=1)
     return daypart_span(AstroDate(day.year, day.month, day.day), name)
-
-
-def compose_date_daypart(date_res: Resolution, daypart_res: Resolution,
-                         name: str, after_evening: bool = False) -> Resolution:
-    """Narrow a resolved day to the ``name`` day-part band on that day."""
-    d = date_res.value.start
-    band = _daypart_band(d, name, after_evening)
-    consumed = tuple(sorted(set(date_res.consumed) | set(daypart_res.consumed)))
-    return Resolution(band, consumed)
 
 
 def daypart_follows_evening(name: str) -> bool:
