@@ -2,7 +2,7 @@
 import pytest
 
 from benchmark.crossview import (ANCHORS, CALLS, SEEDS, diff, disagreements, file_inputs,
-                                 file_rows, grid_inputs, read_rows, run, run_at, score,
+                                 file_rows, grid_inputs, is_right, read_rows, run, run_at, score,
                                  write_rows)
 
 INPUTS = set(SEEDS) | {("en", "tomorrow"), ("en", "every friday"),
@@ -96,6 +96,12 @@ def test_the_score_counts_what_each_tree_reads_right(tmp_path, capsys):
     assert "lost\ten\t2026-11-22T09:00\tnext friday\t2026-11-27T00:00/2026-11-28T00:00\tnone" in out
     assert "\ttomorrow\t" not in out     # a held case is never printed
     assert "all\t4\t4\t1\t0\t3\n5 cases, 4 scored\n" in out
+
+
+def test_a_case_can_exclude_one_reading():
+    assert is_right("not:2026-11-22T00:00/2026-11-23T00:00", [], [])
+    day = ["2026-11-22T00:00/2026-11-23T00:00"]
+    assert not is_right("not:2026-11-22T00:00/2026-11-23T00:00", day, day)
 
 
 def test_a_file_with_no_language_or_anchor(tmp_path):
