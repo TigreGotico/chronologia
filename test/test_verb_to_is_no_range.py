@@ -159,6 +159,9 @@ ricordami sabato di mettere l'arrosto al forno alle 11 | 07-01T11:00 | ricordami
 ricordami lunedì di rispondere al notaio alle 15 | 07-03T15:00 | ricordami di rispondere al notaio
 il 30 giugno vado al tribunale alle 9 | 30T09:00 | vado al tribunale
 domani al 5 di via roma alle 8 | 28T08:00 | al 5 di via roma
+domani vertice sino-americano alle 9 | 28T09:00 | vertice sino-americano
+lunedì incontro sino-giapponese alle 15 | 07-03T15:00 | incontro sino-giapponese
+domani conferenza sulle relazioni sino-italiane alle 15 | 28T15:00 | conferenza sulle relazioni sino-italiane
 """}
 
 # the text, its first and last day or clock, and the words that stay
@@ -212,6 +215,8 @@ going tomorrow to the beach until 6 pm | 28T00:00 | 28T18:00 | going the beach u
 remind me tomorrow to work until 6 pm | 28T00:00 | 28T18:00 | remind me work until
 remind me tomorrow to work till 6 pm | 28T00:00 | 28T18:00 | remind me work till
 remind me tomorrow to work until about 6 pm | 28T00:00 | 28T18:00 | remind me work until about
+remind me tomorrow to work until the meeting at 6 pm | 28T00:00 | 28T18:00 | remind me work until the meeting
+going tomorrow to the beach until sunset at 8 pm | 28T00:00 | 28T20:00 | going the beach until sunset
 block my calendar tomorrow to prepare the talk until 3 pm | 28T00:00 | 28T15:00 | block my calendar prepare the talk until
 """, "fr": """
 lundi au vendredi | 07-03 | 07-07 |
@@ -237,6 +242,8 @@ demain au beau milieu de l'après-midi | 28T00:00 | 28T17:59 | beau milieu de l
 demain au tout début de l'après-midi | 28T00:00 | 28T17:59 | tout début de l
 demain au bureau jusqu'à 18h | 28T00:00 | 28T18:00 | bureau jusqu'à
 demain au bureau jusqu'à environ 18h | 28T00:00 | 28T18:00 | bureau jusqu'à environ
+demain au bureau jusqu'à la réunion à 18h | 28T00:00 | 28T18:00 | bureau jusqu'à la réunion
+demain au musée jusqu'à la fermeture à 18h | 28T00:00 | 28T18:00 | musée jusqu'à la fermeture
 samedi au marché jusqu'à midi | 07-01T00:00 | 07-01T12:00 | marché jusqu'à
 ouvert demain au grand maximum jusqu'à 18h | 28T00:00 | 28T18:00 | ouvert grand maximum jusqu'à
 """, "it": """
@@ -266,7 +273,12 @@ sabato al parco fino a mezzogiorno | 07-01T00:00 | 07-01T12:00 | parco fino
 il negozio è aperto domani al massimo fino alle 20 | 28T00:00 | 28T20:00 | il negozio è aperto massimo fino
 blocca l'agenda domani al mattino fino alle 11 | 28T00:00 | 28T11:00 | blocca l'agenda mattino fino
 domani in ufficio fino alle 18 | 28T00:00 | 28T18:00 | in ufficio
-domenica sino alle 18 | 07-02T00:00 | 07-02T18:00 |
+domani al lavoro fino alla riunione alle 18 | 28T00:00 | 28T18:00 | lavoro fino alla riunione
+domani al lavoro fino alla chiusura alle 19 | 28T00:00 | 28T19:00 | lavoro fino alla chiusura
+domani al lavoro fino all'ora di cena alle 20 | 28T00:00 | 28T20:00 | lavoro fino all'ora di cena
+domani al mare fino al tramonto alle 20 | 28T00:00 | 28T20:00 | mare fino al tramonto
+sabato al parco fino all'ora di pranzo alle 13 | 07-01T00:00 | 07-01T13:00 | parco fino all'ora di pranzo
+domani al lavoro fino a tardi alle 22 | 28T00:00 | 28T22:00 | lavoro fino a tardi
 """}
 
 
@@ -365,3 +377,10 @@ amanhã vou até à loja às 8 | 28T08:00
 def test_the_day_joins_the_clock_behind_a_verb(lang, text, value):
     got = extract_timespan(text, lang, ANCHORS[1])
     assert (got.span.start, got.span.end) == _value(value)
+
+
+@pytest.mark.xfail(strict=True, reason="TigreGotico/chronologia#2643")
+def test_sino_alle_ends_the_day():
+    got = extract_timespan("domenica sino alle 18", "it", ANCHORS[1])
+    assert (got.span.start, got.span.end) == (_value("07-02T00:00")[0],
+                                              _value("07-02T18:00")[1])

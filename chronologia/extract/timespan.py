@@ -605,23 +605,20 @@ def _first_to_split(tokens, left_start, to_surf, text, spec):
 
 def _opens_no_end(tokens, bound, spec):
     """Whether an unread word stands between a "to" and ``bound``, the end read
-    in ``tokens``: "tomorrow to | call mom | at 8"."""
+    in ``tokens``: "tomorrow to | call mom | at 8".  Not with a word for "until"
+    among them: "tomorrow to work until the meeting at 6" has an end."""
     first = min(bound.pieces)[0]
     of = spec.connectors.get("of", frozenset())
-    until = spec.connectors.get("until", frozenset())
+    # it "sino a" is a "to" of two words
+    until = spec.connectors.get("until", frozenset()) | {
+        words.split()[0] for words in spec.connectors["to"] if " " in words}
     passed = (spec.range_end_leads | spec.units.keys() | of
               | spec.connectors.get("article", frozenset()))
-    unread = False
-    for t, after in zip(tokens, tokens[1:]):
-        if t.char_start >= first:
-            break
-        if t.text in until:
-            # "tomorrow to work | until 6 pm": the end has its own word
-            unread = False
-        # "to the start of friday": the word before an "of" is a noun, no verb
-        elif t.text not in passed and not t.is_number and after.text not in of:
-            unread = True
-    return unread
+    between = [(t.text, after.text) for t, after in zip(tokens, tokens[1:])
+               if t.char_start < first and not t.is_number]
+    # "to the start of friday": the word before an "of" is a noun, no verb
+    return not any(word in until for word, _ in between) and any(
+        word not in passed and after not in of for word, after in between)
 
 
 def _number_hides_date(left, right, spec):
