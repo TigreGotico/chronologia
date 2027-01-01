@@ -92,7 +92,7 @@ A higher total rate does not make a locale ready. The ready flag needs a rate at
 
 ## Comparing two trees
 
-The cross-view harness answers a different question: did my change move any answer? It runs every phrase-like string of every `test/nl_corpus_<lang>/` package through `extract_timespan`, `extract_candidates`, `extract_recurrence` and `extract_event`. It also runs generated grids of ordinal, impossible-date and bound phrases. Each phrase runs in default mode and in `impossible="raise"` mode, at two fixed anchors. One TSV row per call holds the normalised result and the call time in microseconds.
+The cross-view harness answers a different question: did my change move any answer? It runs every phrase-like string of every `test/nl_corpus_<lang>/` package through `extract_timespan`, `extract_timespans`, `extract_candidates`, `extract_recurrence` and `extract_event`. It also runs generated grids of ordinal, impossible-date and bound phrases. Each phrase runs in default mode and in `impossible="raise"` mode, at two fixed anchors. One TSV row per call holds the normalised result and the call time in microseconds.
 
 Run it once on the base tree and once on your branch, then compare the two files. The flag `--chunk i/n` splits the work, and the flag `--lang en,pt` limits it to some languages:
 
@@ -101,6 +101,15 @@ for i in 0 1 2 3; do python -m benchmark.crossview run base.$i.tsv --chunk $i/4;
 python -m benchmark.crossview diff --base base.?.tsv --head head.?.tsv
 python -m benchmark.crossview disagree head.?.tsv
 ```
+
+The flag `--rows` reads your own files in place of the corpora. A `.tsv` file has a header with `text` and, optionally, `lang` and `anchor`. Without `lang` the file name is the language, and a row with no anchor is read at both anchors:
+
+```bash
+python -m benchmark.crossview run base.tsv --rows test/constraints_cases.tsv
+python -m benchmark.crossview score test/constraints_cases.tsv --base base.tsv --head head.tsv
+```
+
+The command `score` needs a column `expected`, with one `start/end` for each event, joined by " + ", or `none`. It prints each case that only the base reads right, then the number of cases that each tree reads right, for each language. A case with `held` 1 is counted and never printed. The command exits with 1 when a case is lost.
 
 The command `run` prints the number of phrases and rows it wrote. The command `diff` prints the row counts and the changed rows. It groups the changed rows by view, mode and kind of change. It also prints the median and p95 time per call of each side.
 

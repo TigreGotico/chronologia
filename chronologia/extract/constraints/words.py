@@ -98,7 +98,7 @@ def _read_words(spec: LangSpec) -> Words:
         date_leads=of(*_DATE_LEADS) - of("in"),
         planned_for=of("planned_for"),
         neuter_leads=of("neuter_day_lead"),
-        day_genitives=of("day_genitive"),
+        day_genitives=spec.day_genitives,
         day_articles=of("article") - of("in"))
 
 
