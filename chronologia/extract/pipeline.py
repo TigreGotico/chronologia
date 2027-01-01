@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import replace
 from fractions import Fraction
@@ -27,7 +28,8 @@ from typing import List, Optional, Tuple
 
 from numtag import Kind
 
-from chronologia.extract.matcher import _bind
+from chronologia.dayparts import lookup as daypart_lookup
+from chronologia.extract.matcher import _bind, mark_clock_joins
 from chronologia.extract.model import LangSpec, Token
 from chronologia.extract.normaliser import TemporalNormaliser
 from chronologia.extract.numfold_engine import reindex
@@ -286,6 +288,38 @@ def opens_after_night(clock, match, tokens: Tuple[Token, ...],
             and opens_clause(tokens, end, match.span[1]))
 
 
+def _leads_one_oclock(tokens: Tuple[Token, ...], i: int,
+                      spec: LangSpec) -> bool:
+    """Whether ru "час дня" at ``i`` is 13:00: it opens a clause or stands
+    behind "в", "на", a day or "без пяти".  Behind any other word "час" is a
+    unit or has its own number: "в любой час дня", "в 3 час. дня".  A zone in
+    words is not read: "в час дня по нью-йоркскому времени"."""
+    words = spec.connectors
+    after = tokens[i + 2:i + 6]
+    if (after and not after[0].break_before
+            and after[0].text in words.get("to", frozenset()) & spec.zone_words
+            and any(t.text in spec.zone_words - words["to"]
+                    for t in after[1:])):
+        return False
+    if (tokens[i + 1].text in spec.am_night_meridiems
+            and not (i and tokens[i - 1].is_number)
+            and any(t.text in spec.dayparts
+                    and daypart_lookup(spec.dayparts[t.text]).start.hour >= 12
+                    for t in tokens)):
+        # the evening of "сегодня вечером в час ночи" would make it 13:00
+        return False
+    if i == 0 or tokens[i].break_before:
+        return True
+    i -= 1 + (tokens[i - 1].text in words.get("minut", ()))
+    if tokens[i].is_number:
+        # "без двадцати пяти", but "без пяти один час дня" has its hour
+        i -= i > 0 and tokens[i - 1].is_number and tokens[i - 1].value >= 20
+        return i > 0 and tokens[i - 1].text in spec.clock_dirs
+    return any(tokens[i].text in lead for lead in (
+        words.get("at", ()), words.get("na", ()), spec.clock_fractions,
+        spec.named_days, spec.weekdays))
+
+
 def merge_multiword(tokens: Tuple[Token, ...],
                     surfaces: Tuple[str, ...],
                     spec: "LangSpec | None" = None) -> Tuple[Token, ...]:
@@ -329,8 +363,15 @@ def merge_multiword(tokens: Tuple[Token, ...],
                 if surface in compounds and any(t.break_before
                                                 for t in run[1:]):
                     continue
-                if surface in night_phrases and not _beside_clock(
-                        tokens, i, i + n, spec):
+                # pl "nad ranem" names one half of the day beside any number
+                if surface in night_phrases and (
+                        not _beside_clock(tokens, i, i + n, spec)
+                        if surface in spec.night_meridiems
+                        else opens_clause(tokens, i, i + n)):
+                    continue
+                if (spec is not None and surface in spec.clock_landmarks
+                        and words[0] in spec.connectors.get("oclock", ())
+                        and not _leads_one_oclock(tokens, i, spec)):
                     continue
                 if spec is not None and surface in spec.relative_phrases and (
                         opens_clause(tokens, i, i + n)
@@ -631,6 +672,8 @@ def pretokens(text: str, spec: LangSpec) -> Tuple[Token, ...]:
         tokens = tuple(replace(t, zone_said=True) for t in tokens)
     tokens = attach(_mark_counted_nouns(tokens, text, spec), text,
                     spec.number_lang or spec.lang)
+    if "count_and" in spec.connectors:
+        tokens = _mark_range_joins(tokens, spec)
     if clockless_read.get() and any(t.text in spec.clockless_dayparts
                                     for t in tokens):
         tokens = _name_clockless_dayparts(tokens, text, spec)
@@ -767,6 +810,60 @@ def _name_clockless_dayparts(tokens: Tuple[Token, ...], text: str,
     return (*tokens[:at], replace(tokens[at], text=known), *tokens[at + 1:])
 
 
+#: the character offsets of the words with :attr:`Token.joins_clock`, for a text
+#: that is cut out of a longer one
+_clock_joins_of_cut: ContextVar[frozenset] = ContextVar(
+    "clock_joins_of_cut", default=frozenset())
+
+
+@contextmanager
+def clock_joins_at(offsets):
+    """Read a cut of a longer text, whose words at ``offsets`` join a clock
+    there: ``extract_timespans`` reads "letnayen 5 d 10 n ddqayeq" without the
+    "ar" behind it."""
+    token = _clock_joins_of_cut.set(frozenset(offsets))
+    try:
+        yield
+    finally:
+        _clock_joins_of_cut.reset(token)
+
+
+def range_ends(spec: LangSpec) -> frozenset:
+    """The first word of each "to" and "until" of the locale."""
+    return frozenset(surface.split()[0] for name in ("to", "until")
+                     for surface in spec.connectors.get(name, ()))
+
+
+def _mark_range_joins(tokens: Tuple[Token, ...],
+                      spec: LangSpec) -> Tuple[Token, ...]:
+    """Mark each word of ``marker_count_and.voc`` that stands in a range: behind
+    a "to" word of its sentence, or before one with no "from" word between them.
+
+    "seg 5 d 10 n ddqayeq ar 6" has two clocks, and in "semmus d mraw n ddqayeq
+    seg 5 ar 6" (fifteen minutes from 5 to 6) the "d" is outside the range."""
+    words = spec.connectors
+    to = range_ends(spec)
+    cut = _clock_joins_of_cut.get()
+    out = [replace(t, joins_clock=True) if t.char_start in cut else t
+           for t in tokens]
+    for step in (1, -1):
+        inside = False
+        for i in range(len(out))[::step]:
+            t = tokens[i]
+            # a sentence end stands before its token
+            if step == 1 and t.sentence_break_before:
+                inside = False
+            if t.text in to:
+                inside = True
+            elif t.text in words.get("from", ()):
+                inside = False
+            elif inside and t.text in words["count_and"]:
+                out[i] = replace(t, joins_clock=True)
+            if step == -1 and t.sentence_break_before:
+                inside = False
+    return tuple(out)
+
+
 def _mark_dated_clocks(tokens: Tuple[Token, ...], text: str,
                        spec: LangSpec) -> Tuple[Token, ...]:
     """Mark the "alle" of "il 5 giugno alle 9" when that date is the only time
@@ -883,7 +980,7 @@ def fold_tokens(tokens: Tuple[Token, ...], spec: LangSpec,
     hit = _FOLD_CACHE.get(key)
     if hit is not None:
         return hit[1]
-    folded = _fold_tokens(tokens, spec, text)
+    folded = mark_clock_joins(_fold_tokens(tokens, spec, text), spec)
     if len(_FOLD_CACHE) >= _FOLD_CACHE_MAX:
         _FOLD_CACHE.clear()
     _FOLD_CACHE[key] = (spec, folded)
@@ -918,7 +1015,8 @@ def _mark_spelled(tokens: Tuple[Token, ...], text: str) -> Tuple[Token, ...]:
     out = []
     for t in tokens:
         if t.is_number and t.char_start is not None:
-            word = text[t.char_start:t.char_end].lower()
+            word = unicodedata.normalize(
+                "NFC", text[t.char_start:t.char_end]).lower()
             if word.isalpha():
                 t = replace(t, spelled=word)
         out.append(t)

@@ -131,6 +131,8 @@ _EXACT = {
     "clause_counted_meridiem": (("counted_meridiems", _SET),),
     "clause_hour_ending": (("hour_endings", _SET),),
     "clause_not_hour": (("not_hours", _SET),),
+    "clause_not_lone_hour": (("not_lone_hours", _SET),),
+    "clause_lead_hour_ending": (("lead_hour_endings", _SET),),
     "clause_zone_word": (("zone_words", _SET),),
     "clause_unread_day": (("unread_days", _SET),),
     "clock_meridiem_am_night": (("meridiems", 0), ("am_night_meridiems", _SET)),
@@ -172,6 +174,9 @@ _EXACT = {
     "marker_homograph_month": (("homograph_months", _SET),),
     "marker_homograph_month_short": (("homograph_month_shorts", _SET),),
     "marker_homograph_month_cue": (("homograph_month_cues", _SET),),
+    "marker_homograph_month_after": (("homograph_month_afters", _SET),),
+    "marker_homograph_month_capital": (("homograph_month_capitals", _SET),),
+    "marker_homograph_month_no_daypart": (("homograph_month_no_dayparts", _SET),),
     "marker_homograph_month_no_cue": (("homograph_month_no_cues", _SET),),
     "marker_homograph_month_day_ending": (
         ("homograph_month_day_endings", _SET),),

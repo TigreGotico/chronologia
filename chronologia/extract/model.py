@@ -166,6 +166,12 @@ class Token:
     # Whether this word opens the clock of the date before it ("5 giugno alle
     # 9").  Set by ``pipeline.pretokens`` from the whole utterance.
     dated_clock: bool = False
+    # Whether the whole utterance makes this word of ``marker_count_and.voc`` a
+    # clock direction: the "d" of kab "seg 5 d 10 n ddqayeq ar 6" (from 5:10 to
+    # 6).  Set by ``pipeline.pretokens`` in a range and by
+    # ``pipeline.fold_tokens`` for the other signs, because a part of the
+    # utterance that is read on its own does not hold the word that is the sign.
+    joins_clock: bool = False
     # The numtag mention this token sits inside, for the languages numtag
     # reads (``numlayer.NUMTAG_LANGS``).  A word token keeps its word and
     # carries the mention beside it; a number token folded from a mention
@@ -577,6 +583,10 @@ class LangSpec:
     hour_endings: FrozenSet[str] = field(default_factory=frozenset)
     # Number words that are no hour of a clock (ro "o seara", "a doua seara")
     not_hours: FrozenSet[str] = field(default_factory=frozenset)
+    # The same with no minutes and no part of the day beside them (pl "na 5")
+    not_lone_hours: FrozenSet[str] = field(default_factory=frozenset)
+    # The endings of an ordinal hour behind ``clock_lead`` (pl "na piątą")
+    lead_hour_endings: FrozenSet[str] = field(default_factory=frozenset)
     zone_words: FrozenSet[str] = field(default_factory=frozenset)
     unread_days: FrozenSet[str] = field(default_factory=frozenset)
     # Words that may follow a clock and still belong to the clause the clock
@@ -810,6 +820,9 @@ class LangSpec:
     homograph_months: FrozenSet[str] = field(default_factory=frozenset)
     homograph_month_shorts: FrozenSet[str] = field(default_factory=frozenset)
     homograph_month_cues: FrozenSet[str] = field(default_factory=frozenset)
+    homograph_month_afters: FrozenSet[str] = field(default_factory=frozenset)
+    homograph_month_capitals: FrozenSet[str] = field(default_factory=frozenset)
+    homograph_month_no_dayparts: FrozenSet[str] = field(default_factory=frozenset)
     homograph_month_no_cues: FrozenSet[str] = field(default_factory=frozenset)
     homograph_month_counts: FrozenSet[str] = field(default_factory=frozenset)
     homograph_month_ranks: FrozenSet[str] = field(default_factory=frozenset)

@@ -1,0 +1,31 @@
+# Words in front of a month of marker_homograph_month.voc that make it the month.
+# Senses: the entry of each word on https://en.wiktionary.org/wiki/, English.
+# "all" (throughout the whole of a stated period), "early" (close to the start of
+# a period), "mid" (middle), "late" (near the end of a period), "around"
+# (approximately), "sometime" (at an indefinite but stated time): "all May".
+all
+early
+mid
+late
+around
+sometime
+# Prepositions: "since", "through" (throughout), "during", "over" (during or
+# throughout a time period), "within", "till", "til", "about": "since May", "what
+# about May".
+since
+through
+during
+over
+within
+till
+til
+about
+# Forms of the verbs "be" and "do", in front of the subject: "how is May", "how
+# was May", "does May work".
+is
+was
+does
+# Possessive determiners: "my", "our", "your": "my May bill".
+my
+our
+your

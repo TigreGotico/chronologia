@@ -1,0 +1,26 @@
+# Words right before a word of marker_homograph_month.voc that make it the first
+# name or the landmark.
+# Senses: the entry of each word on https://en.wiktionary.org/wiki/, Portuguese.
+# The article "o", and "do", "ao", "no", "pelo", its contractions with "de",
+# "a", "em" and "por": the article "can be used with personal names; often this
+# indicates familiarity with the person" (wiki/o, usage notes): "o Marco".
+o
+do
+ao
+no
+pelo
+# Prepositions: "com" (with), "por" (for), "sobre" (about), "de" (of), "para"
+# (for), "a" (to; page a/languages M to Z): "com Marco".
+com
+por
+sobre
+de
+para
+a
+# Conjunctions: "e" (and), "ou" (or): "a Ana e Marco". Two months keep the
+# month: "fevereiro e marco".
+e
+ou
+# Possessive determiners: "meu" (my), "seu" (his, her, their, your).
+meu
+seu

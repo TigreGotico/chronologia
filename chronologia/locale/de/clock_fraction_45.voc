@@ -7,4 +7,9 @@
 # unparsed before -- no collision with the "nach"/"vor" forms.
 # Source: Bastian Sick, "Zwiebelfisch: Von Viertel nach acht bis viertel neun"
 # (Spiegel Online / Der Dativ ist dem Genitiv sein Tod, Bd. 3).
+# The official spelling is in two words: "gegen drei viertel acht" (Amtliches
+# Regelwerk der deutschen Rechtschreibung 2024, par. 56(6.2)).  The number layer
+# writes "drei" as 3.  The zero-width non-joiner in the surface stops a match
+# across punctuation: "um drei, viertel nach acht" is two times.
 dreiviertel
+3‌viertel

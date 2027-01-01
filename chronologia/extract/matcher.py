@@ -68,12 +68,16 @@ def _calendar_for_surface(spec: LangSpec, surface: str):
 GYEAR_MIN, GYEAR_MAX = 1000, 99999
 
 
+def _said_with(token: Token, endings) -> bool:
+    # "дев'яту" is two tokens, so only its mention has the word
+    said = token.spelled or (token.mention.text if token.mention else "")
+    return said.lower().endswith(tuple(endings))
+
+
 def is_ordinal_hour(token: Token, spec: LangSpec) -> bool:
     """Whether a number is said as an hour: uk "шостої" agrees with "година",
     and "шостого" ranks a day."""
-    # "дев'яту" is two tokens, so only its mention has the word
-    said = token.spelled or (token.mention.text if token.mention else "")
-    return said.lower().endswith(tuple(spec.hour_endings))
+    return _said_with(token, spec.hour_endings)
 
 
 def ranks_day(token: Token, spec: LangSpec) -> bool:
@@ -101,6 +105,75 @@ def _is_bare_hour(match: Match) -> bool:
     return (match.construction == "clock_time" and hour is not None
             and set(match.slots) == {"HOUR"}
             and match.span[0] < hour.index == match.span[1] - 1)
+
+
+def _day_part_at(tokens: Tuple[Token, ...], i: int, spec: LangSpec) -> bool:
+    """Whether a day part stands at ``tokens[i]``, with or without an "of" and
+    with no punctuation before it ("n tmeddit", "n tameddit", "tameddit-a")."""
+    if i < len(tokens) and tokens[i].break_before:
+        return False
+    if i < len(tokens) and tokens[i].text in spec.connectors.get("of", ()):
+        i += 1
+    return i < len(tokens) and (tokens[i].text in spec.meridiems
+                                or tokens[i].text in spec.dayparts)
+
+
+def ends_clock_minutes(tokens: Tuple[Token, ...], i: int,
+                       spec: LangSpec) -> bool:
+    """Whether ``tokens[i]`` is the noun after the minutes of a clock: an hour,
+    a clock direction, a count and the noun, with or without an "of" before it
+    (Kabyle "ssetta u ɛecra n dqayeq", 6:10), with no punctuation inside.
+
+    A direction of ``marker_count_and.voc`` joins two counts as often
+    ("semmus d mraw n ddqayeq", fifteen minutes).  It makes a clock with
+    a noun that names only an hour ("ttnac d mraw n ddqayeq", 12:10), after
+    another clock marker ("ɣef 5 d 10 n ddqayeq"), before a day part ("5 d 10
+    n ddqayeq n tmeddit") or in a range ("seg 5 d 10 n ddqayeq ar 6").
+    """
+    words = spec.connectors
+    if tokens[i].text not in words.get("minute_noun", ()):
+        return False
+    end = i + 1
+    if i and tokens[i - 1].text in words.get("of", ()):
+        i -= 1
+    if i and _CLOCK.fullmatch(tokens[i - 1].text):  # "6:10 n ddqayeq"
+        return True
+    if i < 3:
+        return False
+    hour, direction, minutes = tokens[i - 3:i]
+    if not (hour.is_number and direction.text in spec.clock_dirs
+            and minutes.is_number and minutes.value < 60):
+        return False
+    # "24 ɣir 10 n ddqayeq" is 23:50, and "24 u 10" is no clock
+    if (hour.value * 60 + spec.clock_dirs[direction.text] * minutes.value
+            > 24 * 60):
+        return False
+    # "yennayer 12, ɣir 10 n dqayeq": 12 January, only 10 minutes
+    if any(t.break_before for t in tokens[i - 2:end]):
+        return False
+    count_and = words.get("count_and", frozenset())
+    return (direction.text not in count_and or direction.joins_clock
+            or hour.spelled in words.get("clock_hour", ())
+            or _day_part_at(tokens, end, spec)
+            or i > 3 and tokens[i - 4].text in words.get(
+                "at", frozenset()) - count_and)
+
+
+def mark_clock_joins(tokens: Tuple[Token, ...],
+                     spec: LangSpec) -> Tuple[Token, ...]:
+    """``tokens`` with a mark on each word of ``marker_count_and.voc`` that is the
+    direction of a clock, so that a part of them reads as the whole does."""
+    words = spec.connectors
+    count_and = words.get("count_and", ())
+    if not count_and:
+        return tokens
+    out = list(tokens)
+    for i in range(len(tokens)):
+        if ends_clock_minutes(tokens, i, spec):
+            at = i - 2 - (tokens[i - 1].text in words.get("of", ()))
+            if at >= 0 and tokens[at].text in count_and:
+                out[at] = replace(tokens[at], joins_clock=True)
+    return tuple(out)
 
 
 def _is_era_marker(token: Token, spec: LangSpec) -> bool:
@@ -1609,6 +1682,10 @@ class ConstructionMatcher:
                                 and tokens[slots["HOUR"].index - 1].text
                                 in self.spec.connectors.get("article", ()))):
                         continue
+                    # "semmus d mraw n ddqayeq" is fifteen minutes
+                    if "MINUTE" in slots and self._counts_minutes(
+                            tokens, slots["MINUTE"].index + 1):
+                        continue
                     # A fraction-of-the-hour reading ("половина двадцатого")
                     # whose hour word is followed by a unit or scope-unit noun
                     # names that noun's ordinal, not a clock: "в половине
@@ -1756,6 +1833,13 @@ class ConstructionMatcher:
                         # "1st to 3rd period" is no minute to three
                         if "CLOCKDIR" in slots and tokens[_m].ordinal:
                             continue
+                        # pl "za pięć ósma rano" is five to eight, and "kup 2 3
+                        # rano" has no hour: a bare one is an ordinal there
+                        if _m == _h + 1 and (
+                                tokens[_m].ordinal and tokens[_m].spelled
+                                or start == _h and not tokens[_h].ordinal
+                                and self.spec.lead_hour_endings):
+                            continue
                         # "um 8 Uhr 3 Stunden": a number with a unit of its
                         # own counts that unit, not minutes past the hour
                         # ("at 17 30 hours" is one clock: no clock word
@@ -1795,10 +1879,10 @@ class ConstructionMatcher:
                           and order.raw in self._article_free_orders
                           and not self._frees_article(tokens, start, end)):
                         continue
-                    elif (name == "clock_time"
-                          and order.raw in self._hour_word_orders
-                          and not self._hour_word_holds(
-                              tokens, start, end, slots["HOUR"])):
+                    if (name == "clock_time"
+                            and order.raw in self._hour_word_orders
+                            and not self._hour_word_holds(
+                                tokens, start, end, slots["HOUR"])):
                         continue
                     if (name in ("clock_time", "clock_this_daypart")
                             and "HOUR" in slots):
@@ -1956,6 +2040,15 @@ class ConstructionMatcher:
         if (said in self.spec.not_hours
                 or hour and f"{tokens[hour - 1].text} {said}"
                 in self.spec.not_hours):
+            return False
+        if (hour and f"{tokens[hour - 1].text} {said}" in self.spec.not_lone_hours
+                and not {"MINUTE", "MERIDIEM"} & set(slots)):
+            return False
+        if (self.spec.lead_hour_endings and "MERIDIEM" not in slots
+                and hour and tokens[hour].ordinal
+                and tokens[hour - 1].text
+                in self.spec.connectors.get("clock_lead", ())
+                and not _said_with(tokens[hour], self.spec.lead_hour_endings)):
             return False
         opens = start == 0 or tokens[start].break_before
         closes = end == len(tokens) or tokens[end].break_before
@@ -2150,6 +2243,9 @@ class ConstructionMatcher:
         if on_weekday and (self.opens_range(tokens, hour.index)
                            or self.closes_range(tokens, hour.index)):
             return False
+        # pl "na piątą sobotę" is a Saturday
+        if hour.ordinal and end < len(tokens) and tokens[end].text in self.spec.weekdays:
+            return False
         return self._clock_ends(tokens, end)
 
     def _counts_next_word(self, tokens: Tuple[Token, ...], i: int) -> bool:
@@ -2182,7 +2278,7 @@ class ConstructionMatcher:
         text = tokens[end].text
         after = [t for t in tokens[end + 1:end + 3]
                  if t.text not in words.get("article", ())]
-        if text in words.get("of", ()):
+        if text in words.get("of", ()) and text not in self.spec.clock_follow:
             # "a las ocho treinta del lunes"
             return bool(after) and (after[0].text in self.spec.weekdays
                                     or after[0].text in self.spec.dayparts)
@@ -2415,6 +2511,16 @@ class ConstructionMatcher:
                     and lead in words.get("between", ()))
         # "midi 5": bare digits are minutes only after "à"
         return tokens[minute].raw.isdigit() and lead not in words.get("at", ())
+
+    def _counts_minutes(self, tokens, i):
+        """Whether the number before ``tokens[i]`` counts minutes that are not
+        the minutes of a clock."""
+        words = self.spec.connectors
+        if i < len(tokens) and tokens[i].text in words.get("of", ()):
+            i += 1
+        return (i < len(tokens)
+                and tokens[i].text in words.get("minute_noun", ())
+                and not ends_clock_minutes(tokens, i, self.spec))
 
     def _led_range(self, tokens, slots, start, end):
         """Whether "9 to 5" behind "from" is a range and no nine minutes to
