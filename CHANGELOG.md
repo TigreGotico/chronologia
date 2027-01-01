@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.94.43a1](https://github.com/TigreGotico/chronologia/tree/0.94.43a1) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.42a1...0.94.43a1)
+
+**Merged pull requests:**
+
+- fix\(en,fr\): the "to" of a verb behind a day opens no range [\#2631](https://github.com/TigreGotico/chronologia/pull/2631) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.42a1](https://github.com/TigreGotico/chronologia/tree/0.94.42a1) (2027-01-01)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.41a2...0.94.42a1)
@@ -688,10 +696,6 @@
 ## [0.84.47a1](https://github.com/TigreGotico/chronologia/tree/0.84.47a1) (2026-12-28)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.46a1...0.84.47a1)
-
-**Merged pull requests:**
-
-- fix: read "from 8 to 10 tomorrow" as one range in extract\_timespans [\#2266](https://github.com/TigreGotico/chronologia/pull/2266) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.46a1](https://github.com/TigreGotico/chronologia/tree/0.84.46a1) (2026-12-28)
 
