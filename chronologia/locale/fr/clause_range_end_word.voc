@@ -2,8 +2,8 @@
 # au bureau jusqu'à 18h".  One of them anywhere between "au" and the end
 # keeps the range, so a word too many keeps a range and never takes one away.
 # Write a space for an apostrophe or a hyphen: "d ici" is "d'ici".
-# l, le: "demain au bureau l'après-midi" and "demain au marché le matin" keep the
-# end of that part of the day.
+# l, le, la nuit: "demain au bureau l'après-midi" and "demain au marché le
+# matin" keep the end of that part of the day.
 alentours
 avant
 d ici
@@ -13,6 +13,7 @@ environs
 jusqu
 jusque
 l
+la nuit
 le
 lendemain
 max
