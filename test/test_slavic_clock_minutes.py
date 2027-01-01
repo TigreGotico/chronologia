@@ -207,7 +207,8 @@ def test_a_second_hour_behind_and(lang, text, clocks):
     ("ru", "поставь будильник на шесть двадцать минут"),
     ("uk", "автобус 6 10 вечора"), ("uk", "квиток коштує шість тридцять"),
     ("bg", "билетът струва шест и тридесет"), ("bg", "между шест и двадесет"),
-    ("sr", "karta košta šest i trideset"), ("sr", "između šest i dvadeset")])
+    ("sr", "karta košta šest i trideset"), ("sr", "između šest i dvadeset"),
+    ("bg", "в шест и двадесет на сто отстъпка")])
 def test_no_clock(lang, text, anchor):
     assert extract_timespan(text, lang, anchor) is None
 
