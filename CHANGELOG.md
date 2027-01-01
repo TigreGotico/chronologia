@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.94.42a1](https://github.com/TigreGotico/chronologia/tree/0.94.42a1) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.41a2...0.94.42a1)
+
+**Merged pull requests:**
+
+- fix\(de\): read "drei viertel neun" in two words as 08:45 [\#2637](https://github.com/TigreGotico/chronologia/pull/2637) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.41a2](https://github.com/TigreGotico/chronologia/tree/0.94.41a2) (2027-01-01)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.41a1...0.94.41a2)
@@ -7,7 +15,6 @@
 **Merged pull requests:**
 
 - perf\(astrodate\): compare and add dates with fewer steps [\#2638](https://github.com/TigreGotico/chronologia/pull/2638) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(de\): read "drei viertel neun" in two words as 08:45 [\#2637](https://github.com/TigreGotico/chronologia/pull/2637) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.94.41a1](https://github.com/TigreGotico/chronologia/tree/0.94.41a1) (2027-01-01)
 
