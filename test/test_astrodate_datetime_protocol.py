@@ -388,5 +388,33 @@ class TestCivilArithmetic(unittest.TestCase):
         self.assertEqual(out.end, AstroDate(2024, 4, 30))
 
 
+class TestOrderAndArithmetic(unittest.TestCase):
+    def test_the_order_is_the_order_of_the_instants(self):
+        moments = [AstroDate(-500, 12, 31, 23), AstroDate(-499, 1, 1), AstroDate(0, 2, 29),
+                   AstroDate(1, 1, 1), AstroDate(2017, 6, 27, 9, 59, 59, 999_999),
+                   AstroDate(2017, 6, 27, 10), AstroDate(2017, 6, 28), AstroDate(12000, 1, 1)]
+        for i, one in enumerate(moments):
+            for j, other in enumerate(moments):
+                self.assertEqual((one < other, one <= other, one > other, one >= other),
+                                 (i < j, i <= j, i > j, i >= j), (one, other))
+
+    def test_a_naive_and_an_aware_time_have_no_order(self):
+        with self.assertRaises(TypeError):
+            AstroDate(2017, 6, 27) < AstroDate(2017, 6, 28, tzinfo=timezone.utc)
+
+    def test_a_sum_keeps_the_zone_and_the_wall_clock(self):
+        lisbon = ZoneInfo("Europe/Lisbon")
+        for zone in (None, lisbon):
+            start = datetime(2017, 3, 25, 12, 30, 1, 5, tzinfo=zone)
+            moment = AstroDate.from_datetime(start).replace(tzinfo=zone)
+            for step in (timedelta(days=1), timedelta(hours=-37, microseconds=7)):
+                for got, want in ((moment + step, start + step),
+                                  (moment - step, start - step)):
+                    self.assertEqual(got.datetime(), want)
+                    self.assertIs(got.tzinfo, zone)
+                    self.assertEqual((got.day, got.hour, got.microsecond),
+                                     (want.day, want.hour, want.microsecond))
+
+
 if __name__ == "__main__":
     unittest.main()
