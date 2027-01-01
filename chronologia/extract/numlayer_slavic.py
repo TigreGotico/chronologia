@@ -27,7 +27,7 @@ from __future__ import annotations
 from dataclasses import replace
 from fractions import Fraction
 from itertools import takewhile
-from typing import Callable, Collection, Dict, List, Optional, Set, Tuple
+from typing import Callable, Collection, Dict, FrozenSet, List, Optional, Set, Tuple
 
 from numtag import Form, Kind, NumberMention, Role
 
@@ -63,16 +63,23 @@ _CLOCK_PREPOSITION = {"be": ("а", "аб"), "cs": ("o",), "pl": ("o",), "sk": ("
 _ORDINAL_HOUR_ENDING = {"be": ("ай", "ой", "яй"), "pl": "ej", "sk": "ej", "uk": "ій"}
 
 
+def _vocabulary(lang: str) -> FrozenSet[str]:
+    """The words behind an ordinal that keep it a number of a date or a clock.
+
+    The names of things are none, and neither are the words around the minutes,
+    of a request or of a choice: "первый или второй том"."""
+    return locale_words(
+        lang, "", without=("clause_minute_follow", "clause_count_tail",
+                           "clause_number_join", "clause_choice", "clause_reminder",
+                           "clause_request_deed", "clause_request_topic")) - locale_words(
+        lang, "marker_counted_", "marker_year_counted_noun")
+
+
 def _date_words(lang: str) -> Callable[[Tuple[Token, ...]], Claims]:
     fractions = locale_words(lang, "clock_fraction_", "marker_half",
                              "period_part_")
     decades = locale_words(lang, "decade_word_")
-    # The names of things in these files are no words of a date, and the words
-    # around the minutes are none by themselves: "первый или второй том".
-    vocabulary = locale_words(
-        lang, "", without=("clause_minute_follow", "clause_count_tail",
-                           "clause_number_join")) - locale_words(
-        lang, "marker_counted_", "marker_year_counted_noun")
+    vocabulary = _vocabulary(lang)
     prepositions = _CLOCK_PREPOSITION.get(lang, ())
     ending = _ORDINAL_HOUR_ENDING.get(lang)
     toward = fractions | locale_words(lang, "marker_na.voc")
