@@ -11,7 +11,7 @@ from chronologia.extract.matcher import (follows_place_noun, is_date_part,
 from chronologia.extract.anchored import (_is_ordinal_surface, _phrases,
                                           marker_names_a_reference)
 from chronologia.extract.model import Reason
-from chronologia.extract.pipeline import consumed_pieces
+from chronologia.extract.pipeline import clock_joins_at, consumed_pieces
 
 
 # A temporal reference GOVERNED BY a negation/exclusion particle ("not
@@ -281,8 +281,10 @@ def _impossible_date_veto_inner(tokens, consumed, text, engine, anchor,
         # can be a thing beside a unit: "o primeiro do mês".
         if dated and cs is not None and ce is not None:
             frag = text[cs:ce]
-            if extract_timespan(frag, engine.spec.lang, anchor) is None:
-                return True                          # impossible stranded date
+            with clock_joins_at(t.char_start - cs for t in tokens[i:]
+                                if t.joins_clock):
+                if extract_timespan(frag, engine.spec.lang, anchor) is None:
+                    return True                      # impossible stranded date
     for i, t in enumerate(tokens):
         if t.index in consumed or not t.is_number or t.value is None \
                 or t.value != int(t.value) or t.value <= 31:
