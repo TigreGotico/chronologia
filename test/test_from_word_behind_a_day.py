@@ -163,7 +163,8 @@ def test_a_rule_until_a_day_keeps_its_hour():
 @pytest.mark.parametrize("lang,text,start,end", [
     ("ru", "сегодня ночью с 23:00", (1, 23), (1, 23, 1)),
     ("de", "heute abend ab 1 uhr", (1, 0), (2, 0)),
-    ("es", "esta noche desde las 1:00", (1, 20), (2, 0)),
+    # ruling 36: 1:00 is a small hour of the next day
+    ("es", "esta noche desde las 1:00", (2, 1), (2, 1, 1)),
 ])
 def test_a_part_of_the_day_that_does_not_hold_the_hour(
         lang, text, start, end, anchor):

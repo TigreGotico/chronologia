@@ -784,7 +784,7 @@ def _with_hour_lead(lead, sub, spec):
     return (replace(lead, text=at, raw=at), *sub)
 
 
-def _day_before_range(text, prefix_tok, engine, anchor):
+def _day_before_range(text, prefix_tok, engine, anchor, hours=None):
     """The day that the words before a range's lead name.
 
     "monday between 10 and 11 am", "in two days a meeting from 8 to 10": the
@@ -794,7 +794,8 @@ def _day_before_range(text, prefix_tok, engine, anchor):
     offset where the first date of ``prefix_tok`` ends.  The words that open
     the day fold as they do for any date (:func:`_fold_date_article`): "on
     monday" takes its "on", and the "on" of "turn the lights on tomorrow"
-    stays with the verb."""
+    stays with the verb.  A part of a named day that holds the ``hours`` of the
+    range gives its day too: "monday morning at the gym from 9 to 11 am"."""
     folded = fold_tokens(tuple(prefix_tok), engine.spec, text)
     core = _resolve_core(folded, engine, anchor, text)
     if core is None:
@@ -802,11 +803,17 @@ def _day_before_range(text, prefix_tok, engine, anchor):
     span, consumed = core
     last = max(t.char_end for t in folded if t.index in consumed)
     start, end = span.start_datetime, span.end_datetime
-    if start is None or end is None or end - start != timedelta(days=1):
+    if start is None or end is None:
+        return None, last
+    holds_hours = (
+        hours is not None and _is_sub_day(hours) and _is_sub_day(span)
+        and start.time() <= hours.start.time() < hours.end.time() <= end.time()
+        and _names_day([t for t in folded if t.index in consumed], engine.spec))
+    if not holds_hours and end - start != timedelta(days=1):
         return None, last
     midnight = start.replace(hour=0, minute=0, second=0, microsecond=0)
     # a count of days starts at the time of the anchor
-    if start.time() not in (midnight.time(), anchor.time()):
+    if not holds_hours and start.time() not in (midnight.time(), anchor.time()):
         return None, last
     consumed = _fold_day_label(folded, consumed, engine.spec)
     consumed = _fold_date_article(folded, consumed, engine.spec, span)
@@ -1502,7 +1509,10 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
         # "friday a meeting | in the evening from 7 to 9": the range opens at
         # the part of the day that says its half
         at = i
-        day, date_end = _day_before_range(text, tokens[:i], engine, anchor)
+        # "heute Nachmittag von zwei bis fünf" is read with its part of the day
+        own_hours = undated[0] if undated is not None \
+            and undated[2][0] >= tokens[i].char_start else None
+        day, date_end = _day_before_range(text, tokens[:i], engine, anchor, own_hours)
         if undated is not None and _is_sub_day(undated[0]) \
                 and undated[2][0] < tokens[i].char_start:
             part = next(j for j, t in enumerate(tokens)
@@ -3971,7 +3981,10 @@ def _in_period_of_end(text, left_tok, left, right_tok, right, endpoint, borrowed
     is_month = right[0].end - right[0].start > timedelta(days=7) \
         and _starts_with_weekday(right_tok, right[5], spec) \
         and not any(t.text in spec.rel_markers for t in left_tok)   # "next monday to ..."
-    if left[2] not in ("clock", "weekday") or not is_month and (
+    # "from monday at 9 to 5 pm next week"
+    is_week = not is_month and left[2] == "clock" and right[1] \
+        and right[0].end - right[0].start == timedelta(days=7)
+    if left[2] not in ("clock", "weekday") or not (is_month or is_week) and (
             right[2] not in ("clock", "weekday") or left[2] == right[2] == "weekday"
             or right[0].end - right[0].start > timedelta(days=1)) \
             or _last_weekday(left_tok, spec) is None \
@@ -3982,7 +3995,8 @@ def _in_period_of_end(text, left_tok, left, right_tok, right, endpoint, borrowed
                   and any(lo <= t.char_start < hi for lo, hi in right[5])]
     else:
         day = _last_weekday(right_tok, spec)
-        scope = () if day is None else right_tok[day + 1:][:_MAX_RANGE_WORDS]
+        scope = () if day is None and not is_week else \
+            right_tok[0 if day is None else day + 1:][:_MAX_RANGE_WORDS]
         period = next(      # "thursday at 5 | next week", "in | week 26"
             (scope[at:to] for to in range(len(scope), 0, -1) for at in range(to)
              if (week := borrowed(scope[at:to])) and not week[1]
@@ -4003,6 +4017,11 @@ def _in_period_of_end(text, left_tok, left, right_tok, right, endpoint, borrowed
         return end and ((right[0], *left[1:]), (right[0], end[1], *right[2:]))
     if start is None or is_month:
         return start and (start[:4] + left[4:], right)
+    if is_week:
+        end = endpoint(right_tok[:at])
+        days = end and timedelta(days=start[0].start.toordinal() - end[0].start.toordinal())
+        return end and end[2] == "clock" and (
+            start[:4] + left[4:], (DateSpan(end[0].start + days, end[0].end + days), *end[1:])) or None
     if start[0].start < right[0].start:
         return start[:4] + left[4:], right
     if start[0].start.toordinal() > right[0].start.toordinal():

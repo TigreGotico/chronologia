@@ -158,6 +158,9 @@ def is_other_count(match: Match, spec: LangSpec, tokens: Sequence[Token],
                 and tokens[end].text not in words_of(spec).glue)
             or _leaves_minutes(match, spec, tokens, others)
             or ends_unread_range(match, tokens, words_of(spec), others)
+            # "nights | 8 to 10" are two hours, and no 9:52
+            or "CLOCKDIR" in match.slots and start > 0
+            and tokens[start - 1].text in spec.connectors.get("recur_part_of_day", ())
             or "MERIDIEM" not in match.slots and _leaves_part(
                 match, spec, tokens, others)
             or start > 1 and tokens[start].text[0].isdigit()
@@ -173,11 +176,13 @@ def ends_unread_range(match: Match, tokens: Sequence[Token], words: Words,
     start, connector = match.span[0], words.spec.connectors.get
     opens = {word for phrase in connector("from", ()) for word in phrase.split()}
     end = next((at for at in (start, start - 1) if at > 0 and tokens[at].text in words.clock_ends), 0)
-    day_ends = connector("day_range_to", frozenset()) - words.glue
+    day_ends = connector("day_range_to", frozenset())
     read = {at for other in others for at in range(*other.span)}
     for at in range(end - 1, 0, -1):
         # pt "na noite de nove para dez | às 23h" has its end
-        if tokens[at].break_before or at in read or tokens[at].text in day_ends:
+        if tokens[at].break_before or at in read or tokens[at].text in day_ends and (
+                tokens[at].text not in words.glue
+                or tokens[at - 1].is_number and tokens[at + 1].is_number):
             return False
         if tokens[at - 1].text in opens:
             # fr "le soir du 22 | à 20h": a later hour in front is a day of the month
@@ -211,6 +216,7 @@ def _leaves_minutes(match: Match, spec: LangSpec, tokens: Sequence[Token],
     """Whether a word of minutes beside the clock is unread, so that its hour is wrong: bg
     "в три без петнайсет", pl "za pięć ósma"."""
     start, end = match.span
+    end += any(spec.units.get(token.text) == "hour" for token in tokens[end:end + 1])
     read = {at for other in others for at in range(*other.span)}
 
     def minutes_at(at):
@@ -225,6 +231,11 @@ def _leaves_minutes(match: Match, spec: LangSpec, tokens: Sequence[Token],
             and bare
             or end < len(tokens) and end not in read and not tokens[end].break_before
             and tokens[end].text in spec.clock_fractions
+            # mt "fis-sagħtejn | u nofs"
+            or end + 1 < len(tokens) and minutes_at(end + 1)
+            and not any(token.break_before for token in tokens[end:end + 2])
+            and tokens[end].text in spec.clock_dirs
+            and tokens[end + 1].text in spec.clock_fractions
             # he "quarter to six" is 0.25 and 6
             or minutes_at(start - 1) and not (tokens[start - 1].is_number
                                               and tokens[start - 1].value >= 1))
@@ -355,7 +366,7 @@ def _is_word_apart(match: Match, meridiem: Token, spec: LangSpec,
     # sv "i" is both "of" and "in"
     words = spec.connectors
     of = set(words.get("of", ())).difference(
-        *(words.get(name, ()) for name in ("on", "in", "at")))
+        *(words.get(name, ()) for name in ("on", "in", "at", "recur_on", "date_lead")))
     at = end
     while at < len(tokens) and tokens[at].text in of | set(words.get("article", ())):
         at += 1

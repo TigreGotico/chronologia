@@ -337,6 +337,15 @@ def test_a_labelled_day_in_a_price_or_after_now(lang, text, want):
      (datetime(2026, 11, 22, 14), datetime(2026, 12, 14, 16, 1), "")),
     ("en", "from the 3rd at 14:00 to 16:00 on the 14th",
      (datetime(2026, 12, 3, 14), datetime(2026, 12, 14, 16, 1), "")),
+    *[(lang, text,
+       (datetime(2026, 12, 14, 14), datetime(2026, 12, 14, 16, 1), ""))
+      for lang, text in [
+          ("es", "de 14:00 a 16:00 del día 14"),
+          ("ca", "de 14:00 a 16:00 el dia 14"),
+          ("it", "dalle 14:00 alle 16:00 il giorno 14"),
+          ("fr", "de 14:00 à 16:00 le 14"),
+          ("de", "von 14:00 bis 16:00 am 14."),
+          ("nl", "van 14:00 tot 16:00 op de 14e")]],
     *(pytest.param(*row, marks=pytest.mark.xfail(
     strict=True, raises=AssertionError,
     reason="https://github.com/TigreGotico/chronologia/issues/1962")) for row in [
@@ -359,15 +368,6 @@ def test_a_labelled_day_in_a_price_or_after_now(lang, text, want):
     # a night that starts on the named day
     ("en", "from 10 at night to 2 on the 14th",
      (datetime(2026, 12, 14, 22), datetime(2026, 12, 15, 2, 1), "")),
-    *[(lang, text,
-       (datetime(2026, 12, 14, 14), datetime(2026, 12, 14, 16, 1), ""))
-      for lang, text in [
-          ("es", "de 14:00 a 16:00 del día 14"),
-          ("ca", "de 14:00 a 16:00 el dia 14"),
-          ("it", "dalle 14:00 alle 16:00 il giorno 14"),
-          ("fr", "de 14:00 à 16:00 le 14"),
-          ("de", "von 14:00 bis 16:00 am 14."),
-          ("nl", "van 14:00 tot 16:00 op de 14e")]],
 ])])
 def test_a_day_and_two_hours(lang, text, want):
     assert _read(text, lang) == want

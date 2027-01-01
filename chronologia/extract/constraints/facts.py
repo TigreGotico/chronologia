@@ -10,7 +10,8 @@ from chronologia.extract.constraints.clocks import (THIS_PART, clock_facts,
                                                      counts_next_word,
                                                      four_digit_clock,
                                                      is_other_count, noon_as_part)
-from chronologia.extract.constraints.days import (day_numbers, day_set, is_instant, on_date,
+from chronologia.extract.constraints.days import (day_numbers, day_set, is_instant,
+                                                  is_of_unread_noun, on_date,
                                                   weekday_facts)
 from chronologia.extract.constraints.parts import is_night, part_facts
 from chronologia.extract.constraints.values import DAY_BREAK, DaySet, Fact, Kind
@@ -48,13 +49,18 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
         elif match.construction == "relative_offset" and len(resolved) > 1 \
                 and _is_minutes_to(match, spec, tokens):
             continue
+        elif match.construction == "month_day_ref" \
+                and is_of_unread_noun(match, resolved, tokens, words_of(spec)):
+            continue
         elif match.construction == "daypart_ref":
             facts += _part_beside(match, resolution, resolved, spec, tokens, anchor)
         elif match.construction == "year_ref" and len(resolved) > 1 and match.span[0] \
+                and not any(spec.units.get(token.text) == "year"    # pl "w 2027 roku"
+                            for token in tokens[match.span[1]:match.span[1] + 1]) \
                 and (tokens[match.span[0] - 1].text in spec.connectors.get("at", ())
                      or _is_behind_weekday_part(match, resolved)):
             facts += four_digit_clock(match, resolution, anchor)
-        elif match.construction == "year_ref" and not match.span[0] and len(resolved) == 2 \
+        elif match.construction == "year_ref" and match.span == (0, 1) and len(resolved) == 2 \
                 and any(other.construction == "weekday_ref" for other, _ in resolved):
             continue    # no year of a weekday: "1500 on friday"
         elif match.construction == "rel_period" and is_repeated(match, tokens, spec) \

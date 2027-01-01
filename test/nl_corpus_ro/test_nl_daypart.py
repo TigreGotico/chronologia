@@ -73,6 +73,7 @@ def test_adversarial_never_raises(text):
     parse(text)
 
 
-def test_a_small_hour_of_last_night_has_no_reading():
+def test_a_small_hour_of_last_night():
     # the 02:00 of the past night, never of the coming one
-    nomatch("noaptea trecută la 2 dimineața")
+    assert parse("noaptea trecută la 2 dimineața").span.start == AstroDate(
+        2017, 6, 27, 2)

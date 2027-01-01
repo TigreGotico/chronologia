@@ -46,7 +46,6 @@ def test_the_first_candidate_is_the_reading(lang):
 
 
 @pytest.mark.parametrize("lang, text", [
-    ("en", "show me the camera footage from last week on friday at 9 am"),
     ("en", "email the notes from last week on friday at 9 am"),
     ("ru", "отправь отчёт за прошлую неделю в пятницу в 9 утра"),
 ])
@@ -55,6 +54,13 @@ def test_the_friday_of_the_past_week_of_a_thing_is_a_candidate(lang, text):
              extract_candidates(text, lang, datetime(2026, 6, 10, 9))]
     assert found[0] == "2026-06-12 09:00"
     assert "2026-06-05 09:00" in found[1:]
+
+
+def test_the_friday_of_the_past_week_of_a_recording_comes_first():
+    found = extract_candidates(
+        "show me the camera footage from last week on friday at 9 am", "en",
+        datetime(2026, 6, 10, 9))
+    assert found[0].span.start_datetime == datetime(2026, 6, 5, 9)
 
 
 @pytest.mark.parametrize("hour", [0, 9, 14])

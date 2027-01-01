@@ -448,6 +448,7 @@ def test_the_weekday_behind_a_preposition(text, lang, start):
     ("the invoices of last week on friday at 9 am", "en", (12, 9)),
     ("the invoices of last weekend on friday at 9 am", "en", (12, 9)),
     ("the invoices of last quarter on friday at 9 am", "en", (12, 9)),
+    ("the invoices of last december on friday at 9 am", "en", (12, 9)),
     ("the meeting of next week on friday at 9", "en", (19, 9)),
     ("de rekeningen van vorige week op vrijdag om 9 uur", "nl", (12, 9)),
     pytest.param("die Rechnungen der letzten Woche am Freitag um 9", "de", (12, 9),
@@ -512,14 +513,12 @@ def test_a_month_that_no_noun_governs_is_the_reading(text, lang, hour):
      datetime(2026, 6, 12, 9)),
     ("vi sågs i förra veckan på fredag klockan 9", "sv", datetime(2026, 6, 5, 9)),
     # a question about the past
-    pytest.param("show me the camera footage from last week on friday at 9 am", "en",
-                 datetime(2026, 6, 5, 9),
-                 marks=pytest.mark.xfail(reason="#2566", strict=True)),
+    ("show me the camera footage from last week on friday at 9 am", "en",
+     datetime(2026, 6, 5, 9)),
     ("what was on my calendar for last week on friday at 9 am", "en",
      datetime(2026, 6, 5, 9)),
-    pytest.param("play the recording from last week on friday at 9 am", "en",
-                 datetime(2026, 6, 5, 9),
-                 marks=pytest.mark.xfail(reason="#2566", strict=True)),
+    ("play the recording from last week on friday at 9 am", "en",
+     datetime(2026, 6, 5, 9)),
     ("what was the weather for last week on friday at 9 am", "en",
      datetime(2026, 6, 5, 9)),
     ("wat stond er in mijn agenda voor vorige week op vrijdag om 9 uur", "nl",
@@ -528,7 +527,6 @@ def test_a_month_that_no_noun_governs_is_the_reading(text, lang, hour):
                  datetime(2026, 6, 5, 9),
                  marks=pytest.mark.xfail(reason="#2566", strict=True)),
     ("mötet i förra månaden på fredag klockan 9", "sv", datetime(2026, 5, 1)),
-    ("the invoices of last december on friday at 9 am", "en", datetime(2025, 12, 1)),
 ])
 def test_a_period_that_is_over_and_has_no_noun(text, lang, start, hour):
     span = extract_timespan(text, lang, datetime(2026, 6, 10, hour)).span
@@ -546,15 +544,6 @@ def test_a_period_that_is_over_and_has_no_noun(text, lang, start, hour):
 def test_a_longer_period_leaves_the_rule(text, lang, rule):
     got = extract_recurrence(text, lang, datetime(2026, 6, 10, 9))
     assert str(got.recurrence) == rule
-
-
-@pytest.mark.parametrize("text", ["friday evening next month",
-                                  "friday at 8 next year"])
-def test_the_mentions_keep_the_friday_apart(text):
-    first, second = extract_timespans(text, "en", datetime(2026, 6, 10, 9))
-    assert june(12) < first.span.start_datetime < june(13)
-    assert second.span.start_datetime in (datetime(2026, 7, 1),
-                                          datetime(2027, 1, 1))
 
 
 @pytest.mark.parametrize("text,lang,start", [
@@ -797,8 +786,6 @@ def test_the_first_of_two_clocks_is_that_of_the_evening(text, lang, day, hour):
     assert first.start_datetime == june(day, hour)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="chronologia#2523")
 @pytest.mark.parametrize("text,lang,day,hour", [
     ("friday evening next week", "en", 19, 18),
     ("friday evening next week at 8", "en", 19, 20),
@@ -812,12 +799,15 @@ def test_the_list_gives_the_week_to_the_weekday(text, lang, day, hour):
         text, lang, WEDNESDAY)] == [june(day, hour)]
 
 
-@pytest.mark.parametrize("text", ["friday evening in october",
-                                  "friday at 8 pm in october"])
-def test_the_list_gives_the_month_for_the_weekday(text):
+@pytest.mark.parametrize("text,start,end", [
+    ("friday evening in october", datetime(2026, 10, 1), datetime(2026, 11, 1)),
+    ("friday at 8 pm in october", datetime(2026, 10, 1), datetime(2026, 11, 1)),
+    ("friday evening next month", datetime(2026, 7, 1), datetime(2026, 8, 1)),
+    ("friday at 8 next year", datetime(2027, 1, 1), datetime(2028, 1, 1)),
+])
+def test_the_list_gives_the_long_period_for_the_weekday(text, start, end):
     assert [(m.span.start_datetime, m.span.end_datetime)
-            for m in extract_timespans(text, "en", WEDNESDAY)] == [
-        (datetime(2026, 10, 1), datetime(2026, 11, 1))]
+            for m in extract_timespans(text, "en", WEDNESDAY)] == [(start, end)]
 
 
 def test_the_list_keeps_the_clock_in_front_of_a_month():
@@ -840,12 +830,12 @@ def test_a_length_behind_the_week_stays():
     assert event.duration == timedelta(hours=2)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="chronologia#2507")
 @pytest.mark.parametrize("text,lang", [
-    ("segunda de manhã na próxima semana das 9 às 11", "pt"),
+    pytest.param("segunda de manhã na próxima semana das 9 às 11", "pt", marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError, reason="chronologia#2507")),
     ("lundi matin la semaine prochaine de 9 à 11 heures", "fr"),
-    ("o luns pola mañá a próxima semana de 9 a 11", "gl"),
+    pytest.param("o luns pola mañá a próxima semana de 9 a 11", "gl", marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError, reason="chronologia#2507")),
 ])
 def test_a_clock_range_with_a_common_word_opens_at_its_first_hour(text, lang):
     spans = [m.span for m in extract_timespans(text, lang, WEDNESDAY)]

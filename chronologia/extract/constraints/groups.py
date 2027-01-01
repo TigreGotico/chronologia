@@ -384,8 +384,7 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
     closing, ends_text = phrase_end(phrase, tokens, words)
     # "at 9 am, tuesday from 2 offices", it "alle 14:00, domani e alle 9:00 giovedì"
     day_ends = ends_text or not (has(phrase, Kind.CLOCK) or has(phrase, Kind.PART)) \
-        and tokens[closing].text in words.joins | words.opens | words.spec.connectors.get(
-            "between", frozenset())
+        and tokens[closing].text in words.joins | words.opens | words.between
     # "party on saturday, 8 pm at tom's place", but not "exam tomorrow at 9, in the
     # evening we celebrate"
     clock_beside = gap.at_end and has(phrase, Kind.CLOCK)
@@ -410,7 +409,9 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
         return UNDECIDED, False
     if gap.lead in words.opens - words.glue:
         # de "morgen ab 9 uhr", and not "jeden tag um 9 ab montag"
-        opens = _opens_at(event, phrase, gap, tokens, words)
+        opens = _opens_at(event, phrase, gap, tokens, words) and all(
+            part.part.opens_at(clock.times[0].hour) for clock in phrase
+            for part in event if part.kind is Kind.PART)    # not "heute abend | ab 1 uhr"
         return (FILLS_KIND if opens else UNDECIDED), opens
 
     # "the class in the evening is moved to friday at 9": a day with its clock is complete
@@ -460,6 +461,12 @@ def _is_governed(event: Event, phrase: Event, tokens, words: Words) -> bool:
         at -= 1
     if postposition_at(tokens, event[-1].match.span[1], words.spec):
         return True
+    # de "von freitag an", bg "след петък": with no noun in front, it governs the day
+    before = event[0].match.span[0] - 1
+    if before >= 0 and phrase[0].kind is Kind.PART \
+            and (not before or tokens[before].break_before) \
+            and tokens[before].text in words.opens | words.for_day:
+        return True
     return at >= 0 and (
         tokens[at].text in words.governs
         and (phrase[0].kind is Kind.PART or tokens[at].text not in words.for_day)
@@ -487,17 +494,18 @@ def _opens_next_range(event: Event, part: Event, tokens, words: Words) -> bool:
     from 2 to 4"; not "from 9 to 11 tuesday | from 2 to 4 friday"."""
     at, apart = part[-1].match.span[1], any(token.break_before for token in tokens[
         event[-1].match.span[1]:part[0].match.span[0] + 1])
-    if at == len(tokens) or tokens[at].text not in words.opens \
+    if at == len(tokens) or tokens[at].text not in words.opens | words.between \
             or tokens[at].break_before and not apart \
             or not (apart or _has_day_in_front(event, tokens, words)):
         return False
-    while at < len(tokens) and tokens[at].text in words.opens | words.glue:
+    ends = words.joins if tokens[at].text in words.between else words.clock_ends
+    while at < len(tokens) and tokens[at].text in words.opens | words.between | words.glue:
         at += 1
     if at == len(tokens) or not (tokens[at].is_number or tokens[at].text[0].isdigit()):
         return False
     of_a_clock = words.glue | words.hours | words.spec.meridiems.keys() | words.spec.dayparts.keys()
     for token in tokens[at + 1:]:
-        if token.break_before or token.text in words.clock_ends:
+        if token.break_before or token.text in ends:
             return not token.break_before
         if not token.is_number and token.text not in of_a_clock:
             return False

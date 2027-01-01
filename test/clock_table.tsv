@@ -272,9 +272,9 @@ fr	à {h} heures le soir vendredi	evening	3	2017-06-27T13:04
 fr	à {h}h de la nuit	night		2017-06-27T13:04	6=06-28T06:00 7=06-28T07:00 8=06-28T08:00	
 fr	à {h}h de la nuit	night		2017-06-27T00:20	6=06-27T06:00 7=06-27T07:00 8=06-27T08:00	
 fr	demain à {h}h de la nuit	night	1	2017-06-27T13:04	6=06-28T06:00 7=06-28T07:00 8=06-28T08:00	
-fr	à {h}h de la nuit demain	night	1	2017-06-27T13:04	6=06-28T06:00~nuit 7=06-28T07:00~nuit 8=06-28T08:00~nuit	
+fr	à {h}h de la nuit demain	night	1	2017-06-27T13:04	6=06-28T06:00 7=06-28T07:00 8=06-28T08:00	
 fr	vendredi à {h}h de la nuit	night	3	2017-06-27T13:04	6=06-30T06:00 7=06-30T07:00 8=06-30T08:00	
-fr	à {h}h de la nuit vendredi	night	3	2017-06-27T13:04	6=06-30T06:00~nuit 7=06-30T07:00~nuit 8=06-30T08:00~nuit	
+fr	à {h}h de la nuit vendredi	night	3	2017-06-27T13:04	6=06-30T06:00 7=06-30T07:00 8=06-30T08:00	
 fr	à {h}h la nuit	night		2017-06-27T13:04	6=06-27T18:00 7=06-27T19:00 8=06-27T20:00	
 fr	à {h}h la nuit	night		2017-06-27T00:20	6=06-27T18:00 7=06-27T19:00 8=06-27T20:00	
 fr	demain à {h}h la nuit	night	1	2017-06-27T13:04	6=06-28T18:00 7=06-28T19:00 8=06-28T20:00	
@@ -443,11 +443,11 @@ ro	mâine la ora {h} seara	evening	1	2017-06-27T13:04
 ro	la ora {h} seara mâine	evening	1	2017-06-27T13:04		
 ro	vineri la ora {h} seara	evening	3	2017-06-27T13:04		
 ro	la ora {h} seara vineri	evening	3	2017-06-27T13:04		
-ro	ora {h} noaptea	night		2017-06-27T13:04	6=06-28T06:00~noaptea 7=06-28T07:00~noaptea 8=06-28T08:00~noaptea	
-ro	ora {h} noaptea	night		2017-06-27T00:20	6=06-27T06:00~noaptea 7=06-27T07:00~noaptea 8=06-27T08:00~noaptea	
-ro	mâine ora {h} noaptea	night	1	2017-06-27T13:04	6=06-28T06:00~noaptea 7=06-28T07:00~noaptea 8=06-28T08:00~noaptea	
+ro	ora {h} noaptea	night		2017-06-27T13:04	6=06-27T18:00 7=06-27T19:00 8=06-27T20:00	
+ro	ora {h} noaptea	night		2017-06-27T00:20	6=06-27T18:00 7=06-27T19:00 8=06-27T20:00	
+ro	mâine ora {h} noaptea	night	1	2017-06-27T13:04	6=06-28T18:00 7=06-28T19:00 8=06-28T20:00	
 ro	ora {h} noaptea mâine	night	1	2017-06-27T13:04	6=06-28T18:00 7=06-28T19:00 8=06-28T20:00	
-ro	vineri ora {h} noaptea	night	3	2017-06-27T13:04	6=06-30T06:00~noaptea 7=06-30T07:00~noaptea 8=06-30T08:00~noaptea	
+ro	vineri ora {h} noaptea	night	3	2017-06-27T13:04	6=06-30T18:00 7=06-30T19:00 8=06-30T20:00	
 ro	ora {h} noaptea vineri	night	3	2017-06-27T13:04	6=06-30T18:00 7=06-30T19:00 8=06-30T20:00	
 ro	ora {h} seara	evening		2017-06-27T13:04		
 ro	ora {h} seara	evening		2017-06-27T00:20		
@@ -631,9 +631,9 @@ ru	в пятницу {h} часов ночи	night	3	2017-06-27T13:04	1=06-30T01
 ru	{h} часов ночи в пятницу	night	3	2017-06-27T13:04	1=06-30T01:00 2=06-30T02:00 3=06-30T03:00 4=06-30T04:00 5=06-30T05:00 6=06-30T18:00 7=06-30T19:00 8=06-30T20:00	
 ru	{h} часов ночью	night		2017-06-27T13:04	6=06-28T06:00 7=06-28T07:00 8=06-28T08:00	
 ru	{h} часов ночью	night		2017-06-27T00:20	6=06-27T06:00 7=06-27T07:00 8=06-27T08:00	
-ru	завтра {h} часов ночью	night	1	2017-06-27T13:04	1=06-29T01:00 2=06-29T02:00 3=06-29T03:00 4=06-29T04:00 5=06-28T05:00~ночью 6=06-28T06:00~ночью 7=06-28T07:00~ночью 8=06-28T08:00~ночью	
+ru	завтра {h} часов ночью	night	1	2017-06-27T13:04	1=06-29T01:00 2=06-29T02:00 3=06-29T03:00 4=06-29T04:00 5=06-29T05:00 6=06-29T06:00 7=06-29T07:00 8=06-29T08:00	
 ru	{h} часов ночью завтра	night	1	2017-06-27T13:04	1=06-28T01:00 2=06-28T02:00 3=06-28T03:00 4=06-28T04:00 5=06-28T05:00 6=06-28T06:00 7=06-28T07:00 8=06-28T08:00	
-ru	в пятницу {h} часов ночью	night	3	2017-06-27T13:04	1=07-01T01:00 2=07-01T02:00 3=07-01T03:00 4=07-01T04:00 5=06-30T05:00~ночью 6=06-30T06:00~ночью 7=06-30T07:00~ночью 8=06-30T08:00~ночью	
+ru	в пятницу {h} часов ночью	night	3	2017-06-27T13:04	1=07-01T01:00 2=07-01T02:00 3=07-01T03:00 4=07-01T04:00 5=07-01T05:00 6=07-01T06:00 7=07-01T07:00 8=07-01T08:00	
 ru	{h} часов ночью в пятницу	night	3	2017-06-27T13:04	1=06-30T01:00 2=06-30T02:00 3=06-30T03:00 4=06-30T04:00 5=06-30T05:00 6=06-30T06:00 7=06-30T07:00 8=06-30T08:00	
 ru	{h} часов вечера	evening		2017-06-27T13:04		
 ru	{h} часов вечера	evening		2017-06-27T00:20		
@@ -857,11 +857,11 @@ hr	sutra u {h} sati navečer	evening	1	2017-06-27T13:04
 hr	u {h} sati navečer sutra	evening	1	2017-06-27T13:04		
 hr	u petak u {h} sati navečer	evening	3	2017-06-27T13:04		
 hr	u {h} sati navečer u petak	evening	3	2017-06-27T13:04		
-hr	{h} sati noću	night		2017-06-27T13:04	6=06-28T06:00~noću 7=06-28T07:00~noću 8=06-28T08:00~noću	
-hr	{h} sati noću	night		2017-06-27T00:20	6=06-27T06:00~noću 7=06-27T07:00~noću 8=06-27T08:00~noću	
-hr	sutra {h} sati noću	night	1	2017-06-27T13:04	6=06-28T06:00~noću 7=06-28T07:00~noću 8=06-28T08:00~noću	
+hr	{h} sati noću	night		2017-06-27T13:04	6=06-27T18:00 7=06-27T19:00 8=06-27T20:00	
+hr	{h} sati noću	night		2017-06-27T00:20	6=06-27T18:00 7=06-27T19:00 8=06-27T20:00	
+hr	sutra {h} sati noću	night	1	2017-06-27T13:04	6=06-28T18:00 7=06-28T19:00 8=06-28T20:00	
 hr	{h} sati noću sutra	night	1	2017-06-27T13:04	6=06-28T18:00 7=06-28T19:00 8=06-28T20:00	
-hr	u petak {h} sati noću	night	3	2017-06-27T13:04	6=06-30T06:00~noću 7=06-30T07:00~noću 8=06-30T08:00~noću	
+hr	u petak {h} sati noću	night	3	2017-06-27T13:04	6=06-30T18:00 7=06-30T19:00 8=06-30T20:00	
 hr	{h} sati noću u petak	night	3	2017-06-27T13:04	6=06-30T18:00 7=06-30T19:00 8=06-30T20:00	
 hr	{h} sati navečer	evening		2017-06-27T13:04		
 hr	{h} sati navečer	evening		2017-06-27T00:20		
@@ -893,11 +893,11 @@ sr	sutra u {h} sati uveče	evening	1	2017-06-27T13:04
 sr	u {h} sati uveče sutra	evening	1	2017-06-27T13:04		
 sr	u petak u {h} sati uveče	evening	3	2017-06-27T13:04		
 sr	u {h} sati uveče u petak	evening	3	2017-06-27T13:04		
-sr	{h} sati noću	night		2017-06-27T13:04	6=06-28T06:00~noću 7=06-28T07:00~noću 8=06-28T08:00~noću	
-sr	{h} sati noću	night		2017-06-27T00:20	6=06-27T06:00~noću 7=06-27T07:00~noću 8=06-27T08:00~noću	
-sr	sutra {h} sati noću	night	1	2017-06-27T13:04	6=06-28T06:00~noću 7=06-28T07:00~noću 8=06-28T08:00~noću	
+sr	{h} sati noću	night		2017-06-27T13:04	6=06-27T18:00 7=06-27T19:00 8=06-27T20:00	
+sr	{h} sati noću	night		2017-06-27T00:20	6=06-27T18:00 7=06-27T19:00 8=06-27T20:00	
+sr	sutra {h} sati noću	night	1	2017-06-27T13:04	6=06-28T18:00 7=06-28T19:00 8=06-28T20:00	
 sr	{h} sati noću sutra	night	1	2017-06-27T13:04	6=06-28T18:00 7=06-28T19:00 8=06-28T20:00	
-sr	u petak {h} sati noću	night	3	2017-06-27T13:04	6=06-30T06:00~noću 7=06-30T07:00~noću 8=06-30T08:00~noću	
+sr	u petak {h} sati noću	night	3	2017-06-27T13:04	6=06-30T18:00 7=06-30T19:00 8=06-30T20:00	
 sr	{h} sati noću u petak	night	3	2017-06-27T13:04	6=06-30T18:00 7=06-30T19:00 8=06-30T20:00	
 sr	{h} sati uveče	evening		2017-06-27T13:04		
 sr	{h} sati uveče	evening		2017-06-27T00:20		
@@ -1013,11 +1013,11 @@ tr	yarın saat {h} akşam	evening	1	2017-06-27T13:04
 tr	saat {h} akşam yarın	evening	1	2017-06-27T13:04		
 tr	cuma saat {h} akşam	evening	3	2017-06-27T13:04		
 tr	saat {h} akşam cuma	evening	3	2017-06-27T13:04		
-ko	{h}시 밤	night		2017-06-27T13:04	6=06-28T06:00~밤	
-ko	{h}시 밤	night		2017-06-27T00:20	6=06-27T06:00~밤	
-ko	내일 {h}시 밤	night	1	2017-06-27T13:04	6=06-28T06:00~밤	
+ko	{h}시 밤	night		2017-06-27T13:04	6=06-27T18:00	
+ko	{h}시 밤	night		2017-06-27T00:20	6=06-27T18:00	
+ko	내일 {h}시 밤	night	1	2017-06-27T13:04	6=06-28T18:00	
 ko	{h}시 밤 내일	night	1	2017-06-27T13:04	6=06-28T18:00	
-ko	금요일 {h}시 밤	night	3	2017-06-27T13:04	6=06-30T06:00~밤	
+ko	금요일 {h}시 밤	night	3	2017-06-27T13:04	6=06-30T18:00	
 ko	{h}시 밤 금요일	night	3	2017-06-27T13:04	6=06-30T18:00	
 ko	{h}시 저녁	evening		2017-06-27T13:04		
 ko	{h}시 저녁	evening		2017-06-27T00:20		

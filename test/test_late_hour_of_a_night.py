@@ -114,9 +114,7 @@ def test_the_minutes_stay(anchor):
 
 
 @pytest.mark.parametrize("lang,text", [
-    pytest.param("de", "heute nacht um 13 uhr",
-                 marks=pytest.mark.xfail(strict=True, raises=AssertionError,
-                                         reason="TODO-text-13")),
+    ("de", "heute nacht um 13 uhr"),
     ("fr", "cette nuit à 13 heures"),
 ])
 def test_an_afternoon_is_in_no_night(lang, text):
@@ -271,12 +269,18 @@ def test_a_night_beside_an_unclear_day_is_not_tonight(lang, span, night, clock, 
 @pytest.mark.parametrize("lang,text", [
     ("de", "in einer woche in der nacht um 23 uhr"),
     ("de", "nachts um 23 uhr seit einer woche"),
-    ("de", "vor drei tagen nachts um 23 uhr"),
     ("sv", "på natten klockan 23 för tre dagar sedan"),
     ("nb", "i natt klokken 23 for tre dager siden"),
 ])
 def test_a_length_beside_a_late_hour_is_no_event(lang, text):
     assert extract_event(text, lang, datetime(2026, 6, 1, 9)) is None
+
+
+def test_the_night_of_three_days_ago():
+    found = extract_event("vor drei tagen nachts um 23 uhr", "de",
+                          datetime(2026, 6, 1, 9))
+    assert (found.span.start_datetime, found.duration) == (
+        datetime(2026, 5, 29, 23), None)
 
 
 @pytest.mark.parametrize("lang,text", [
@@ -397,8 +401,6 @@ def test_a_late_hour_in_the_night_of_a_named_part_of_a_day():
     assert extract_timespan("am dienstagmorgen in der nacht um 23 uhr", "de", anchor) is None
 
 
-# the right hour, but the night phrase has no word that says that it is plain
-@_wrong(2572)
 @pytest.mark.parametrize("lang,text,when", [
     ("it", "a natale di notte alle 23", (2026, 12, 25, 23)),
     ("it", "a pasqua di notte alle 23", (2027, 3, 28, 23)),
@@ -422,11 +424,15 @@ def test_a_feast_in_front_of_the_part_of_the_day(lang, text, when):
     ("de", "weck mich nachts um 23 uhr"),
     ("fr", "la nuit à 23 heures"),
     ("it", "svegliami nella notte alle 23"),
-    ("nb", "på natten klokken 23"),
 ])
 def test_a_plain_night_that_is_not_read(lang, text):
     assert _read(lang, text, datetime(2026, 6, 1, 9))[:2] == _minute(
         datetime(2026, 6, 1, 23))
+
+
+def test_a_plain_night_in_norwegian():
+    assert _read("nb", "på natten klokken 23", datetime(2026, 6, 1, 9))[:2] \
+        == _minute(datetime(2026, 6, 1, 23))
 
 
 @pytest.mark.parametrize("lang,text", [

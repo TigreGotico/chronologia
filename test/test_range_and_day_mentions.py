@@ -130,12 +130,16 @@ def test_the_range_takes_one_of_two_days():
 
 
 @pytest.mark.parametrize("text", [
-    "from 9 to 12 on thursday, from 2 to 5 pm",
     "from 9 to 12 on thursday i work, from 2 pm to 5 pm",
     "from 9 to 12 on thursday i work, from 2 pm to 5 pm i rest",
 ])
 def test_a_range_without_a_day_leaves_the_dated_range_before_it(text):
     assert mentions(text, "en", 9) == [clock(4, 9, 12), clock(1, 14, 17)]
+
+
+def test_two_ranges_of_one_day():
+    assert mentions("from 9 to 12 on thursday, from 2 to 5 pm", "en", 9) == [
+        clock(4, 9, 12), clock(4, 14, 17)]
 
 
 def test_the_mention_holds_the_words_of_the_range_and_the_day():
@@ -410,9 +414,6 @@ def test_an_and_behind_the_day_ends_its_clause(lang, text, spans, hour):
     assert mentions(text, lang, hour) == spans
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "a verb stands between the day and its clock: "
-    "https://github.com/TigreGotico/chronologia/issues/2293"))
 @pytest.mark.parametrize("hour", [9, 14, 22])
 @pytest.mark.parametrize("lang,text", [
     ("en", "tomorrow from 9 am to 11 am, friday i work from 2 pm to 4 pm"),
