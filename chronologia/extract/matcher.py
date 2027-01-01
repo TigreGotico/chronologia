@@ -1141,6 +1141,11 @@ class ConstructionMatcher:
         self._hour_word_orders = frozenset(
             self.spec.construction_flags.get("clock_time", {}).get(
                 "hour_word_orders", ()))
+        # a minute under ten has its zero: "ноль пять"
+        self._zero_minutes = self.spec.construction_flags.get(
+            "clock_time", {}).get("minute_needs_zero", False)
+        self._counted_parts = frozenset(
+            entry.split()[1] for entry in self.spec.counted_meridiem_hours)
         self._alone_orders = frozenset(self.spec.construction_flags.get(
             "clock_time", {}).get("alone_orders", ()))
         self._lead_words = frozenset().union(
@@ -1850,6 +1855,10 @@ class ConstructionMatcher:
                                         if _m == _h + 1
                                         else (None, "minute"))):
                             continue
+                        if (self._zero_minutes and _m > _h
+                                and "CLOCKDIR" not in slots
+                                and self._is_no_minute(tokens, end, slots)):
+                            continue
                         # de "um 8 Uhr ein": a minute that stands alone is
                         # "eins" (``marker_minute_article.voc``)
                         if (_m > _h and tokens[_m].spelled in self.spec
@@ -2268,10 +2277,45 @@ class ConstructionMatcher:
             after[0].text in self._counted
             or number.value == 1 and after[0].text in self.spec.counted_one)
 
+    def _is_no_minute(self, tokens: Tuple[Token, ...], end: int,
+                      slots: Dict[str, Token]) -> bool:
+        """Whether the number behind the hour of a clock that ends before
+        ``end`` is a day, a count or a second hour (``minute_needs_zero``)."""
+        number, part = slots["MINUTE"], slots.get("MERIDIEM")
+        hour, minute = slots["HOUR"].index, number.index
+        if (number.ordinal or number.day_ordinal or number.trailing_percent
+                or number.trailing_currency or number.trailing_hyphen
+                or any(t.break_before for t in tokens[hour + 1:minute + 1])):
+            return True
+        if (minute + 1 < len(tokens)
+                and tokens[minute + 1].char_start == number.char_end):
+            # ru "в 9 20го", as "в 9 20-го" above, is a day
+            return True
+        if tokens[minute - 1].text in self.spec.connectors.get("and", ()):
+            # bg "в 9 и 11" in digits is two hours, and so is "в девет и
+            # единадесет"; "в девет и десет" is 9:10
+            digits = number.char_end - number.char_start == len(number.raw)
+            if digits or 10 < number.value < 24 and number.value % 5:
+                return True
+        # ru "в пять тридцать три дня в неделю" is three days: 2, 3 and 4 count
+        # the word, unless it ends the clause ("в пять тридцать три дня", 17:33)
+        # and the hour is said with it
+        if (part is not None and part.text in self._counted_parts
+                and "MINZERO" not in slots
+                and number.value % 10 in (2, 3, 4)
+                and number.value not in (12, 13, 14)
+                and not (part.ends_clause
+                         and f"{slots['HOUR'].value:.0f} {part.text}"
+                         in self.spec.counted_meridiem_hours)):
+            return True
+        # ru "в два три дня" is two or three days
+        return (number.value < 10 and "MINZERO" not in slots
+                and not number.raw.startswith("0"))
+
     def _clock_ends(self, tokens: Tuple[Token, ...], end: int) -> bool:
         """Whether the words from ``end`` leave the number before them to
         the clock: the clause ends, or a word follows that no number counts
-        (``clause_clock_follow.voc``)."""
+        (``clause_clock_follow.voc``, ``clause_minute_follow.voc``)."""
         if end == len(tokens) or tokens[end].break_before:
             return True
         words = self.spec.connectors

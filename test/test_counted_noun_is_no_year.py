@@ -255,16 +255,18 @@ def test_up_to_a_count_is_no_end_of_a_range(lang, text, anchor):
     assert days(got.span) == (date(2026, 6, 2), date(2026, 6, 3))
 
 
+_OR_GAP = pytest.mark.xfail(strict=True, raises=AssertionError,
+                            reason="#2482: a file with the word for \"or\" makes "
+                                   "a number of each ordinal before that word")
+
+
 @pytest.mark.parametrize("anchor", ANCHORS)
 @pytest.mark.parametrize("lang, text", [
-    ("pl", "1500 lub 2000 osób jutro"),
+    pytest.param("pl", "1500 lub 2000 osób jutro", marks=_OR_GAP),
     ("ru", "1500 или 2000 человек завтра"),
-    ("be", "1500 або 2000 жыхароў заўтра"),
-    ("sl", "1500 ali 2000 oseb jutri"),
+    pytest.param("be", "1500 або 2000 жыхароў заўтра", marks=_OR_GAP),
+    pytest.param("sl", "1500 ali 2000 oseb jutri", marks=_OR_GAP),
 ])
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="#2482: a file with the word for \"or\" makes a number "
-                          "of each ordinal before that word")
 def test_an_or_between_two_counts_in_a_slavic_language(lang, text, anchor):
     got = extract_timespan(text, lang, anchor)
     assert days(got.span) == (date(2026, 6, 2), date(2026, 6, 3))

@@ -1,0 +1,29 @@
+# Words that can follow a clock time with minutes and that no number counts, so
+# the number before them is the minutes: "в шест и тридесет на гарата", not "в шест и
+# тридесет души".
+# A closed list: prepositions, conjunctions and "please".
+в
+във
+на
+с
+със
+от
+до
+за
+без
+пред
+след
+при
+под
+над
+през
+че
+ако
+когато
+където
+докато
+а
+но
+моля
+и
+или

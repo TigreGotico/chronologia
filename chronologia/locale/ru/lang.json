@@ -64,8 +64,37 @@
         "at? LANDMARK ZONE?",
         "na LANDMARK ZONE?",
         "at? CLOCKDIR FRACTION LANDMARK ZONE?",
-        "at? CLOCKDIR MINUTE minut? LANDMARK ZONE?"
+        "at? CLOCKDIR MINUTE minut? LANDMARK ZONE?",
+        "at HOUR MINUTE MERIDIEM ZONE?",
+        "by HOUR MINUTE MERIDIEM ZONE?",
+        "na HOUR MINUTE MERIDIEM ZONE?",
+        "alarm_at HOUR MINUTE MERIDIEM ZONE?",
+        "alarm_at HOUR MINUTE ZONE?",
+        "HOUR MINUTE MERIDIEM ZONE?",
+        "at HOUR MINUTE ZONE?",
+        "by HOUR MINUTE ZONE?",
+        "at HOUR MINZERO MINUTE MERIDIEM ZONE?",
+        "by HOUR MINZERO MINUTE MERIDIEM ZONE?",
+        "na HOUR MINZERO MINUTE MERIDIEM ZONE?",
+        "alarm_at HOUR MINZERO MINUTE MERIDIEM ZONE?",
+        "alarm_at HOUR MINZERO MINUTE ZONE?",
+        "HOUR MINZERO MINUTE MERIDIEM ZONE?",
+        "at HOUR MINZERO MINUTE ZONE?",
+        "by HOUR MINZERO MINUTE ZONE?"
       ],
+      "hour_word_orders": [
+        "alarm_at HOUR MINZERO MINUTE ZONE?",
+        "alarm_at HOUR MINUTE ZONE?",
+        "at HOUR MINUTE ZONE?",
+        "by HOUR MINUTE ZONE?",
+        "at HOUR MINZERO MINUTE ZONE?",
+        "by HOUR MINZERO MINUTE ZONE?"
+      ],
+      "lead_orders": [
+        "HOUR MINUTE MERIDIEM ZONE?",
+        "HOUR MINZERO MINUTE MERIDIEM ZONE?"
+      ],
+      "minute_needs_zero": true,
       "prefer_future": true
     },
     "era_bc": {
