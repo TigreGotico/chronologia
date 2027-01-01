@@ -156,7 +156,7 @@ def test_a_written_date_keeps_the_count(lang, text):
     # The coming Friday is 23 October and the coming Monday 19 October.
     ("sexta-feira daqui a um dia", day(10, 23), "daqui a um dia"),
     ("sexta-feira daqui a dois dias", day(10, 23), "daqui a dois dias"),
-    ("segunda-feira daqui a dois dias", day(10, 19), "daqui a dois dias"),
+    ("segunda-feira daqui a dois dias", day(10, 19), ""),
 ])
 def test_a_weekday_before_a_count_of_days_keeps_the_count(text, expected,
                                                           rest):

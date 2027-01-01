@@ -472,20 +472,23 @@ def test_a_weekly_rule_with_an_end_keeps_its_hour():
         assert (rule.byday, rule.byhour) == (((None, 0),), (19,))
 
 
-@pytest.mark.parametrize("lang,text,day", [
-    # a comma behind a day that does not open the text
-    ("en", "dentist tomorrow, dinner in the evening at 8", june(2)),
-    # the day has a part of its own
-    ("en", "tomorrow morning we work we eat in the evening at 8",
-     june(2, 6)),
-    ("en", "tomorrow in the morning we work we eat in the evening at 8",
-     june(2, 6)),
-])
-def test_two_mentions_at_each_hour(lang, text, day):
+def test_a_comma_behind_a_day_that_does_not_open_the_text():
+    text = "dentist tomorrow, dinner in the evening at 8"
     for hour in HOURS:
         assert [m.span.start_datetime
-                for m in extract_timespans(text, lang, june(1, hour))] \
-            == [day, evening_after(hour)], hour
+                for m in extract_timespans(text, "en", june(1, hour))] \
+            == [june(2), evening_after(hour)], hour
+
+
+@pytest.mark.parametrize("text", [
+    "tomorrow morning we work we eat in the evening at 8",
+    "tomorrow in the morning we work we eat in the evening at 8",
+])
+def test_the_evening_of_the_day_in_front(text):
+    for hour in HOURS:
+        assert [m.span.start_datetime
+                for m in extract_timespans(text, "en", june(1, hour))] \
+            == [june(2, 6), june(2, 20)], hour
 
 
 @pytest.mark.parametrize("text,mentions", [
