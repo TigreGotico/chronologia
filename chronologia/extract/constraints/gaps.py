@@ -119,18 +119,31 @@ def times_the_clock(event: Event, phrase: Event, gap: Gap, tokens, words: Words)
     tonight", "remind me at 8 to call mum tonight"; not "at 8 with ideas for tonight"."""
     start, end = event[-1].match.span
     named = min(token.index for token in phrase[0].match.slots.values())
-    other = (words.topics | words.operators | words.limits | words.planned_for
-             | words.clause | words.joins)
-    if gap.at_end or tokens[end].text in words.planned_for and tokens[end + 1].is_number:
-        return True
-    if any(_is_place_phrase(tokens, at, named, words.spec)
-           and other.isdisjoint(token.text for token in tokens[end:at])
-           for at in range(end, named)):
+    if gap.at_end or tokens[end].text in words.planned_for and tokens[end + 1].is_number \
+            or stands_behind_a_place(event, phrase, tokens, words):
         return True
     deed = any(token.text in words.reminders for token in tokens[:start]) \
         and (not words.to_do or tokens[end].text in words.to_do)
     return (deed or named == end + 1) and gap.lead not in words.source \
-        and other.isdisjoint(gap.words - words.to_do)
+        and _of_another_thing(words).isdisjoint(gap.words - words.to_do)
+
+
+def stands_behind_a_place(event: Event, phrase: Event, tokens, words: Words) -> bool:
+    """Whether a place or company ends in front of a part of the day, and no word between
+    opens another thing: "at 8 in the cinema in the evening"."""
+    end, other = event[-1].match.span[1], _of_another_thing(words)
+    named = min(token.index for token in phrase[0].match.slots.values())
+    start = phrase[0].match.span[0]
+    while start > end and tokens[start - 1].text in words.glue:
+        start -= 1      # "the meeting in the afternoon" names no place
+    return any(_is_place_phrase(tokens, at, named, words.spec)
+               and other.isdisjoint(token.text for token in tokens[end:at])
+               for at in range(end, start))
+
+
+def _of_another_thing(words: Words) -> FrozenSet[str]:
+    return (words.topics | words.operators | words.limits | words.planned_for
+            | words.clause | words.joins)
 
 
 def says_only_time(event: Event, tokens, words: Words) -> bool:
@@ -197,6 +210,25 @@ def dates_a_noun(event: Event, tokens, words: Words) -> bool:
         while at >= 0 and tokens[at].text in words.glue - leads:
             at -= 1
     return at > 0 and tokens[at].text in leads
+
+
+def is_of_the_deed(event: Event, part: Event, tokens, words: Words) -> bool:
+    """Whether the evening behind a clock is that of a thing in the deed of a reminder, and
+    says nothing about the clock: "remind me at 6 to shower before the concert tonight".
+    The evening itself stands behind the limit in "to finish before tonight", "unless it is
+    tonight"."""
+    start, end = event[-1].match.span
+    between = tokens[end:part[0].match.span[0]]
+    if not between or between[0].text not in words.to_do or words.reminders.isdisjoint(
+            token.text for token in tokens[:start]):
+        return False
+    other = words.topics | words.planned_for | words.clause | words.joins
+    bounds = words.limits | words.operators
+    marks = [at for at, token in enumerate(between)
+             if at and token.text in other | bounds]
+    return bool(marks) and between[marks[-1]].text in bounds and any(
+        token.text not in words.glue | words.spec.exclusion_filler
+        for token in between[marks[-1] + 1:])
 
 
 def is_frame(event: Event, tokens, words: Words) -> bool:

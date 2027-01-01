@@ -8,7 +8,7 @@ import pytest
 from chronologia import extract_timespan
 from chronologia.extract import timespan
 from chronologia.extract.constraints.choose import _allowed
-from chronologia.extract.constraints.compose import compose, with_clock_parts
+from chronologia.extract.constraints.read import read_event, with_clock_parts
 from chronologia.extract.constraints.facts import facts_of
 from chronologia.extract.constraints.solve import solve
 from chronologia.extract.constraints.words import words_of
@@ -50,7 +50,7 @@ def read(monkeypatch):
 def first(monkeypatch):
     """The start of the reading of a whole text, with the event rules."""
     monkeypatch.setattr(timespan, "_compose", lambda resolved, engine, tokens, anchor=None,
-                        text=None, *_, **__: compose(resolved, engine.spec, tokens, anchor, text))
+                        text=None, *_, **__: read_event(resolved, engine.spec, tokens, anchor, text))
 
     def reading(lang, text, said):
         got = extract_timespan(text, lang, datetime.fromisoformat(said))

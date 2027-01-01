@@ -1,13 +1,13 @@
-"""The composer of the readers, made of the constraint core and the parts of the old
+"""The composer of the readers: the constraint core and the parts of the old
 composer that it still needs."""
 from __future__ import annotations
 
 from dataclasses import replace
 from typing import Callable
 
-from chronologia.extract.constraints.compose import compose
 from chronologia.extract.constraints.gaps import (dates_a_noun, names_clock_range,
                                                   opens_at_hour)
+from chronologia.extract.constraints.read import read_event
 from chronologia.extract.constraints.values import Fact, Kind
 from chronologia.extract.constraints.words import words_of
 
@@ -23,8 +23,8 @@ def adapter(old: Callable, fold_year_holiday: Callable,
     make one date of two matches: "this year at christmas" and "tomorrow, sunday".
     ``is_night_of_clock`` tells whether de "Nacht" takes a clock from 21:00 (ruling 36)."""
 
-    def core(resolved, engine, tokens, anchor=None, text=None, endpoint=False,
-             from_joins=True, no_range=False):
+    def read_or_old(resolved, engine, tokens, anchor=None, text=None, endpoint=False,
+                    from_joins=True, no_range=False):
         spec = engine.spec
         if not no_range or as_written() or names_clock_range(tokens, spec) \
                 or opens_at_hour(resolved, tokens, spec) or _counts_from_a_day(resolved):
@@ -45,9 +45,9 @@ def adapter(old: Callable, fold_year_holiday: Callable,
             resolved = [(replace(match, span=(match.span[0], max(apposed) + 1))
                          if match.construction == "named_day" else match, res)
                         for match, res in resolved]
-        winner, joining, match = compose(resolved, spec, tokens, anchor, text, is_night_of_clock)
+        winner, joining, match = read_event(resolved, spec, tokens, anchor, text, is_night_of_clock)
         return winner, joining | apposed, match
-    return core
+    return read_or_old
 
 
 def _dates_a_thing(resolved, tokens, spec) -> bool:
