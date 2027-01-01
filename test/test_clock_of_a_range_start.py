@@ -61,7 +61,7 @@ def test_the_start_keeps_its_clock(lang, text, start, end):
 @pytest.mark.parametrize("lang,text,start,end", [
     # words between the clock and the next "to": the appointment moves
     ("fr", "la réunion du 5 juin à 9h est reportée au 7 juin à 18h",
-     _june(5), _june(6)),
+     _june(5, 9), _june(5, 9, 1)),
     ("fr", "réunion vendredi à 14h et retour au 7 juin à 18h", _june(5, 14), _june(5, 14, 1)),
     ("es", "la reunión del 5 de junio a las 9 se pasa al 7 de junio a las 18",
      _june(5, 9), _june(5, 9, 1)),

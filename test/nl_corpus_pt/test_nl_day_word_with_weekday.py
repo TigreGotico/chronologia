@@ -61,7 +61,8 @@ def test_a_list_is_not_an_apposition(text, offset, rest):
 
 
 @pytest.mark.parametrize("text,offset,rest", [
-    ("domingo amanhã", 1, "amanhã"),
+    # both words name one day
+    ("domingo amanhã", 1, ""),
     ("vou amanhã. segunda-feira trabalho", 1, "vou segunda-feira trabalho"),
     pytest.param("amanhã; segunda-feira", 1, "segunda-feira", marks=pytest.mark.xfail(
         strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2348")),

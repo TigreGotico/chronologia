@@ -251,8 +251,6 @@ THU31 = datetime(2026, 12, 31, 12, 0)
     ("en", "from january 2 to the last thursday of the month", MON28),
     ("en", "from sunday to the fifth thursday of the month", MON28),
     ("en", "from tomorrow to the last thursday of the month", THU31),
-    ("en", "from sunday to the 31st of the month", MON28),
-    ("en", "from tomorrow to the 31st of the month", THU31),
     ("pt", "de domingo até à última quinta-feira do mês", MON28),
     ("pt", "de amanhã até à última quinta-feira do mês", THU31),
     ("es", "del domingo al último jueves del mes", MON28),
@@ -263,6 +261,19 @@ def test_a_monthly_right_end_before_the_left_end_names_no_range(lang, text,
                                                                 anchor):
     got = extract_timespan(text, lang, anchor)
     assert got is None or got[1] != "", f"read {got!r}"
+
+
+# ruling 1: "the month" behind a range is the month of the start
+@pytest.mark.parametrize("text,anchor,begin,end", [
+    ("from sunday to the 31st of the month", MON28, (2027, 1, 3), (2027, 2, 1)),
+    ("from tomorrow to the 31st of the month", THU31, (2027, 1, 1), (2027, 2, 1)),
+    ("from april 3 to the 3rd of the month", datetime(2026, 10, 1, 12, 0),
+     (2027, 4, 3), (2027, 4, 4)),
+])
+def test_the_month_of_the_end_is_the_month_of_the_start(text, anchor, begin, end):
+    span, rest = extract_timespan(text, "en", anchor)
+    assert (span.start, span.end) == (AstroDate(*begin), AstroDate(*end))
+    assert rest == ""
 
 
 # "since X until today" ends today, whatever X is: a day word counts from
@@ -326,13 +337,7 @@ def test_a_left_date_a_year_ahead_is_pulled_back_to_a_monthly_right_end(
 
 # The year pull repairs a left end only when it lies more than half a year
 # after the right end.  On Thursday 1 October 2026 the 3rd of the month is
-# 3 October; "april 3" first reads 3 April 2027, 182 days after it, and
-# "april 4" reads 4 April 2027, 183 days after it.
-def test_a_left_end_less_than_half_a_year_ahead_names_no_range():
-    got = extract_timespan("from april 3 to the 3rd of the month", "en", THU01)
-    assert got is None or got[1] != "", f"read {got!r}"
-
-
+# 3 October; "april 4" first reads 4 April 2027, 183 days after it.
 def test_a_left_end_half_a_year_ahead_is_pulled_back():
     span, rest = extract_timespan("from april 4 to the 3rd of the month",
                                   "en", THU01)

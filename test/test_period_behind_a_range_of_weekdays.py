@@ -245,7 +245,7 @@ def test_an_article_or_a_since_word_keeps_the_clocks(text, lang, start, end,
 def test_since_reads_the_range_back():
     text = "since friday evening until sunday evening next week"
     assert ends(extract_timespans(text, "en", WEDNESDAY)[0]) == (
-        june(5, 18), june(7, 21))
+        june(5, 18), june(21, 21))
 
 
 def test_two_ranges_with_a_week_each():

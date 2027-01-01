@@ -122,8 +122,6 @@ def test_timespans_refuse_matches_timespan(text, lang):
     assert extract_timespans(text, lang, A13, refuse=ALL) == []
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="#995 series reader splits the year from its date")
 def test_timespans_keeps_year_with_date():
     ms = extract_timespans("Moro na avenida 25 de abril de 1974.", "pt", A13)
     assert [m.span.start_datetime for m in ms] == [datetime(1974, 4, 25)]

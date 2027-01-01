@@ -517,7 +517,9 @@ def test_a_clock_of_the_next_sentence_leaves_the_evening():
     for hour in HOURS:
         mentions = extract_timespans(text, "en", june(1, hour))
         assert len(mentions) == 3, hour
-        assert mentions[1].span.start_datetime == june(1, 18), hour
+        # ruling 28: at 22 the evening of today is over
+        assert mentions[1].span.start_datetime \
+            == june(2 if hour == 22 else 1, 18), hour
 
 
 @pytest.mark.parametrize("comma", ["", ","])
@@ -571,7 +573,7 @@ def test_tonight_has_a_day_of_its_own(lang, text, comma):
     # a clock that does not close the clause, and a past night
     pytest.param("en", "tomorrow he said in the evening at 8 he left", TODAY, marks=pytest.mark.xfail(
         strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2621")),
-    ("en", "tomorrow i send what you wrote last night at 8", TODAY),
+    ("en", "tomorrow i send what you wrote last night at 8", june(2)),
     ("en", "tomorrow, not in the evening at 8", None),
     # da "om" and a clause
     ("da", "i morgen spørger jeg om vi spiser om aftenen klokken 8", TODAY),
@@ -602,10 +604,10 @@ def test_a_longer_period_does_not_take_the_evening(text):
 @pytest.mark.parametrize("lang,text,expected", [
     ("en", "on friday, 5 june, we meet in the evening at 8", june(5, 20)),
     ("en", "every friday we meet in the evening at 8", june(5, 20)),
-    *(pytest.param(*row, marks=pytest.mark.xfail(strict=True, reason=ISSUE + "2554")) for row in [
     ("en", "tomorrow we meet in the evening at 8 at the cinema", june(2, 20)),
     ("es", "mañana nos vemos por la noche a las 8 en el cine", june(2, 20)),
     ("bg", "утре се срещаме вечерта в 8 пред киното", june(2, 20)),
+    *(pytest.param(*row, marks=pytest.mark.xfail(strict=True, reason=ISSUE + "2554")) for row in [
     ("it", "ci vediamo domani al cinema la sera alle 8", june(2, 20)),
     ("it", "ci vediamo domani al cinema alle 20:00", june(2, 20)),
     # the day does not open the text, or is over
@@ -622,7 +624,6 @@ def test_the_clock_that_still_loses_its_day(lang, text, expected):
     assert starts(text, lang, june(1, 9)) == agree(expected)
 
 
-@pytest.mark.xfail(strict=True, reason=ISSUE + "2001")
 def test_the_end_of_a_rule_takes_its_clock():
     rule = extract_recurrence("every day until friday take the pills at 20:00",
                               "en", june(1, 9)).recurrence

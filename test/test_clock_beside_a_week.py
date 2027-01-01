@@ -46,7 +46,7 @@ def day(number, hour):
     ("pt", "A reunião é às 10 na próxima semana.", NEXT_WEEK,
      "A reunião é às 10"),
     ("it", "Ci vediamo alle 10 la prossima settimana.", NEXT_WEEK,
-     "Ci vediamo alle 10 la"),
+     "Ci vediamo alle 10"),
     ("pl", "Spotkamy się o 10 w przyszłym tygodniu.", NEXT_WEEK,
      "Spotkamy się o 10"),
     ("cs", "Sejdeme se v 10 příští týden.", NEXT_WEEK, "Sejdeme se v 10"),
@@ -195,7 +195,7 @@ def test_the_clock_is_read(text, span, left):
 
 @pytest.mark.parametrize("text,start,left", [
     # ruling 28: the morning of the anchor day has ended
-    ("in the morning this week", datetime(2017, 6, 28, 6), "in the this week"),
+    ("in the morning this week", datetime(2017, 6, 28, 6), "in this week"),
     ("this evening next week I rest", datetime(2017, 6, 27, 18),
      "next week I rest"),
     pytest.param("in the morning next week we travel", datetime(2017, 6, 28, 6),

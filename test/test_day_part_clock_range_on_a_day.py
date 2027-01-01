@@ -244,8 +244,7 @@ def test_a_day_that_does_not_date_the_range(lang, text, start, end, remainder):
     ("ca", "demà de 3 a 5 persones", "de 3 a 5 persones"),
     ("gl", "mañá de 3 a 5 persoas", "de 3 a 5 persoas"),
     # a second range: neither is dropped
-    pytest.param("pt", "amanhã das 9 às 12 e das 14 às 18", "das 9 às 12 e das 14 às 18", marks=pytest.mark.xfail(
-        strict=True, raises=AssertionError, reason="TODO-text-14")),
+    ("pt", "amanhã das 9 às 12 e das 14 às 18", "das 9 às 12 e das 14 às 18"),
 ])
 def test_the_whole_day_stays(lang, text, remainder):
     assert _read(lang, text) == (dt(2017, 6, 28), dt(2017, 6, 29), remainder)

@@ -99,7 +99,7 @@ def _all_spans(lang, text):
 
 
 @pytest.mark.parametrize("lang, text, start, end", [
-    row for row in SAME_DAY + OWN_END + PAST_MIDNIGHT if row[0] != "hi"])
+    row for row in SAME_DAY + OWN_END + CUT[1:] + PAST_MIDNIGHT if row[0] != "hi"])
 def test_all_readings(lang, text, start, end):
     assert _all_spans(lang, text) == [
         (datetime(2026, 3, *start), datetime(2026, 3, *end) + MINUTE)]
@@ -107,7 +107,7 @@ def test_all_readings(lang, text, start, end):
 
 @pytest.mark.xfail(strict=True, raises=AssertionError,
                    reason="https://github.com/TigreGotico/chronologia/issues/2506")
-@pytest.mark.parametrize("lang, text, start, end", CUT)
+@pytest.mark.parametrize("lang, text, start, end", CUT[:1])
 def test_all_readings_of_a_range_behind_its_day(lang, text, start, end):
     assert _all_spans(lang, text) == [
         (datetime(2026, 3, *start), datetime(2026, 3, *end) + MINUTE)]
