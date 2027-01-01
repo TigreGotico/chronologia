@@ -25,7 +25,8 @@ def start(lang, text, hour):
     ("pt", "amanhã tenho que comprar um bolo às 10", "06-28 10:00"),
     ("pt", "amanhã tenho que sair às 8 da noite", "06-28 20:00"),
     ("pt", "amanhã vou ter que acordar às 5", "06-28 05:00"),
-    ("pt", "amanhã teríamos que sair às 8", "06-28 08:00"),
+    ("pt", "amanhã vais ter que sair às 8", "06-28 08:00"),
+    ("es", "mañana voy a tener que salir a las 8", "06-28 08:00"),
     ("pt", "amanhã há que ligar ao médico às 8", "06-28 08:00"),
     ("es", "mañana tengo que ir al médico a las 8", "06-28 08:00"),
     ("fr", "demain il faut que je voie un médecin à 8 heures", "06-28 08:00"),
@@ -105,6 +106,14 @@ def test_the_mention_is_the_day_with_its_clock(hour):
     ("es", "hoy había que salir a las 8", TUESDAY),
     ("fr", "aujourd'hui il fallait que je parte à 6 heures", TUESDAY),
     ("it", "oggi bisognava che mi alzassi alle 6", TUESDAY),
+    # a conditional or an infinitive, which also speak of an hour that is over
+    ("pt", "hoje teria que ter saído às 8", TUESDAY),
+    ("pt", "hoje foi duro ter que acordar às 6", TUESDAY),
+    ("es", "hoy tendría que haber salido a las 8", TUESDAY),
+    ("es", "hoy habría que haber salido a las 8", TUESDAY),
+    ("es", "hoy fue duro tener que madrugar a las 6", TUESDAY),
+    ("fr", "aujourd'hui il faudrait que je sois parti à 8 heures", TUESDAY),
+    ("it", "oggi bisognerebbe che fossimo già partiti alle 8", TUESDAY),
     # other words behind it
     ("pt", "amanhã tenho que sair às 15 e janto às 20", WEDNESDAY),
     ("es", "mañana tengo que salir a las 15 y ceno a las 20", WEDNESDAY),
@@ -129,12 +138,17 @@ def test_a_clock_of_a_part_of_the_day(text, expected):
     assert start("pt", text, 9) == expected
 
 
-@pytest.mark.xfail(strict=True, reason="#2645: a past form keeps the clock off the day")
+@pytest.mark.xfail(strict=True, reason="#2645: an hour that is over, and a conditional")
 @pytest.mark.parametrize("lang, text, expected", [
     ("pt", "ontem tive que sair às 8", "06-26 08:00"),
     ("es", "ayer tuve que salir a las 8", "06-26 08:00"),
     ("fr", "hier il fallait que je parte à 8 heures", "06-26 08:00"),
     ("it", "ieri bisognava che partissi alle 8", "06-26 08:00"),
-    ("pt", "hoje tive que acordar às 6", "06-27 06:00")])
+    ("pt", "hoje tive que acordar às 6", "06-27 06:00"),
+    ("pt", "amanhã teria que sair às 8", "06-28 08:00"),
+    ("es", "mañana tendría que salir a las 8", "06-28 08:00"),
+    # a present form with a perfect infinitive or subjunctive
+    ("es", "hoy tiene que haber llegado a las 8", "06-27 08:00"),
+    ("it", "oggi bisogna che sia arrivato alle 8", "06-27 08:00")])
 def test_a_clock_of_a_past_form(lang, text, expected):
     assert start(lang, text, 14) == expected
