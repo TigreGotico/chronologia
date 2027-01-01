@@ -62,3 +62,17 @@ def test_the_friday_of_the_past_week_of_a_thing_is_a_candidate(lang, text):
              extract_candidates(text, lang, datetime(2026, 6, 10, 9))]
     assert found[0] == "2026-06-12 09:00"
     assert "2026-06-05 09:00" in found[1:]
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    ("en", "tomorrow, friday, at 9 am we leave", datetime(2027, 2, 12, 9)),
+    ("en", "we leave tomorrow, friday, at 9 am from porto", datetime(2027, 2, 12, 9)),
+    ("en", "the day after tomorrow, saturday, at 2 pm they play chess", datetime(2027, 2, 13, 14)),
+    ("de", "Morgen, Freitag, um 9 Uhr fahren wir nach Berlin", datetime(2027, 2, 12, 9)),
+    ("pt", "amanhã, sexta, às 9h saímos", datetime(2027, 2, 12, 9)),
+    ("ru", "послезавтра, в субботу, в 9 утра выезжаем", datetime(2027, 2, 13, 9)),
+    # the clock of another day
+    ("en", "exam tomorrow, friday; on monday at 9 am we celebrate", datetime(2027, 2, 12)),
+])
+def test_the_weekday_behind_a_day_word_belongs_to_it(lang, text, start):
+    assert extract_timespan(text, lang, datetime(2027, 2, 11, 9)).span.start.datetime() == start

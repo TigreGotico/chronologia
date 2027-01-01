@@ -37,6 +37,7 @@ class Words(NamedTuple):
     deeds: FrozenSet[str]       # pt "de", sv "att": the topics that also open a deed
     tails: FrozenSet[str]       # in, with: the clause goes on behind a clock
     of: FrozenSet[str]          # of, but no word that is also "in"
+    on: FrozenSet[str]          # on, in, at
     source: FrozenSet[str]      # of, from, ru "за": a past day behind it can belong to a thing
     articles: FrozenSet[str]    # a: "july 13, a friday"
     hours: FrozenSet[str]       # de "Uhr", which the clock "9:30" leaves over
@@ -76,6 +77,7 @@ def _read_words(spec: LangSpec) -> Words:
         deeds=spec.request_deeds,
         tails=spec.clock_tails | spec.place_leads | of("on", "in", "at") - of(
             "article", "clause_opener"),
+        on=of("on", "in", "at"),
         of=of("of") - of("on", "in", "at"),
         source=of("of", "from", "offset_lead") - of("on", "in", "at"),
         articles=of("indef") | {"1"},   # the numeral "a" or "one"

@@ -68,17 +68,18 @@ def phrase_end(phrase: Event, tokens, words: Words) -> Tuple[int, bool]:
 
 
 def opens_clause(event: Event, part: Event, tokens, words: Words) -> bool:
-    """Whether the weekday behind a day and a punctuation mark opens a clause: "exam on the
+    """Whether the weekday behind a day opens a clause of its own: "exam on the
     20th, on monday at 9 i study".  Two of three things make both one date: it is the weekday
-    of that day, no preposition leads it, and no word follows its clock."""
+    of that day, no preposition leads it, and no word follows its clock.  So does a weekday
+    with nothing behind it."""
     pair = one_day_each(event, part)
-    start, end = event[-1].match.span[1], part[0].match.span[0]
-    if pair is None or not pair[1].is_weekday() \
-            or not any(token.break_before for token in tokens[start:end + 1]):
+    if pair is None or not pair[1].is_weekday():
         return False
     date, weekday = (day.resolution.value.start.weekday() for day in pair)
-    bare = {token.text for token in tokens[start:end]} <= words.articles | words.day_articles
-    return (date == weekday) + bare + phrase_end(part, tokens, words)[1] < 2
+    bare = words.on.isdisjoint(token.text for token in tokens[
+        event[-1].match.span[1]:pair[1].match.span[1]])
+    ends = phrase_end(part, tokens, words)[1]
+    return not (ends and len(part) == 1) and (date == weekday) + bare + ends < 2
 
 
 class Gap(NamedTuple):
