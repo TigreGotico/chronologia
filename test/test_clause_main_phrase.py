@@ -37,7 +37,6 @@ def start(lang, text, hour):
     ("fr", "demain il faut que je parte à 8 heures", "06-28 08:00"),
     ("fr", "demain il faut qu'il parte à 8 heures", "06-28 08:00"),
     ("fr", "demain il ne faut pas que je parte à 8 heures", "06-28 08:00"),
-    ("fr", "demain est-ce que tu viens à 8 heures", "06-28 08:00"),
     ("it", "domani bisogna che io parta alle 8", "06-28 08:00"),
     ("it", "venerdì occorre che tu chiami alle 10", "06-30 10:00")])
 def test_the_clock_belongs_to_the_day(lang, text, expected, hour):
@@ -114,6 +113,7 @@ def test_the_mention_is_the_day_with_its_clock(hour):
     ("es", "hoy fue duro tener que madrugar a las 6", TUESDAY),
     ("fr", "aujourd'hui il faudrait que je sois parti à 8 heures", TUESDAY),
     ("it", "oggi bisognerebbe che fossimo già partiti alle 8", TUESDAY),
+    ("fr", "aujourd'hui est-ce que le train est arrivé à 6 heures et demie", TUESDAY),
     # other words behind it
     ("pt", "amanhã tenho que sair às 15 e janto às 20", WEDNESDAY),
     ("es", "mañana tengo que salir a las 15 y ceno a las 20", WEDNESDAY),
@@ -147,7 +147,9 @@ def test_a_clock_of_a_part_of_the_day(text, expected):
     ("pt", "hoje tive que acordar às 6", "06-27 06:00"),
     ("pt", "amanhã teria que sair às 8", "06-28 08:00"),
     ("es", "mañana tendría que salir a las 8", "06-28 08:00"),
+    ("fr", "demain est-ce que tu viens à 8 heures", "06-28 08:00"),
     # a present form with a perfect infinitive or subjunctive
+    ("pt", "hoje ele tem que ter chegado às 8", "06-27 08:00"),
     ("es", "hoy tiene que haber llegado a las 8", "06-27 08:00"),
     ("it", "oggi bisogna che sia arrivato alle 8", "06-27 08:00")])
 def test_a_clock_of_a_past_form(lang, text, expected):
