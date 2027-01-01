@@ -9,6 +9,7 @@ from chronologia.extract.constraints.gaps import (MONTH, WEEK, YEAR, Event, Gap,
                                                   names_period, names_topic,
                                                   one_day_each, opens_clause,
                                                   phrase_end, says_only_time, sentence_ends,
+                                                  stands_behind_a_place,
                                                   times_the_clock, weeks_with)
 from chronologia.extract.constraints.solve import (SMALL_HOURS_END, is_single_day,
                                                    misfit_weekdays, solve)
@@ -265,13 +266,18 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
     # "party on saturday, 8 pm at tom's place", but not "exam tomorrow at 9, in the
     # evening we celebrate"
     clock_beside = gap.at_end and has(phrase, Kind.CLOCK)
-    if not words.clause.isdisjoint(gap.words) or not words.joins.isdisjoint(gap.words) \
+    read = {at for fact in event for at in fact.resolution.consumed}
+    joined = any(token.text in words.joins and token.index not in read  # "a month and two days"
+                 for token in tokens[event[-1].match.span[1]:phrase[0].match.span[0]])
+    if not words.clause.isdisjoint(gap.words) or joined \
             or gap.breaks_at_phrase and not (ends_text or frame or clock_beside):
         return NEW_CLAUSE, False
 
     # "the class in the evening is moved to friday at 9": a day with its clock is complete
-    if not gap.at_end and any(has(side, Kind.DAY) and has(side, Kind.CLOCK)
-                              for side in (event, phrase)):
+    if not gap.at_end and (
+            has(phrase, Kind.DAY) and has(phrase, Kind.CLOCK)
+            or has(event, Kind.DAY) and has(event, Kind.CLOCK)
+            and not stands_behind_a_place(event, phrase, tokens, words)):
         return UNDECIDED, False
     if has(event, Kind.CLOCK) and has(phrase, Kind.PART) and not times_the_clock(
             event, phrase, gap, tokens, words) \
@@ -366,6 +372,7 @@ def _same_date(event: Event, part: Event) -> bool:
 def _adds_only_new_kinds(event: Event, part: Event) -> bool:
     """Whether a sentence gives what the one before it leaves open: "friday! 10 am?"."""
     return ({fact.kind for fact in event}.isdisjoint(fact.kind for fact in part)
+            and not names_period(event) and not names_period(part)
             and _share_time(event, part))
 
 

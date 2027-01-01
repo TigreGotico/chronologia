@@ -130,8 +130,11 @@ def with_clock_parts(event: Sequence[Fact], tokens: Sequence[Token],
 
 def _late_night(event: Event) -> Optional[Tuple[Match, Match]]:
     """The clock and the night of de "in der Nacht um 23 Uhr", where the band of the night
-    starts after midnight and its words name no day of their own."""
+    starts after midnight and its words name no day of their own.  An evening beside them
+    holds the clock: "am Freitagabend in der Nacht um 23 Uhr"."""
     dated = [fact.match for fact in event if fact.kind is Kind.DAY]
+    if sum(fact.kind is Kind.PART for fact in event) > 1:
+        return None
     return next(((clock.match, night.match) for night in event for clock in event
                  if clock.kind is Kind.CLOCK and clock.times[0].hour >= _LATE
                  and night.kind is Kind.PART and night.part.yields_to
