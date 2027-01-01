@@ -131,6 +131,11 @@ class PartOfDay:
     #: night" is no time, and "tonight at 17:00" is one
     yields_to: range = range(0)
 
+    def opens_at(self, said: int) -> bool:
+        """Whether the part has an hour ``said`` near its start or behind it."""
+        hour, next_day = self.hours.get(said) or (-1, 0)
+        return next_day > 0 or hour >= self.answer.start.hour - 1
+
     def is_silent(self, said: int, has_day: bool) -> bool:
         """Whether the word says nothing about the hour ``said``."""
         return said not in self.hours or (
@@ -174,9 +179,9 @@ class Fact:
     def is_written_date(self) -> bool:
         """Whether the words write a day with its month: a weekday beside them only
         labels it, and the date wins."""
-        return self.kind is Kind.DAY and (
+        return self.kind is Kind.DAY and not self._is_counted() and (
             self.days.month is not None and self.days.day is not None
-            or self.match.construction in _WRITTEN_DATES and not self._is_counted())
+            or self.match.construction in _WRITTEN_DATES)
 
     def _is_counted(self) -> bool:
         """Whether a length moved the date: "two days before june 10"."""

@@ -3971,7 +3971,10 @@ def _in_period_of_end(text, left_tok, left, right_tok, right, endpoint, borrowed
     is_month = right[0].end - right[0].start > timedelta(days=7) \
         and _starts_with_weekday(right_tok, right[5], spec) \
         and not any(t.text in spec.rel_markers for t in left_tok)   # "next monday to ..."
-    if left[2] not in ("clock", "weekday") or not is_month and (
+    # "from monday at 9 to 5 pm next week"
+    is_week = not is_month and left[2] == "clock" and right[1] \
+        and right[0].end - right[0].start == timedelta(days=7)
+    if left[2] not in ("clock", "weekday") or not (is_month or is_week) and (
             right[2] not in ("clock", "weekday") or left[2] == right[2] == "weekday"
             or right[0].end - right[0].start > timedelta(days=1)) \
             or _last_weekday(left_tok, spec) is None \
@@ -3982,7 +3985,8 @@ def _in_period_of_end(text, left_tok, left, right_tok, right, endpoint, borrowed
                   and any(lo <= t.char_start < hi for lo, hi in right[5])]
     else:
         day = _last_weekday(right_tok, spec)
-        scope = () if day is None else right_tok[day + 1:][:_MAX_RANGE_WORDS]
+        scope = () if day is None and not is_week else \
+            right_tok[0 if day is None else day + 1:][:_MAX_RANGE_WORDS]
         period = next(      # "thursday at 5 | next week", "in | week 26"
             (scope[at:to] for to in range(len(scope), 0, -1) for at in range(to)
              if (week := borrowed(scope[at:to])) and not week[1]
@@ -4003,6 +4007,11 @@ def _in_period_of_end(text, left_tok, left, right_tok, right, endpoint, borrowed
         return end and ((right[0], *left[1:]), (right[0], end[1], *right[2:]))
     if start is None or is_month:
         return start and (start[:4] + left[4:], right)
+    if is_week:
+        end = endpoint(right_tok[:at])
+        days = end and timedelta(days=start[0].start.toordinal() - end[0].start.toordinal())
+        return end and end[2] == "clock" and (
+            start[:4] + left[4:], (DateSpan(end[0].start + days, end[0].end + days), *end[1:])) or None
     if start[0].start < right[0].start:
         return start[:4] + left[4:], right
     if start[0].start.toordinal() > right[0].start.toordinal():

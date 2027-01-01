@@ -410,7 +410,9 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
         return UNDECIDED, False
     if gap.lead in words.opens - words.glue:
         # de "morgen ab 9 uhr", and not "jeden tag um 9 ab montag"
-        opens = _opens_at(event, phrase, gap, tokens, words)
+        opens = _opens_at(event, phrase, gap, tokens, words) and all(
+            part.part.opens_at(clock.times[0].hour) for clock in phrase
+            for part in event if part.kind is Kind.PART)    # not "heute abend | ab 1 uhr"
         return (FILLS_KIND if opens else UNDECIDED), opens
 
     # "the class in the evening is moved to friday at 9": a day with its clock is complete

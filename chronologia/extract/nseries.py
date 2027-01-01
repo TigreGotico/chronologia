@@ -1673,22 +1673,27 @@ def _sentence_period_between(tokens, lo_idx, hi_idx, text):
 def _range_to_clock(own, ends, tokens, raw, text, engine, anchor):
     """The range from the day that opens an event to its clock, or to an unread one behind
     it, and the end of its words, when "to" or "until" stands between them: "tomorrow until
-    dinner at 8"."""
+    dinner at 8".  Behind "from" it can stand in the clock: "from monday at 9 to 5 pm"."""
     (first, *others), words = own, words_of(engine.spec)
-    clock = others[0] if len(others) == 1 else next(
-        (end for end in ends if not others and end.span[0] > first.span[1]), None)
-    if clock is None or clock.construction != "clock_time" \
-            or first.construction not in ("named_day", "weekday_ref") \
-            or touches(first.span, clock.span, tokens, words) \
-            or words.ends.isdisjoint(t.text for t in tokens[first.span[1]:clock.span[0]]):
+    clock = next((match for match in others or ends if match.construction == "clock_time"
+                  and match.span[0] >= first.span[1]), None)
+    if clock is None or first.construction not in ("named_day", "weekday_ref"):
         return None
-    start, end = tokens[first.span[0]].char_start, tokens[clock.span[1] - 1].char_end
+    lo = first.span[0]
+    opens = lo > 0 and tokens[lo - 1].text in words.opens - words.glue
+    if not opens and touches(first.span, clock.span, tokens, words) or words.ends.isdisjoint(
+            t.text for t in tokens[first.span[1]:clock.span[opens] - opens]):
+        return None
+    hi = max(clock.span[1], own[-1].span[1])
+    start, end = tokens[lo - opens].char_start, tokens[hi - 1].char_end
     if start is None or end is None:
         return None
     got = _extract_range(text, tuple(
         t for t in raw if t.char_start is not None and t.char_end is not None
         and start <= t.char_start and t.char_end <= end), engine, anchor)
-    return (got[0], clock.span[1]) if got and got[2] == (start, end) else None
+    # the days of "9 to 5 pm next week" are read in the week, which is no end
+    ends_at = end, tokens[clock.span[1] - 1].char_end
+    return (got[0], hi) if got and got[2][0] == start and got[2][1] in ends_at else None
 
 
 def _with_length(span, tokens, hi, stop, text, engine):
