@@ -63,7 +63,8 @@ from chronologia.extract.timespan import (_RANGE_AND, _RANGE_BETWEEN, _RANGE_FRO
                                           _since_month, _timespan_engine,
                                           _WEEKDAY_LABELABLE_DATES,
                                           _reason_flag, _SEPARATOR_KEYS,
-                                          _separators, extract_timespan)
+                                          _separators, extract_timespan,
+                                          main_phrases_of)
 from chronologia.extract.vetoes import (_bare_part_of_day_veto,
                                         _exclusion_governing_veto,
                                         _exclusion_vetoes, _greeting_veto,
@@ -1987,8 +1988,11 @@ def _join_days_apart(clusters, tokens, raw, text, engine, anchor, read_span):
         end = tokens[last - 1].char_end
         if (clock.construction == "clock_time"
                 and start is not None and end is not None
-                and _closes_clause_of(tokens, day_end, first, last,
-                                      engine.spec)
+                and _closes_clause_of(
+                    tokens, day_end, first, last, engine.spec,
+                    phrases=main_phrases_of(day[0], said[0], tokens,
+                                            engine.spec, anchor)
+                    if len(day) == len(said) == 1 else ())
                 # "tomorrow, not at 9 am"
                 and not _exclusion_governing_veto(
                     tokens, set(range(*clock.span)), text, engine.spec)

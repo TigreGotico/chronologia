@@ -6706,7 +6706,11 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
                 and not _singular_at_hour(clk)
                 and not any(day.span[1] <= d.span[0] and d.span[1] <= start
                             for d, _ in eff_dates)
-                and _closes_clause_of(tokens, day.span[1], start, end, spec))
+                and _closes_clause_of(
+                    tokens, day.span[1], start, end, spec,
+                    phrases=() if dayparts or endpoint
+                    else main_phrases_of(eff_dates[0], clocks[0], tokens, spec,
+                                         anchor)))
 
     def _holds(clk, joined, dp):
         # whether the part of the day holds the hour that it gave.  Beside a
@@ -7452,15 +7456,64 @@ def _is_part_of_today(dp, spec):
             or rel is not None and spec.rel_markers.get(rel.text) == 0)
 
 
+def main_phrases_of(dated, timed, tokens, spec, anchor):
+    """The phrases that keep the clause of the day ``dated`` open up to the
+    clock ``timed``: pt "amanhã tenho que sair às 8".  Both are a match with its
+    resolution.
+
+    There are none on the day of ``anchor`` for an hour of both halves: "hoje
+    tens que contar a tua queda às 8" can be about this morning, and the next
+    such hour is this evening.
+    There are none beside a part of the day, before other words, with a word of
+    ``main_phrase_stops`` in front of the clock ("dónde estabas"), or where a
+    number or a range word stands in front of the clock ("das 9 às 17",
+    "antes de las 8") or the day ("a partir de amanhã")."""
+    (day, day_res), (clk, clk_res) = dated, timed
+    start, end = clk.span
+    words = spec.connectors
+    small = {w for key in ("at", "article", "of") for w in words.get(key, ())}
+    limits = {w for key in ("from", "until", "between", "before", "after", "since")
+              for w in words.get(key, ())}
+    # it "dall una" is "from one"
+    leads = {w.split()[0] for w in spec.hour_leads} - set(words.get("at", ()))
+
+    def limited(at, marks):
+        """Whether a mark stands before ``at``, or before its small words."""
+        while at > 0 and tokens[at - 1].text in small:
+            if _opened_by(tokens, at, marks):
+                return True
+            at -= 1
+        return _opened_by(tokens, at, marks)
+
+    # the article "um" folds to 1, and is a number only in "de uma às três"
+    numbered = any(
+        t.text in spec.clock_landmarks
+        or (t.is_number or any(c.isdigit() for c in t.text))
+        and not (t.value == 1 and not t.ordinal and t.index < start - 1
+                 and (t.char_end or 0) - (t.char_start or 0) > 1)
+        for t in tokens[day.span[1]:start])
+    # "das 8", and "de amanhã" is "of tomorrow"
+    if ((_is_day_of(day_res.value, anchor) and _hour_is_open(clk, clk_res, spec))
+            or "DAYPART" in day.slots or end < len(tokens) or numbered
+            or any(_opened_by(tokens, at, spec.main_phrase_stops)
+                   for at in range(day.span[1] + 1, start + 1))
+            or tokens[start].text in limits | leads
+            or limited(start, limits | leads)
+            or limited(day.span[0], limits - set(words.get("of", ())))):
+        return ()
+    return spec.main_phrases
+
+
 def _closes_clause_of(tokens, day_end, start, end, spec,
-                      joins=_SEPARATOR_KEYS):
+                      joins=_SEPARATOR_KEYS, phrases=()):
     """Whether the clock or range ``tokens[start:end]`` closes the clause of
     the day that ends before ``day_end``: "tomorrow I have a meeting at 6 pm".
 
     A break or the end follows it, or a word of ``clock_tails``; if not, a
     report opens at it ("Monday he said at 3 o'clock he left").  Only the word
     after the day may carry a break, and no word between them joins two
-    references (the connector keys ``joins``) or opens a clause.
+    references (the connector keys ``joins``) or opens a clause.  The last word
+    of one of the ``phrases`` opens none.
     """
     if not (day_end < start <= day_end + _FRONTED_GAP) \
             or tokens[start].break_before \
@@ -7480,7 +7533,14 @@ def _closes_clause_of(tokens, day_end, start, end, spec,
     if tokens[start].text in spec.dayparts \
             and between[-1].text in spec.connectors.get("in", ()):
         between = between[:-1]
-    return stops.isdisjoint(t.text for t in between)
+    return all(t.text not in stops or _opened_by(tokens, at, phrases)
+               for at, t in enumerate(between, day_end + 1))
+
+
+def _is_day_of(span, anchor):
+    """Whether ``span`` starts on the calendar day of ``anchor``."""
+    d = span.start
+    return (d.year, d.month, d.day) == (anchor.year, anchor.month, anchor.day)
 
 
 def _day_in_span(day, span):
