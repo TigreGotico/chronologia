@@ -17,9 +17,8 @@ YEARS_AHEAD = 11
 #: until this hour "tomorrow" and "tonight" can still count from the day before
 DAY_BREAK = 4
 
-#: reasons of an unused fact: a clock or a part of the day beside a period, a noon
-#: word ("mittags") beside another hour than twelve, and a weekday that is not the
-#: one of its written date
+#: reasons of an unused fact: a time beside a period, a noon word ("mittags") beside
+#: another hour than twelve, and a weekday that is not the one of its written date
 NO_SINGLE_DAY = "no_single_day"
 SAYS_NOTHING = "says_nothing_about_the_hour"
 OTHER_WEEKDAY = "other_weekday"
@@ -45,10 +44,9 @@ class Kind(Enum):
 class DaySet:
     """Fixed ``spans``, or a repeating day.
 
-    ``spans`` holds the readings of one day word, the one that the rulings give
-    first.  Without spans the set repeats: each day with this ``weekday``
-    (Monday is 0), ``month``, ``day`` of the month and ``nth``, where ``None`` is any.  A
-    ``month`` alone is the whole month, and nothing at all is each day.
+    ``spans`` holds the readings of one day word, the one that the rulings give first.
+    Without spans the set repeats: each day with this ``weekday`` (Monday is 0), ``month``,
+    ``day`` and ``nth``, where ``None`` is any.  A ``month`` alone is the whole month.
     """
     spans: Tuple[DateSpan, ...] = ()
     weekday: Optional[int] = None

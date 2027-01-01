@@ -67,9 +67,8 @@ def solve(group: Sequence[Fact], anchor) -> Iterator[Solution]:
 def misfit_weekdays(group: Sequence[Fact], anchor) -> List[Fact]:
     """The weekday words that a written month and day of ``group`` contradict.
 
-    The date is the next one after ``anchor``: "friday 30 june" said in July 2017 is
-    Saturday 30 June 2018.  "last friday, june 23" agrees with a date that has
-    passed.  "friday the 13th" names no month, and waits for a friday.
+    "Friday 30 june" said in July 2017 is Saturday 30 June 2018.  "Last friday, june 23"
+    agrees with a date that has passed.  "Friday the 13th" waits for a friday.
     """
     words = [fact for fact in group if fact.is_weekday()]
     others = [fact for fact in group if fact.kind is Kind.DAY and fact not in words]
@@ -116,11 +115,10 @@ def _clock_readings(clock: Fact, parts: List[PartOfDay],
                     has_day: bool) -> Set[Tuple[time, int]]:
     """``(time, days after the named day)``.
 
-    The parts of the day must agree on the hour.  A word of the day gives the days,
-    and a word of the clock only when there is none: "friday night at 2 in the
-    morning" is Saturday 02:00.  An evening also takes the small hours behind it, when
-    a night word or a named day stands beside them: "friday evening at 1 am" is
-    Saturday 01:00, and "in the evening about the flight at 5 am" has two times.
+    The parts of the day must agree on the hour.  A word of the day gives the days before a
+    word of the clock: "friday night at 2 in the morning" is Saturday 02:00.  An evening
+    beside a night word or a named day takes the small hours behind it: "friday evening at 1
+    am" is Saturday 01:00, and "in the evening about the flight at 5 am" has two times.
     """
     if not parts:
         return {(at, 0) for at in clock.times}
@@ -160,7 +158,8 @@ def _named_days(sets: List[DaySet], anchor) -> Iterator[DateSpan]:
         return
     shared = list(fixed[0].spans)
     for days in fixed[1:]:
-        shared = _overlaps(shared, days.spans)
+        shared = [both for one in shared for other in days.spans
+                  if (both := one.intersect(other)) is not None]
     if len(shared) == 1:
         yield from shared if len(fixed) == len(sets) else repeating.within(shared[0], anchor)
         return
@@ -180,11 +179,6 @@ def _merged(sets: Sequence[DaySet]) -> Optional[DaySet]:
     if any(len(said) > 1 for said in fields):
         return None
     return DaySet((), *(next(iter(said), None) for said in fields))
-
-
-def _overlaps(some: Sequence[DateSpan], others: Sequence[DateSpan]) -> List[DateSpan]:
-    overlaps = (a.intersect(b) for a in some for b in others)
-    return [span for span in overlaps if span is not None]
 
 
 def _midnight(day: DateSpan) -> AstroDate:

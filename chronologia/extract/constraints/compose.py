@@ -29,11 +29,9 @@ Pairs = Sequence[Tuple[Match, Resolution]]
 def compose(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
             anchor: datetime, text: str
             ) -> Tuple[Optional[Resolution], Set[int], Optional[Match]]:
-    """The main event of a text, as ``(resolution, positions of the function words that
-    it takes, representative match)``: see :func:`main_event`.
-
-    A main event whose facts contradict each other refuses the whole text: "15:00
-    in the morning" (ruling 20).
+    """The :func:`main_event` of a text, as ``(resolution, positions of the function words
+    that it takes, representative match)``.  One whose facts contradict each other refuses
+    the whole text: "15:00 in the morning" (ruling 20).
     """
     facts = facts_of(resolved, spec, tokens, anchor, text)
     if not facts:

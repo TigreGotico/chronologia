@@ -114,9 +114,7 @@ def day_numbers(facts: Sequence[Fact], resolved: Sequence[Tuple[Match, Resolutio
                 anchor: datetime, text: str) -> List[Fact]:
     """The day of the month that no match reads, where only function words part it from a
     clock or a month: "the 24th at 23:00", de "am 24. um 23 Uhr", "january the third".
-
     An unread word behind the number is the thing that it counts: "5. Stock".
-    In front, see :func:`_names_day`.
     """
     clocks = [fact.match.span for fact in facts if fact.kind is Kind.CLOCK]
     beside = clocks + [fact.match.span for fact in facts if fact.kind is Kind.DAY

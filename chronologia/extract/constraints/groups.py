@@ -27,17 +27,13 @@ UNDECIDED = "G7"        # as the composer reads it
 
 def split_events(facts: Sequence[Fact], tokens: Sequence[Token], words: Words,
                  text: str) -> Tuple[List[Event], List[str]]:
-    """The events in text order, and the rule that decided each boundary between
-    two neighbouring matches: ``rules[n]`` stands between matches ``n`` and
-    ``n + 1``.
+    """The events in text order, and the rule that decided each boundary: ``rules[n]``
+    stands between the matches ``n`` and ``n + 1``.
 
-    An event that shares no time with the one before it in its clause, and names no
-    day, has the day fact of that one too: "tomorrow evening i eat
-    at noon", "tomorrow morning or evening".
-
-    ``tokens`` come from :func:`without_short_stops`.  Facts that touch bind first, so
-    that "in the afternoon about the meeting on friday at 10" compares the afternoon with
-    "friday at 10" as a whole.
+    An event with no day that shares no time with the one before it in its clause has the
+    day of that one too: "tomorrow evening i eat at noon", "tomorrow morning or evening".
+    Facts that touch bind first: "in the afternoon about the meeting on friday at 10"
+    compares the afternoon with "friday at 10" as a whole.
     """
     events: List[Event] = []
     for fact in sorted(facts, key=lambda fact: (fact.match.span, fact.kind.value)):
@@ -76,10 +72,9 @@ def _with_day_before(events: List[Event], rules: Sequence[str], tokens,
 
 def main_event(events: Sequence[Event], tokens: Sequence[Token],
                words: Words) -> Event:
-    """The event that a reader of one time gives: the first, when it names one day
-    or a clock.  "This evening" and "in july" yield to an event with a day and a clock
-    ("i am busy this evening, let's meet tomorrow at 9"), and "in the evening" to
-    any clock.
+    """The event that a reader of one time gives: the first, when it names one day or a
+    clock.  "This evening" and "in july" yield to an event with a day and a clock ("i am
+    busy this evening, let's meet tomorrow at 9"), and "in the evening" to any clock.
 
     The time of a thing does not count: "remind me tonight that the meeting is on
     friday at 9", "remind me tonight about the exam on friday at 9".  Nor does the
@@ -205,10 +200,12 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
     closes = ends_text or clock_beside or tokens[closing].text in words.tails \
         or frame and gap.at_end
     unbroken = not (gap.breaks_at_end or gap.breaks_at_phrase or gap.breaks_between)
+    # a clock can bring a part of the day of its own: de "Freitag Nacht, morgens um 2"
+    kinds = {fact.kind for fact in phrase}
     topic = names_topic(event[-1].match.span[1], phrase[0].match.span[0], tokens, words)
     if gap.lead in words.operators \
             or not (closes or unbroken and has(phrase, Kind.CLOCK)) \
-            or not _brings_new_kind(event, phrase) \
+            or any(kind is not Kind.PART and has(event, kind) for kind in kinds) \
             or not _in_named_time(event, phrase, topic):
         return UNDECIDED, False
     one_clause = not gap.breaks_between and (
@@ -221,12 +218,6 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
         gap.breaks_at_end and not gap.breaks_between
         and (gap.at_end or not gap.breaks_at_phrase)
         and has(phrase, Kind.CLOCK) and not names_period(event))
-
-
-def _brings_new_kind(event: Event, phrase: Event) -> bool:
-    """Whether the phrase repeats no day and no clock.  A clock can bring a part of the
-    day of its own: de "Freitag Nacht, morgens um 2"."""
-    return {fact.kind for fact in event} & {fact.kind for fact in phrase} <= {Kind.PART}
 
 
 def _is_of_the_topic(event: Event, phrase: Event, gap: Gap, words: Words) -> bool:

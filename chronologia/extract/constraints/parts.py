@@ -29,13 +29,12 @@ _SAID_HOURS: dict[tuple[int, str], tuple[LangSpec, SaidHours]] = {}
 def said_hours(spec: LangSpec, word: str) -> SaidHours:
     """The time that each said hour from 0 to 23 names beside the part-of-day ``word``, a
     key of ``spec.meridiems`` or ``spec.dayparts``: the hour, and the days from the named
-    day to it, as a word of the DAY.  "At 2 friday night" is ``(2, 1)``, Saturday 02:00
-    (ruling 40).
+    day to it, as a word of the DAY: "at 2 friday night" is ``(2, 1)`` (ruling 40).
+    "Halb eins abends" is said with the hour 12.
 
     ``None`` stands for an hour that the language does not say with the word (Danish
     "klokken otte om natten"), a 24-hour clock that contradicts it (ruling 20), and an hour
-    from 1 to 11 beside a noon word ("mittags").  Minutes change nothing, and "halb eins
-    abends" is said with the hour 12.
+    from 1 to 11 beside a noon word ("mittags").
     """
     key = id(spec), word
     if key not in _SAID_HOURS:
