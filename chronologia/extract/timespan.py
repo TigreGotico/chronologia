@@ -6541,10 +6541,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
         return any(said.endswith(" " + p) for p in spec.first_try)
 
     if any(m.construction != "clock_time" for m, _r in resolved):
-        resolved = [(m, r) for m, r in resolved
-                    if not _is_first_try(m)
-                    and not (m.construction == "clock_time"
-                             and _ends_unread_range(tokens, m.span[0], spec))]
+        resolved = [(m, r) for m, r in resolved if not _is_first_try(m)]
+        resolved = without_range_ends(resolved, tokens, spec)
     clocks = [(m, r) for m, r in resolved if m.construction == "clock_time"]
     resolved = [(m, r) for m, r in resolved
                 if not any(opens_after_night(c, m, tokens, spec)
@@ -7507,6 +7505,16 @@ def _closes_clause_of(tokens, day_end, start, end, spec,
         between = between[:-1]
     return all(t.text not in stops or _opened_by(tokens, at, spec.main_phrases)
                for at, t in enumerate(between, day_end + 1))
+
+
+def without_range_ends(resolved, tokens, spec):
+    """The readings, without the last hour of an unread range beside another
+    reading: pt "amanhã trabalho das 9 às 17" is the whole day."""
+    if all(m.construction == "clock_time" for m, _r in resolved):
+        return resolved
+    return [(m, r) for m, r in resolved
+            if m.construction != "clock_time"
+            or not _ends_unread_range(tokens, m.span[0], spec)]
 
 
 def _ends_unread_range(tokens, start, spec):

@@ -63,7 +63,8 @@ from chronologia.extract.timespan import (_RANGE_AND, _RANGE_BETWEEN, _RANGE_FRO
                                           _since_month, _timespan_engine,
                                           _WEEKDAY_LABELABLE_DATES,
                                           _reason_flag, _SEPARATOR_KEYS,
-                                          _separators, extract_timespan)
+                                          _separators, extract_timespan,
+                                          without_range_ends)
 from chronologia.extract.vetoes import (_bare_part_of_day_veto,
                                         _exclusion_governing_veto,
                                         _exclusion_vetoes, _greeting_veto,
@@ -1284,6 +1285,7 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
     cues = set().union(*_holiday_cues(engine.spec)[:2])
     out: List[Tuple[Tuple[int, int], DateSpan, float]] = []
     for ci, cluster in enumerate(clusters):
+        cluster = without_range_ends(cluster, tokens, engine.spec)
         if len(cluster) == 1:
             match, res = cluster[0]
             res = _lone_spoken_hour(res, match, anchor, engine.spec, tokens,

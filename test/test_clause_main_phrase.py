@@ -4,7 +4,7 @@ from datetime import datetime
 
 import pytest
 
-from chronologia import extract_timespan
+from chronologia import extract_timespan, extract_timespans
 
 
 def both(lang, text, hour):
@@ -105,6 +105,16 @@ def test_a_range_of_two_bare_hours(text):
                                   "amanhã tenho que trabalhar de uma às três"])
 def test_a_range_start_behind_other_words(text):
     assert both("pt", text, 9) == WEDNESDAY
+
+
+@HOURS
+@pytest.mark.parametrize("text", ["consulta das 8 às 10 amanhã",
+                                  "consulta das 8 às 10 de amanhã",
+                                  "amanhã das 9 horas às 17"])
+def test_the_mentions_hold_no_end_of_a_range(text, hour):
+    found, = extract_timespans(text, "pt", datetime(2017, 6, 27, hour))
+    assert (found.span.start.datetime(), found.span.end.datetime()) == (
+        datetime(2017, 6, 28), datetime(2017, 6, 29))
 
 
 @pytest.mark.xfail(strict=True, reason="#2632: a name before the clock reads as the start of a range")
