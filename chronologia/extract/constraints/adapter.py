@@ -11,7 +11,8 @@ from chronologia.extract.constraints.gaps import names_clock_range
 
 def adapter(old: Callable, fold_year_holiday: Callable,
             fold_apposed_weekday: Callable, as_written: Callable[[], bool],
-            is_night_of_clock: Callable) -> Callable:
+            is_night_of_clock: Callable,
+            fold_period: Callable) -> Callable:
     """A function with the signature of the composer ``old``.
 
     ``old`` reads a range of hours, each part of a range, and the hours of a rule, which
@@ -29,6 +30,10 @@ def adapter(old: Callable, fold_year_holiday: Callable,
         resolved, apposed = fold_apposed_weekday(resolved, spec, tokens, text)
         if resolved is None:
             return None, set(), None
+        read, week = fold_period(resolved, spec, tokens, text)
+        if not week and len(read) < len(resolved):  # "friday evening in october" is october
+            return old(resolved, engine, tokens, anchor, text, endpoint, from_joins,
+                       no_range)
         if apposed:     # "tomorrow, friday, at 9 am we leave": the day word holds the weekday
             resolved = [(replace(match, span=(match.span[0], max(apposed) + 1))
                          if match.construction == "named_day" else match, res)

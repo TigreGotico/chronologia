@@ -7,7 +7,8 @@ from chronologia.extract.constraints.gaps import (Event, Gap, beside_reminder,
                                                   dates_a_noun, gap_between, has,
                                                   is_frame, labels, names_period,
                                                   names_topic, one_day_each, opens_clause,
-                                                  phrase_end, says_only_time, sentence_ends)
+                                                  phrase_end, says_only_time, sentence_ends,
+                                                  weeks_with)
 from chronologia.extract.constraints.solve import (SMALL_HOURS_END, is_single_day,
                                                    misfit_weekdays, solve)
 from chronologia.extract.constraints.values import Fact, Kind
@@ -164,6 +165,9 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
     shares = _share_time(event, part)
     if dates_a_noun(event, tokens, words) and (has(part, Kind.DAY) or names_period(event)):
         return NEW_CLAUSE, False
+    if any(len(day) > 1 and weeks_with(day, period)
+           for day, period in ((event, part), (part, event))):
+        return UNDECIDED, False
     one_date = labels(event, part, tokens, words) and (shares or not stop) \
         or (has(part, Kind.CLOCK) or phrase_end(part, tokens, words)[1]) \
         and _same_date(event, part) \

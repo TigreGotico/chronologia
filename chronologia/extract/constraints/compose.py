@@ -9,7 +9,7 @@ from chronologia.astrodate import AstroDate
 from chronologia.extract.constraints.choose import best
 from chronologia.extract.constraints.facts import facts_of
 from chronologia.extract.constraints.gaps import (Event, dates_a_noun, has,
-                                                  names_period)
+                                                  names_period, weeks_with)
 from chronologia.extract.constraints.groups import (main_event, part_belongs_to,
                                                      split_events)
 from chronologia.extract.constraints.solve import SMALL_HOURS_END, solve
@@ -50,6 +50,7 @@ def compose(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
         events = [event for event in events if not _counts_back(event, anchor)] or events
         event = _with_later_period(main_event(events, tokens, words), events, tokens)
         event = with_clock_parts(event, tokens, words)
+        event = _month_of_a_weekday(event, tokens, anchor, spec) or event
         late = _late_night(event)
         # "in der Nacht um 23 Uhr, Freitag frei": with no day of its own, every day counts
         near = event if has(event, Kind.DAY) else facts
@@ -132,6 +133,19 @@ def _late_night(event: Event) -> Optional[Tuple[Match, Match]]:
                  and night.kind is Kind.PART and night.part.yields_to
                  and night.part.answer.start.hour < SMALL_HOURS_END
                  and night.match not in dated), None)
+
+
+def _month_of_a_weekday(event: Event, tokens: Sequence[Token], anchor: datetime,
+                        spec: LangSpec) -> List[Fact]:
+    """The month of "friday in october at 8 pm", which names no one day.  "Friday this
+    month" is the next one, and "every friday in april" starts on the first."""
+    now = AstroDate.from_datetime(anchor.replace(tzinfo=None))
+    return [fact for fact in weeks_with(event, event)
+            if fact.resolution.value.end - fact.resolution.value.start < timedelta(days=32)
+            and not (fact.match.construction == "rel_period"
+                     and fact.resolution.value.contains(now))
+            and all(tokens[max(day.match.span[0] - 1, 0)].text
+                    not in spec.connectors.get("every", ()) for day in event)]
 
 
 def _counts_back(event: Event, anchor: datetime) -> bool:

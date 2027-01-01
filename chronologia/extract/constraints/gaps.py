@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from datetime import timedelta
-from typing import FrozenSet, NamedTuple, Optional, Sequence, Tuple
+from typing import FrozenSet, List, NamedTuple, Optional, Sequence, Tuple
 
 from chronologia.extract.constraints.values import Fact, Kind
 from chronologia.extract.constraints.words import Words
@@ -12,6 +12,7 @@ Event = Tuple[Fact, ...]
 
 #: the longest span that names one day
 _ONE_DAY = timedelta(hours=36)
+_WEEK = timedelta(days=7)
 
 
 def has(event: Event, kind: Kind) -> bool:
@@ -190,6 +191,15 @@ def names_period(event: Event) -> bool:
     one day holds the clock."""
     spans = [fact.resolution.value for fact in event if fact.kind is Kind.DAY]
     return bool(spans) and all(span.end - span.start > _ONE_DAY for span in spans)
+
+
+def weeks_with(day: Event, period: Event) -> List[Fact]:
+    """The month, the season or the year of ``period`` that holds many of the weekday of
+    ``day``, so that "friday in october" names no one day.  A week has one friday."""
+    return [fact for fact in period if fact.kind is Kind.DAY
+            and fact.match.construction != "relative_offset"    # "friday in a month"
+            and fact.resolution.value.end - fact.resolution.value.start > _WEEK
+            ] if any(fact.is_weekday() and not fact.days.spans for fact in day) else []
 
 
 def names_clock_range(tokens: Sequence[Token], spec: LangSpec) -> bool:

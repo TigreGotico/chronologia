@@ -34,7 +34,8 @@ def core(monkeypatch):
     monkeypatch.setattr(timespan, "_compose", adapter(
         timespan._compose, timespan._fold_year_holiday, timespan._fold_apposed_weekday,
         timespan._spoken_hours.get,
-        timespan._is_night_of_clock))
+        timespan._is_night_of_clock,
+        timespan._fold_period_of_timed_weekday))
 
 
 @pytest.mark.parametrize("lang", sorted(ROWS))
@@ -99,3 +100,18 @@ def test_the_hours_of_a_rule_are_as_written(text, lang, rule):
     # at 13:04 a lone "at 9" is 21:00
     found = extract_recurrence(text, lang, datetime(2017, 6, 27, 13, 4))
     assert found[0].to_string().removeprefix("RRULE:") == rule
+
+
+@pytest.mark.parametrize("lang, text, month, remainder", [
+    # docs/extraction-dates.md: a month holds many fridays
+    ("en", "friday evening in october", "2017-10-01 00:00", "friday evening"),
+    ("en", "friday at 9 in october", "2017-10-01 00:00", "friday at 9"),
+    ("en", "friday in october at 8 pm", "2017-10-01 00:00", "friday at 8 pm"),
+    ("de", "Freitag im Oktober", "2017-10-01 00:00", "Freitag"),
+    # another word takes the month from the weekday
+    ("en", "friday evening next month we move", "2017-06-30 18:00", "next month we move"),
+    ("en", "friday evening winter market", "2017-06-30 18:00", "winter market"),
+])
+def test_a_weekday_in_a_month_is_the_month(lang, text, month, remainder):
+    got = extract_timespan(text, lang, datetime(2017, 6, 27, 13, 4))
+    assert (f"{got.span.start.datetime():%Y-%m-%d %H:%M}", got.remainder) == (month, remainder)

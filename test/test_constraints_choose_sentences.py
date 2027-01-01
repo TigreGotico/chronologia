@@ -279,7 +279,7 @@ def test_a_written_date_wins_in_each_order_of_the_words(first, lang, text, said,
     # only a single day stays when its clock has passed
     ("en", "friday in this month at 9", "2017-06-23 14:00", "2017-06-30 09:00"),
     ("en", "friday in 2017 at 9", "2017-06-30 14:00", "2017-07-07 09:00"),
-    ("de", "Freitag im Juni 2017 um 9 Uhr", "2017-06-23 14:00", "2017-06-30 09:00"),
+    ("de", "Freitag in diesem Monat um 9 Uhr", "2017-06-23 14:00", "2017-06-30 09:00"),
     ("en", "friday this summer at 8 in the evening", "2017-06-23 22:00", "2017-06-30 20:00"),
     # the period holds no later friday
     ("en", "friday this week at 9", "2017-06-30 14:00", "2017-06-30 09:00"),
@@ -287,7 +287,7 @@ def test_a_written_date_wins_in_each_order_of_the_words(first, lang, text, said,
     ("ru", "в пятницу на этой неделе", "2017-07-01 13:04", "2017-06-30 00:00"),
     ("en", "friday in 2017", TUE, "2017-06-30 00:00"),
     # 1 June 2018 is a Friday
-    ("en", "monday in june 2018", TUE, "2018-06-04 00:00"),
+    ("en", "every monday in june 2018", TUE, "2018-06-04 00:00"),
     ("de", "Montag in 2017", TUE, "2017-07-03 00:00")])
 def test_a_repeating_day_in_a_period_is_the_next_one(first, lang, text, said, expected):
     assert first(lang, text, said) == expected
@@ -321,9 +321,9 @@ def test_a_repeating_day_in_a_period_is_the_next_one(first, lang, text, said, ex
     ("en", "first monday in summer", "2017-06-01 00:00"),
     ("ru", "первый понедельник лета", "2017-06-01 00:00"),
     # the ordinal of another clause, and the one of a date
-    ("en", "second, monday in may", "2018-05-07 00:00"),
-    ("en", "monday in may at last", "2018-05-07 00:00"),
-    ("en", "2 monday in may", "2018-05-07 00:00"),
+    ("en", "second, monday in may", "2018-05-01 00:00"),
+    ("en", "monday in may at last", "2018-05-01 00:00"),
+    ("en", "2 monday in may", "2018-05-01 00:00"),
     ("en", "june second monday", "2018-06-02 00:00"),
     ("en", "first monday, in summer we travel", "2017-07-03 00:00")])
 def test_an_ordinal_counts_the_weekday_in_the_month(first, lang, text, expected):
