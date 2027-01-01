@@ -217,6 +217,7 @@ Once dates work, you can teach clock times and parts of the day. These are optio
 | `clause_request_deed.voc` | (optional, with `clause_reminder.voc`) words behind a request to remind that open something to do or a told clause: Portuguese `de` in "lembra-me às 9 de ligar à mãe esta noite", which is 21:00. A word that can also mean "about" stands here only. Add the word for "that" when `clause_subordinator.voc` does not hold it |
 | `clause_choice.voc` | (where `marker_month_or.voc` is not possible) the word for "or": English `or`, Russian `или`. In "call me at 3 pm or on tuesday" the clock does not go to Tuesday |
 | `clause_day_genitive.voc` | (optional) the ending that digits take in the genitive of a day: Russian `го` in "24-го в 23:00", which is the 24th at 23:00 |
+| `clause_distal.voc` | (optional) the word behind a day that makes it another day than today: French `là` in "ce jour-là" |
 | `marker_planned_for.voc` | (optional) words that name the time a thing is planned for: English `for`, German `für`. An ordinal behind one can be a day: "a table for the nineteenth at 8" |
 | `marker_neuter_day_lead.voc` | (optional) prepositions behind which an ordinal in the accusative neuter beside a clock is a day: Russian `на`. "На пятое в 9" is the 5th at 09:00, and "на пятом в 9" names no day |
 | `marker_dayparttoday.voc` | (optional) part-of-day words that name today by themselves: English `tonight`, Dutch `vanmiddag`, Kabyle `ṣṣbeḥ-a`. Each word also stands in the `daypart_*.voc` file of its band |

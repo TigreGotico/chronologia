@@ -3,5 +3,11 @@
 # rules. Surfaces: Frysk Wurdboek (Fryske Akademy, gtb.ivdnt.org).
 # 'middeis' = 's middags / in the afternoon; the afternoon band is [12:00, 18:00).
 # NOTE: the bare noun 'middei' is NOT listed -- it is midday/noon (the 12:00
-# clock-landmark), a point, not the afternoon band.
+# clock-landmark) where nothing says "in the" or "whole".
 middeis
+# 'middei' is "noon" and "afternoon" (https://en.wiktionary.org/wiki/middei, West
+# Frisian).  With "hiele" (whole), or behind "yn 'e" (in the), it is the part of
+# the day.
+de hiele middei
+hiele middei
+yn 'e middei
