@@ -621,3 +621,48 @@ def test_ruling_40_the_night_of_a_written_date(read, lang, text, start):
 ])
 def test_the_night_of_a_date_with_no_clock(read, lang, text, start):
     assert read(text, lang) == (start, "")
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    # a place, company or the deed of a reminder stands between the hour and its evening
+    ("en", "see you at 8 in the cinema tonight", "2027-02-10 20:00"),
+    ("en", "remind me at 8 to call mum tonight", "2027-02-10 20:00"),
+    ("en", "the 9 o'clock news tonight", "2027-02-10 21:00"),
+    ("de", "um 8 ins Kino heute Abend", "2027-02-10 20:00"),
+    ("de", "erinnere mich um 9 meine Tabletten zu nehmen heute Abend", "2027-02-10 21:00"),
+    ("pt", "encontramo-nos às 8 à porta esta noite", "2027-02-10 20:00"),
+    ("pt", "lembra-me às 9 de ligar à mãe esta noite", "2027-02-10 21:00"),
+    ("de", "morgen um 8, am Abend", "2027-02-11 20:00"),
+    # the evening of another thing leaves the hour as said: at 09:00, 8 is tomorrow
+    ("en", "call me at 8 with ideas for tonight", "2027-02-11 08:00"),
+    ("de", "erinnere mich um 8 Brot zu kaufen für heute Abend", "2027-02-11 08:00"),
+    ("de", "um 8 im Büro dann Feier heute Abend", "2027-02-11 08:00"),
+    ("en", "remind me at 8 what we are doing tonight", "2027-02-11 08:00"),
+    ("en", "remind me at 8 to send the photos from last night", "2027-02-11 08:00"),
+    ("en", "wake me at 8 and we leave tonight", "2027-02-11 08:00"),
+    ("de", "Termin um 10 mit dem Caterer für Freitag Abend", "2027-02-10 10:00"),
+    ("pt", "às 8 no trabalho e festa hoje à noite", "2027-02-11 08:00"),
+    ("ru", "я встаю в 8 и работаю вечером", "2027-02-11 08:00"),
+])
+def test_the_evening_behind_other_words_is_of_the_clock_or_not(read, lang, text, start):
+    assert read(text, lang, WEDNESDAY)[0] == start
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    # the day in front opens the sentence
+    ("en", "on friday we meet in the evening at 8", "2027-02-12 20:00"),
+    ("en", "tomorrow we have in the evening a meeting at 8", "2027-02-11 20:00"),
+    ("pt", "amanhã temos à noite uma reunião às 8", "2027-02-11 20:00"),
+    ("en", "tomorrow we meet at night at 2", "2027-02-12 02:00"),
+    # a day that a word excludes, that belongs to another thing, or that is over
+    ("en", "but not on friday, we eat in the evening at 8", "2027-02-10 20:00"),
+    ("de", "nicht am Freitag wir essen am Abend um 8", "2027-02-10 20:00"),
+    ("en", "the exam is on friday, we meet this evening at 8", "2027-02-10 20:00"),
+    ("pt", "o exame é na sexta-feira, encontramo-nos esta noite às 8", "2027-02-10 20:00"),
+    ("en", "yesterday i was ill we eat in the evening at 8", "2027-02-10 20:00"),
+    # the evening of a later weekday, and one that is over, do not lead
+    ("en", "we do it tomorrow. friday evening at 8 is cinema", "2027-02-11 00:00"),
+    ("en", "tomorrow i send what you wrote last night at 8", "2027-02-11 00:00"),
+])
+def test_an_evening_with_its_clock_and_the_day_in_front(read, lang, text, start):
+    assert read(text, lang, WEDNESDAY)[0] == start
