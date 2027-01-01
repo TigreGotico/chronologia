@@ -133,6 +133,9 @@ class Token:
     # after digits ("a las 7. Esta noche") counts too, as the number token
     # keeps that dot; a German ordinal dot ("am 3. Abend") also sets it.
     sentence_break_before: bool = False
+    # Whether the utterance ends behind this token, or a break follows it.  A
+    # reader that gets a cut of the tokens cannot see the word behind.
+    ends_clause: bool = False
     # a colon stands between the previous token and this one
     colon_before: bool = False
     # Whether an inverted exclamation mark "¡" stood between the previous
@@ -580,7 +583,8 @@ class LangSpec:
     # Киеву", "6 вечера мск"), and the words of a day that no reader takes
     # ("к среде").
     counted_meridiems: FrozenSet[str] = field(default_factory=frozenset)
-    # The hours said with such a part of the day ("3 дня", never "7 дня")
+    # The parts of the day that two, three and four count behind a minute, each
+    # with the hours said with it ("3 дня", never "7 дня")
     counted_meridiem_hours: FrozenSet[str] = field(default_factory=frozenset)
     hour_endings: FrozenSet[str] = field(default_factory=frozenset)
     # Number words that are no hour of a clock (ro "o seara", "a doua seara")

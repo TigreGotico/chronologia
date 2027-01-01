@@ -1144,6 +1144,8 @@ class ConstructionMatcher:
         # a minute under ten has its zero: "ноль пять"
         self._zero_minutes = self.spec.construction_flags.get(
             "clock_time", {}).get("minute_needs_zero", False)
+        self._counted_parts = frozenset(
+            entry.split()[1] for entry in self.spec.counted_meridiem_hours)
         self._alone_orders = frozenset(self.spec.construction_flags.get(
             "clock_time", {}).get("alone_orders", ()))
         self._lead_words = frozenset().union(
@@ -2295,14 +2297,16 @@ class ConstructionMatcher:
             digits = number.char_end - number.char_start == len(number.raw)
             if digits or 10 < number.value < 24 and number.value % 5:
                 return True
-        # ru "в семь тридцать два дня подряд" is two days: 2, 3 and 4 count the
-        # word, and seven is no hour of "дня"
-        if (part is not None and part.text in self.spec.counted_meridiems
+        # ru "в пять тридцать три дня в неделю" is three days: 2, 3 and 4 count
+        # the word, unless it ends the clause ("в пять тридцать три дня", 17:33)
+        # and the hour is said with it
+        if (part is not None and part.text in self._counted_parts
+                and "MINZERO" not in slots
                 and number.value % 10 in (2, 3, 4)
                 and number.value not in (12, 13, 14)
-                and not (f"{slots['HOUR'].value:.0f} {part.text}"
-                         in self.spec.counted_meridiem_hours
-                         and self._clock_ends(tokens, end))):
+                and not (part.ends_clause
+                         and f"{slots['HOUR'].value:.0f} {part.text}"
+                         in self.spec.counted_meridiem_hours)):
             return True
         # ru "в два три дня" is two or three days
         return (number.value < 10 and "MINZERO" not in slots

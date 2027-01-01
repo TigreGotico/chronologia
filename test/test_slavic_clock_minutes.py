@@ -267,6 +267,11 @@ def test_the_hour_one_and_a_bound(text):
     ("ru", "завтра в семь тридцать два дня подряд", 7, "тридцать два дня подряд"),
     ("ru", "завтра в пять двадцать четыре вечера подряд", 5, "двадцать четыре вечера подряд"),
     ("ru", "завтра в четыре двадцать два дня отпуска", 4, "двадцать два дня отпуска"),
+    ("ru", "завтра в пять тридцать три дня в неделю", 5, "тридцать три дня в неделю"),
+    ("ru", "завтра в пять тридцать три дня на этой неделе", 5,
+     "тридцать три дня на этой неделе"),
+    ("ru", "завтра в два двадцать два дня на вокзале", 2, "двадцать два дня на вокзале"),
+    ("uk", "завтра о п'ятій тридцять три дня на тиждень", 5, "тридцять три дня на тиждень"),
 ])
 def test_days_and_nights_in_a_row_are_a_count(lang, text, hour, rest, anchor):
     got = extract_timespan(text, lang, anchor)
@@ -276,6 +281,7 @@ def test_days_and_nights_in_a_row_are_a_count(lang, text, hour, rest, anchor):
 @HOURS
 @pytest.mark.parametrize("lang,text", [
     ("ru", "завтра в семь тридцать три ночи подряд"),
+    ("ru", "завтра в семь тридцать два утра подряд"),
     ("uk", "завтра о сьомій тридцять дві ночі поспіль"),
 ])
 def test_nights_in_a_row_leave_the_hour(lang, text, anchor):
@@ -290,7 +296,19 @@ def test_an_event_keeps_its_days_in_a_row():
 
 
 @HOURS
+def test_an_alarm_on_three_days_a_week_keeps_its_hour(anchor):
+    got = extract_timespan("поставь будильник в пять тридцать три дня в неделю", "ru", anchor)
+    assert _start(got).minute == 0
+    got = extract_timespan("тренировка в пять тридцать три дня до конца недели", "ru", anchor)
+    assert _start(got).minute == 0
+
+
+@HOURS
 @pytest.mark.parametrize("lang,text,hour,minute", [
+    ("ru", "завтра в семь двадцать два утра", 7, 22),
+    ("ru", "завтра в пять тридцать три дня.", 17, 33),
+    ("uk", "завтра о дев'ятій двадцять два вечора", 21, 22),
+    ("uk", "завтра о сьомій двадцять два ранку", 7, 22),
     ("ru", "завтра в два двадцать два дня", 14, 22),
     ("ru", "завтра в девять двадцать три вечера", 21, 23),
     ("ru", "завтра в три двадцать четыре ночи", 3, 24),
@@ -312,6 +330,8 @@ _COUNTS = pytest.mark.xfail(strict=True, raises=AssertionError,
     ("bg", "сложи две аларми в девет и десет сутринта"),
     ("sr", "postavi dva alarma u devet i deset ujutru"),
     ("sr", "podseti me dvaput u devet i deset ujutru"),
+    ("bg", "сложи аларми в девет и десет сутринта"),
+    ("sr", "postavi alarme u devet i deset ujutru"),
 ])
 def test_two_alarms_are_two_hours(lang, text):
     got = extract_timespans(text, lang, datetime(2026, 3, 4, 0, 30))
