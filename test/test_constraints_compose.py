@@ -1,5 +1,5 @@
 """read_event() on real sentences: which event a text gives, and which words it takes."""
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pytest
 
@@ -803,16 +803,68 @@ def test_what_belongs_to_another_thing(read, lang, text, start):
     assert read(text, lang)[0] == start
 
 
-@pytest.mark.parametrize("said_at", ["07:00", "14:00", "19:00"])
-@pytest.mark.parametrize("lang, text", [
-    ("en", "remind me at 9 to take my pill after dinner tonight"),
-    ("de", "erinnere mich um 9 die pille zu nehmen nach dem essen heute abend"),
-    ("pt", "lembra-me às 9 de tomar o comprimido depois do jantar hoje à noite"),
-    ("ru", "напомни в 9 принять таблетку после ужина сегодня вечером"),
-])
-def test_a_deed_after_a_thing_of_the_evening_is_in_the_evening(read, lang, text, said_at):
-    anchor = datetime.fromisoformat(f"2027-09-15T{said_at}")
-    assert read(text, lang, anchor)[0] == "2027-09-15 21:00"
+#: A reminder with a thing of a part of the day behind its clock.  Behind "before" the clock
+#: takes its next reading.  Behind "after" it takes the first one from the start of the part
+#: on, or the next one when the part is over.  "+" is the next day, "-" a clock of 24 hours
+#: that is over in a part that is not, which has no clear value.
+REMINDER_OF_A_THING = """
+part       word    clock  07:00   09:00   12:30   14:00   19:00   22:00
+morning    after   3      15:00   15:00   15:00   15:00   +03:00  +03:00
+morning    after   15:00  15:00   15:00   15:00   15:00   +15:00  +15:00
+morning    before  11     11:00   11:00   23:00   23:00   23:00   23:00
+morning    before  08:30  08:30   +08:30  +08:30  +08:30  +08:30  +08:30
+afternoon  after   4      16:00   16:00   16:00   16:00   16:00   16:00
+afternoon  after   16:00  16:00   16:00   16:00   16:00   -       -
+afternoon  before  4      16:00   16:00   16:00   16:00   +04:00  +04:00
+afternoon  before  13:30  13:30   13:30   13:30   +13:30  +13:30  +13:30
+evening    after   8      20:00   20:00   20:00   20:00   20:00   20:00
+evening    after   2      +02:00  +02:00  +02:00  +02:00  +02:00  +02:00
+evening    after   21:00  21:00   21:00   21:00   21:00   21:00   -
+evening    before  8      08:00   20:00   20:00   20:00   20:00   +08:00
+evening    before  18:00  18:00   18:00   18:00   18:00   +18:00  +18:00
+"""
+REMINDERS = {
+    "en": ("remind me at {} to call ben", {
+        "morning": "{} the meeting this morning", "afternoon": "{} the match this afternoon",
+        "evening": "{} dinner tonight"}, {"after": "after", "before": "before"}),
+    "de": ("erinnere mich um {} ben anzurufen", {
+        "morning": "{} dem termin heute morgen", "afternoon": "{} dem spiel heute nachmittag",
+        "evening": "{} dem essen heute abend"}, {"after": "nach", "before": "vor"}),
+    "pt": ("lembra-me às {} de ligar ao rui", {
+        "morning": "{} da reunião desta manhã", "afternoon": "{} do jogo desta tarde",
+        "evening": "{} do jantar desta noite"}, {"after": "depois", "before": "antes"}),
+    "ru": ("напомни в {} позвонить маме", {
+        "morning": "{} сегодня утром", "afternoon": "{} сегодня днём",
+        "evening": "{} сегодня вечером"}, {"after": "после концерта", "before": "перед концертом"}),
+}
+
+
+def _reminder_rows():
+    (_, _, _, *times), *rows = map(str.split, REMINDER_OF_A_THING.strip().splitlines())
+    for lang, (request, things, limits) in REMINDERS.items():
+        for part, word, clock, *values in rows:
+            text = f"{request.format(clock)} {things[part].format(limits[word])}"
+            for said_at, value in zip(times, values):
+                if value != "-":
+                    fault = _fault(lang, part, word, clock, value)
+                    yield pytest.param(lang, text, said_at, value, marks=pytest.mark.xfail(
+                        strict=True, reason=fault) if fault else ())
+
+
+def _fault(lang, part, word, clock, value):
+    if lang == "en":
+        return (part == "morning" or ":" in clock) and "#2479: \"to call\" ends a range"
+    if word == "after" and clock in ("4", "8"):
+        return "#2414: behind a verb the clock does not join the part of the day"
+
+
+@pytest.mark.parametrize("lang, text, said_at, value", _reminder_rows())
+def test_a_reminder_before_or_after_a_thing_of_a_part_of_the_day(read, lang, text, said_at,
+                                                                 value):
+    span = extract_timespan(text, lang, datetime.fromisoformat(f"2027-09-15T{said_at}")).span
+    day = 16 if value.startswith("+") else 15
+    start = datetime.fromisoformat(f"2027-09-{day}T{value.lstrip('+')}")
+    assert (span.start.datetime(), span.end.datetime()) == (start, start + timedelta(minutes=1))
 
 
 def test_the_words_in_front_of_a_part_of_the_day_apart_from_its_clock(read):
