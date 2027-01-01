@@ -94,9 +94,22 @@ def test_the_end_of_a_range_is_no_time_of_the_day(lang, text, day, hour):
 
 @pytest.mark.xfail(strict=True, reason="#2632: a range of two bare hours is not read")
 @pytest.mark.parametrize("text", ["no sábado tenho que trabalhar das 9 às 17",
-                                  "no sábado trabalho das 9 às 17"])
+                                  "no sábado trabalho das 9 às 17",
+                                  "no sábado trabalho das 9 horas às 17"])
 def test_a_range_of_two_bare_hours(text):
     assert both("pt", text, 9) == ("07-01 09:00", "07-01 17:01")
+
+
+@pytest.mark.xfail(strict=True, reason="#2632: the end hour of the range joins the day")
+@pytest.mark.parametrize("text", ["amanhã tenho que trabalhar das quase 9 às 17",
+                                  "amanhã tenho que trabalhar de uma às três"])
+def test_a_range_start_behind_other_words(text):
+    assert both("pt", text, 9) == WEDNESDAY
+
+
+@pytest.mark.xfail(strict=True, reason="#2632: a name before the clock reads as the start of a range")
+def test_a_number_that_opens_no_range():
+    assert start("it", "domani esco dalla 3 alle 8", 9) == "06-28 08:00"
 
 
 @HOURS
