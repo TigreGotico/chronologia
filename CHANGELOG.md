@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.94.44a1](https://github.com/TigreGotico/chronologia/tree/0.94.44a1) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.43a1...0.94.44a1)
+
+**Merged pull requests:**
+
+- fix: read a spoken minute in Russian, Ukrainian, Bulgarian and Serbian \("в шесть тридцать" is 18:30\) [\#2634](https://github.com/TigreGotico/chronologia/pull/2634) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.43a1](https://github.com/TigreGotico/chronologia/tree/0.94.43a1) (2027-01-01)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.42a1...0.94.43a1)
@@ -761,10 +769,6 @@
 ## [0.84.38a1](https://github.com/TigreGotico/chronologia/tree/0.84.38a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.37a1...0.84.38a1)
-
-**Merged pull requests:**
-
-- fix: read "monday to friday in july" as July [\#2267](https://github.com/TigreGotico/chronologia/pull/2267) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.37a1](https://github.com/TigreGotico/chronologia/tree/0.84.37a1) (2026-12-27)
 
