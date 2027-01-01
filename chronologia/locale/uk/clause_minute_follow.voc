@@ -1,0 +1,58 @@
+# Words that can follow a clock time with minutes and that no number counts, so
+# the number before them is the minutes: "о шостій тридцять на вокзалі", not "о шостій
+# тридцять людей".
+# A closed list: prepositions, conjunctions and "please".
+в
+у
+на
+з
+із
+зі
+до
+від
+для
+без
+перед
+після
+біля
+при
+під
+над
+через
+щоб
+що
+якщо
+коли
+поки
+де
+а
+але
+прошу
+# An imperative is never counted, and a count from five takes the genitive
+# plural, so these nominatives are not counted either.
+по
+розбуди
+розбудіть
+нагадай
+нагадайте
+постав
+поставте
+встанови
+встановіть
+увімкни
+увімкніть
+вимкни
+вимкніть
+подзвони
+подзвоніть
+зустріч
+тренування
+нарада
+збори
+
+# with clause_number_join.voc: "and at seven fifteen"
+і
+й
+та
+або
+чи

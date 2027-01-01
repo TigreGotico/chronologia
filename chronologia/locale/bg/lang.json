@@ -41,8 +41,23 @@
     "HOUR oclock MERIDIEM? ZONE?",
     "at HOUR CLOCKDIR FRACTION article? MERIDIEM? ZONE?",
     "HOUR CLOCKDIR FRACTION article? MERIDIEM? ZONE?",
-    "at? LANDMARK ZONE?"
+    "at? LANDMARK ZONE?",
+    "at HOUR and MINUTE MERIDIEM ZONE?",
+    "HOUR and MINUTE MERIDIEM ZONE?",
+    "at HOUR and MINUTE ZONE?",
+    "at HOUR and MINZERO MINUTE MERIDIEM ZONE?",
+    "HOUR and MINZERO MINUTE MERIDIEM ZONE?",
+    "at HOUR and MINZERO MINUTE ZONE?"
    ],
+   "hour_word_orders": [
+    "at HOUR and MINUTE ZONE?",
+    "at HOUR and MINZERO MINUTE ZONE?"
+   ],
+   "lead_orders": [
+    "HOUR and MINUTE MERIDIEM ZONE?",
+    "HOUR and MINZERO MINUTE MERIDIEM ZONE?"
+   ],
+   "minute_needs_zero": true,
    "prefer_future": true
   },
   "era_bc": {

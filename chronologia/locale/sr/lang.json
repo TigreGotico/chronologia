@@ -41,8 +41,28 @@
     "at? HOUR CLOCKDIR FRACTION MERIDIEM? ZONE?",
     "at? FRACTION CLOCKDIR HOUR MERIDIEM? ZONE?",
     "at? CLOCKMIN CLOCKDIR HOUR MERIDIEM? ZONE?",
-    "at? LANDMARK ZONE?"
+    "at? LANDMARK ZONE?",
+    "at HOUR CLOCKDIR CLOCKMIN MERIDIEM ZONE?",
+    "HOUR CLOCKDIR CLOCKMIN MERIDIEM ZONE?",
+    "at HOUR CLOCKDIR CLOCKMIN ZONE?",
+    "at HOUR and MINUTE MERIDIEM ZONE?",
+    "HOUR and MINUTE MERIDIEM ZONE?",
+    "at HOUR and MINUTE ZONE?",
+    "at HOUR and MINZERO MINUTE MERIDIEM ZONE?",
+    "HOUR and MINZERO MINUTE MERIDIEM ZONE?",
+    "at HOUR and MINZERO MINUTE ZONE?"
    ],
+   "hour_word_orders": [
+    "at HOUR CLOCKDIR CLOCKMIN ZONE?",
+    "at HOUR and MINUTE ZONE?",
+    "at HOUR and MINZERO MINUTE ZONE?"
+   ],
+   "lead_orders": [
+    "HOUR CLOCKDIR CLOCKMIN MERIDIEM ZONE?",
+    "HOUR and MINUTE MERIDIEM ZONE?",
+    "HOUR and MINZERO MINUTE MERIDIEM ZONE?"
+   ],
+   "minute_needs_zero": true,
    "prefer_future": true
   },
   "year_ref": {

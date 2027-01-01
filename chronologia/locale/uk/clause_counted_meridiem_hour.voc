@@ -1,0 +1,39 @@
+# A part of the day with the hours that are said with it.  Two, three and four also
+# count these words ("три дня на тиждень" is heard for "три дні на тиждень").  So such
+# a minute is read only behind these hours, and only when the word ends the clause:
+# "о п'ятій тридцять три дня" is 17:33.
+# "дня": the afternoon is 12:00 to 18:00 (Unicode CLDR 47 Day Period Rules, locale uk).
+12 дня
+1 дня
+2 дня
+3 дня
+4 дня
+5 дня
+# "ночі": the small hours, twelve, and "об 11 ночі" (clock_meridiem_night.voc).
+11 ночі
+12 ночі
+1 ночі
+2 ночі
+3 ночі
+4 ночі
+5 ночі
+# "вечора": the evening is 18:00 to 24:00 (CLDR 47, locale uk), and five is said too.
+5 вечора
+6 вечора
+7 вечора
+8 вечора
+9 вечора
+10 вечора
+11 вечора
+# "ранку": the hours before noon.
+1 ранку
+2 ранку
+3 ранку
+4 ранку
+5 ранку
+6 ранку
+7 ранку
+8 ранку
+9 ранку
+10 ранку
+11 ранку
