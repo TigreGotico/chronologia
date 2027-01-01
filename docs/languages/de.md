@@ -12,7 +12,7 @@ This page records where each construction of the German (`de`) locale comes from
 
 Two decisions shape this locale, and both are about the clock. German names the half hour by the hour it is heading toward. `halb acht` is 07:30 and never 08:30. `bare_half_to` in `lang.json` is what turns that on. And in the south, in the east and in Austria the same forward-looking logic extends to the quarters. A bare `viertel neun` is 08:15 and `dreiviertel neun` is 08:45, three quarters of the way to nine.
 
-Western and northern German has no such bare forms and says `viertel nach acht` and `viertel vor neun` instead. That is a different parse path, so shipping both costs nothing. The bare quarters only add readings for strings that would otherwise stay unparsed. The vocabulary names Bastian Sick's *Zwiebelfisch* column "Von Viertel nach acht bis viertel neun" as the source for the regional forms.
+Western and northern German has no such bare forms and says `viertel nach acht` and `viertel vor neun` instead. That is a different parse path, so shipping both costs nothing. The bare quarters only add readings for strings that would otherwise stay unparsed. The vocabulary names Bastian Sick's *Zwiebelfisch* column "Von Viertel nach acht bis viertel neun" as the source for the regional forms. The official rules write the three quarters in two words, `gegen drei viertel acht` (Amtliches Regelwerk der deutschen Rechtschreibung 2024, §56(6.2)). Both spellings give 07:45. A comma or a stop keeps the two words apart: `um drei, viertel nach acht` is not 08:45.
 
 Know one more thing before you read further. German writes its civil date with dots and the day first (`15.06.2020`). The corpus names DIN 5008 as the authority for that surface.
 
