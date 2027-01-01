@@ -62,3 +62,12 @@ def test_the_friday_of_the_past_week_of_a_thing_is_a_candidate(lang, text):
              extract_candidates(text, lang, datetime(2026, 6, 10, 9))]
     assert found[0] == "2026-06-12 09:00"
     assert "2026-06-05 09:00" in found[1:]
+
+
+@pytest.mark.parametrize("hour", [0, 9, 14])
+@pytest.mark.parametrize("lang, text", [
+    ("en", "at 12 at noon"), ("en", "at 12 at midnight"), ("de", "Mitternacht um 1")])
+def test_noon_beside_a_clock_comes_first(lang, text, hour):
+    anchor = datetime(2026, 6, 1, hour)
+    assert extract_candidates(text, lang, anchor)[0].span \
+        == extract_timespan(text, lang, anchor).span

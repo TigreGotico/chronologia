@@ -942,8 +942,8 @@ issue	lang	text	anchor	expected	source	held	second	check	dev
 	ru	завтра с 9 утра	2026-06-10T09:00	open	no clock fact for a from with no end; dev reads the whole of 2026-06-11	0		open	
 	de	schick den Bericht von letzter Woche am Montag um 10 Uhr	2027-02-10T09:00	open	one match holds letzter Woche and am Montag; dev reads 2027-02-01 10:00	0		open	
 	pt	envia o relatório da semana passada na segunda às 10	2027-02-10T09:00	open	one match holds semana passada and na segunda; dev reads 2027-02-01 10:00	0		open	
-	de	Freitagmittag um 1	2026-06-01T09:00	2026-06-05T13:00/2026-06-05T13:01	by hand; the noon word is a clock of its own	0		open	
-	de	morgen Mittag um halb eins	2026-06-01T09:00	2026-06-02T12:30/2026-06-02T12:31	by hand; the noon word is a clock of its own	0		open	
+	de	Freitagmittag um 1	2026-06-01T09:00	2026-06-05T13:00/2026-06-05T13:01	by hand; the noon word is the part of the day	0		agree	wrong
+	de	morgen Mittag um halb eins	2026-06-01T09:00	2026-06-02T12:30/2026-06-02T12:31	by hand; the noon word is the part of the day	0		agree	wrong
 	de	die 5. um 9 Uhr hat Mathe	2026-06-10T09:00	open	named cost of the bare day number: the ordinal counts a thing; dev reads 2026-06-10 09:00	0		open	
 	en	the kids have two matches on saturday the first at 10 am the second at noon	2026-06-10T09:00	open	named cost of the bare day number: the ordinal counts a thing; dev reads 2026-06-13 10:00	0		open	
 2629	en	remind me tomorrow to call mom at 8	2017-06-27T13:04	2017-06-28T08:00/2017-06-28T08:01	#2629 Expected	0		agree	wrong

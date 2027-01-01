@@ -422,7 +422,6 @@ def test_ruling_7_a_genitive_with_no_clock_stays_unread(read, lang, text):
     ("en", "on monday not before 11 am", "not before 11 am"),
     ("en", "on monday, not after 5 pm", "not after 5 pm"),
     ("en", "on monday, no later than 5 pm", "no later than 5 pm"),
-    ("de", "am Montag, nicht vor 11 Uhr", "nicht vor 11 Uhr"),
     ("pt", "na segunda, não antes das 11", "não antes das 11"),
 ])
 def test_a_limit_with_not_is_no_clock_of_the_day(read, lang, text, remainder):
@@ -433,6 +432,8 @@ def test_a_limit_with_not_is_no_clock_of_the_day(read, lang, text, remainder):
     ("en", "on monday before 11 am", "2017-07-03 11:00"),
     ("en", "on monday, after 5 pm", "2017-07-03 17:00"),
     ("en", "not before 11 am", "2017-06-28 11:00"),
+    # «nicht» can negate the verb
+    ("de", "am Montag, nicht vor 11 Uhr", "2017-07-03 11:00"),
 ])
 def test_another_limit_is_the_clock(read, lang, text, start):
     assert read(text, lang)[0] == start
@@ -462,3 +463,34 @@ def test_ruling_40_this_night_is_the_running_one_after_midnight(read, lang, text
 ])
 def test_a_night_of_the_recent_past_names_no_date(read, text, expected):
     assert read(text, "de") == expected
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    ("en", "tomorrow noon at 1", "2017-06-28 13:00"),
+    ("en", "tomorrow at noon at 12:30", "2017-06-28 12:30"),
+    ("en", "friday at noon 11:30", "2017-06-30 11:30"),
+    ("en", "friday at midnight at 12", "2017-06-30 00:00"),
+    ("de", "Freitagmittag um 1", "2017-06-30 13:00"),
+    ("de", "morgen Mittag um halb eins", "2017-06-28 12:30"),
+    ("de", "Freitag um Mitternacht um halb eins", "2017-06-30 00:30"),
+    ("pt", "amanhã ao meio-dia à uma", "2017-06-28 13:00"),
+    ("pt", "sexta ao meio-dia às 13h", "2017-06-30 13:00"),
+    ("ru", "завтра в полдень в 13:00", "2017-06-28 13:00"),
+    ("ru", "завтра в полдень в половине первого", "2017-06-28 12:30"),
+])
+def test_noon_beside_a_clock_is_the_part_of_the_day(read, lang, text, start):
+    assert read(text, lang) == (start, "")
+
+
+@pytest.mark.parametrize("lang, text, start, remainder", [
+    ("en", "tomorrow lunch at noon, meeting at 1", "2017-06-28 12:00", "lunch meeting at 1"),
+    ("en", "tomorrow noon, 1 pm", "2017-06-28 12:00", "1 pm"),
+    ("de", "morgen Mittag mit Tom, Treffen um 1", "2017-06-28 12:00", "mit Tom, Treffen um 1"),
+    ("pt", "amanhã almoço ao meio-dia, reunião à 1", "2017-06-28 12:00", "almoço reunião à 1"),
+    ("ru", "завтра обед в полдень, встреча в 13:00", "2017-06-28 12:00", "обед встреча в 13:00"),
+    # an hour that noon does not hold
+    ("en", "tomorrow noon 1 am", "2017-06-28 12:00", "1 am"),
+    ("de", "morgen Mittag um 9 Uhr", "2017-06-28 12:00", "um 9 Uhr"),
+])
+def test_noon_apart_from_a_clock_is_a_clock(read, lang, text, start, remainder):
+    assert read(text, lang) == (start, remainder)

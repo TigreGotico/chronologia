@@ -332,8 +332,9 @@ def _read(text, lang, anchor, jurisdiction, enable, scale, first, endpoint):
         if res is None:
             res = engine.resolver.resolve(match, anchor, scale_mode,
                                            jurisdiction)
-        if res is None:
-            return None
+        # the winner has its hour: "at 12 at noon"
+        if res is None or match is wide:
+            return res
         return _lone_spoken_hour(res, match, anchor, spec, tokens, matches,
                                  text)
 

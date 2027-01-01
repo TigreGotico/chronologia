@@ -32,6 +32,7 @@ class Words(NamedTuple):
     subordinators: FrozenSet[str]   # that, because
     operators: FrozenSet[str]   # to, until, except
     limits: FrozenSet[str]      # before, after: an operator only behind "not"
+    particles: FrozenSet[str]   # de "nicht": before a limit it can negate the verb
     reminders: FrozenSet[str]   # remind, reminder
     topics: FrozenSet[str]      # about: behind a reminder word, the time is that of a thing
     deeds: FrozenSet[str]       # pt "de", sv "att": the topics that also open a deed
@@ -70,6 +71,7 @@ def _read_words(spec: LangSpec) -> Words:
         subordinators=spec.subordinators,
         operators=(of(*_OPERATORS) | spec.exclusion_triggers) - glue,
         limits=of("before", "after") - glue,
+        particles=spec.exclusion_particles,
         reminders=spec.reminders,
         topics=spec.request_topics | spec.request_deeds,
         deeds=spec.request_deeds,
