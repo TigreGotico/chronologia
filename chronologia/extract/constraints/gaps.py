@@ -55,7 +55,30 @@ def labels(event: Event, part: Event, tokens, words: Words) -> bool:
             or first.is_weekday() and last.is_written_date()) and all(
         id(token) in parts or token.text in words.glue
         # the tokens write de "einem", pt "um" as the number one
-        or token.text in words.articles or token.text == "1" for token in between)
+        or token.text in words.articles for token in between)
+
+
+def phrase_end(phrase: Event, tokens, words: Words) -> Tuple[int, bool]:
+    """Where a phrase ends, with the hour word of de "9:30 Uhr", and if a clause ends there."""
+    end = phrase[-1].match.span[1]
+    while end < len(tokens) and tokens[end].text in words.hours \
+            and not tokens[end].break_before:
+        end += 1
+    return end, end == len(tokens) or tokens[end].break_before
+
+
+def opens_clause(event: Event, part: Event, tokens, words: Words) -> bool:
+    """Whether the weekday behind a day and a punctuation mark opens a clause: "exam on the
+    20th, on monday at 9 i study".  Two of three things make both one date: it is the weekday
+    of that day, no preposition leads it, and no word follows its clock."""
+    pair = one_day_each(event, part)
+    start, end = event[-1].match.span[1], part[0].match.span[0]
+    if pair is None or not pair[1].is_weekday() \
+            or not any(token.break_before for token in tokens[start:end + 1]):
+        return False
+    date, weekday = (day.resolution.value.start.weekday() for day in pair)
+    bare = {token.text for token in tokens[start:end]} <= words.articles | words.day_articles
+    return (date == weekday) + bare + phrase_end(part, tokens, words)[1] < 2
 
 
 class Gap(NamedTuple):
