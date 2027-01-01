@@ -130,7 +130,7 @@ def times_the_clock(event: Event, phrase: Event, gap: Gap, tokens, words: Words)
     after = next((at for at in range(end, phrase[0].match.span[0])
                   if tokens[at].text in words.limits), None)
     if reminder and words.bounds and after is not None:
-        # a deed after the dinner of tonight is in the evening too; "before" is a bound
+        # no bound, so a word for "after": a deed after the dinner of tonight is in the evening
         return _of_another_thing(words).isdisjoint(
             {token.text for token in tokens[end:after]} - words.to_do)
     deed = reminder and (not words.to_do or tokens[end].text in words.to_do)
@@ -224,11 +224,17 @@ def dates_a_noun(event: Event, tokens, words: Words) -> bool:
 
 def _bound_in_reminder(event: Event, part: Event, tokens, words: Words) -> Optional[range]:
     """Where a word of limit or cause stands between the clock of a reminder and a part of
-    the day, which belongs to the thing behind that word."""
-    if words.reminders.isdisjoint(token.text for token in tokens[:event[-1].match.span[0]]):
+    the day, which belongs to the thing behind that word.  What comes after a thing is in
+    the same half of the day or a later one, so "after" is a limit before noon only: "remind
+    me at 3 to call ben after the meeting this morning"."""
+    if not words.bounds or words.reminders.isdisjoint(
+            token.text for token in tokens[:event[-1].match.span[0]]):
         return None
+    before_noon = any(fact.part.answer.start.hour < 12 for fact in part
+                      if fact.kind is Kind.PART)
     for at in reversed(range(event[-1].match.span[1], part[0].match.span[0])):
-        size = _match_conn_at(tokens, at, words.bounds)
+        size = _match_conn_at(tokens, at, words.bounds) \
+            or before_noon and tokens[at].text in words.limits
         if size:
             return range(at, at + size)
     return None

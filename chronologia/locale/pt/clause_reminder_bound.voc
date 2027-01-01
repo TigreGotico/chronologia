@@ -6,6 +6,7 @@
 # The words "depois de" and "após" ("after") are not here.  What comes after the dinner of tonight
 # is in the evening too, so the evening gives the clock its half: "lembra-me
 # às 9 de tomar o comprimido depois do jantar hoje à noite" is 21:00.
+# A part of the day before noon gives nothing, and the code reads that from its hours.
 # A locale with no such file has no such rule: the part of the day joins the clock or leaves
 # it as written, by the words that the other files hold.
 # https://en.wiktionary.org/wiki/antes "before", /até "until",
