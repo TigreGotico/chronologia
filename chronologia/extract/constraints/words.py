@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import replace
-from typing import FrozenSet, List, NamedTuple, Sequence, Tuple
+from typing import Dict, FrozenSet, List, NamedTuple, Sequence, Tuple
 
 from chronologia.extract.constraints.values import Fact
 from chronologia.extract.model import LangSpec, Token
@@ -47,7 +47,18 @@ class Words(NamedTuple):
     day_articles: FrozenSet[str]    # the, but not pt "no", which is also "in"
 
 
+#: the words of each language, with the spec that they come from
+_WORDS: Dict[str, Tuple[LangSpec, Words]] = {}
+
+
 def words_of(spec: LangSpec) -> Words:
+    held = _WORDS.get(spec.lang)
+    if held is None or held[0] is not spec:
+        held = _WORDS[spec.lang] = spec, _read_words(spec)
+    return held[1]
+
+
+def _read_words(spec: LangSpec) -> Words:
     def of(*keys):
         return frozenset().union(*(spec.connectors.get(key, ()) for key in keys))
 
