@@ -46,6 +46,8 @@ To read a phrase, call `extract_timespan` with the phrase, the locale code and a
 
 **`vanmiddag`** is the afternoon of today, `[12:00, 18:00)`. `daypart_middag_nl.voc` cites Wiktionary, `vanmiddag`: "this afternoon, the afternoon of the current day". At 13:04 on 27 June 2017, `laat me vanmiddag weten dat ik de loodgieter moet bellen` reads 12:00 to 18:00 and leaves `laat me weten dat ik de loodgieter moet bellen`.
 
+**`middag` behind a day** is the afternoon, `[12:00, 18:00)`: `vrijdagmiddag`, `morgen middag`, `gisterenmiddag`. So are `in de middag`, `deze middag` and `namiddag`. With a clock it gives the half of the day, so `vrijdagmiddag om 3 uur` is Friday 15:00. `middag` alone, `om middag` and `rond de middag` are noon. The Algemeen Nederlands Woordenboek gives both senses, and `middag van de vrijdag` for `vrijdagmiddag`.
+
 Dutch has a fused today-plus-band word for each band. `vanavond`, `vanochtend`, `vannacht`, `vanmorgen` and `vanmiddag` ship as their own surfaces. They already name today's band, so they do not compose with the clock's future-roll rule. `vanmorgen` is the one worth explaining. It is a synonym of `vanochtend` that the ANW carries as its own entry. The `morgen` inside it is the older Dutch word for the morning itself, as in `goedemorgen`: not the `morgen` that means tomorrow everywhere else in this locale. The two never compete, because `vanmorgen` is a single fused token and not a split `van` plus `morgen`.
 
 **Ranges** are `van … tot …` and `tussen … en …`, with `sinds` opening one that runs to the anchor and `tot` closing one that starts there.
@@ -64,7 +66,7 @@ The seasons and the holiday vocabulary carry no recorded source.
 
 ## What refuses
 
-**The `middag` band as a day part.** `deze middag` resolves the noon point rather than the afternoon band, leaving `deze` in the remainder. `'s middags` returns nothing on its own. The word `middag` is bound as the noon landmark, so the band it also names has no vocabulary of its own, apart from the fused word `vanmiddag`. German has the same collision between `Mittag` the hour and `Mittag` the point.
+**`'s middags` on its own.** It returns nothing. Behind a clock it gives the half of the day, as in `om 3 uur 's middags`.
 
 **A bare duration.** `twee weken` and `een kwartier` return nothing on their own. A quantity with no direction marker is still only a quantity. With one, `over een kwartier` reads.
 
@@ -72,7 +74,7 @@ The seasons and the holiday vocabulary carry no recorded source.
 
 ## Open questions for a native speaker
 
-1. How should the afternoon band be reachable other than as `vanmiddag`, given that `middag` is also the noon point? `'s middags` is ordinary Dutch and does not read.
+1. Should `'s middags` on its own read as the afternoon? It is ordinary Dutch and does not read.
 2. Is `half juni` the ordinary way to say mid-June? It resolves the whole month with `half` unread, because the mid-month part words are `midden` and `medio`.
 3. Should the uninflected `komend` join `komende` as a "next" determiner? `komend weekend` leaves `komend` unread.
 4. Are `kalenden`, `nonen` and `iden` the forms Dutch historical writing uses?
