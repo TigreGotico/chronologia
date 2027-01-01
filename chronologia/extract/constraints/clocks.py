@@ -50,7 +50,7 @@ def clock_facts(match: Match, resolution: Resolution, spec: LangSpec,
         clock = Fact(Kind.CLOCK, match, resolution,
                      times=(said, said.replace(hour=(said.hour + 12) % 24)),
                      as_written=not past_midnight
-                     and _reads_as_written(match, said, spec, tokens, text))
+                     and _reads_as_written(match, spec, tokens, text))
     else:
         clock = Fact(Kind.CLOCK, match, resolution, times=(said,))
     if apart:
@@ -168,13 +168,15 @@ def _ends_unread_range(match: Match, tokens: Sequence[Token], words: Words,
                        others: Sequence[Match]) -> bool:
     """Whether the clock is the end of a range with an unread start: ru "с пяти | до шести
     часов вечера"."""
-    start = match.span[0]
-    end = next((at for at in (start, start - 1) if at > 0 and tokens[at].text in words.ends), 0)
+    start, connector = match.span[0], words.spec.connectors.get
+    ends = words.ends | connector("to_clock", frozenset())
+    opens = {word for phrase in connector("from", ()) for word in phrase.split()}
+    end = next((at for at in (start, start - 1) if at > 0 and tokens[at].text in ends), 0)
     read = {at for other in others for at in range(*other.span)}
     for at in range(end - 1, 0, -1):
         if tokens[at].break_before or at in read:
             return False
-        if tokens[at - 1].text in words.opens:
+        if tokens[at - 1].text in opens:
             return tokens[at].is_number or tokens[at].text in words.spec.clock_landmarks
     return False
 
@@ -204,7 +206,10 @@ def _leaves_minutes(match: Match, spec: LangSpec, tokens: Sequence[Token],
             tokens[at].is_number or tokens[at].text in spec.clock_fractions) \
             and not tokens[max(at, start)].break_before
 
+    # not es "mesa para 4 | a las 21:00", whose clock has a word in front of its hour
+    bare = start == min(token.index for token in match.slots.values())
     return (minutes_at(start - 1) and start > 1 and tokens[start - 2].text in spec.clock_dirs
+            and bare
             or end < len(tokens) and end not in read and not tokens[end].break_before
             and tokens[end].text in spec.clock_fractions
             # he "quarter to six" is 0.25 and 6
@@ -261,8 +266,8 @@ def _decides_half(meridiem: Optional[Token], match: Match, spec: LangSpec) -> bo
     return hour is not None and hour.is_number and hour.value == 12
 
 
-def _reads_as_written(match: Match, said: time, spec: LangSpec,
-                      tokens: Sequence[Token], text: Optional[str]) -> bool:
+def _reads_as_written(match: Match, spec: LangSpec, tokens: Sequence[Token],
+                      text: Optional[str]) -> bool:
     """Whether the words of a clock settle its half of the day when no part of the
     day does (rulings 17 and 23)."""
     slots, conventions = match.slots, spec.conventions
@@ -307,6 +312,10 @@ def _unread_part(match: Match, spec: LangSpec, tokens: Sequence[Token],
     for step, i in ((1, match.span[1]), (-1, match.span[0] - 1)):
         while 0 <= i < len(tokens) and tokens[i].text in glue:
             i += step
+        if step < 0 < i and tokens[i].text in spec.connectors.get("recur_part_of_day", ()) \
+                and tokens[i - 1].text in spec.weekdays:
+            # "monday evenings at 8"
+            return replace(tokens[i], text=tokens[i].text.removesuffix("s"))
         if (not 0 <= i < len(tokens) or i in read
                 or tokens[i].text not in spec.meridiems
                 or tokens[i].text in spec.noon_meridiems):

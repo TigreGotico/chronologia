@@ -1393,13 +1393,15 @@ def _merge_ranges(out, tokens, raw, text, engine, anchor, joined_spans=()):
                 since_cs = None if since_lo is None \
                     else tokens[since_lo].char_start
                 # "friday evening | to sunday evening | next week"
+                # or "monday to friday | from 9 to 5 next week"
                 whole = None
-                week = out[i + 2] if i + 2 < len(out) else None
+                more, week = next(
+                    ((n, one) for n, one in enumerate(out[i + 2:i + 4], 2)
+                     if one[1].end - one[1].start == timedelta(days=7)
+                     and not any(t.break_before for t in tokens[b_hi:one[0][0] + 1])),
+                    (0, None))
                 # it "da" is "since" and "from"
-                if (week and (since_lo is None or lead_lo < a_lo)
-                        and week[1].end - week[1].start == timedelta(days=7)
-                        and not any(t.break_before
-                                    for t in tokens[b_hi:week[0][0] + 1])):
+                if week and (since_lo is None or lead_lo < a_lo):
                     week_ce = tokens[week[0][1] - 1].char_end
                     whole = week_ce and _extract_range(
                         text, _slice(cs, week_ce), engine, anchor)
@@ -1417,7 +1419,7 @@ def _merge_ranges(out, tokens, raw, text, engine, anchor, joined_spans=()):
                 finally:
                     _more_words_behind.reset(more_words)
                 if whole:
-                    b_hi, i = week[0][1], i + 1
+                    b_hi, i = week[0][1], i + more - 1
                 elif got is not None and since_cs is not None:
                     part = text[since_cs:ce]
                     back = _extract_directional_range(
@@ -1479,7 +1481,9 @@ def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
                           None)
         if hour and tokens[at].char_start is not None \
                 and hour.char_start is not None \
-                and (hour.is_number or hour.text in spec.clock_landmarks):
+                and (hour.text[0].isdigit() or hour.is_number
+                     or hour.text in spec.clock_landmarks
+                     or hour.text in spec.clock_fractions):
             starts.append((at, hour))
     written = [t for t in raw if None not in (t.char_start, t.char_end)]
     begins = [t.char_start for t in written]
@@ -1540,8 +1544,10 @@ def _clocks_with_day(out, tokens, raw, leads, text, engine, anchor):
         # "12 people tomorrow": the range must hold no unread word but articles
         outside = render_remainder(text, [
             t for t in words if t.char_end <= first or t.char_start >= last])
+        # "tomorrow | a meeting | in the evening" is one mention with its words
+        apart = (t.text for t in tokens[slice(*near[0])]) if near else ()
         if not fill.issuperset(Counter(got[1].lower().split())
-                               - Counter(outside.lower().split())):
+                               - Counter(outside.lower().split()) - Counter(apart)):
             continue
         end = hi
         while (tokens[end - 1].char_start or 0) >= last:

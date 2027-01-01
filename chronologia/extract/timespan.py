@@ -366,17 +366,6 @@ _COMPOSABLE_DATES = DATE_CONSTRUCTIONS | {
     "business_days", "weekday_count", "weekday_after_next", "weekend_after_next",
     "weekend_before_last", "weekend_ago", "after_next", "before_last"}
 
-#: A weekday next to one of these LITERAL calendar dates is read as a restated
-#: label of it ("Monday, March 2" -> March 2, weekday consumed).  A DERIVED date
-#: (a business-day / anchored-offset / ordinal-count / holiday result) is NOT
-#: labelable: a weekday beside it is a separate mention, not a restatement, and
-#: swallowing it would silently drop a token that may even name a different day
-#: than the computed date lands on.
-_WEEKDAY_LABELABLE_DATES = frozenset({
-    "calendar_date", "month_day_ref", "iso_date", "numeric_date",
-    "numeric_day_month", "spoken_numeric_date", "reckoned_date",
-    "nongregorian_date"})
-
 
 def _conn_surfaces(spec, name, defaults):
     """The connector ``name`` as word lists (longest first) for token matching.
@@ -1246,16 +1235,21 @@ def _second_range(text, tokens, engine, anchor):
     leads = _conn_surfaces(spec, "from", _RANGE_FROM) \
         + _conn_surfaces(spec, "between", _RANGE_BETWEEN)
     joints = _conn_surfaces(spec, "to", _RANGE_TO) \
-        + _conn_surfaces(spec, "until", ())
+        + _conn_surfaces(spec, "until", ()) \
+        + _conn_surfaces(spec, "to_clock", ())
+    # "10 | in the morning | to 2"
+    in_clock = (spec.dayparts.keys() | spec.meridiems.keys()).union(*(
+        spec.connectors.get(key, ()) for key in ("of", "in", "article", "oclock")))
     openers = [(j, k) for j in range(len(tokens))
                if (k := _match_conn_at(tokens, j, leads))]
     front = None
     for j, k in openers[1:]:
-        numbers = _cardinals_folded(tokens[j + k:j + k + 4], spec, text)
-        # "в пятницу с 10 утра до 18:00"
-        joint = 2 if (len(numbers) > 1
-                      and numbers[1].text in spec.meridiems) else 1
-        if not (numbers and numbers[0].is_number
+        numbers = _cardinals_folded(tokens[j + k:j + k + _CLOCK_LEAD_WORDS + 4],
+                                    spec, text)
+        joint = next((at for at in range(1, len(numbers))
+                      if _match_conn_at(numbers, at, joints)
+                      or numbers[at].text not in in_clock), 0)
+        if not (joint and numbers[0].is_number
                 and _match_conn_at(numbers, joint, joints)):
             continue
         if front is None:
@@ -1337,12 +1331,18 @@ def _hours_of_days(text, tokens, engine, anchor, scale_mode):
                 return None
             return hours
         # the longest hours: "from 9 am to 5 pm | next week"
+        # "das 9 às 18 | e sábado das 10 às 13": the next range has a day of its own
+        behind = next((at for at in range(j + k + 1, len(tokens))
+                       if _match_conn_at(tokens, at, leads)), len(tokens))
+        cut = hours_of(tokens[j:]) is not None or behind < len(tokens) and any(
+            hours_of(tokens[j:end])
+            for end in range(behind - 1, max(behind - _TAIL_DATE_WORDS, j + k + 1), -1))
         for end in range(min(len(tokens), j + _HOURS_WORDS) - 1, j + k + 2, -1):
             period = period_behind(end)
             hours = period and hours_of(tokens[j:end])
             if hours and hours[2][1] == tokens[end - 1].char_end:
-                return j, end, period, hours_of(tokens[j:]) is not None
-        return (j, None, None, True) if hours_of(tokens[j:]) else None
+                return j, end, period, cut
+        return (j, None, None, True) if cut else None
     return None
 
 
@@ -1518,6 +1518,9 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
         if date_end is not None and date_end == known:
             break
         known = date_end
+        if tokens[i - 1].text in spec.months and tokens[i + k].text.isdigit() \
+                and len(tokens[i + k].text) == 4:
+            continue        # es "el 5 de junio | de 2027 a las 3"
         # "tomorrow I am off, | monday from 9 to 5": the clause of the range
         # has its own date
         clause = max((j for j in range(1, i) if tokens[j].break_before),
@@ -2008,7 +2011,7 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
         def bound(sub):
             return end if sub is right_tok else endpoint(sub)
         got = _compose_range(left_tok, right_tok, bound, borrowed, spec,
-                             lambda sub: None, monthly, previous, daily,
+                             lambda sub: None, monthly, previous, daily, text=text,
                              following=following, holding=holding,
                              shared_day=shared_day, ends_day=ends_day,
                              hour_24=hour_24, dates_end_only=dates_end_only,
@@ -2313,7 +2316,7 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
                 if got is None:
                     got = _compose_range(left_tok, right_tok, endpoint,
                                          borrowed, spec, bare_of, monthly,
-                                         previous, daily,
+                                         previous, daily, text=text,
                                          following=following,
                                          holding=holding,
                                          shared_day=shared_day,
@@ -2390,7 +2393,7 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
                 and end[0].end - end[0].start == timedelta(minutes=1)
                 for end in (endpoint(left_tok), endpoint(right_tok))):
             got = _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
-                                 bare_of, monthly, previous, daily,
+                                 bare_of, monthly, previous, daily, text=text,
                                  following=following, holding=holding,
                                  shared_day=shared_day,
                                  ends_day=ends_day, hour_24=hour_24,
@@ -2568,7 +2571,7 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
                 for lside, rside in ends:
                     got = got or _compose_range(
                         lside, rside, endpoint, borrowed, spec, bare_of,
-                        monthly, previous, daily, since=since,
+                        monthly, previous, daily, since=since, text=text,
                         following=following, holding=holding,
                         shared_day=shared_day, ends_day=ends_day,
                         hour_24=hour_24, dates_end_only=dates_end_only,
@@ -2690,7 +2693,8 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
             if got is None:
                 got = _compose_range(left_tok, right_tok, endpoint,
                                      borrowed, spec, bare_of, monthly,
-                                     previous, daily, following=following,
+                                     previous, daily, text=text,
+                                     following=following,
                                      holding=holding,
                                      shared_day=shared_day,
                                      ends_day=ends_day,
@@ -2728,7 +2732,7 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
                 if got is None:
                     got = _compose_range(left_tok, right_tok, endpoint,
                                          borrowed, spec, bare_of,
-                                         monthly, previous, daily,
+                                         monthly, previous, daily, text=text,
                                          following=following,
                                      holding=holding,
                                      shared_day=shared_day,
@@ -3950,8 +3954,8 @@ def _names_the_month(tokens, spec):
                     for token in tokens)
 
 
-def _in_period_of_end(left_tok, left, right_tok, right, endpoint, borrowed, daily,
-                      spec):
+def _in_period_of_end(text, left_tok, left, right_tok, right, endpoint, borrowed,
+                      daily, spec):
     """The two ends of a range of weekdays, read in the week or the month behind the
     second one, or ``None``.
 
@@ -3972,20 +3976,23 @@ def _in_period_of_end(left_tok, left, right_tok, right, endpoint, borrowed, dail
         period = [t for t in right_tok if t.char_start is not None
                   and any(lo <= t.char_start < hi for lo, hi in right[5])]
     else:
-        scope = _trailing_week_scope(right_tok, spec)
+        day = _last_weekday(right_tok, spec)
+        scope = () if day is None else right_tok[day + 1:][:_MAX_RANGE_WORDS]
         period = next(      # "thursday at 5 | next week"
-            (scope[at:] for at in range(len(scope)) if (week := borrowed(scope[at:]))
-             and week[0].end - week[0].start == timedelta(days=7) and not week[1]), ())
+            (scope[at:to] for at in range(len(scope)) for to in range(len(scope), at, -1)
+             if (week := borrowed(scope[at:to])) and not week[1]
+             and week[0].end - week[0].start == timedelta(days=7)), ())
     if not period:
         return None
     # it "alle 17 la prossima settimana": the clock of the end takes the article
     small = {w for key in ("of", "article") for w in spec.connectors.get(key, ())}
-    at = [t.char_start for t in right_tok].index(period[0].char_start)
+    starts = [t.char_start for t in right_tok]
+    at, stop = starts.index(period[0].char_start), starts.index(period[-1].char_start) + 1
     while right_tok[at - 1].text in small:
         at -= 1
     start = borrowed(tuple(left_tok) + tuple(
         replace(t, index=-1 - len(left_tok) - n, char_start=None, char_end=None)
-        for n, t in enumerate(right_tok[at:])))
+        for n, t in enumerate(right_tok[at:stop])))
     if is_month and left[2] == "weekday":      # "monday to friday in july"
         end = endpoint(right_tok[:at])
         return end and ((right[0], *left[1:]), (right[0], end[1], *right[2:]))
@@ -3995,7 +4002,7 @@ def _in_period_of_end(left_tok, left, right_tok, right, endpoint, borrowed, dail
         return start[:4] + left[4:], right
     if start[0].start.toordinal() > right[0].start.toordinal():
         end = endpoint(right_tok[:at])
-        words = " ".join(t.raw for t in right_tok[at:])
+        words = render_remainder(text, list(right_tok[at:]))
         return end and (left, (end[0], f"{end[1]} {words}".strip(), *end[2:]))
     return None
 
@@ -4004,7 +4011,7 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
                    bare_of=_lone_numeral, monthly=None, previous=None,
                    daily=None, since=False, following=None, holding=None,
                    shared_day=None, ends_day=None, hour_24=None,
-                   dates_end_only=None, fold=tuple, in_band=False):
+                   dates_end_only=None, fold=tuple, in_band=False, text=""):
     """Resolve two endpoint sub-slices into ``(span, remainder, extent, left,
     right)``, or ``None``; ``left`` and ``right`` are its two
     :class:`RangeBound` readings.
@@ -4101,7 +4108,7 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
             if new_right is not None:
                 right, right_lent = new_right, True
     in_period = left and right and daily and _in_period_of_end(
-        left_tok, left, right_tok, right, endpoint, borrowed, daily, spec)
+        text, left_tok, left, right_tok, right, endpoint, borrowed, daily, spec)
     if in_period:
         left, right = in_period
     # a bare left weekday borrows the week scope that trails the right
@@ -5061,8 +5068,8 @@ def _extract_directional_range(text, tokens, engine, anchor, scale_mode="short")
     # for every endpoint kind (a weekday lands within the week, a dated
     # anniversary within the year).  A day word ("today", "tomorrow") that the
     # right end reads counts from now, so that end is read at the anchor.
-    reads_day_word = _reads_day_word(text, right_tok, engine, anchor,
-                                     scale_mode)
+    reads_day_word = any(t.text in spec.rel_markers for t in right_tok) \
+        or _reads_day_word(text, right_tok, engine, anchor, scale_mode)
     # "since january until friday" said in June runs to this week's Friday: a
     # weekday after a month already past counts from now
     past_month = any(t.text in spec.months for t in left_tok) \
@@ -6240,26 +6247,10 @@ def _is_today(match, spec) -> bool:
         and spec.named_days.get(match.slots["DAY_WORD"].text) == 0)
 
 
-#: whether a word follows the text in its clause: ``extract_timespans`` reads
-#: each cluster from a slice that ends before it
-_clause_goes_on: ContextVar[bool] = ContextVar("clause_goes_on", default=False)
-
 #: whether a word that is no "and" follows a range in its clause ("bis 9 uhr
 #: am morgen"): ``extract_timespans`` reads the range from a slice that ends
 #: before it
 _more_words_behind: ContextVar[bool] = ContextVar("more_words_behind", default=False)
-
-
-def _closes_clause(tokens, i, spec) -> bool:
-    """No new clause starts at token ``i``: the text ends, punctuation or a
-    preposition stands there.  A preposition that is also an article or a verb
-    can open the next clause: es "el jefe viaja", fr "a l'air chargée"."""
-    words = spec.connectors
-    return (i == len(tokens) or tokens[i].break_before
-            or (any(tokens[i].text in words.get(k, ())
-                    for k in ("on", "in", "at"))
-                and not any(tokens[i].text in words.get(k, ())
-                            for k in ("article", "clause_opener"))))
 
 
 #: Most words between a day and the clock that closes its clause.

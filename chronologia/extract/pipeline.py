@@ -276,18 +276,6 @@ def opens_clause(tokens: Tuple[Token, ...], start: int, end: int) -> bool:
             and not tokens[end].break_before)
 
 
-def opens_after_night(clock, match, tokens: Tuple[Token, ...],
-                      spec: LangSpec) -> bool:
-    """Whether ``match`` is in the clause after a ``clock`` with a night phrase
-    (cs "v 11 v noci, zítra jedeme")."""
-    end = clock.span[1]
-    return (clock.construction == "clock_time" and "MERIDIEM" in clock.slots
-            and clock.slots["MERIDIEM"].text
-            in spec.connectors.get("night_phrase", ())
-            and end <= match.span[0]
-            and opens_clause(tokens, end, match.span[1]))
-
-
 def _leads_one_oclock(tokens: Tuple[Token, ...], i: int,
                       spec: LangSpec) -> bool:
     """Whether ru "час дня" at ``i`` is 13:00: it opens a clause or stands
