@@ -41,6 +41,5 @@ def test_ordinal_segunda_is_no_date(text, lang):
     assert extract_timespan(text, lang, anchor=ANCHOR) is None
 
 
-@pytest.mark.xfail(strict=True, reason="#1632: pt length 'turno de 8h' blocks the day word amanhã")
 def test_pt_shift_length_keeps_amanha():
     assert _span("o turno de 8h termina amanhã", "pt-PT") == (TODAY + timedelta(days=1), TODAY + timedelta(days=2))

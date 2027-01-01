@@ -74,8 +74,6 @@ def test_the_word_after_the_day_gives_the_half_of_the_day(lang, text, day, hour,
     assert read(lang, text) == (datetime(2017, 6, day, hour), left)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="https://github.com/TigreGotico/chronologia/issues/2186")
 @pytest.mark.parametrize("lang,text,day,hour,left", [
     ("de", "Der Zug kommt um 11 Uhr am Freitag nachts an.", 30, 23,
      "Der Zug kommt an"),

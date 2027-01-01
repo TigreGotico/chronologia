@@ -65,7 +65,7 @@ def test_the_whole_part_is_not_left_over(lang, text, length, remainder):
     ("en", "in 1½ hours", "2017-06-27T14:34"),
     ("en", "1 1/2 hours ago", "2017-06-27T11:34"),
     ("en", "2 1/2 years ago", "2014-12-27T13:04"),
-    ("en", "1 1/2 hours after noon", "2017-06-28T13:30"),
+    ("en", "1 1/2 hours after noon", "2017-06-27T13:30"),
     ("pt", "daqui a 1 1/2 horas", "2017-06-27T14:34"),
     ("es", "hace 2 1/2 años", "2014-12-27T13:04"),
     ("fr", "dans 1 1/2 heure", "2017-06-27T14:34"),

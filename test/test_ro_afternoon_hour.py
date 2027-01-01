@@ -105,7 +105,9 @@ def test_until_an_hour_after_noon():
     ("cinci zile după-amiaza", 12, 18, "cinci zile"),
 ])
 def test_an_article_and_an_ordinal_are_no_hour(text, start, end, rest, hour):
-    band = datetime(2017, 6, 27, start), datetime(2017, 6, 27, end)
+    # ruling 28: a band that has ended is the one of the next day
+    day = 28 if hour >= end else 27
+    band = datetime(2017, 6, day, start), datetime(2017, 6, day, end)
     assert read(text, hour) == (*band, rest)
     assert [(m.span.start_datetime, m.span.end_datetime)
             for m in extract_timespans(text, "ro", datetime(2017, 6, 27, hour))

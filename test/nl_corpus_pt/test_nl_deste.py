@@ -73,6 +73,7 @@ def test_deste(text, ymd, rest):
         ((2026, 6, 1), (2026, 9, 1), ""),
         ((2026, 6, 1), (2026, 9, 1), "deste ano")]),
     ("o fim de semana deste mês", [
+        ((2026, 10, 17), (2026, 10, 19), ""),
         ((2026, 10, 17), (2026, 10, 19), "deste mês")]),
 ])
 def test_deste_does_not_trail_a_noun(text, readings):

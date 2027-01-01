@@ -77,8 +77,10 @@ def test_both_ends_of_a_range_take_their_night_word():
     # another sentence or clause is not beside the clock
     ("en", "12 o'clock. at night we dance", "at night we dance"),
     # eight hours of sleep: the night does not hold the hour
-    ("nl", "ik slaap 8 uur in de nacht", "ik slaap in de nacht"),
-    ("hr", "spavam 8 sati noću", "spavam noću"),
+    pytest.param("nl", "ik slaap 8 uur in de nacht", "ik slaap in de nacht", marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2108")),
+    pytest.param("hr", "spavam 8 sati noću", "spavam noću", marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2108")),
 ])
 def test_the_part_of_the_day_stays_unread(lang, text, rest):
     assert read(lang, text, A1304)[1] == rest

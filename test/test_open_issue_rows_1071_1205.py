@@ -68,6 +68,13 @@ FIXED_SPANS = {
     "klokka 6 om ettermiddagen",
     "vandaag 's avonds om 8:00",
     "vandaag 's avonds om 8 uur",
+    "mañana a las 3 de la tarde compra las 3 cosas",
+    "mañana a las 3 de la tarde dale las 3 llaves a juan",
+    "mañá ás 3 da tarde compra as 3 cousas",
+    "mañá ás 3 da tarde chama ás 5 veciñas",
+    "demà a les 3 de la tarda compra les 3 coses",
+    "mañana a las 3 de la tarde compra las 5 cosas",
+    "reunión manyana a las 5 de la tardi",
 }
 
 FIXED_DURATIONS = {

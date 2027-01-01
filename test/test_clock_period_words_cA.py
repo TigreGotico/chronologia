@@ -95,7 +95,7 @@ def test_fraction_before_a_date(lang, text):
     ("it", "il campo da tennis per questa sera alle nove",
      datetime(2017, 6, 27, 13, 4), datetime(2017, 6, 27, 21)),
     ("es", "salió de mañana", datetime(2026, 11, 26, 12),
-     datetime(2026, 11, 26, 6)),
+     datetime(2026, 11, 27, 6)),
 ])
 def test_already_fixed_reading(lang, text, anchor, want):
     assert extract_timespan(text, lang, anchor).span.start_datetime == want
@@ -167,7 +167,7 @@ JUNE = datetime(2026, 6, 1)
     ("ast", "a les tres y diez", datetime(2026, 6, 1, 3, 10)),
     ("ast", "les tres y diez", datetime(2026, 6, 1, 3, 10)),
     ("ast", "a la una y diez", datetime(2026, 6, 1, 1, 10)),
-    ("ast", "a les tres y diez del día 14", datetime(2026, 6, 1, 3, 10)),
+    ("ast", "a les tres y diez del día 14", datetime(2026, 6, 14, 3, 10)),
     ("an", "a las tres e diez", datetime(2026, 6, 1, 3, 10)),
     ("an", "a las 3 e 10", datetime(2026, 6, 1, 3, 10)),
 ])
@@ -211,10 +211,15 @@ def test_asturian_article_opens_no_minute():
     ("an", "ganoron 3 e 2"), ("an", "dos e dos son quatro"),
     ("an", "entre 3 e 10 personas"), ("an", "5 menos 3 euros"),
     ("an", "as páxinas tres menos diez"), ("an", "tres e diez"),
-    ("es", "los 2 del mediodía"), ("es", "el 3 del mediodía"),
+    ("es", "los 2 del mediodía"),
 ])
 def test_no_clock(lang, text):
     assert extract_timespan(text, lang, JUNE) is None
+
+
+def test_noon_of_a_numbered_day():
+    found = extract_timespan("el 3 del mediodía", "es", JUNE)
+    assert found.span.start_datetime == datetime(2026, 6, 3, 12)
 
 
 def test_catalan_masculine_article_is_no_clock():

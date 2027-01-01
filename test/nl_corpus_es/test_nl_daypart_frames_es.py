@@ -37,7 +37,9 @@ _FRAMES = ["por la", "en la", "a la", "de la"]
 def _band(lo, hi):
     if hi == 24:
         return (AstroDate(2017, 6, 27, lo, 0, 0), AstroDate(2017, 6, 28, 0, 0, 0))
-    return (AstroDate(2017, 6, 27, lo, 0, 0), AstroDate(2017, 6, 27, hi, 0, 0))
+    # the anchor is 13:04, and a band that has ended is the one of the next day
+    day = 28 if hi <= 13 else 27
+    return (AstroDate(2017, 6, day, lo, 0, 0), AstroDate(2017, 6, day, hi, 0, 0))
 
 
 def _cases():

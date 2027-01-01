@@ -103,8 +103,6 @@ def test_words_beside_until_keep_the_range(lang, text, start, end):
     assert _read(lang, text) == (start, end)
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True,
-    reason="https://github.com/TigreGotico/chronologia/issues/1934")
 @pytest.mark.parametrize("text, day, hours", [
     ("tomorrow we go to the beach at 10", 28, (10,)),
     ("today i need to talk to anna at 5", 27, (5, 17)),

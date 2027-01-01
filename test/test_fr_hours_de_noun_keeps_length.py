@@ -19,10 +19,11 @@ from chronologia import extract_event, extract_timespan
 ANCHOR = datetime(2026, 1, 30, 10)
 
 LENGTHS = [
-    ("demain deux heures de réunion le matin", datetime(2026, 1, 31),
-     "réunion le matin"),
-    ("lundi deux heures de cours l'après-midi", datetime(2026, 2, 2),
-     "cours l après midi"),
+    # the morning opens at 04:00 and the afternoon at 12:00 (CLDR 47, fr)
+    ("demain deux heures de réunion le matin", datetime(2026, 1, 31, 4),
+     "réunion"),
+    ("lundi deux heures de cours l'après-midi", datetime(2026, 2, 2, 12),
+     "cours"),
     ("demain deux heures de réunion", datetime(2026, 1, 31), "réunion"),
 ]
 

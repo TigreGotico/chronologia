@@ -126,7 +126,8 @@ def test_one_at_night_beside_an_evening_is_not_13_00(text, day, anchor):
 @HOURS
 @pytest.mark.parametrize("text,start", [
     ("сегодня ночью в час ночи", datetime(2026, 6, 2, 1)),
-    ("завтра вечером без пяти час ночи", datetime(2026, 6, 2, 0, 55))])
+    # the night behind that evening (ruling 40)
+    ("завтра вечером без пяти час ночи", datetime(2026, 6, 3, 0, 55))])
 def test_one_at_night_beside_the_night_is_01_00(text, start, anchor):
     assert extract_timespan(text, "ru", anchor).span.start.datetime() == start
 

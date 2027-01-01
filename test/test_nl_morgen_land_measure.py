@@ -80,11 +80,18 @@ def test_morgenochtend_is_tomorrow_morning():
 
 
 @pytest.mark.parametrize("text", [
-    "Ik vertrek om acht. Morgen land ik in Rome.",
-    "Hij belt om 8, morgen land ik.",
     "Ik kom om 8 morgen, land ik dan?",
     "Om 3 morgen land ik.",
     "Om half 8 morgen land ik.",
 ])
 def test_tomorrow_with_a_clock_stays(text):
     assert extract_timespan(text, "nl", ANCHOR)[0].start_datetime.date() == date(2017, 6, 29)
+
+
+@pytest.mark.parametrize("text", [
+    "Ik vertrek om acht. Morgen land ik in Rome.",
+    "Hij belt om 8, morgen land ik.",
+])
+def test_the_clock_before_tomorrow_in_the_next_clause_is_the_next_one(text):
+    # said at 10:00, the next eight o'clock is 20:00
+    assert extract_timespan(text, "nl", ANCHOR)[0].start_datetime == datetime(2017, 6, 28, 20)

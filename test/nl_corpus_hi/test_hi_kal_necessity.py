@@ -69,7 +69,8 @@ def test_kal_without_a_necessity_cue_is_unchanged(text, expected):
 
 
 NIGHT = (datetime(2017, 6, 27, 20), datetime(2017, 6, 28, 4))
-MORNING = (datetime(2017, 6, 27, 4), datetime(2017, 6, 27, 12))
+# the morning of the anchor has ended at 13:04
+MORNING = (datetime(2017, 6, 28, 4), datetime(2017, 6, 28, 12))
 
 
 @pytest.mark.parametrize("text,expected", [

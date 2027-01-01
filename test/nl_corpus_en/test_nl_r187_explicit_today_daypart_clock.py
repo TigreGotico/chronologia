@@ -99,9 +99,14 @@ def test_a_small_hour_with_am_is_in_the_night_to_come():
     assert _p("tonight at 9 am") is None
 
 
-@pytest.mark.parametrize("text", ["last night at 2 am", "last night at 1:30 am", "the night of june 3 at 1 am"])
-def test_a_small_hour_of_a_past_or_dated_night_has_no_reading(text):
-    assert _p(text) is None
+@pytest.mark.parametrize("text, start", [
+    ("last night at 2 am", datetime(2026, 8, TODAY, 2)),
+    ("last night at 1:30 am", datetime(2026, 8, TODAY, 1, 30)),
+    ("the night of june 3 at 1 am", datetime(2027, 6, 4, 1)),
+])
+def test_a_small_hour_of_a_past_or_dated_night_is_behind_its_midnight(text, start):
+    """Ruling 40."""
+    assert _p(text).span.start.datetime() == start
 
 
 def test_bare_non_explicit_daypart_takes_the_next_such_time():

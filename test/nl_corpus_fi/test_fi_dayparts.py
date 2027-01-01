@@ -30,8 +30,8 @@ def _consumed(text):
 
 # (text, start day/hour, end day/hour) -- the CLDR 47 fi bands on the anchor day
 @pytest.mark.parametrize("text,sd,sh,ed,eh", [
-    ("aamulla", 27, 5, 27, 10),
-    ("aamupäivällä", 27, 10, 27, 12),
+    ("aamulla", 28, 5, 28, 10),
+    ("aamupäivällä", 28, 10, 28, 12),
     ("iltapäivällä", 27, 12, 27, 18),
     ("illalla", 27, 18, 27, 23),
     ("yöllä", 27, 23, 28, 5),

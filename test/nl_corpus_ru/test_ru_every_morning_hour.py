@@ -18,7 +18,8 @@ def test_every_morning_lone_hour(text):
     assert start(text) == AstroDate(2017, 6, 28, 9, 0)
 
 
-def test_every_morning_alone_names_the_morning():
+def test_every_morning_alone_names_the_next_morning():
+    """Ruling 28."""
     result = parse("каждое утро")
-    assert result.span.start == AstroDate(2017, 6, 27, 4, 0)
-    assert result.span.end == AstroDate(2017, 6, 27, 12, 0)
+    assert result.span.start == AstroDate(2017, 6, 28, 4, 0)
+    assert result.span.end == AstroDate(2017, 6, 28, 12, 0)

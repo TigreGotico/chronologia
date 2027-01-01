@@ -214,7 +214,6 @@ def test_rule(lang, text, rule):
     assert str(extract_recurrence(text, lang, ANCHORS[1]).recurrence) == rule
 
 
-@pytest.mark.xfail(strict=True, reason="TigreGotico/chronologia#2515")
 def test_half_an_hour_past_noon_when_it_has_passed():
     span, _ = extract_timespan("halb eins mittags", "de", ANCHORS[2])
     assert span.start == datetime(2026, 3, 5, 12, 30)

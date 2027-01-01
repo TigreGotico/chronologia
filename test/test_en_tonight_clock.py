@@ -60,15 +60,14 @@ CASES = [
     ("en", "at 2 tomorrow night", TUE, datetime(2017, 6, 29, 2, 0), ""),
     ("en", "at 12 tomorrow night", TUE, datetime(2017, 6, 29, 0, 0), ""),
     ("en", "at 12 on friday night", TUE, datetime(2017, 7, 1, 0, 0), ""),
-    # a part of the day that cannot hold the hour stays in the remainder
-    ("pt", "às 2 amanhã à noite", TUE, datetime(2017, 6, 28, 2, 0),
-     "à noite"),
-    ("fr", "à 2 heures demain soir", TUE, datetime(2017, 6, 28, 2, 0),
-     "soir"),
-    ("de", "um 9 heute nacht", TUE, datetime(2017, 6, 27, 9, 0), "nacht"),
+    ("pt", "às 2 amanhã à noite", TUE, datetime(2017, 6, 29, 2, 0), ""),
+    # ruling 40: "soir" holds no hour from 1 to 5, so it is the afternoon hour
+    ("fr", "à 2 heures demain soir", TUE, datetime(2017, 6, 28, 14, 0), ""),
+    # rulings 36 and 40: 9 to 11 beside the night are the evening hours
+    ("de", "um 9 heute nacht", TUE, datetime(2017, 6, 27, 21, 0), ""),
     # ruling 40: midnight at the end of the evening
     ("de", "um 12 heute nacht", TUE, datetime(2017, 6, 28, 0, 0), ""),
-    ("de", "um 11 morgen nacht", TUE, datetime(2017, 6, 28, 11, 0), "nacht"),
+    ("de", "um 11 morgen nacht", TUE, datetime(2017, 6, 28, 23, 0), ""),
     ("en", "at 9 tomorrow night", TUE, datetime(2017, 6, 28, 21, 0), ""),
     # never before the anchor: said at 05:59, the coming night
     ("en", "at 5 tonight", datetime(2017, 6, 27, 5, 59),
@@ -93,12 +92,12 @@ CASES = [
      datetime(2017, 6, 27), datetime(2017, 6, 28, 19, 30),
      "wie ist das wetter"),
     ("nl", "vanavond om 12", TUE, datetime(2017, 6, 28, 0, 0), ""),
+    ("es", "tarde a las 4:30", datetime(2026, 10, 17, 12, 0),
+     datetime(2026, 10, 17, 16, 30), ""),
 ]
 
 # rows of the issue that still read wrong
 OPEN = [
-    ("es", "tarde a las 4:30", datetime(2026, 10, 17, 12, 0),
-     datetime(2026, 10, 17, 16, 30), ""),
     ("it", "stasera 10", datetime(2026, 10, 17, 12, 0),
      datetime(2026, 10, 17, 22, 0), ""),
     ("nl", "om halfacht vanavond", datetime(2026, 10, 17, 12, 0),

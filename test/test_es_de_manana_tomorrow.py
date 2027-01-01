@@ -34,7 +34,8 @@ def test_noun_de_manana_is_tomorrow(text):
 @pytest.mark.parametrize("text, start, end", [
     ("mañana por la mañana", TOMORROW + timedelta(hours=6), TOMORROW + timedelta(hours=12)),
     ("esta mañana", TODAY + timedelta(hours=6), TODAY + timedelta(hours=12)),
-    ("por la mañana", TODAY + timedelta(hours=6), TODAY + timedelta(hours=12)),
+    # ruling 28: the morning of the anchor day has ended
+    ("por la mañana", TOMORROW + timedelta(hours=6), TOMORROW + timedelta(hours=12)),
 ])
 def test_article_or_this_keeps_the_band(text, start, end):
     assert _span(text) == (start, end)

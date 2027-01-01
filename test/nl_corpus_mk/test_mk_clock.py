@@ -163,7 +163,8 @@ def test_the_spoken_part_of_day_sets_the_half(text, day_, hh, mm):
 ])
 def test_the_same_word_alone_is_still_the_whole_band(text, band):
     hour_from, hour_to = band
-    base = datetime(*TODAY)
+    # the anchor is 13:04, and a band that has ended is the one of the next day
+    base = datetime(*(TOMORROW if hour_to <= 13 else TODAY))
     assert start_end(text) == (
         ad(base.replace(hour=hour_from)),
         ad(base.replace(hour=hour_to) if hour_to < 24
