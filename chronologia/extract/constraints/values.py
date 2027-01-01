@@ -176,7 +176,13 @@ class Fact:
         labels it, and the date wins."""
         return self.kind is Kind.DAY and (
             self.days.month is not None and self.days.day is not None
-            or self.match.construction in _WRITTEN_DATES)
+            or self.match.construction in _WRITTEN_DATES and not self._is_counted())
+
+    def _is_counted(self) -> bool:
+        """Whether a length moved the date: "two days before june 10"."""
+        day = self.match.slots.get("DAY")
+        return self.match.construction == "calendar_date" and day is not None \
+            and day.is_number and day.value != self.resolution.value.start.day
 
 
 @dataclass(frozen=True)

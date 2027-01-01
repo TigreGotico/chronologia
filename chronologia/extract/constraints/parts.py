@@ -151,7 +151,8 @@ def is_form_of_part(word: str, spec: LangSpec) -> bool:
     """Whether the word looks like a part of the day with another ending or beginning: sr
     "поподневним", hr "večer" beside "navečer".  de "Abendessen" is a thing."""
     return word not in spec.named_days and any(
-        len(name) > 4 and word.startswith(name[:-2]) and len(word) - len(name) <= 3
+        len(name) > 4 and len(word) - len(name) <= 3
+        and word.startswith(name[:-2] if len(name) > 5 else name)
         or len(name) > 4 and word.endswith(name)
         or len(word) > 4 and name.endswith(word)
         for phrase in (*spec.dayparts, *spec.meridiems) for name in phrase.split())

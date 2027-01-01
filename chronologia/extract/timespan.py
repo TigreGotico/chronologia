@@ -1249,7 +1249,7 @@ def _second_range(text, tokens, engine, anchor):
         joint = next((at for at in range(1, len(numbers))
                       if _match_conn_at(numbers, at, joints)
                       or numbers[at].text not in in_clock), 0)
-        if not (joint and numbers[0].is_number
+        if not (joint and (numbers[0].is_number or numbers[0].text[:1].isdigit())
                 and _match_conn_at(numbers, joint, joints)):
             continue
         if front is None:
@@ -1507,8 +1507,12 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
             part = next(j for j, t in enumerate(tokens)
                         if t.char_start >= undated[2][0])
             words = tokens[part:i]
+            # not the "morgen" of da "i morgen fra 8 til 10"
+            in_day = any(t.char_start < undated[2][0] < t.char_end
+                         for t in fold_tokens(tuple(tokens[:i]), spec, text)
+                         if t.char_start is not None and t.char_end is not None)
             # not the "from" of "friday I return from Paris, open from 7 to 9"
-            if any(t.text in spec.dayparts for t in words) \
+            if not in_day and any(t.text in spec.dayparts for t in words) \
                     and not any(t.break_before for t in tokens[part + 1:i + 1]) \
                     and not _has_own_day(words, spec):
                 at = part
@@ -4139,7 +4143,7 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
     if left is None or right is None:
         return None
     if following and left[0].end - left[0].start <= timedelta(days=1) \
-            and _names_the_month(right_tok, spec):
+            and _names_the_month(right_tok, spec) and not _names_the_month(left_tok, spec):
         # "from july 3 to the end of the month" (ruling 1)
         first = left[0].start
         there = following(right_tok, first)
