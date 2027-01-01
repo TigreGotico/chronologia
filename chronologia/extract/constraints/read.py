@@ -32,17 +32,24 @@ Pairs = Sequence[Tuple[Match, Resolution]]
 
 
 def read_event(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
-            anchor: datetime, text: str, is_night_of_clock: Callable = lambda *_: True
-            ) -> Tuple[Optional[Resolution], Set[int], Optional[Match]]:
+            anchor: datetime, text: str, is_night_of_clock: Callable = lambda *_: True,
+            as_written: bool = False) -> Tuple[Optional[Resolution], Set[int], Optional[Match]]:
     """The :func:`main_event` of a text, as ``(resolution, positions of the function words
     that it takes, representative match)``.  One whose facts contradict each other refuses
     the whole text: "15:00 in the morning" (ruling 20).
+
+    ``as_written`` is for an end of a range and the hours of a rule: the other end or the
+    rule sets the day and the half of the day, so "8" is 08:00 and "morning" is today's.
     """
     facts = facts_of(resolved, spec, tokens, anchor, text)
     if not facts:
         return None, set(), None
     words, other = None, None
+    if as_written:
+        facts = [replace(fact, as_written=True) for fact in facts]
     if all(fact.match is facts[0].match for fact in facts):
+        if as_written:
+            return facts[0].resolution, set(), facts[0].match
         event = facts
     else:
         words = words_of(spec)
