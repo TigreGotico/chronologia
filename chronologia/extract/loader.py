@@ -125,6 +125,7 @@ _EXACT = {
     "clause_postposition": (("postpositions", _SET),),
     "clause_request_topic": (("request_topics", _SET),),
     "clause_request_deed": (("request_deeds", _SET),),
+    "clause_choice": (("choices", _SET),),
     "clause_reminder": (("reminders", _SET),),
     "clause_ring_once": (("rings_once", _SET),),
     "clause_counted_meridiem": (("counted_meridiems", _SET),),

@@ -7,8 +7,8 @@ from typing import List, Optional, Sequence, Tuple
 from chronologia.extract.constraints.gaps import (Event, Gap, beside_reminder,
                                                   dates_a_noun, gap_between, has,
                                                   is_frame, labels, names_period,
-                                                  names_topic, one_day_each,
-                                                  says_only_time, sentence_ends)
+                                                  names_topic, one_day_each, opens_clause,
+                                                  phrase_end, says_only_time, sentence_ends)
 from chronologia.extract.constraints.solve import (SMALL_HOURS_END, is_single_day,
                                                    misfit_weekdays, solve)
 from chronologia.extract.constraints.values import DaySet, Fact, Kind
@@ -173,13 +173,14 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
     shares = _share_time(said, part)
     if dates_a_noun(event, tokens, words) and (has(part, Kind.DAY) or names_period(event)):
         return NEW_CLAUSE, False
-    if labels(event, part, tokens, words) and (shares or not stop) \
+    one_date = labels(event, part, tokens, words) and (shares or not stop) \
+        or has(part, Kind.CLOCK) and _same_date(event, part) and all(
+            # "dentist on june 12, at 9 on friday"
+            token.text in words.glue
+            for token in tokens[event[-1].match.span[1]:part[0].match.span[0]])
+    if one_date and not opens_clause(event, part, tokens, words) \
             or touches(event[-1].match.span, part[0].match.span, tokens, words) and (
-                shares or _contradicts_own_part(event, part)) \
-            or has(part, Kind.CLOCK) and _same_date(event, part) and all(
-                # "dentist on june 12, at 9 on friday"
-                token.text in words.glue
-                for token in tokens[event[-1].match.span[1]:part[0].match.span[0]]):
+                shares or _contradicts_own_part(event, part)):
         return TOUCH, True
     return None if shares else (NOTHING_SHARED, False)
 
@@ -192,8 +193,7 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
         return decided
     gap = gap_between(event, phrase, tokens, words)
     frame = is_frame(event, tokens, words)
-    closing = phrase[-1].match.span[1]
-    ends_text = closing == len(tokens) or tokens[closing].break_before
+    closing, ends_text = phrase_end(phrase, tokens, words)
     # "party on saturday, 8 pm at tom's place", but not "exam tomorrow at 9, in the
     # evening we celebrate"
     clock_beside = gap.at_end and has(phrase, Kind.CLOCK)

@@ -609,6 +609,8 @@ class LangSpec:
     # Words behind a request to remind that open something to do or a told clause:
     # pt "lembra-me às 9 de ligar à mãe esta noite".
     request_deeds: FrozenSet[str] = field(default_factory=frozenset)
+    # The word "or" of a language with no ``marker_month_or.voc``: "at 3 pm or on tuesday".
+    choices: FrozenSet[str] = field(default_factory=frozenset)
     # Words that open a request to remind: "remind me tonight about the exam".
     reminders: FrozenSet[str] = field(default_factory=frozenset)
     # Words of an alarm or a reminder, which rings once: "wake me up every
