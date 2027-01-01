@@ -1,7 +1,6 @@
 """Which facts of a text belong to one event: the only place that decides it."""
 from __future__ import annotations
 
-from dataclasses import replace
 from typing import List, Optional, Sequence, Tuple
 
 from chronologia.extract.constraints.gaps import (Event, Gap, beside_reminder,
@@ -11,7 +10,7 @@ from chronologia.extract.constraints.gaps import (Event, Gap, beside_reminder,
                                                   phrase_end, says_only_time, sentence_ends)
 from chronologia.extract.constraints.solve import (SMALL_HOURS_END, is_single_day,
                                                    misfit_weekdays, solve)
-from chronologia.extract.constraints.values import DaySet, Fact, Kind
+from chronologia.extract.constraints.values import Fact, Kind
 from chronologia.extract.constraints.words import Words, touches
 from chronologia.extract.model import Token
 
@@ -160,19 +159,16 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
             and says_only_time(part, tokens, words) else (SENTENCE_END, False)
     if has(event, Kind.CLOCK) and has(part, Kind.CLOCK):
         return TWO_CLOCKS, False
-    # "am 12. Jun. Samstag Abend": the stop can be a sentence end, so the date
-    # is the one that it names alone, and a weekday that is not its own is no label
+    # "am 12. Jun. Samstag Abend": the stop can be a sentence end
     stop = text.startswith(".", tokens[event[-1].match.span[1] - 1].char_end)
-    said = [replace(fact, days=DaySet((fact.resolution.value,)))
-            if fact.kind is Kind.DAY else fact for fact in event] if stop else event
-    shares = _share_time(said, part)
+    shares = _share_time(event, part)
     if dates_a_noun(event, tokens, words) and (has(part, Kind.DAY) or names_period(event)):
         return NEW_CLAUSE, False
     one_date = labels(event, part, tokens, words) and (shares or not stop) \
-        or has(part, Kind.CLOCK) and _same_date(event, part) and all(
-            # "dentist on june 12, at 9 on friday"
-            token.text in words.glue
-            for token in tokens[event[-1].match.span[1]:part[0].match.span[0]])
+        or (has(part, Kind.CLOCK) or phrase_end(part, tokens, words)[1]) \
+        and _same_date(event, part) \
+        and {token.text for token in tokens[event[-1].match.span[1]:part[0].match.span[0]]} \
+        <= words.glue | words.articles      # "dentist on june 12, at 9 on friday"
     if one_date and not opens_clause(event, part, tokens, words) \
             or touches(event[-1].match.span, part[0].match.span, tokens, words) and (
                 shares or _contradicts_own_part(event, part)):

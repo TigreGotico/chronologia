@@ -57,6 +57,8 @@ SPLIT = [
     ("en", "MEETING 12 JUN. AT 9 ON FRIDAY", ["12 jun at 9 friday"], groups.TOUCH),
     ("en", "see you next fri. at 9", ["next fri at 9"], groups.TOUCH),
     ("pt", "DENTISTA EM 12 DE JUN. ÀS 9 NA SEXTA", ["12 de jun às 9 sexta"], groups.TOUCH),
+    ("de", "Zahnarzt am 12. Jun. Samstag Abend", ["12. jun", "samstag abend"],
+     groups.NOTHING_SHARED),
     ("de", "Zahnarzt am 12. Jun. Samstag Abend um 8 Party", ["12. jun", "samstag abend um 8"],
      groups.NOTHING_SHARED),
     ("de", "Zahnarzt am 12. Jun. wir feiern Samstag Abend um 8",

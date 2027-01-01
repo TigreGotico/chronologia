@@ -204,6 +204,62 @@ def test_the_time_beside_the_reminder_word(read, lang, text, start):
 
 
 @pytest.mark.parametrize("lang, text, start", [
+    ("en", "call me at 3 pm or on tuesday", "2027-02-10 15:00"),
+    ("de", "Ruf mich um 15 Uhr oder am Dienstag an", "2027-02-10 15:00"),
+    ("pt", "liga-me às 15h ou na terça", "2027-02-10 15:00"),
+    ("ru", "позвони мне в 15:00 или во вторник", "2027-02-10 15:00"),
+    ("nb", "ring meg klokka 15 eller på tirsdag", "2027-02-10 15:00"),
+    ("nn", "ring meg klokka 15 eller på tysdag", "2027-02-10 15:00"),
+    ("cs", "zavolej mi v 15 hodin nebo v úterý", "2027-02-10 15:00"),
+    # one date, and the clock of it
+    ("en", "on friday at 9 am or 10 am", "2027-02-12 09:00"),
+    ("de", "am Freitag um 9 oder 10 Uhr", "2027-02-12 09:00"),
+])
+def test_or_keeps_the_clock_from_the_day_behind_it(read, lang, text, start):
+    assert read(text, lang, WEDNESDAY)[0] == start
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    # the weekday opens a clause
+    ("en", "exam on the 20th, on monday at 9 am i study", "2027-02-20 00:00"),
+    ("en", "we fly on may 5th; on friday at 9 am we pack", "2027-05-05 00:00"),
+    ("de", "Wir fliegen am 5. Mai, am Freitag um 9 Uhr packen wir", "2027-05-05 00:00"),
+    ("pt", "exame no dia 20, na segunda às 9h estudo", "2027-02-20 00:00"),
+    ("ru", "вылетаем 5 мая, в пятницу в 9 утра собираем вещи", "2027-05-05 00:00"),
+    # 15 May 2027 is a saturday, but the word "on" and a clause behind the clock tell them apart
+    ("en", "the wedding is on may 15th, on saturday at 10 am we taste the cake",
+     "2027-05-15 00:00"),
+    ("de", "Die Hochzeit ist am 15. Mai, am Samstag um 10 Uhr probieren wir die Torte",
+     "2027-05-15 00:00"),
+    ("ru", "свадьба 15 мая, в субботу в 10 утра пробуем торт", "2027-05-15 00:00"),
+    ("en", "we fly on may 5th, on friday at 9 am", "2027-05-05 00:00"),
+    # christmas 2027 is a saturday
+    ("de", "Zahnarzt an Weihnachten um 9, Samstagabend Party", "2027-12-25 09:00"),
+    # the weekday names the date
+    ("en", "on may 5th, wednesday at 3 pm we meet", "2027-05-05 15:00"),
+    ("en", "on friday, the 12th, at 6 pm", "2027-02-12 18:00"),
+    ("en", "on the 12th, a friday, at 6 pm", "2027-02-12 18:00"),
+    ("en", "on may 5th, a wednesday, at 3 pm we meet", "2027-05-05 15:00"),
+    ("de", "Am Freitag, dem 12., um 18 Uhr", "2027-02-12 18:00"),
+    ("pt", "no dia 12, sexta, às 18h", "2027-02-12 18:00"),
+    ("ru", "12 февраля, в пятницу, в 18:00", "2027-02-12 18:00"),
+])
+def test_a_weekday_behind_a_date_and_a_comma(read, lang, text, start):
+    assert read(text, lang, WEDNESDAY)[0] == start
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    ("de", "Ich komme am Freitag später, um 9:30 Uhr", "2027-02-12 09:30"),
+    ("de", "Morgen Abend Kino, 20:15 Uhr", "2027-02-11 20:15"),
+    ("pt", "na segunda reunião de pais, às 18:30 horas", "2027-02-15 18:30"),
+    # a clause behind the hour word
+    ("de", "Am Freitag backen wir, um 10:15 Uhr klingelt die Post", "2027-02-12 00:00"),
+])
+def test_the_hour_word_belongs_to_the_clock(read, lang, text, start):
+    assert read(text, lang, WEDNESDAY)[0] == start
+
+
+@pytest.mark.parametrize("lang, text, start", [
     # 5 March and 2 April 2027 are fridays, and 1 March is a monday
     ("en", "see you on friday at 9. my birthday is on march 5", "2027-02-12 09:00"),
     ("en", "call the embassy on friday at 9. the visa ends on april 2", "2027-02-12 09:00"),

@@ -71,3 +71,17 @@ def test_noon_beside_a_clock_comes_first(lang, text, hour):
     anchor = datetime(2026, 6, 1, hour)
     assert extract_candidates(text, lang, anchor)[0].span \
         == extract_timespan(text, lang, anchor).span
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    ("en", "tomorrow, friday, at 9 am we leave", datetime(2027, 2, 12, 9)),
+    ("en", "we leave tomorrow, friday, at 9 am from porto", datetime(2027, 2, 12, 9)),
+    ("en", "the day after tomorrow, saturday, at 2 pm they play chess", datetime(2027, 2, 13, 14)),
+    ("de", "Morgen, Freitag, um 9 Uhr fahren wir nach Berlin", datetime(2027, 2, 12, 9)),
+    ("pt", "amanhã, sexta, às 9h saímos", datetime(2027, 2, 12, 9)),
+    ("ru", "послезавтра, в субботу, в 9 утра выезжаем", datetime(2027, 2, 13, 9)),
+    # the clock of another day
+    ("en", "exam tomorrow, friday; on monday at 9 am we celebrate", datetime(2027, 2, 12)),
+])
+def test_the_weekday_behind_a_day_word_belongs_to_it(lang, text, start):
+    assert extract_timespan(text, lang, datetime(2027, 2, 11, 9)).span.start.datetime() == start
