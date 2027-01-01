@@ -55,6 +55,8 @@ A day named by its number is not a part of a month. A year-less "the fifteenth d
 
 The end of a range may name a day and a month with no year, weekday or clock. Suppose the anchor reads that end later than its first occurrence on or after the start of the range. Then the end is that first occurrence: "from the first week of november to 3 november" said on 5 November 2026 ends with 3 November 2026.
 
+"The month" at the end of a range is the month of the start date, not the month of the anchor: "from july 3 to the end of the month" said in June 2026 runs from 3 July 2026 to 31 July 2026. With no start date it is the month of the anchor: "until the end of the month" said in June 2026 ends with 30 June 2026.
+
 When a start with no year rolls past its end, the range reads from the previous occurrence of the start, if that range holds the anchor and its end does not fall earlier in the month of its start: "from the 1st day of december to 10 january" said on 20 December 2026 runs from 1 December 2026 to 10 January 2027. "from the 1st day of september to 30 june" said on 22 November 2026 runs from 1 September 2026 to 30 June 2027.
 
 A range whose end names the same month as its start, on an earlier day, is not read that way: "from 2 june to 1 june" and "from 12 june to 5 june" said after their start day name no range. A range from a later month into an earlier one is read that way. So "from 1 june to 31 may" said on 1 December 2026 runs from 1 June 2026 to 31 May 2027. The months are compared by name, not by year.

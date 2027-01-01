@@ -5,8 +5,7 @@ from datetime import timedelta
 from typing import FrozenSet, List, NamedTuple, Optional, Sequence, Tuple
 
 from chronologia.extract.constraints.values import Fact, Kind
-from chronologia.extract.constraints.words import Words, words_of
-from chronologia.extract.model import LangSpec, Token
+from chronologia.extract.constraints.words import Words
 from chronologia.extract.places import _is_place_phrase, _match_conn_at
 
 Event = Tuple[Fact, ...]
@@ -283,17 +282,6 @@ def names_period(event: Event, longer_than: timedelta = _ONE_DAY) -> bool:
     return bool(spans) and all(span.end - span.start > longer_than for span in spans)
 
 
-def opens_at_hour(resolved, tokens: Sequence[Token], spec: LangSpec) -> bool:
-    """Whether a day has an opening hour, a range with no end: de "heute ab 9 Uhr", ru
-    "сегодня с 20:00".  A word that is also "of" opens none: pt "das"."""
-    if len(resolved) < 2:
-        return False
-    opening = spec.connectors.get("from", frozenset()) - words_of(spec).glue
-    return any(
-        match.construction == "clock_time" and match.span[0]
-        and tokens[match.span[0] - 1].text in opening for match, _ in resolved)
-
-
 def weeks_with(day: Event, period: Event) -> List[Fact]:
     """The month, the season or the year of ``period`` that holds many of the weekday of
     ``day``, so that "friday in october" names no one day.  A week has one friday, and so
@@ -304,27 +292,3 @@ def weeks_with(day: Event, period: Event) -> List[Fact]:
             and fact.match.construction != "relative_offset"    # "friday in a month"
             and fact.resolution.value.end - fact.resolution.value.start > WEEK
             ] if any(fact.is_weekday() and not fact.days.spans for fact in day) else []
-
-
-def names_clock_range(tokens: Sequence[Token], spec: LangSpec) -> bool:
-    """Whether the text has a range of hours: "from 7:30 to 9", "between ten and
-    twelve", "from noon to three"."""
-    def surfaces(*keys):
-        return {word for key in keys for word in spec.connectors.get(key, ())}
-
-    hours = spec.noon_meridiems | surfaces("oclock")
-
-    def hour_behind(at):
-        """An hour or a noon word, with at most one function word in front."""
-        return any(token.text[:1].isdigit() or token.is_number or token.text in hours
-                   for token in tokens[at + 1:at + 3])
-
-    ends = surfaces("to", "until")
-    for lead, closing in (("from", ends), ("between", ends | surfaces("and"))):
-        opening = surfaces(lead)
-        for at, token in enumerate(tokens):
-            if token.text in opening and hour_behind(at) and any(
-                    tokens[to].text in closing and hour_behind(to)
-                    for to in range(at + 2, min(at + 9, len(tokens)))):
-                return True
-    return False

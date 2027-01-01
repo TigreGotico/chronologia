@@ -1499,7 +1499,20 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
                    for t in fold_tokens(tuple(tokens[i + k:clock_end]), spec,
                                         text)):
             continue
-        day, date_end = _day_before_range(text, tokens[:i], engine, anchor)
+        # "friday a meeting | in the evening from 7 to 9": the range opens at
+        # the part of the day that says its half
+        at = i
+        if undated is not None and _is_sub_day(undated[0]) \
+                and undated[2][0] < tokens[i].char_start:
+            part = next(j for j, t in enumerate(tokens)
+                        if t.char_start >= undated[2][0])
+            words = tokens[part:i]
+            # not the "from" of "friday I return from Paris, open from 7 to 9"
+            if any(t.text in spec.dayparts for t in words) \
+                    and not any(t.break_before for t in tokens[part + 1:i + 1]) \
+                    and not _has_own_day(words, spec):
+                at = part
+        day, date_end = _day_before_range(text, tokens[:at], engine, anchor)
         # the first date of the text is the one that is read, and it is
         # complete when the words up to one more lead add nothing to it
         if date_end is not None and date_end == known:
@@ -1517,23 +1530,12 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
         if day is None:
             continue
         start, used, rest, apart = day
-        # "friday a meeting | in the evening from 7 to 9": the range opens at
-        # the part of the day that says its half
-        at = i
-        if undated is not None and _is_sub_day(undated[0]) \
-                and used[-1].char_end < undated[2][0] < tokens[i].char_start:
-            part = next(j for j, t in enumerate(tokens)
-                        if t.char_start >= undated[2][0])
-            words = tokens[part:i]
-            # "friday I leave this evening from 7 to 9" has two days
-            if _has_own_day(words, spec):
-                continue
-            # not the "from" of "friday I return from Paris, open from 7 to 9"
-            if any(t.text in spec.dayparts for t in words) \
-                    and not any(t.break_before
-                                for t in tokens[part + 1:i + 1]):
-                at = part
-                apart = [t for t in apart if t.char_start < undated[2][0]]
+        # "friday I leave this evening from 7 to 9" has two days
+        if at == i and undated is not None and _is_sub_day(undated[0]) \
+                and used[-1].char_end < undated[2][0] < tokens[i].char_start \
+                and _has_own_day([t for t in tokens[:i]
+                                  if t.char_start >= undated[2][0]], spec):
+            continue
         got = _range_on_day(text, tokens[at:end], engine, anchor, start,
                             scale_mode, memo)
         # the last lead with a day wins: "domingo de ramos de 9 a 11" has the
@@ -3325,6 +3327,9 @@ def _shared_day(left_tok, left_pieces, right_tok, right_span, pieces,
     stop = max((p[1] for p in pieces), default=0)
     named = tuple(t for t in right_tok[end:] if t.char_start < stop)
     day = endpoint(named) if named else None
+    if day is None and any(t.is_number for t in named):
+        # nl "op de 14e": only with a clock does the number name a day
+        return right_span.start.toordinal() != endpoint(left_tok)[0].start.toordinal()
     if day is None or day[0].end - day[0].start < timedelta(days=1):
         return False
     start = day[0].start.replace(tzinfo=right_span.start.tzinfo)
@@ -3931,57 +3936,68 @@ def _starts_with_weekday(tokens, pieces, spec):
     first = next(t for t in tokens if t.text not in articles)
     if first.text not in spec.weekdays:
         return False
-    # pt "sexta-feira" is one word read, of two tokens
-    end = next((hi for lo, hi in pieces if lo <= first.char_start < hi), None)
-    behind = next((t for t in tokens if end and t.char_start >= end), None)
-    return behind is not None and not behind.break_before
+    return not any(t.break_before for t in tokens
+                   if first.char_start < t.char_start <= max(lo for lo, _ in pieces))
 
 
-def _in_period_of_end(left_tok, left, right_tok, right, borrowed, daily, spec):
-    """The two ends of a range of weekdays, one of them with a time of day,
-    read in the week or the month behind the second one, or ``None``.
+def _names_the_month(tokens, spec):
+    """Whether ``tokens`` say "the month" and not which one: "the end of the month", but
+    not "the end of next month" or "in two months"."""
+    return any(spec.units.get(token.text) == "month" and at
+               and not tokens[at - 1].is_number
+               for at, token in enumerate(tokens)) \
+        and not any(token.text in spec.rel_markers or token.text in spec.months
+                    for token in tokens)
 
-    A week holds both days: "from friday evening to sunday evening next week".
-    A start that comes later in the week than the end can be in the week before
-    or in the same one ("from saturday evening to monday morning next week"),
-    so it is left alone.  A month holds many such days, so it is the reading.
+
+def _in_period_of_end(left_tok, left, right_tok, right, endpoint, borrowed, daily,
+                      spec):
+    """The two ends of a range of weekdays, read in the week or the month behind the
+    second one, or ``None``.
+
+    A week holds both days: "from friday evening to sunday evening next week".  A start
+    that comes later in the week than the end can be in the week before or in the same
+    one ("from saturday evening to monday morning next week"), so neither end takes the
+    week.  A month holds many such days, so it is the reading.
     """
-    if not {left[2], right[2]} <= {"clock", "weekday"} \
+    is_month = right[0].end - right[0].start > timedelta(days=7) \
+        and _starts_with_weekday(right_tok, right[5], spec)
+    if left[2] not in ("clock", "weekday") or not is_month and (
+            right[2] not in ("clock", "weekday") or left[2] == right[2] == "weekday"
+            or right[0].end - right[0].start > timedelta(days=1)) \
             or _last_weekday(left_tok, spec) is None \
-            or right[0].end - right[0].start > timedelta(days=1):
-        return None
-
-    def words(tokens, end):
-        return [t for t in tokens if t.char_start is not None
-                and any(lo <= t.char_start < hi for lo, hi in end[5])]
-
-    end = borrowed(right_tok)
-    if end is None or left[2] == end[2] == "weekday":
-        return None
-    is_month = end[0].end - end[0].start > timedelta(days=7)
-    scope = _trailing_week_scope(right_tok, spec)
-    period = words(right_tok if is_month else next(
-        (scope[at:] for at in reversed(range(len(scope)))   # "thursday at 5 | next week"
-         if (week := borrowed(scope[at:])) and
-         week[0].end - week[0].start == timedelta(days=7)), ()), end)
-    # the start is a weekday with no date of its own
-    if not period or not daily(left_tok, days=7) or daily(left_tok):
+            or not daily(left_tok, days=7) or daily(left_tok):
+        return None     # the start is no weekday, or it has a date of its own
+    if is_month:
+        period = [t for t in right_tok if t.char_start is not None
+                  and any(lo <= t.char_start < hi for lo, hi in right[5])]
+    else:
+        scope = _trailing_week_scope(right_tok, spec)
+        period = next(      # "thursday at 5 | next week"
+            (scope[at:] for at in range(len(scope)) if (week := borrowed(scope[at:]))
+             and week[0].end - week[0].start == timedelta(days=7) and not week[1]), ())
+    if not period:
         return None
     # it "alle 17 la prossima settimana": the clock of the end takes the article
     small = {w for key in ("of", "article") for w in spec.connectors.get(key, ())}
     at = [t.char_start for t in right_tok].index(period[0].char_start)
     while right_tok[at - 1].text in small:
         at -= 1
-        period = [right_tok[at], *period]
     start = borrowed(tuple(left_tok) + tuple(
         replace(t, index=-1 - len(left_tok) - n, char_start=None, char_end=None)
-        for n, t in enumerate(period)))
-    if start is None or not is_month and not (
-            start[0].start < end[0].start
-            and end[0].start.toordinal() - start[0].start.toordinal()
-            <= end[0].start.weekday()):
-        return None
-    return start[:4] + left[4:], end
+        for n, t in enumerate(right_tok[at:])))
+    if is_month and left[2] == "weekday":      # "monday to friday in july"
+        end = endpoint(right_tok[:at])
+        return end and ((right[0], *left[1:]), (right[0], end[1], *right[2:]))
+    if start is None or is_month:
+        return start and (start[:4] + left[4:], right)
+    if start[0].start < right[0].start:
+        return start[:4] + left[4:], right
+    if start[0].start.toordinal() > right[0].start.toordinal():
+        end = endpoint(right_tok[:at])
+        words = " ".join(t.raw for t in right_tok[at:])
+        return end and (left, (end[0], f"{end[1]} {words}".strip(), *end[2:]))
+    return None
 
 
 def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
@@ -4085,7 +4101,7 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
             if new_right is not None:
                 right, right_lent = new_right, True
     in_period = left and right and daily and _in_period_of_end(
-        left_tok, left, right_tok, right, borrowed, daily, spec)
+        left_tok, left, right_tok, right, endpoint, borrowed, daily, spec)
     if in_period:
         left, right = in_period
     # a bare left weekday borrows the week scope that trails the right
@@ -4115,6 +4131,13 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
                 left = None
     if left is None or right is None:
         return None
+    if following and left[0].end - left[0].start <= timedelta(days=1) \
+            and _names_the_month(right_tok, spec):
+        # "from july 3 to the end of the month" (ruling 1)
+        first = left[0].start
+        there = following(right_tok, first)
+        if there and (there[0].start.year, there[0].start.month) == (first.year, first.month):
+            right = there
     parts = spec.meridiems.keys() | spec.dayparts
     number = left_tok[-1]
     if (right[2] == "clock" and len(left_tok) > 1
@@ -4130,13 +4153,6 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
             left_tok, fold(right_tok), left[0], right[0], endpoint, spec)
         if lent is not None and lent[2] == "clock":
             left = lent[:4] + left[4:]
-    # "monday to friday in july" is the days of July, not this Monday to the
-    # end of July: the month behind the second weekday holds both
-    if (left[2] == "weekday" and len(left[5]) == 1
-            and left[5][0][1] == left_tok[-1].char_end
-            and right[0].end - right[0].start > timedelta(days=7)
-            and _starts_with_weekday(right_tok, right[5], spec)):
-        left = right[:1] + left[1:]
     # A bare 29 February can skip several years. Read the earlier
     # month/day in that leap year too, keeping a crossing of New Year
     # (December to February) and explicitly dated endpoints separate.
@@ -6716,9 +6732,10 @@ def _compose_with(tokens, engine, anchor, enable, jurisdiction, text,
         return resolved, None
     # widen a date carrying the locale's "week of" marker to its whole week
     resolved = _apply_week_of(tokens, resolved, engine.spec)
-    res, joining, rep = read_event(resolved, engine.spec, tokens, anchor, text,
-                                   as_written=endpoint or _spoken_hours.get())
-    return resolved, res and (res, {*res.consumed, *joining}, rep)
+    got = read_event(resolved, engine.spec, tokens, anchor, text,
+                     as_written=endpoint or _spoken_hours.get())
+    return resolved, got and (
+        got.resolution, {*got.resolution.consumed, *got.joining}, got.match)
 
 
 @dataclass(frozen=True)

@@ -1,6 +1,7 @@
 """The time that each hour names beside a part of the day, read from the locale data."""
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import datetime, timedelta
 from types import MappingProxyType
 from typing import List, Mapping, Optional, Tuple
@@ -73,10 +74,10 @@ def part_of_day(spec: LangSpec, word: str, answer: DateSpan, offset: int) -> Par
 
 
 def _twelve_hour_clock(spec: LangSpec, word: str,
-                       hour: int) -> Optional[Tuple[int, int]]:
+                       hour: int, of_day: bool = False) -> Optional[Tuple[int, int]]:
     if word in spec.noon_meridiems and hour != 12:
         return None
-    if word in spec.meridiems and not (word in spec.daypart_today_words and hour in _MORNING):
+    if word in spec.meridiems and not of_day:
         clock = Resolver(spec)._clock_hms(Match("clock_time", (0, 2), {
             "HOUR": Token(str(hour), str(hour), 0, is_number=True, value=hour),
             # the extent says that the word is in the text
@@ -125,8 +126,12 @@ def part_facts(match: Match, resolution: Resolution, spec: LangSpec,
     """The part of the day, and the day when its words name one: "tonight"."""
     word = match.slots["DAYPART"].text
     follows = int(daypart_follows_evening(spec.dayparts[word]))
-    facts = [Fact(Kind.PART, match, resolution, part=part_of_day(
-        spec, word, resolution.value, follows))]
+    part = part_of_day(spec, word, resolution.value, follows)
+    if is_night(spec, word):
+        # nl "vannacht om 7 uur", and not "om 7 uur 's nachts"
+        part = replace(part, hours={**part.hours, **{
+            hour: _twelve_hour_clock(spec, word, hour, of_day=True) for hour in _MORNING}})
+    facts = [Fact(Kind.PART, match, resolution, part=part)]
     if (of_today or match.slots.keys() & {"REL_MARKER", "DPDEIX"}
             or word in spec.daypart_today_words | spec.daypart_yesterday_words
             | spec.tonight_words):
@@ -140,3 +145,13 @@ def part_facts(match: Match, resolution: Resolution, spec: LangSpec,
             spans += (on_date(named.start, 1),)     # pt "esta madrugada às 3"
         facts.append(Fact(Kind.DAY, match, resolution, days=DaySet(spans)))
     return facts
+
+
+def is_form_of_part(word: str, spec: LangSpec) -> bool:
+    """Whether the word looks like a part of the day with another ending or beginning: sr
+    "поподневним", hr "večer" beside "navečer".  de "Abendessen" is a thing."""
+    return word not in spec.named_days and any(
+        len(name) > 4 and word.startswith(name[:-2]) and len(word) - len(name) <= 3
+        or len(name) > 4 and word.endswith(name)
+        or len(word) > 4 and name.endswith(word)
+        for phrase in (*spec.dayparts, *spec.meridiems) for name in phrase.split())

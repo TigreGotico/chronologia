@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 from datetime import datetime, timedelta
-from typing import List, Optional, Sequence, Set, Tuple
+from typing import List, NamedTuple, Optional, Sequence, Set, Tuple
 
 from chronologia.astrodate import AstroDate
 from chronologia.extract.constraints.choose import best
@@ -22,6 +22,7 @@ from chronologia.extract.constraints.values import (NO_SINGLE_DAY, OTHER_WEEKDAY
 from chronologia.extract.constraints.words import (Words, is_repeated,
                                                     without_short_stops, words_of)
 from chronologia.extract.model import LangSpec, Match, Resolution, Token
+from chronologia.extract.vetoes import _exclusion_governing_veto
 
 #: the days whose night follows their evening; "tonight" is its own day
 _NIGHT_AFTER = frozenset({"named_day", "weekday_ref", "daypart_ref"})
@@ -29,63 +30,103 @@ _NIGHT_AFTER = frozenset({"named_day", "weekday_ref", "daypart_ref"})
 Pairs = Sequence[Tuple[Match, Resolution]]
 
 
+class Reading(NamedTuple):
+    """The time of one event."""
+    resolution: Resolution
+    joining: Set[int]       # the positions of the function words that it takes
+    match: Match            # the one that represents it
+
+
 def read_event(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
-               anchor: datetime, text: str, as_written: bool = False
-               ) -> Tuple[Optional[Resolution], Set[int], Optional[Match]]:
-    """The :func:`main_event` of a text, as ``(resolution, positions of the function words
-    that it takes, representative match)``.  One whose facts contradict each other refuses
+               anchor: datetime, text: str, as_written: bool = False) -> Optional[Reading]:
+    """The :func:`main_event` of a text.  One whose facts contradict each other refuses
     the whole text: "15:00 in the morning" (ruling 20).
 
     ``as_written`` is for an end of a range and the hours of a rule: the other end or the
     rule sets the day and the half of the day, so "8" is 08:00 and "morning" is today's.
     """
-    facts = facts_of(resolved, spec, tokens, anchor, text)
+    facts = facts_of(resolved, spec, tokens, anchor, text, as_written)
     if not facts:
-        return None, set(), None
-    words, other = None, None
-    if as_written:
-        facts = [replace(fact, as_written=True) for fact in facts]
+        return None
     if all(fact.match is facts[0].match for fact in facts):
         if as_written:
-            return facts[0].resolution, set(), facts[0].match
-        event = facts
-    else:
-        words = words_of(spec)
-        tokens = without_short_stops(tokens, facts, spec, text)
-        events, _ = split_events(facts, tokens, words, text)
-        # "two hours before my meeting on friday at 9": the count belongs to the meeting
-        events = [event for event in events if not _counts_back(event, anchor)] or events
-        event = _with_later_period(main_event(events, tokens, words), events, tokens)
-        event = with_clock_parts(event, tokens, words)
-        event = _month_of_a_weekday(event, tokens, anchor, spec, as_written) or event
-        late = late_night(event)
-        # "in der Nacht um 23 Uhr, Freitag frei": with no day of its own, every day counts
-        near = event if has(event, Kind.DAY) else facts
-        if late and not holds_clock(*late, near, tokens, words):
-            return None, set(), None    # ruling 36
-        halved = [other for other in events if any(
-            fact.kind is Kind.PART or "MERIDIEM" in fact.match.slots for fact in other)]
-        if not has(event, Kind.PART) and halved and not is_of_the_deed(
-                event, halved[0], tokens, words):
-            # "alarm for 7 and dinner at 8 pm": the other half would have been said
-            event = [replace(fact, as_written=True) for fact in event]
-        event = _on_first_day(event)
-        other = _in_past_period(events, tokens, words, anchor, spec)
+            return Reading(facts[0].resolution, set(), facts[0].match)
+        return _solved(facts, spec, tokens, anchor)
+    words = words_of(spec)
+    tokens = without_short_stops(tokens, facts, spec, text)
+    events, _ = split_events(facts, tokens, words, text)
+    # "two hours before my meeting on friday at 9": the count belongs to the meeting
+    events = [event for event in events if not _counts_back(event, anchor)] or events
+    event = _with_later_period(main_event(events, tokens, words), events, tokens)
+    reading = _read_one(event, events, facts, spec, tokens, anchor, text, as_written)
+    other = _in_past_period(events, tokens, words, anchor, spec)
+    if reading is None or other is None:
+        return reading
+    match = reading.match
+    return reading._replace(match=EventMatch(
+        match.construction, match.span, match.slots, match.calendar, match.doubt,
+        match.reasons, (other,)))
+
+
+def read_events(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
+                anchor: datetime, text: str) -> List[Tuple[List[Match], Optional[Reading]]]:
+    """Every event of a text, as its own matches and its time; the time is ``None`` when
+    its facts contradict each other."""
+    facts = facts_of(resolved, spec, tokens, anchor, text)
+    words = words_of(spec)
+    tokens = without_short_stops(tokens, facts, spec, text)
+    events, _ = split_events(facts, tokens, words, text)
+    found, seen = [], set()
+    for event in events:
+        # a later event can have the day of the one before it: "tomorrow morning or evening"
+        own = {id(fact.match): fact.match for fact in event if id(fact.match) not in seen}
+        seen |= own.keys()
+        found.append((list(own.values()),
+                      _read_one(event, events, facts, spec, tokens, anchor, text)))
+    return found
+
+
+def _read_one(event: Event, events: Sequence[Event], facts: Sequence[Fact], spec: LangSpec,
+              tokens: Sequence[Token], anchor: datetime, text: str,
+              as_written: bool = False) -> Optional[Reading]:
+    """The time of ``event``, one of the ``events`` of a text."""
+    words = words_of(spec)
+    event = with_clock_parts(event, tokens, words)
+    running = _running_periods(event, anchor)
+    event = [fact for fact in event if fact not in running]     # "friday this month"
+    months = _month_of_a_weekday(event, tokens, spec, as_written)
+    if months and _exclusion_governing_veto(
+            tokens, {at for fact in event for at in range(*fact.match.span)}, text, spec):
+        return None     # "not friday evening next month"
+    event = months or event
+    late = late_night(event)
+    # "in der Nacht um 23 Uhr, Freitag frei": with no day of its own, every day counts
+    near = event if has(event, Kind.DAY) else facts
+    if late and not holds_clock(*late, near, tokens, words):
+        return None     # ruling 36
+    halved = [other for other in events if any(
+        fact.kind is Kind.PART or "MERIDIEM" in fact.match.slots for fact in other)]
+    if not has(event, Kind.PART) and halved and not is_of_the_deed(
+            event, halved[0], tokens, words):
+        # "alarm for 7 and dinner at 8 pm": the other half would have been said
+        event = [replace(fact, as_written=True) for fact in event]
+    return _solved(_on_first_day(event), spec, tokens, anchor)
+
+
+def _solved(event: Sequence[Fact], spec: LangSpec, tokens: Sequence[Token],
+            anchor: datetime) -> Optional[Reading]:
     solution = best(solve(event, anchor), anchor, spec)
     if solution is None:
-        return None, set(), None
+        return None
     solution = _in_running_period(solution, event, anchor, spec)
     # a weekday beside a date that it does not fit is a word of that date
     taken = [*solution.used, *(fact for fact, reason in solution.unused
                                if reason is OTHER_WEEKDAY)]
     consumed = {i for fact in taken for i in fact.resolution.consumed}
-    match = min(solution.used, key=lambda fact: fact.kind.value).match
-    if other is not None:
-        match = EventMatch(match.construction, match.span, match.slots, match.calendar,
-                           match.doubt, match.reasons, (other,))
-    return (Resolution(solution.span, tuple(sorted(consumed))),
-            _joining_words(taken, tokens, words, spec) - consumed if words else set(),
-            match)
+    joining = _joining_words(taken, tokens, words_of(spec), spec) - consumed \
+        if len({id(fact.match) for fact in event}) > 1 else set()
+    return Reading(Resolution(solution.span, tuple(sorted(consumed))), joining,
+                   min(solution.used, key=lambda fact: fact.kind.value).match)
 
 
 def _in_past_period(events: Sequence[Event], tokens: Sequence[Token], words: Words,
@@ -133,18 +174,20 @@ def with_clock_parts(event: Sequence[Fact], tokens: Sequence[Token],
             for fact in event]
 
 
-def _month_of_a_weekday(event: Event, tokens: Sequence[Token], anchor: datetime,
-                        spec: LangSpec, as_written: bool) -> List[Fact]:
-    """The month of "friday in october at 8 pm", which names no one day.  "Friday this
-    month" is the next one, and "every friday in april" starts on the first.  The end of
-    "every friday until june" is june."""
+def _running_periods(event: Event, anchor: datetime) -> List[Fact]:
+    """The present month or year beside a weekday: "friday this month" is the next one."""
     now = AstroDate.from_datetime(anchor.replace(tzinfo=None))
     return [fact for fact in weeks_with(event, event)
-            if fact.resolution.value.end - fact.resolution.value.start < timedelta(days=32)
-            and not (fact.match.construction == "rel_period"
-                     and fact.resolution.value.contains(now))
-            and (as_written or not any(
-                is_repeated(day.match, tokens, spec) for day in event))]
+            if fact.match.construction in ("rel_period", "year_ref")
+            and fact.resolution.value.contains(now)]
+
+
+def _month_of_a_weekday(event: Event, tokens: Sequence[Token], spec: LangSpec,
+                        as_written: bool) -> List[Fact]:
+    """The month of "friday in october at 8 pm", which names no one day.  "Every friday in
+    april" starts on the first.  The end of "every friday until june" is june."""
+    repeated = any(is_repeated(day.match, tokens, spec) for day in event)
+    return weeks_with(event, event) if as_written or not repeated else []
 
 
 def _on_first_day(event: Sequence[Fact]) -> List[Fact]:
@@ -189,10 +232,7 @@ def _joining_words(facts: Sequence[Fact], tokens: Sequence[Token], words: Words,
                    spec: LangSpec) -> Set[int]:
     """The function words between two facts of one reading, and the article in front
     of it: "the morning of friday".  A gap with another word keeps them all."""
-    spans = sorted({fact.match.span for fact in facts})
-    if len(spans) < 2:
-        return set()
-    taken = set()
+    spans, taken = sorted({fact.match.span for fact in facts}), set()
     for (_, end), (start, _) in zip(spans, spans[1:]):
         if all(token.text in words.glue | words.opens for token in tokens[end:start]):
             taken.update(range(end, start))
