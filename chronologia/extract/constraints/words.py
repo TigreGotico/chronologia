@@ -6,7 +6,7 @@ from dataclasses import replace
 from typing import Dict, FrozenSet, List, NamedTuple, Sequence, Tuple
 
 from chronologia.extract.constraints.values import Fact
-from chronologia.extract.model import LangSpec, Token
+from chronologia.extract.model import LangSpec, Match, Token
 
 #: connector keys of the words that can stand between a day and its clock
 _GLUE = (
@@ -108,6 +108,14 @@ def touches(one: Tuple[int, int], other: Tuple[int, int], tokens: Sequence[Token
     (_, end), (start, _) = sorted((one, other))
     return (all(token.text in words.glue for token in tokens[end:start])
             and not any(token.break_before for token in tokens[end:start + 1]))
+
+
+def is_repeated(match: Match, tokens: Sequence[Token], spec: LangSpec) -> bool:
+    """Whether "every" stands before a match: es "todos los jueves"."""
+    at = match.span[0] - 1
+    while at > 0 and tokens[at].text in spec.connectors.get("article", ()):
+        at -= 1
+    return at >= 0 and tokens[at].text in spec.connectors.get("every", ())
 
 
 def without_short_stops(tokens: Sequence[Token], facts: Sequence[Fact], spec: LangSpec,
