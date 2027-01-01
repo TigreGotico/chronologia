@@ -42,6 +42,12 @@ a run ends with a past ending (``past_endings.txt``), a marker with a
 connector and a weekday after it (今度の日曜日に行った) is filler: there
 the marker means "recently", not "next".
 
+A range word (``marker_to.voc``: 到) is a word only between two weekdays.  It
+stays filler behind a "this" or "last" week marker, whose range end would
+resolve from the anchor, and behind a month.  It also stays filler where one
+clock or number follows in the same clause, since a clock there takes the
+place of the range end.  A clock range keeps the weekday range.
+
 A per-locale blocklist (``segment_blocklist.txt``, one word per line) is
 matched before the dictionary.  A blocklist word becomes filler, so a
 dictionary surface inside it never reads.
@@ -56,6 +62,7 @@ import dataclasses
 import functools
 import glob
 import os
+import re
 from typing import Callable, FrozenSet, List, Optional, Tuple
 
 from numtag import Form, tag_numbers
@@ -141,6 +148,13 @@ class WeekWords:
     #: open a clock reading.
     day_words: FrozenSet[str] = frozenset()
     clock_openers: FrozenSet[str] = frozenset()
+    range_words: FrozenSet[str] = frozenset()
+    #: the markers that open no weekday range
+    range_blockers: FrozenSet[str] = frozenset()
+    month_words: FrozenSet[str] = frozenset()
+    #: the text of the tokens before the run, and the tokens after it
+    before: str = ""
+    after: Tuple[Token, ...] = ()
 
 
 NO_WEEK_WORDS = WeekWords()
@@ -152,6 +166,36 @@ def _longest(run: str, i: int, words: FrozenSet[str], longest: int) -> int:
         if run[i:j] in words:
             return j - i
     return 0
+
+
+_CLOCK = (r"(?:\d{1,2}[:：]\d\d|[\d零一二两兩三四五六七八九十]+ ?[点點时時]"
+          r"(?:半|[\d零一二三四五六七八九十]+分?)?)")
+
+
+def _lone_clock(rest: str, week: "WeekWords") -> bool:
+    """Whether the clause after a weekday range holds one clock or number.
+
+    The clause is ``rest`` of the run and the tokens after it, up to the first
+    break that follows a word other than a day period.
+    """
+    clause, numbered = rest, False
+    for tok in week.after:
+        words = clause
+        for opener in week.clock_openers:
+            words = words.replace(opener, "")
+        # the dash of "09:00—18:00" is a break too: two clocks stay together
+        if tok.break_before and words.strip() and not (
+                re.search(_CLOCK + "$", words) and re.match(_CLOCK, tok.text)):
+            break
+        clause += " " + tok.text.lstrip(FILLER_MARK)
+        numbered = numbered or tok.is_number
+    found = re.search(_CLOCK, clause)
+    if not found:
+        return numbered
+    openers = "|".join(map(re.escape, sorted(week.clock_openers, key=len,
+                                             reverse=True)))
+    span = rf"{_CLOCK} ?(?:[-~～—―–－到至] ?)?(?:(?:{openers}) ?)?{_CLOCK}"
+    return not re.search(span, clause)
 
 
 def _opens_week(run: str, j: int, week: WeekWords, words: FrozenSet[str],
@@ -208,6 +252,20 @@ def scan(run: str, words: FrozenSet[str],
                     word = ""
                 elif word in week.weeks and not after_marker:
                     is_word = False
+            elif is_word and word in week.range_words:
+                after = _longest(run, i + size, words, max_word)
+                # in 下周一 the week word is its own span before 一
+                lent = run[spans[-2][0]:spans[-1][1]] if len(spans) > 1 else ""
+                rest = run[i + size + after:]
+                head = [run[a:b] for a, b, w in spans[-3:] if w]
+                is_word = (prev in week.weekdays or lent in week.weekdays) \
+                    and run[i + size:i + size + after] in week.weekdays \
+                    and not week.range_blockers.intersection(head) \
+                    and not any(w in week.before + run[:i]
+                                for w in week.month_words) \
+                    and not numerals.intersection(rest) \
+                    and not any(w in rest for w in week.clock_openers) \
+                    and not _lone_clock(rest, week)
             elif is_word and word in week.connectors:
                 is_word = prev in week.weeks or prev in week.markers or (
                     (prev in week.day_words or prev in week.clock_openers)
@@ -261,7 +319,7 @@ def segment_tokens(tokens: Tuple[Token, ...], words: FrozenSet[str],
     """Replace each Han or kana token by its scanned words and fillers."""
     out: List[Token] = []
     changed = False
-    for tok in tokens:
+    for k, tok in enumerate(tokens):
         if tok.is_number and out and out[-1].text.endswith(ORDINAL_PREFIX):
             changed = True
             out.append(dataclasses.replace(tok, text=FILLER_MARK + tok.text,
@@ -270,7 +328,11 @@ def segment_tokens(tokens: Tuple[Token, ...], words: FrozenSet[str],
         if tok.is_number or not is_cjk(tok.text):
             out.append(tok)
             continue
-        spans = scan(tok.text, words, blocked, numerals, units, markers, week)
+        spans = scan(tok.text, words, blocked, numerals, units, markers,
+                     dataclasses.replace(
+                         week, after=tokens[k + 1:],
+                         before="".join(t.text for t in tokens[:k])
+                         .replace(" ", "")))
         if len(spans) == 1 and spans[0][2]:
             out.append(tok)
             continue
@@ -315,6 +377,7 @@ def units(lang: str) -> FrozenSet[str]:
 def week_words(lang: str) -> WeekWords:
     connectors = _words_of(lang, "marker_of.voc")
     past = os.path.join(_LOCALE_ROOT, lang, "past_endings.txt")
+    month = os.path.join(_LOCALE_ROOT, lang, "range_month.txt")
     return WeekWords(
         _words_of(lang, "marker_this.voc", "marker_next.voc",
                   "marker_last.voc", "marker_after_next.voc",
@@ -325,7 +388,11 @@ def week_words(lang: str) -> WeekWords:
         # Past endings only matter after a connector; zh has neither.
         tuple(_read_words(past)) if connectors else (),
         _words_of(lang, "named_day_*.voc", "weekday_[0-6].voc"),
-        _words_of(lang, "clock_meridiem_*.voc"))
+        _words_of(lang, "clock_meridiem_*.voc"),
+        _words_of(lang, "marker_to.voc"),
+        _words_of(lang, "marker_this.voc", "marker_last.voc"),
+        _words_of(lang, "month_*.voc") | digit_months(lang)
+        | (_read_words(month) if os.path.exists(month) else frozenset()))
 
 
 @functools.cache

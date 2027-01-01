@@ -26,6 +26,8 @@ A week marker reads only directly before a week word, and a week word reads only
 
 `这周` + weekday and `这星期` + weekday have 0 hits in the Leipzig corpus, so both are blocklist words and the weekday after them does not read. CC-CEDICT has no entry for `这个周`, and no source gives a second week word after `上周`, `下周` or `本周`. Thus `这个周`, `上周星期`, `下周星期` and `本周星期` are also blocklist words: `这个周三` and `下周星期三` read nothing.
 
+`到` and `至` (CC-CEDICT «until», «to») join two weekdays: `周一到周五` is Monday to the end of Friday. They are words between two weekdays only, so a clock range such as `三点到五点` reads its first clock. They join no range behind `上`, `本` or `这个`, nor behind a month, as in `9月周一到周五`. They also join none when one clock follows in the same clause, as in `周一到周五 9:00`. A clock range (`周一到周五 9:00-17:00`) keeps the weekday range. `每天` or `每晚` before a single clock does not.
+
 A count and a unit with no marker after them read nothing: `一天` ("one day") and `二十五日` give no offset. No source gives `N天以后`, so `五天以后` reads nothing.
 
 The blocklist holds the CC-CEDICT words that contain a day word but have another sense: `大前天` ("three days ago"), `大后天` ("in three days"), `后天性` ("acquired"), `先天与后天` ("nature versus nurture") and `也有今天` ("to get one's just deserts"). It also holds `一共` and `一起`, so that `一` in these words never reads as a number, and `马上` ("at once") and `加上` ("plus"), so that their `上` is not the marker "last". `早上` and `晚上` are day-period words, so the scan takes them whole.
@@ -44,6 +46,8 @@ CC-CEDICT gives `今天` a second sense, "the present time", as in `今天的中
     datetime.date(2017, 6, 30)
     >>> extract_timespan('下周三开会', "zh", datetime(2017, 6, 27, 13, 4)).span.start.date()
     datetime.date(2017, 7, 5)
+    >>> extract_timespan('周一到周五上班', "zh", datetime(2017, 6, 27, 13, 4)).span.end.date()
+    datetime.date(2017, 7, 8)
 
 ---
 [← Catalan](ca.md) · [Home](../index.md) · [Croatian →](hr.md)
