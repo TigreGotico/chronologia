@@ -315,7 +315,7 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
         return (TOUCH, True) if goes_on else (SENTENCE_END, False)
     if has(event, Kind.CLOCK) and has(part, Kind.CLOCK):
         return TWO_CLOCKS, False
-    if has(event, Kind.CLOCK) and has(part, Kind.DAY) and not event[0].as_written \
+    if has(event, Kind.CLOCK) and has(part, Kind.DAY) \
             and _opens_next_range(event, part, tokens, words):
         return UNDECIDED, False
     if has(event, Kind.CLOCK) and has(part, Kind.PART) and postposition_at(
@@ -382,6 +382,10 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
         return FILLS_KIND, True
     frame = is_frame(event, tokens, words)
     closing, ends_text = phrase_end(phrase, tokens, words)
+    # "at 9 am, tuesday from 2 offices", it "alle 14:00, domani e alle 9:00 giovedì"
+    day_ends = ends_text or not (has(phrase, Kind.CLOCK) or has(phrase, Kind.PART)) \
+        and tokens[closing].text in words.joins | words.opens | words.spec.connectors.get(
+            "between", frozenset())
     # "party on saturday, 8 pm at tom's place", but not "exam tomorrow at 9, in the
     # evening we celebrate"
     clock_beside = gap.at_end and has(phrase, Kind.CLOCK)
@@ -394,12 +398,13 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
     opening = {tokens[phrase[0].match.span[0] - 1].text} & words.subordinators \
         if phrase[0].kind is Kind.PART else set()
     if not words.clause.isdisjoint(gap.words - opening) or not words.joins.isdisjoint((behind, gap.lead)) \
-            or gap.breaks_at_phrase and not (ends_text or frame or clock_beside):
+            or gap.breaks_at_phrase and not (day_ends or frame or clock_beside):
         return NEW_CLAUSE, False
 
     between = tokens[event[-1].match.span[1]:phrase[0].match.span[0]]
-    if any(number.is_number and number.index not in read and word.text in words.ends
-           for number, word in zip(between, between[1:])):
+    if has(event, Kind.CLOCK) and any(
+            number.is_number and number.index not in read and word.text in words.ends
+            for number, word in zip(between, between[1:])):
         return UNDECIDED, False     # es "a las 8 15 al 20 de mayo"
     if _is_governed(event, phrase, tokens, words):
         return UNDECIDED, False
@@ -421,7 +426,7 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
         return UNDECIDED, False
 
     # "on friday, at 9 we meet"; not "at 8 we watch the morning show"
-    closes = ends_text or clock_beside or tokens[closing].text in words.tails | words.joins \
+    closes = day_ends or clock_beside or tokens[closing].text in words.tails | words.joins \
         or frame and gap.at_end
     unbroken = not (gap.breaks_at_end or gap.breaks_at_phrase or gap.breaks_between)
     # a clock can bring a part of the day of its own: de "Freitag Nacht, morgens um 2"
@@ -492,7 +497,7 @@ def _opens_next_range(event: Event, part: Event, tokens, words: Words) -> bool:
         return False
     of_a_clock = words.glue | words.hours | words.spec.meridiems.keys() | words.spec.dayparts.keys()
     for token in tokens[at + 1:]:
-        if token.break_before or token.text in words.ends:
+        if token.break_before or token.text in words.clock_ends:
             return not token.break_before
         if not token.is_number and token.text not in of_a_clock:
             return False

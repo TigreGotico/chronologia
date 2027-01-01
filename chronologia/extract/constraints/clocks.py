@@ -167,22 +167,23 @@ def is_other_count(match: Match, spec: LangSpec, tokens: Sequence[Token],
 
 
 def ends_unread_range(match: Match, tokens: Sequence[Token], words: Words,
-                       others: Sequence[Match]) -> bool:
+                      others: Sequence[Match]) -> bool:
     """Whether the clock is the end of a range with an unread start: ru "с пяти | до шести
     часов вечера"."""
     start, connector = match.span[0], words.spec.connectors.get
-    ends = words.ends | connector("to_clock", frozenset())
     opens = {word for phrase in connector("from", ()) for word in phrase.split()}
-    end = next((at for at in (start, start - 1) if at > 0 and tokens[at].text in ends), 0)
+    end = next((at for at in (start, start - 1) if at > 0 and tokens[at].text in words.clock_ends), 0)
+    day_ends = connector("day_range_to", frozenset()) - words.glue
     read = {at for other in others for at in range(*other.span)}
     for at in range(end - 1, 0, -1):
-        if tokens[at].break_before or at in read:
+        # pt "na noite de nove para dez | às 23h" has its end
+        if tokens[at].break_before or at in read or tokens[at].text in day_ends:
             return False
         if tokens[at - 1].text in opens:
             # fr "le soir du 22 | à 20h": a later hour in front is a day of the month
-            hour = match.slots.get("HOUR") or match.slots.get("CLOCK")
+            hour = _written_hour(match)
             is_day = tokens[at - 1].text in words.glue and tokens[at].is_number \
-                and hour and tokens[at].value > int(re.match(r"\d+", hour.text)[0])
+                and hour is not None and tokens[at].value >= hour
             return not is_day and (
                 tokens[at].is_number or tokens[at].text in words.spec.clock_landmarks)
     return False

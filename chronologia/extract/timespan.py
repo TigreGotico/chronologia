@@ -1502,21 +1502,21 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
         # "friday a meeting | in the evening from 7 to 9": the range opens at
         # the part of the day that says its half
         at = i
+        day, date_end = _day_before_range(text, tokens[:i], engine, anchor)
         if undated is not None and _is_sub_day(undated[0]) \
                 and undated[2][0] < tokens[i].char_start:
             part = next(j for j, t in enumerate(tokens)
                         if t.char_start >= undated[2][0])
             words = tokens[part:i]
-            # not the "morgen" of da "i morgen fra 8 til 10"
-            in_day = any(t.char_start < undated[2][0] < t.char_end
-                         for t in fold_tokens(tuple(tokens[:i]), spec, text)
-                         if t.char_start is not None and t.char_end is not None)
+            # not the "nit" of ca "nit de nadal de 9 a 11"
+            in_day = day is not None and any(
+                t.char_start <= undated[2][0] < t.char_end for t in day[1])
             # not the "from" of "friday I return from Paris, open from 7 to 9"
             if not in_day and any(t.text in spec.dayparts for t in words) \
                     and not any(t.break_before for t in tokens[part + 1:i + 1]) \
                     and not _has_own_day(words, spec):
                 at = part
-        day, date_end = _day_before_range(text, tokens[:at], engine, anchor)
+                day, date_end = _day_before_range(text, tokens[:at], engine, anchor)
         # the first date of the text is the one that is read, and it is
         # complete when the words up to one more lead add nothing to it
         if date_end is not None and date_end == known:
@@ -3969,7 +3969,8 @@ def _in_period_of_end(text, left_tok, left, right_tok, right, endpoint, borrowed
     week.  A month holds many such days, so it is the reading.
     """
     is_month = right[0].end - right[0].start > timedelta(days=7) \
-        and _starts_with_weekday(right_tok, right[5], spec)
+        and _starts_with_weekday(right_tok, right[5], spec) \
+        and not any(t.text in spec.rel_markers for t in left_tok)   # "next monday to ..."
     if left[2] not in ("clock", "weekday") or not is_month and (
             right[2] not in ("clock", "weekday") or left[2] == right[2] == "weekday"
             or right[0].end - right[0].start > timedelta(days=1)) \
@@ -3982,14 +3983,14 @@ def _in_period_of_end(text, left_tok, left, right_tok, right, endpoint, borrowed
     else:
         day = _last_weekday(right_tok, spec)
         scope = () if day is None else right_tok[day + 1:][:_MAX_RANGE_WORDS]
-        period = next(      # "thursday at 5 | next week"
-            (scope[at:to] for at in range(len(scope)) for to in range(len(scope), at, -1)
+        period = next(      # "thursday at 5 | next week", "in | week 26"
+            (scope[at:to] for to in range(len(scope), 0, -1) for at in range(to)
              if (week := borrowed(scope[at:to])) and not week[1]
              and week[0].end - week[0].start == timedelta(days=7)), ())
     if not period:
         return None
     # it "alle 17 la prossima settimana": the clock of the end takes the article
-    small = {w for key in ("of", "article") for w in spec.connectors.get(key, ())}
+    small = {w for key in ("of", "article", "in") for w in spec.connectors.get(key, ())}
     starts = [t.char_start for t in right_tok]
     at, stop = starts.index(period[0].char_start), starts.index(period[-1].char_start) + 1
     while right_tok[at - 1].text in small:
