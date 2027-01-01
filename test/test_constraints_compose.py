@@ -354,6 +354,21 @@ def test_a_number_that_is_no_day(read, lang, text, start):
     assert read(text, lang)[0] == start
 
 
+@pytest.mark.parametrize("lang, text, said, start", [
+    ("de", "heute Nacht um 2", "2026-06-10T00:30", "2026-06-10 02:00"),
+    ("de", "heute Nacht um halb zwei", "2026-06-10T00:30", "2026-06-10 01:30"),
+    ("ru", "сегодня ночью в 2", "2026-06-10T00:30", "2026-06-10 02:00"),
+    ("uk", "сьогодні вночі о 2", "2026-06-10T00:30", "2026-06-10 02:00"),
+    # that night has passed the hour, or is still to come
+    ("de", "heute Nacht um 2", "2026-06-10T03:30", "2026-06-11 02:00"),
+    ("de", "heute Nacht um 2", "2026-06-10T14:00", "2026-06-11 02:00"),
+    ("de", "heute Nacht um 23 Uhr", "2026-06-10T00:30", "2026-06-10 23:00"),
+    ("de", "heute Abend um 8", "2026-06-10T00:30", "2026-06-10 20:00"),
+])
+def test_ruling_40_this_night_is_the_running_one_after_midnight(read, lang, text, said, start):
+    assert read(text, lang, datetime.fromisoformat(said))[0] == start
+
+
 @pytest.mark.parametrize("text, expected", [
     ("neulich nachts um 23 Uhr", None),
     ("neulich abends um 8", None),
