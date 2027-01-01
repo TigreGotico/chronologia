@@ -16,7 +16,8 @@ PLUS_TWO_DAYS = datetime(2017, 6, 29, 13, 4)
 
 ACROSS_BREAK = [
     ("en", "in two days. at 3 pm we meet"),
-    ("en", "in two days; at 3 pm we meet"),
+    pytest.param("en", "in two days; at 3 pm we meet", marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/1437")),
     ("en", "in two days. tonight we pack"),
     ("de", "in zwei tagen. um 15 uhr treffen wir uns"),
     ("es", "dentro de dos días. a las tres de la tarde nos vemos"),

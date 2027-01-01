@@ -21,20 +21,18 @@ def _next_point(h, mi=0):
     return cand
 
 
-# -- bare daypart bands of the anchor day --------------------------------
-@pytest.mark.parametrize("text,sh,eh,next_day", [
-    ("reggel", 6, 12, False),
-    ("délelőtt", 6, 12, False),
-    ("délután", 12, 18, False),
-    ("este", 18, 21, False),
-    ("éjjel", 21, 6, True),
+# -- bare daypart bands: the next one that has not ended ------------------
+@pytest.mark.parametrize("text,start,end", [
+    ("reggel", (1, 6), (1, 12)),
+    ("délelőtt", (1, 6), (1, 12)),
+    ("délután", (0, 12), (0, 18)),
+    ("este", (0, 18), (0, 21)),
+    ("éjjel", (0, 21), (1, 6)),
 ])
-def test_bare_daypart_band(text, sh, eh, next_day):
-    s = ANCHOR.replace(hour=sh, minute=0, second=0, microsecond=0)
-    e = ANCHOR.replace(hour=eh, minute=0, second=0, microsecond=0)
-    if next_day:
-        e += timedelta(days=1)
-    assert start_end(text) == (ad(s), ad(e))
+def test_bare_daypart_band(text, start, end):
+    midnight = ANCHOR.replace(hour=0, minute=0, second=0, microsecond=0)
+    assert start_end(text) == tuple(
+        ad(midnight + timedelta(days=day, hours=hour)) for day, hour in (start, end))
 
 
 # -- named-day + daypart band --------------------------------------------

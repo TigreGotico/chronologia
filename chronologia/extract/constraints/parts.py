@@ -22,6 +22,10 @@ SaidHours = Mapping[int, Optional[Tuple[int, int]]]
 #: the hours that a night word refuses (ruling 20)
 _AFTERNOON = range(13, 18)
 
+#: the hours that ruling 40 leaves open: a night that starts after midnight holds them in
+#: the morning, nl "vannacht om 7 uur"
+_MORNING = range(6, 9)
+
 #: The spec stays beside its table, so that no other spec takes its ``id``.
 _SAID_HOURS: dict[tuple[int, str], tuple[LangSpec, SaidHours]] = {}
 
@@ -72,7 +76,7 @@ def _twelve_hour_clock(spec: LangSpec, word: str,
                        hour: int) -> Optional[Tuple[int, int]]:
     if word in spec.noon_meridiems and hour != 12:
         return None
-    if word in spec.meridiems:
+    if word in spec.meridiems and not (word in spec.daypart_today_words and hour in _MORNING):
         clock = Resolver(spec)._clock_hms(Match("clock_time", (0, 2), {
             "HOUR": Token(str(hour), str(hour), 0, is_number=True, value=hour),
             # the extent says that the word is in the text

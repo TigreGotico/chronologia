@@ -130,7 +130,8 @@ def test_cue_not_one_space_before_weekday_reads(text, when):
     ("Doctor Martes a las 10", datetime(2017, 7, 4, 10)),
     ("don Domingo a las nueve", datetime(2017, 7, 2, 9)),
     ("don Domingo 3 de marzo", datetime(2018, 3, 3)),
-    ("el tío Lunes. A las 9 vamos", datetime(2017, 7, 3, 9)),
+    # the clock is in the next sentence
+    ("el tío Lunes. A las 9 vamos", datetime(2017, 7, 3)),
 ])
 def test_cue_name_with_clock_or_date_reads(text, when):
     assert start(text) == ad(when)

@@ -54,8 +54,6 @@ def test_possessive_owner_reads_tomorrow(text):
     assert _span(text) == TOMORROW
 
 
-@pytest.mark.xfail(strict=True, reason="#1520 item 3: 'los lunes' alone wins "
-                   "the span; the habitual day-part is not joined")
 def test_habitual_weekday_de_manana_is_a_morning_band():
     start, end = _span("los lunes trabajo de mañana")
     assert (start.hour, end.hour) == (6, 12)

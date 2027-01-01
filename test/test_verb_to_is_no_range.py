@@ -3,8 +3,8 @@
 
 "remind me tomorrow to call mom at 8" is no range from tomorrow to 8 o'clock.
 An unread word stands between the "to" and the clock, and it is no article and
-no word of approximation.  The day stays, and the words behind it stay in the
-remainder.  "tomorrow to about 8 pm" is still a range, and so are "tomorrow to
+no word of approximation.  The day joins the clock, as spoken (ruling 17).
+"tomorrow to about 8 pm" is still a range, and so are "tomorrow to
 work by 8", with a word of an end, and a day to an end with a day of its own:
 "june 30 to our wedding on july 7".
 
@@ -28,39 +28,9 @@ def _day(text):
 
 # the text, its day, and the words that stay
 DAYS = {"en": """
-remind me tomorrow to call mom at 8 | 28 | remind me to call mom at 8
-remind me tomorrow to call at 8 pm | 28 | remind me to call at 8 pm
-remind me on friday to pay at 9 | 30 | remind me to pay at 9
-remind me on friday to pay the rent at 9 am | 30 | remind me to pay the rent at 9 am
-set a reminder tomorrow to leave at 7 | 28 | set a reminder to leave at 7
-remind me tomorrow to start at 8 | 28 | remind me to start at 8
-remind me tomorrow to be there at 8 | 28 | remind me to be there at 8
-remind me tomorrow to buy 2 tickets at 8 | 28 | remind me to buy 2 tickets at 8
-remind me tomorrow to go to the gym at 8 | 28 | remind me to go to the gym at 8
-remind me tomorrow to say hi at 8 | 28 | remind me to say hi at 8
-remind me tomorrow to end work at 5 | 28 | remind me to end work at 5
-flight tomorrow to the city of london at 8 | 28 | flight to the city of london at 8
-remind me tomorrow to call mom at noon | 28 | remind me to call mom at noon
-remind me tomorrow to call mom at half past 8 | 28 | remind me to call mom at half past 8
-remind me tomorrow to call mom in the morning | 28 | remind me to call mom in the morning
 remind me tomorrow to buy milk tonight | 28 | remind me to buy milk tonight
-remind me on june 30 to pay the rent at 9 | 30 | remind me to pay the rent at 9
-tomorrow i have to go to the doctor at 8 | 28 | i have to go to the doctor at 8
-tomorrow i need to be at work at 8 | 28 | i need to be at work at 8
-flight tomorrow to london at 8 | 28 | flight to london at 8
-friday to church at 10 | 30 | to church at 10
-wake me up tomorrow to go fishing at 5 am | 28 | wake me up to go fishing at 5 am
-meet me tomorrow to discuss the plan at 3 pm | 28 | meet me to discuss the plan at 3 pm
 remind me tomorrow to call mom | 28 | remind me to call mom
 remind me tomorrow to call mom before 9 | 28 | remind me to call mom before 9
-remind me the day after tomorrow to water the plants at 7 | 29 | remind me to water the plants at 7
-saturday to the beach at 11 | 07-01 | to the beach at 11
-remind me saturday to clean the garage at 10 am | 07-01 | remind me to clean the garage at 10 am
-remind me next monday to renew my passport at 9 | 07-03 | remind me to renew my passport at 9
-tell me tomorrow to take my pills at 9 pm | 28 | tell me to take my pills at 9 pm
-train tomorrow to porto at 6:30 | 28 | train to porto at 6:30
-we drive friday to my sister's at 5 pm | 30 | we drive to my sister's at 5 pm
-i want tomorrow to sleep in the afternoon | 28 | i want to sleep in the afternoon
 """, "fr": """
 demain on va au cinéma ce soir | 28 | on va au cinéma ce soir
 demain j'aide au déménagement | 28 | j'aide au déménagement
@@ -70,6 +40,34 @@ le 30 juin je vais au tribunal | 30 | je vais au tribunal
 
 # the text, its clock, and the words that stay: the day joins the clock
 CLOCKS = {"en": """
+remind me tomorrow to call mom at 8 | 28T08:00 | remind me to call mom
+remind me tomorrow to call at 8 pm | 28T20:00 | remind me to call
+remind me on friday to pay at 9 | 30T09:00 | remind me to pay
+remind me on friday to pay the rent at 9 am | 30T09:00 | remind me to pay the rent
+set a reminder tomorrow to leave at 7 | 28T07:00 | set a reminder to leave
+remind me tomorrow to start at 8 | 28T08:00 | remind me to start
+remind me tomorrow to be there at 8 | 28T08:00 | remind me to be there
+remind me tomorrow to buy 2 tickets at 8 | 28T08:00 | remind me to buy 2 tickets
+remind me tomorrow to go to the gym at 8 | 28T08:00 | remind me to go to the gym
+remind me tomorrow to say hi at 8 | 28T08:00 | remind me to say hi
+remind me tomorrow to end work at 5 | 28T05:00 | remind me to end work
+flight tomorrow to the city of london at 8 | 28T08:00 | flight to the city of london
+remind me tomorrow to call mom at noon | 28T12:00 | remind me to call mom
+remind me tomorrow to call mom at half past 8 | 28T08:30 | remind me to call mom
+remind me on june 30 to pay the rent at 9 | 30T09:00 | remind me to pay the rent
+tomorrow i have to go to the doctor at 8 | 28T08:00 | i have to go to the doctor
+tomorrow i need to be at work at 8 | 28T08:00 | i need to be at work
+flight tomorrow to london at 8 | 28T08:00 | flight to london
+friday to church at 10 | 30T10:00 | to church
+wake me up tomorrow to go fishing at 5 am | 28T05:00 | wake me up to go fishing
+meet me tomorrow to discuss the plan at 3 pm | 28T15:00 | meet me to discuss the plan
+remind me the day after tomorrow to water the plants at 7 | 29T07:00 | remind me to water the plants
+saturday to the beach at 11 | 07-01T11:00 | to the beach
+remind me saturday to clean the garage at 10 am | 07-01T10:00 | remind me to clean the garage
+remind me next monday to renew my passport at 9 | 07-03T09:00 | remind me to renew my passport
+tell me tomorrow to take my pills at 9 pm | 28T21:00 | tell me to take my pills
+train tomorrow to porto at 6:30 | 28T06:30 | train to porto
+we drive friday to my sister's at 5 pm | 30T17:00 | we drive to my sister's
 remind me tomorrow at 8 to call | 28T08:00 | remind me to call
 remind me to call mom tomorrow at 8 | 28T08:00 | remind me to call mom
 """, "fr": """
@@ -148,6 +146,8 @@ july 5 to around july 10 | 07-05 | 07-10 | around
 july 5 to, say, july 10 | 07-05 | 07-10 | say
 closed monday to friday for repairs | 07-03 | 07-07 | closed for repairs
 tomorrow to around 8 pm | 28T00:00 | 28T20:00 | around
+remind me tomorrow to call mom in the morning | 28T06:00 | 28T11:59 | remind me to call mom
+i want tomorrow to sleep in the afternoon | 28T12:00 | 28T17:59 | i want to sleep
 remind me to call the bank tomorrow morning | 28T06:00 | 28T11:59 | remind me to call the bank
 monday 9 am to early evening friday | 07-03T09:00 | 07-07T20:59 | early
 tomorrow until the party at 8 | 28T00:00 | 28T08:00 | the party
@@ -298,23 +298,18 @@ def test_the_to_of_a_range(lang, text, first, last, remainder, anchor):
     ("en", "july 15 to first thing in the evening", "07-15"),
     ("en", "july fifteen to five ish in the evening", "07-15"),
     ("en", "remind me on july 20 to 5 star hotel at 8 pm", "07-20"),
-    ("en", "remind me on 20 july to 5 star hotel at 8 pm", "07-20"),
+    ("en", "remind me on 20 july to 5 star hotel at 8 pm", "07-20T20:00"),
     ("en", "remind me on july 20 to ten pin bowling at 8 pm", "07-20"),
-    ("en", "remind me on july 20 to a 5 star hotel at 8 pm", "07-20"),
+    ("en", "remind me on july 20 to a 5 star hotel at 8 pm", "07-20T20:00"),
     ("en", "remind me on july 20 to call 5 of my friends at 8 pm", "07-20"),
     ("fr", "le 20 juillet au 5 de la rue de rome à 8h", "07-20"),
 ])
 def test_a_number_behind_a_month_date_keeps_the_day(lang, text, day, anchor):
-    assert extract_timespan(text, lang, anchor).span.start == _day(day)
+    assert extract_timespan(text, lang, anchor).span.start == _value(day)[0]
 
 
 # the day joins the clock behind the verb; the anchor is 13:04
 JOINED = {"en": """
-remind me tomorrow to call mom at 8 | 28T08:00
-remind me tomorrow to call at 8 pm | 28T20:00
-remind me on friday to pay at 9 | 30T09:00
-set a reminder tomorrow to leave at 7 | 28T07:00
-tomorrow i have to go to the doctor at 8 | 28T08:00
 remind me at 8 to call mom at 9 | 27T20:00
 remind me tomorrow morning to call mom at 8 | 28T08:00
 remind me on friday to call mom on sunday | 30

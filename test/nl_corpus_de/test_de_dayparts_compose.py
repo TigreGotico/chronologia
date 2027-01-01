@@ -5,7 +5,8 @@ This complements ``test_nl_daypart.py`` (which pins heute/gestern/morgen x
 Vormittag/Nachmittag/Abend) with:
 
 * the bare *-s adverbs "vormittags / nachmittags / abends / nachts", which
-  resolve on the anchor day;
+  name the anchor day, or the next day when the band is over at 13:04
+  (ruling 28);
 * composition with vorgestern (-2) and uebermorgen (+2);
 * "Mittag", which is the noon *instant* (a minute-wide span at 12:00), not a
   band, so "heute Mittag" / "morgen Mittag" land 12:00-12:01.
@@ -67,15 +68,15 @@ def test_composed_daypart(text, offset, band):
     assert (sp.start, sp.end) == (s, e), f"{text!r} -> {sp}"
 
 
-# bare *-s adverbs -- resolve on the anchor day
-@pytest.mark.parametrize("text,band", [
-    ("vormittags", "vormittag"),
-    ("nachmittags", "nachmittag"),
-    ("abends", "abend"),
-    ("nachts", "nacht"),
+# bare *-s adverbs
+@pytest.mark.parametrize("text,offset,band", [
+    ("vormittags", 1, "vormittag"),
+    ("nachmittags", 0, "nachmittag"),
+    ("abends", 0, "abend"),
+    ("nachts", 1, "nacht"),
 ])
-def test_bare_adverb(text, band):
-    s, e = _band_span(0, band)
+def test_bare_adverb(text, offset, band):
+    s, e = _band_span(offset, band)
     sp = span(text)
     assert (sp.start, sp.end) == (s, e), f"{text!r} -> {sp}"
 

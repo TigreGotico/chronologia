@@ -172,15 +172,23 @@ def test_a_count_behind_the_hour_is_no_minute(lang, text, hour, rest, anchor):
 
 @HOURS
 @pytest.mark.parametrize("lang,text,hour,rest", [
-    ("ru", "приём в 7 20-го", 7, "приём 20-го"),
     ("ru", "встреча в 7 20го", 7, "встреча 20го"),
-    ("ru", "встреча в семь 20-го в офисе", 7, "встреча 20-го в офисе"),
     ("uk", "о 7 30-й автобус", 7, "30-й автобус"),
     ("uk", "о 7 30й автобус", 7, "30й автобус"),
 ])
 def test_digits_with_an_ending_are_no_minute(lang, text, hour, rest, anchor):
     got = extract_timespan(text, lang, anchor)
     assert (_start(got), got.remainder) == (_next(anchor, hour, 0), rest)
+
+
+@HOURS
+@pytest.mark.parametrize("text,rest", [
+    ("приём в 7 20-го", "приём"),
+    ("встреча в семь 20-го в офисе", "встреча в офисе"),
+])
+def test_the_number_with_an_ending_is_the_day_of_the_clock(text, rest, anchor):
+    got = extract_timespan(text, "ru", anchor)
+    assert (_start(got), got.remainder) == (datetime(2026, 3, 20, 7), rest)
 
 
 @pytest.mark.parametrize("lang,text,clocks", [

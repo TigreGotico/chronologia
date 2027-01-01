@@ -40,5 +40,5 @@ def test_written_together_day_deictic_still_binds(text, off):
 def test_bare_morgen_is_not_tomorrow():
     """Bare "morgen" is the noun "morning" (en.wiktionary "morgen")."""
     s = span("morgen")
-    assert (s.start, s.end) == (AstroDate(2017, 6, 27, 5, 0),
-                                AstroDate(2017, 6, 27, 10, 0))
+    assert (s.start, s.end) == (AstroDate(2017, 6, 28, 5, 0),
+                                AstroDate(2017, 6, 28, 10, 0))

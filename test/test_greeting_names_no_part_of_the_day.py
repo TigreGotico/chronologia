@@ -102,8 +102,8 @@ def test_a_greeting_behind_a_clock_leaves_it_alone(anchor, start):
     ("ro", "o noapte bună la 9", datetime(2017, 6, 27, 21)),
     ("el", "ένα καλό βράδυ στις 8", datetime(2017, 6, 27, 20)),
     ("cs", "byl to dobrý večer v pátek v 8", datetime(2017, 6, 30, 20)),
-    ("fr", "réveille-moi de bon matin", datetime(2017, 6, 27, 4)),
-    ("fr", "de bon matin", datetime(2017, 6, 27, 4)),
+    ("fr", "réveille-moi de bon matin", datetime(2017, 6, 28, 4)),
+    ("fr", "de bon matin", datetime(2017, 6, 28, 4)),
 ])
 def test_a_night_with_an_adjective_keeps_its_band(lang, text, start):
     assert extract_timespan(text, lang, ANCHOR).span.start.datetime() == start

@@ -70,7 +70,8 @@ def _vocabulary(lang: str) -> FrozenSet[str]:
     of a request or of a choice: "первый или второй том"."""
     return locale_words(
         lang, "", without=("clause_minute_follow", "clause_count_tail",
-                           "clause_number_join", "clause_choice", "clause_reminder",
+                           "clause_number_join", "clause_choice", "clause_day_genitive",
+                           "clause_reminder",
                            "clause_request_deed", "clause_request_topic")) - locale_words(
         lang, "marker_counted_", "marker_year_counted_noun")
 

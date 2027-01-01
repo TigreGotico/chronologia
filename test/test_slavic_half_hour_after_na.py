@@ -58,7 +58,6 @@ def test_half_hour(lang, text, start, rest):
     ("ru", "созвон на половину седьмого вечера мск"),
     ("be", "а палове восьмай раніцы па мінскім часе"),
     # the day is not read, so the clock is not today
-    ("ru", "встреча 5-го на половину седьмого вечера"),
     ("ru", "встреча с пятого на половину седьмого вечера"),
     ("ru", "встреча к среде на половину седьмого вечера"),
     ("be", "сустрэча пятага а палове сёмай вечара"),
@@ -74,6 +73,11 @@ def test_half_hour(lang, text, start, rest):
 ])
 def test_half_of_a_thing_is_no_clock(lang, text):
     assert extract_timespan(text, lang, ANCHOR) is None
+
+
+def test_the_half_hour_is_on_the_numbered_day():
+    found = extract_timespan("встреча 5-го на половину седьмого вечера", "ru", ANCHOR)
+    assert found.span.start.datetime() == datetime(2017, 7, 5, 18, 30)
 
 
 @pytest.mark.parametrize("text", ["у палове мая", "у першай палове мая"])

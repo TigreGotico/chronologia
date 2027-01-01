@@ -223,7 +223,7 @@ def test_nl_joiner_shares_the_later_meridiem_without_uur():
 
 
 @pytest.mark.parametrize("text,remainder", [
-    ("alarm for 7 pm tomorrow evening", "evening"),
+    ("alarm for 7 pm tomorrow evening", ""),
     ("alarm for 7 pm and a call in the evening",
      "and a call in the evening"),
     ("alarm for 7 pm and 8 am", "and 8 am"),

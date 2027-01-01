@@ -18,7 +18,5 @@ jobs:
       python_versions: '["3.12"]'
       install_extras: 'test'
       test_path: 'test'
-      # test_constraints*.py switch the core on by themselves
-      pytest_args: '-q -n auto --tb=no --ignore-glob=*test_constraints*'
-      test_env: 'CHRONOLOGIA_CONSTRAINT_CORE=1'
+      pytest_args: '-q -n auto --tb=short -rf'
       test_timeout_minutes: 90

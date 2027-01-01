@@ -32,6 +32,8 @@ class Words(NamedTuple):
     clause: FrozenSet[str]      # but, that, because
     subordinators: FrozenSet[str]   # that, because
     operators: FrozenSet[str]   # to, until, except
+    ends: FrozenSet[str]        # to, until: also fr "à", which is "at" too
+    opens: FrozenSet[str]       # from, since: "friday from 9"
     limits: FrozenSet[str]      # before, after: an operator only behind "not"
     particles: FrozenSet[str]   # de "nicht": before a limit it can negate the verb
     reminders: FrozenSet[str]   # remind, reminder
@@ -77,6 +79,8 @@ def _read_words(spec: LangSpec) -> Words:
         clause=spec.contrast_words | spec.subordinators,
         subordinators=spec.subordinators,
         operators=(of(*_OPERATORS) | spec.exclusion_triggers) - glue,
+        ends=of("to", "until"),
+        opens=frozenset(word for phrase in of("from", "since") for word in phrase.split()),
         limits=of("before", "after") - glue,
         particles=spec.exclusion_particles,
         reminders=spec.reminders,
@@ -87,7 +91,7 @@ def _read_words(spec: LangSpec) -> Words:
         tails=spec.clock_tails | spec.place_leads | of("on", "in", "at") - of(
             "article", "clause_opener"),
         on=of("on", "in", "at"),
-        of=of("of") - of("on", "in", "at"),
+        of=of("of") - of("on", "in", "at", "date_lead"),
         source=of("of", "from", "offset_lead") - of("on", "in", "at"),
         articles=of("indef") | {"1"},   # the numeral "a" or "one"
         of_part=of("in"),
@@ -98,7 +102,7 @@ def _read_words(spec: LangSpec) -> Words:
         date_leads=of(*_DATE_LEADS) - of("in"),
         planned_for=of("planned_for"),
         neuter_leads=of("neuter_day_lead"),
-        day_genitives=of("day_genitive"),
+        day_genitives=spec.day_genitives,
         day_articles=of("article") - of("in"))
 
 

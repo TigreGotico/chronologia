@@ -89,7 +89,8 @@ def test_daypart_bands(text, h0, h1):
     off the wrong locale row would land an hour or three out."""
     s, e = start_end(text)
     assert (s.hour, e.hour) == (h0, h1)
-    assert s.date() == ANCHOR.date()
+    # a band that has ended at the anchor, 13:04, is the one of the next day
+    assert s.date() == (ANCHOR + timedelta(days=h1 <= 13)).date()
 
 
 @pytest.mark.parametrize("text", ["ღამე", "ღამით"])

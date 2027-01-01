@@ -263,12 +263,11 @@ def test_de_the_range_word_after_a_title_is_read():
         *FRIDAY_NIGHT, "Party")
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "2019")
 @pytest.mark.parametrize("lang, text, start", [
     ("es", "a las 12:30 esta madrugada", dt(6, 27, 0, 30)),
     ("pt", "às 12:30 esta madrugada", dt(6, 27, 0, 30)),
-    ("es", "el viernes de madrugada a las doce menos cuarto",
-     dt(6, 30, 23, 45)),
+    pytest.param("es", "el viernes de madrugada a las doce menos cuarto",
+     dt(6, 30, 23, 45), marks=pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "2019")),
 ])
 def test_twelve_is_midnight_beside_a_small_hours_word(lang, text, start):
     assert read(lang, text, A00)[0] == start

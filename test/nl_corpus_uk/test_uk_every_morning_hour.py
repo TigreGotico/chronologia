@@ -20,5 +20,5 @@ def test_every_morning_lone_hour(text):
 
 def test_every_morning_alone_names_the_morning():
     result = parse("щоранку")
-    assert result.span.start == AstroDate(2017, 6, 27, 4, 0)
-    assert result.span.end == AstroDate(2017, 6, 27, 12, 0)
+    assert result.span.start == AstroDate(2017, 6, 28, 4, 0)
+    assert result.span.end == AstroDate(2017, 6, 28, 12, 0)

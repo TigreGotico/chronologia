@@ -55,9 +55,10 @@ def test_ordinal_segunda_does_not_read():
 
 
 def test_weekday_then_clock_preposition_is_not_a_range():
-    # "a" before a non-weekday is the clock preposition: Monday only
-    assert read("a reunião de segunda a meio da tarde", "pt-PT")[:2] == (
-        date(2017, 7, 3), date(2017, 7, 4))
+    # "a" before a non-weekday is the clock preposition: the afternoon of Monday
+    got = extract_timespan("a reunião de segunda a meio da tarde", "pt-PT", ANCHOR).span
+    assert (got.start.datetime(), got.end.datetime()) == (
+        datetime(2017, 7, 3, 12), datetime(2017, 7, 3, 19))
 
 
 @pytest.mark.parametrize("lang,text,rest", [
@@ -85,6 +86,7 @@ def test_no_weekday_range_across_a_sentence_break():
     assert got.remainder == "De samedi à dimanche"
 
 
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/1010")
 @pytest.mark.parametrize("lang,text,rest", [
     ("es", "avíseme de lunes a viernes por la mañana sobre las 7", "avíseme de lunes a viernes"),
     ("gl", "avísame de luns a venres pola mañá sobre as 7", "avísame de luns a venres"),

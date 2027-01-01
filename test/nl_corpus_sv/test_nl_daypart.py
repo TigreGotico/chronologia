@@ -31,7 +31,7 @@ def _band(text, start, end):
 
 _BANDS = [
     ('denna morgon', AstroDate(2017, 6, 27, 5, 0), AstroDate(2017, 6, 27, 10, 0)),
-    ('tidigt på morgonen', AstroDate(2017, 6, 27, 5, 0), AstroDate(2017, 6, 27, 10, 0)),
+    ('tidigt på morgonen', AstroDate(2017, 6, 28, 5, 0), AstroDate(2017, 6, 28, 10, 0)),
     ('imorgon morgon', AstroDate(2017, 6, 28, 5, 0), AstroDate(2017, 6, 28, 10, 0)),
     ('i förmiddag', AstroDate(2017, 6, 27, 10, 0), AstroDate(2017, 6, 27, 12, 0)),
     ('i eftermiddag', AstroDate(2017, 6, 27, 12, 0), AstroDate(2017, 6, 27, 18, 0)),
@@ -39,7 +39,7 @@ _BANDS = [
     ('i kväll', AstroDate(2017, 6, 27, 18, 0), AstroDate(2017, 6, 28)),
     ('igår kväll', AstroDate(2017, 6, 26, 18, 0), AstroDate(2017, 6, 27)),
     ('imorgon kväll', AstroDate(2017, 6, 28, 18, 0), AstroDate(2017, 6, 29)),
-    ('i natt', AstroDate(2017, 6, 27), AstroDate(2017, 6, 27, 5, 0)),
+    ('i natt', AstroDate(2017, 6, 28), AstroDate(2017, 6, 28, 5, 0)),
 ]
 
 

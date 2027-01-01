@@ -326,7 +326,6 @@ def test_a_range_from_bc_to_ad():
         (AstroDate(-26, 1, 1), AstroDate(15, 1, 1)), "")
 
 
-@pytest.mark.xfail(strict=True, reason="chronologia#2038")
 def test_a_weekday_of_a_month_of_this_year():
     # 1 May 2026 is a Friday, so the first Monday is 4 May
     assert read("перший понеділок травня в цьому році", "uk") == (
