@@ -64,7 +64,7 @@ from chronologia.extract.timespan import (_RANGE_AND, _RANGE_BETWEEN, _RANGE_FRO
                                           _WEEKDAY_LABELABLE_DATES,
                                           _reason_flag, _SEPARATOR_KEYS,
                                           _separators, extract_timespan,
-                                          without_range_ends)
+                                          main_phrases_of)
 from chronologia.extract.vetoes import (_bare_part_of_day_veto,
                                         _exclusion_governing_veto,
                                         _exclusion_vetoes, _greeting_veto,
@@ -1285,7 +1285,6 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
     cues = set().union(*_holiday_cues(engine.spec)[:2])
     out: List[Tuple[Tuple[int, int], DateSpan, float]] = []
     for ci, cluster in enumerate(clusters):
-        cluster = without_range_ends(cluster, tokens, engine.spec)
         if len(cluster) == 1:
             match, res = cluster[0]
             res = _lone_spoken_hour(res, match, anchor, engine.spec, tokens,
@@ -1989,8 +1988,10 @@ def _join_days_apart(clusters, tokens, raw, text, engine, anchor, read_span):
         end = tokens[last - 1].char_end
         if (clock.construction == "clock_time"
                 and start is not None and end is not None
-                and _closes_clause_of(tokens, day_end, first, last,
-                                      engine.spec)
+                and _closes_clause_of(
+                    tokens, day_end, first, last, engine.spec,
+                    phrases=main_phrases_of(day[0][0], clock, tokens, engine.spec)
+                    if len(day) == len(said) == 1 else ())
                 # "tomorrow, not at 9 am"
                 and not _exclusion_governing_veto(
                     tokens, set(range(*clock.span)), text, engine.spec)
@@ -2004,7 +2005,6 @@ def _join_days_apart(clusters, tokens, raw, text, engine, anchor, read_span):
             whole = read_span(
                 tokens[min(m.span[0] for m, _r in day)].char_start,
                 tokens[day_end - 1].char_end) if len(day) > 1 else None
-            day_span = whole.span if whole else day[0][1].value
             # "dentist tomorrow, dinner in the evening at 8" is two mentions
             if got is not None and not any(
                     re.search(rf"\b{re.escape(phrase)}\b", got.remainder)
@@ -2012,17 +2012,13 @@ def _join_days_apart(clusters, tokens, raw, text, engine, anchor, read_span):
                         text[tokens[m.span[0]].char_start:
                              tokens[m.span[1] - 1].char_end]
                         for m, _r in day + said)) and _implies_both(
-                    got.span, day_span, res.value,
+                    got.span, whole.span if whole else day[0][1].value,
+                    res.value,
                     any(t.text in engine.spec.clock_landmarks
                         for t in tokens[slice(*clock.span)])):
                 spans[len(joined) - 1] = got.span
                 joined[-1] = day + said
                 cluster = rest
-            elif (got is not None and got.span == day_span
-                  and len(without_range_ends(day + said, tokens, engine.spec))
-                  < len(day + said)):
-                # pt "amanhã | trabalho das 9 às 17": the day alone
-                cluster = [pair for pair in cluster if pair[0] is not clock]
         if apart and len(cluster) > len(tried):
             joined.append(cluster[:1])
             left.append(tried)

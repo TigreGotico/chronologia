@@ -6542,7 +6542,6 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
 
     if any(m.construction != "clock_time" for m, _r in resolved):
         resolved = [(m, r) for m, r in resolved if not _is_first_try(m)]
-        resolved = without_range_ends(resolved, tokens, spec)
     clocks = [(m, r) for m, r in resolved if m.construction == "clock_time"]
     resolved = [(m, r) for m, r in resolved
                 if not any(opens_after_night(c, m, tokens, spec)
@@ -6707,7 +6706,10 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
                 and not _singular_at_hour(clk)
                 and not any(day.span[1] <= d.span[0] and d.span[1] <= start
                             for d, _ in eff_dates)
-                and _closes_clause_of(tokens, day.span[1], start, end, spec))
+                and _closes_clause_of(
+                    tokens, day.span[1], start, end, spec,
+                    phrases=() if dayparts or endpoint
+                    else main_phrases_of(day, clk, tokens, spec)))
 
     def _holds(clk, joined, dp):
         # whether the part of the day holds the hour that it gave.  Beside a
@@ -6760,21 +6762,6 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
         name = spec.dayparts[dp[0].slots["DAYPART"].text]
         return (_daypart_pm_side(name) and _hour_in_daypart(name, hour)
                 and not _hour_in_daypart(name, hour + 12))
-
-    def _is_outside(clk, clk_res, joined, dp_res, word):
-        # whether a clock later in the clause is not of the part of the day
-        if joined is None:
-            # "ce soir je sors à 9 heures du matin".  A night with a day that
-            # is not read stays without a reading: fr "la nuit du 24 à 23h"
-            return not (clk_res.value.start.hour >= 12
-                        and _hour_in_daypart(spec.dayparts[word], 0))
-        # "esta noite saio às 2": 14:00 is in no evening.  The ninety minutes
-        # before the band are said of it: "this evening we meet at 4:30"
-        start, evening = joined.value.start, dp_res.value.start.hour * 60
-        return (start.hour > 12 and _hour_is_open(clk, clk_res, spec)
-                and start.hour * 60 + start.minute
-                < min(60 * (12 + spec.conventions.night_pm_floor), evening - 90)
-                and evening_or_night_word(spec, word))
 
     _articles = frozenset(spec.connectors.get("article", ()))
     _day_leads = {w for k in ("on", "at", "article")
@@ -7086,13 +7073,6 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
             # hour, so the two stay apart
             return _compose(given, engine, tokens, anchor, text, endpoint,
                             from_joins=False, no_range=no_range)
-        if (not (_clock_date_daypart or _clock_then_daypart
-                 or _clock_apart_daypart or _adjacent(dp_match, clk_match))
-                and _is_outside(clk_match, clk_res, merged_clock, dp_res,
-                                dp_word)):
-            return _compose([p for p in given if p[0] is not clk_match],
-                            engine, tokens, anchor, text, endpoint,
-                            from_joins, no_range)
         if merged_clock is None:
             # A genuine contradiction ("morning at 9pm") -- decline the
             # whole reading rather than guess a winner (R57 convention).
@@ -7475,15 +7455,55 @@ def _is_part_of_today(dp, spec):
             or rel is not None and spec.rel_markers.get(rel.text) == 0)
 
 
+def main_phrases_of(day, clk, tokens, spec):
+    """The phrases that keep the clause of ``day`` open up to ``clk``: pt
+    "amanhã tenho que sair às 8".
+
+    There are none beside a part of the day, before other words, or where a
+    number or a range word stands in front of the clock ("das 9 às 17",
+    "antes de las 8") or the day ("a partir de amanhã")."""
+    start, end = clk.span
+    words = spec.connectors
+    small = {w for key in ("at", "article", "of") for w in words.get(key, ())}
+    limits = {w for key in ("from", "until", "between", "before", "after", "since")
+              for w in words.get(key, ())}
+    # it "dall una" is "from one"
+    leads = {w.split()[0] for w in spec.hour_leads} - set(words.get("at", ()))
+
+    def limited(at, marks):
+        """Whether a mark stands before ``at``, or before its small words."""
+        while at > 0 and tokens[at - 1].text in small:
+            if _opened_by(tokens, at, marks):
+                return True
+            at -= 1
+        return _opened_by(tokens, at, marks)
+
+    # the article "um" folds to 1, and is a number only in "de uma às três"
+    numbered = any(
+        t.text in spec.clock_landmarks
+        or (t.is_number or any(c.isdigit() for c in t.text))
+        and not (t.value == 1 and not t.ordinal and t.index < start - 1
+                 and (t.char_end or 0) - (t.char_start or 0) > 1)
+        for t in tokens[day.span[1]:start])
+    # "das 8", and "de amanhã" is "of tomorrow"
+    if ("DAYPART" in day.slots or end < len(tokens) or numbered
+            or tokens[start].text in limits | leads
+            or limited(start, limits | leads)
+            or limited(day.span[0], limits - set(words.get("of", ())))):
+        return ()
+    return spec.main_phrases
+
+
 def _closes_clause_of(tokens, day_end, start, end, spec,
-                      joins=_SEPARATOR_KEYS):
+                      joins=_SEPARATOR_KEYS, phrases=()):
     """Whether the clock or range ``tokens[start:end]`` closes the clause of
     the day that ends before ``day_end``: "tomorrow I have a meeting at 6 pm".
 
     A break or the end follows it, or a word of ``clock_tails``; if not, a
     report opens at it ("Monday he said at 3 o'clock he left").  Only the word
     after the day may carry a break, and no word between them joins two
-    references (the connector keys ``joins``) or opens a clause.
+    references (the connector keys ``joins``) or opens a clause.  The last word
+    of one of the ``phrases`` opens none.
     """
     if not (day_end < start <= day_end + _FRONTED_GAP) \
             or tokens[start].break_before \
@@ -7503,37 +7523,8 @@ def _closes_clause_of(tokens, day_end, start, end, spec,
     if tokens[start].text in spec.dayparts \
             and between[-1].text in spec.connectors.get("in", ()):
         between = between[:-1]
-    return all(t.text not in stops or _opened_by(tokens, at, spec.main_phrases)
+    return all(t.text not in stops or _opened_by(tokens, at, phrases)
                for at, t in enumerate(between, day_end + 1))
-
-
-def without_range_ends(resolved, tokens, spec):
-    """The readings, without the last hour of an unread range beside another
-    reading: pt "amanhã trabalho das 9 às 17" is the whole day."""
-    if all(m.construction == "clock_time" for m, _r in resolved):
-        return resolved
-    return [(m, r) for m, r in resolved
-            if m.construction != "clock_time"
-            or not _ends_unread_range(tokens, m.span[0], spec)]
-
-
-def _ends_unread_range(tokens, start, spec):
-    """Whether the clock at ``start`` ends a range whose first hour is not
-    read: pt "trabalho das 9 às 17", it "lavoro dall'una alle tre"."""
-    at = spec.connectors.get("at", ())
-    # "dall una" is a lead with its hour
-    pairs = [words.split() for words in spec.hour_leads]
-    leads, hours = {p[0] for p in pairs}, {p[1] for p in pairs if len(p) > 1}
-    if tokens[start].text not in leads & set(at):
-        return False
-    joints = {word for key in ("oclock", "to", "until")
-              for word in spec.connectors.get(key, ())} | spec.month_or
-    first = start
-    while first > 1 and (tokens[first - 1].is_number
-                         or tokens[first - 1].text in joints | hours):
-        first -= 1
-    return (first > 0 and tokens[first - 1].text in leads - set(at)
-            and (tokens[first].is_number or tokens[first].text in hours))
 
 
 def _day_in_span(day, span):
