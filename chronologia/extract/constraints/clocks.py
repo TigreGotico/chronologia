@@ -39,8 +39,9 @@ def clock_facts(match: Match, resolution: Resolution, spec: LangSpec,
     meridiem = match.slots.get("MERIDIEM")
     word = meridiem.text if meridiem else ""
     written = _written_hour(match)
-    on_dial = written is not None and 1 <= written <= 12 \
-        and "LANDMARK" not in match.slots       # "12 midnight"
+    # "12 midnight", and bn "আড়াইটেয়" is half past two
+    on_dial = said.hour % 12 > 0 if match.slots.keys() == {"LANDMARK"} else (
+        written is not None and 1 <= written <= 12 and "LANDMARK" not in match.slots)
     apart = meridiem is not None and _is_word_apart(match, meridiem, spec, tokens, others)
     if on_dial and (apart or not _decides_half(meridiem, match, spec)):
         # "quarter to one" is 00:45 for the resolver and twelve on the dial

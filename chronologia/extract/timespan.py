@@ -3986,6 +3986,9 @@ def _in_period_of_end(left_tok, left, right_tok, right, endpoint, borrowed, dail
     start = borrowed(tuple(left_tok) + tuple(
         replace(t, index=-1 - len(left_tok) - n, char_start=None, char_end=None)
         for n, t in enumerate(right_tok[at:])))
+    if is_month and left[2] == "weekday":      # "monday to friday in july"
+        end = endpoint(right_tok[:at])
+        return end and ((right[0], *left[1:]), (right[0], end[1], *right[2:]))
     if start is None or is_month:
         return start and (start[:4] + left[4:], right)
     if start[0].start < right[0].start:

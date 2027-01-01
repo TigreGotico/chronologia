@@ -39,6 +39,7 @@ from chronologia.extract.pipeline import (clock_joins_at, fold_tokens,
                                           require_text)
 from chronologia.extract import reading
 from chronologia.extract.constraints.read import read_events
+from chronologia.extract.constraints.words import touches, words_of
 from chronologia.extract.reading import read
 from chronologia.extract.resolver import _nth_weekday_of_month as _month_weekday
 from chronologia.extract.resolver import scoped_ordinal_n, scoped_ordinal_split
@@ -1249,7 +1250,7 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
                     if lo <= sc.match.span[0] < hi), default=1.0)
 
     out: List[Tuple[Tuple[int, int], DateSpan, float]] = []
-    composed = []       # the spans of the events of more than one match
+    apart = []      # the spans of events with words between their matches
     events = read_events(resolved, spec, tokens, anchor, text)
     matches = [match for match, _ in resolved]
     for n, (own, event) in enumerate(events):
@@ -1267,7 +1268,9 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
             behind = events[n + 1:n + 2]
             span, hi = _with_length(res.value, tokens, hi, (
                 behind[0][0][0].span[0] if behind else len(tokens)), text, engine)
-            composed.append(span)
+            if not all(touches(one.span, other.span, tokens, words_of(spec))
+                       for one, other in zip(own, own[1:])):
+                apart.append(span)
         out.append(((lo, hi), span, sure(lo, hi)))
 
     # A list of ordinals sharing one trailing scope ("the 2nd, 4th and 6th of July") names one date per
@@ -1277,8 +1280,7 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
 
     # A "from A to B" / "between A and B" pair of mentions is one range span: collapse adjacent mentions
     # the single-span range detector accepts ("monday and wednesday" stays two).
-    out = _merge_ranges(out, tokens, raw, text, engine, anchor,
-                        composed)
+    out = _merge_ranges(out, tokens, raw, text, engine, anchor, apart)
 
     # Drop a mention governed by a leading negation or exclusion ("not tomorrow", "any day but Friday");
     # the residue is the text since the previous mention, so a bound ("not before Monday") stays.

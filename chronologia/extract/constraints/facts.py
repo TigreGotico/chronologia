@@ -60,12 +60,24 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
             days = day_set(match, resolution, spec, anchor)
             if anchor.hour < DAY_BREAK and _is_today_of_a_night(match, resolved, spec):
                 days = DaySet((*days.spans, on_date(resolution.value.start, -1)))
+            if match.construction == "weekend_ref":
+                days = _with_eve(days, resolved)
             fact = Fact(Kind.DAY, match, resolution, days=days)
             facts += (weekday_facts(fact, resolved, spec, tokens)
                       if match.construction == "weekday_ref" else [fact])
     facts = noon_as_part(facts, spec, tokens)
     facts += day_numbers(facts, resolved, spec, tokens, anchor, text)
     return [replace(fact, as_written=True) for fact in facts] if as_written else facts
+
+
+def _with_eve(weekend: DaySet, resolved: Sequence[Tuple[Match, Resolution]]) -> DaySet:
+    """The weekend, with the day in front of it when a word beside it names that day:
+    "friday evening next weekend"."""
+    eve = on_date(weekend.spans[0].start, -1)
+    named = any(other.construction == "weekday_ref"
+                and resolution.value.start.weekday() == eve.start.weekday()
+                for other, resolution in resolved)
+    return DaySet((eve, *weekend.spans)) if named else weekend
 
 
 def _own_words(clock: Match, resolution: Resolution, spec: LangSpec,
@@ -130,13 +142,16 @@ def _holidays_of_years(resolved: Sequence[Tuple[Match, Resolution]], spec: LangS
     for holiday, res in holidays:
         for year, whole in years:
             first, second = sorted((holiday.span, year.span))
-            if not (first == holiday.span and touches(first, second, tokens, words_of(spec))
+            one_date = touches(first, second, tokens, words_of(spec))
+            if not (first == holiday.span and one_date
                     or len(holidays) == len(years) == 1 and not any(
                         token.sentence_break_before
                         for token in tokens[first[1]:second[0] + 1])):
                 continue
             dated = Resolver(spec).holiday_in_year(
-                holiday, whole.value.start.year, sorted({*whole.consumed, *res.consumed}))
+                holiday, whole.value.start.year, sorted({
+                    *whole.consumed, *res.consumed,
+                    *(range(first[1], second[0]) if one_date else ())}))
             if dated is not None:
                 pairs = [(match, dated if match is holiday else other)
                          for match, other in pairs if match is not year]
