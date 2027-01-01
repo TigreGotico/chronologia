@@ -138,7 +138,7 @@ def main_event(events: Sequence[Event], tokens: Sequence[Token],
     events = [event for at, event in enumerate(events)
               if not dates_a_noun(event, tokens, words)
               and not (_names_by_hour(event, tokens, words)
-                       and any(has(other, Kind.DAY) and has(other, Kind.CLOCK)
+                       and any(has(other, Kind.DAY) and not names_period(other)
                                for other in events[at + 1:]))] or events
     return (beside_reminder(events, tokens, words)
             or _first_of_two_parts(events, tokens, words)
@@ -292,6 +292,9 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
             return (TOUCH, True) if joins else (UNDECIDED, False)
         if has(day, Kind.CLOCK) and names_period(period, YEAR):
             return UNDECIDED, False     # "at 8 the 80s party starts"
+    if is_instant(part[0], words.spec) and event[-1].kind is Kind.DAY \
+            and touches(event[-1].match.span, part[0].match.span, tokens, words):
+        return TOUCH, True      # "tomorrow in an hour" contradicts itself
     if _is_another_weekday(event, part) or _opens_range(event, part, tokens, words) \
             or any(is_instant(fact, words.spec) for fact in (*event, *part)) \
             and not all(fact.kind is Kind.DAY for fact in (*event, *part)):
@@ -309,7 +312,9 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
         return TOUCH, True      # "in a week, friday july 7"
     if one_date and not opens_clause(event, part, tokens, words) \
             or touches(event[-1].match.span, part[0].match.span, tokens, words) and (
-                shares or _contradicts_own_part(event, part)):
+                shares or _contradicts_own_part(event, part)
+                # es "a las 7 mañana | esta noche salgo"
+                and (phrase_end(part, tokens, words)[1] or not has(part, Kind.DAY))):
         return TOUCH, True
     return None if shares else (NOTHING_SHARED, False)
 

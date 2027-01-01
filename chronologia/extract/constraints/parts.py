@@ -93,7 +93,7 @@ def _twelve_hour_clock(spec: LangSpec, word: str,
         read = hour     # also where the band ends at 04:00 (ruling 40)
     ends_day = is_night(spec, word) or evening_or_night_word(spec, word)
     # 9 to 11 are in the evening also where the band starts at midnight (ruling 40)
-    if ends_day and read < 12 and _hour_in_daypart("night", read + 12):
+    if ends_day and read < 12 and hour not in _MORNING and _hour_in_daypart("night", read + 12):
         read += 12
     return read, int(ends_day and read < 12)
 
