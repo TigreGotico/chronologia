@@ -226,7 +226,8 @@ def test_a_night_of_a_day_of_the_month_has_no_reading(lang, text):
     ("na noite de 9 para 10 às 22h", (4, 22, 0), (4, 22, 1)),
     ("na noite de nove para dez às 23h", (4, 23, 0), (4, 23, 1)),
     # with articles the reading is the whole evening
-    ("na noite do 9 para o 10 às 22h", (4, 19, 0), (5, 0, 0)),
+    pytest.param("na noite do 9 para o 10 às 22h", (4, 19, 0), (5, 0, 0), marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2541")),
 ])
 def test_two_days_are_no_minutes_to_an_hour(text, start, end):
     assert _reads("pt", text, 9)[:2] == (

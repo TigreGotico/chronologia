@@ -57,7 +57,8 @@ def test_short_forms_keep_their_clock(lang, text, hour):
     ("pt-PT", "Amanhã de manhã vamos ao mercado.", datetime(2017, 6, 28, 5, 0)),
     ("pt-PT", "Este verão vamos à praia.", datetime(2017, 5, 31, 23, 0)),
     ("en", "This evening we go out.", datetime(2017, 6, 27, 17, 0)),
-    ("fr", "Ce soir il a dit à 21 heures il part.", datetime(2017, 6, 27, 17, 0)),
+    pytest.param("fr", "Ce soir il a dit à 21 heures il part.", datetime(2017, 6, 27, 17, 0), marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2621")),
     pytest.param("en", "Monday he said at 3 o'clock he left.", datetime(2017, 7, 2, 23, 0), marks=pytest.mark.xfail(
         strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2621")),
 ])

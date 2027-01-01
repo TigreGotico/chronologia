@@ -46,8 +46,7 @@ def _is_day(got, day):
     ("es", "concierto a las 21 el 5 de junio y el 6 de junio", "el 6 de junio"),
     ("es", "concierto el 5 de junio a las 21 y el 6 de junio", "el 6 de junio"),
     ("it", "concerto alle 21 il 5 giugno e il 6 giugno", "il 6 giugno"),
-    pytest.param("it", "concerto il 5 giugno alle 21 e il 6 giugno", "il 6 giugno",
-                 marks=OPEN),
+    ("it", "concerto il 5 giugno alle 21 e il 6 giugno", "il 6 giugno"),
     ("pt", "concerto às 21h de 5 de junho e 6 de junho", "6 de junho"),
     ("pt", "concerto no dia 5 de junho às 21h e no dia 6 de junho",
      "no dia 6 de junho"),
@@ -128,11 +127,10 @@ def test_a_range_with_a_day_at_each_end_stays_a_range(text, start, end):
     assert (got.span.start_datetime, got.span.end_datetime) == (start, end)
 
 
-@pytest.mark.parametrize("lang,text,day", [
-    ("it", "domani alle 9 e l'8 giugno", 2),
-])
-def test_the_day_of_the_second_date_is_no_minute(lang, text, day):
-    _is_day(extract_timespan(text, lang, ANCHOR), day)
+def test_the_day_of_the_second_date_is_no_minute():
+    got = extract_timespan("domani alle 9 e l'8 giugno", "it", ANCHOR).span
+    assert (got.start_datetime, got.end_datetime) == (
+        _june(2, 9), _june(2, 9) + timedelta(minutes=1))
 
 
 @pytest.mark.parametrize("text,start,left_over", [

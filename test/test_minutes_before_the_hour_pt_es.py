@@ -265,6 +265,8 @@ def test_a_year_behind_em_stays(lang, text):
      "reserva uma mesa para duas pessoas"),
     ("pt", "mesa às dez para 4 pessoas na sexta", 5, 10,
      "mesa para 4 pessoas"),
+    ("es", "mesa a las 8 para 4 personas el viernes", 5, 8,
+     "mesa para 4 personas"),
     *(pytest.param(*row, marks=pytest.mark.xfail(strict=True, reason="#2395")) for row in [
     ("pt", "jantar às oito para quatro", 1, 20, "jantar para quatro"),
     ("pt", "jantar às 20 para 2", 1, 20, "jantar para 2"),
@@ -272,8 +274,6 @@ def test_a_year_behind_em_stays(lang, text):
      "reserva uma mesa para dois"),
     ("pt", "jantar hoje à noite às dez para quatro", 1, 22,
      "jantar para quatro"),
-    ("es", "mesa a las 8 para 4 personas el viernes", 5, 8,
-     "mesa para 4 personas"),
 ])])
 def test_a_number_of_people_is_no_minute(lang, text, day, hour, remainder):
     assert _read(text, lang) == (datetime(2026, 6, day, hour), remainder)

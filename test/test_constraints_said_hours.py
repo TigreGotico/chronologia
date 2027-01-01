@@ -75,12 +75,8 @@ READ_IN_TWO_WAYS = {
     **{("el", "το βράδυ", phrase): (4, 5) for phrase in (
         "στις {h} το βράδυ", "αύριο στις {h} το βράδυ", "στις {h} το βράδυ αύριο",
         "την παρασκευή στις {h} το βράδυ", "στις {h} το βράδυ την παρασκευή")},
-    **{("es", "noche", phrase): (4, 5) for phrase in (
-        "a las {h} horas por la noche", "mañana a las {h} horas por la noche",
-        "el viernes a las {h} horas por la noche")},
     **{("fr", "nuit", phrase): (6, 7, 8) for phrase in (
         "à {h}h de la nuit", "demain à {h}h de la nuit", "vendredi à {h}h de la nuit")},
-    **{("ko", "밤", phrase): (3, 4, 5) for phrase in ("내일 밤 {h}시", "금요일 밤 {h}시")},
 }
 
 

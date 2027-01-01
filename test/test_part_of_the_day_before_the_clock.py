@@ -100,25 +100,11 @@ def test_the_small_hours_are_on_the_day_of_the_one_date(text, lang, day, hour):
      ("FREQ=WEEKLY;INTERVAL=2;BYDAY=MO;BYHOUR=2", "at night")),
     ("the last friday of every month at night at 2", "en",
      ("FREQ=MONTHLY;BYDAY=-1FR;BYHOUR=2", "at night")),
-    # "tonight" is one day
-    ("every day until tonight at 8", "en", ("FREQ=DAILY;BYHOUR=8", "until tonight")),
-    ("every day until this evening at 7", "en",
-     ("FREQ=DAILY;BYHOUR=7", "until this evening")),
-    ("todos los días hasta esta noche a las 8", "es",
-     ("FREQ=DAILY;BYHOUR=8", "hasta esta noche")),
-    ("ogni giorno fino a stasera alle 8", "it", ("FREQ=DAILY;BYHOUR=8", "fino a stasera")),
     ("every monday evening, at 8 i swim", "en",
      ("FREQ=WEEKLY;BYDAY=MO;BYHOUR=8", "evening i swim")),
     ("good morning, wake me at 8 every day", "en",
      ("FREQ=DAILY;BYHOUR=8", "good morning, wake me")),
     ("good evening at 8 every day", "en", ("FREQ=DAILY;BYHOUR=8", "good evening")),
-    # #2337: one date reads "dilluns nit a les 2" as 14:00, which is no night
-    ("cada dilluns a la nit a les 2", "ca", ("FREQ=WEEKLY;BYDAY=MO;BYHOUR=2", "a la nit")),
-    ("todos los viernes por la noche a las 2", "es",
-     ("FREQ=WEEKLY;BYDAY=FR;BYHOUR=2", "por la noche")),
-    ("toda sexta à noite às 2", "pt", ("FREQ=WEEKLY;BYDAY=FR;BYHOUR=2", "à noite")),
-    ("cada venres pola noite ás 2", "gl",
-     ("FREQ=WEEKLY;BYDAY=FR;BYHOUR=2", "pola noite")),
     ("every tuesday evening at noon", "en",
      ("FREQ=WEEKLY;BYDAY=TU;BYHOUR=12", "evening")),
     ("every monday morning at 7 pm", "en",
@@ -126,6 +112,28 @@ def test_the_small_hours_are_on_the_day_of_the_one_date(text, lang, day, hour):
 ])
 def test_an_unread_part_of_the_day_stays(text, lang, expected):
     assert rule(text, lang) == expected
+
+
+# 27 June 2017 is a Tuesday
+@pytest.mark.parametrize("text, lang, hour", [
+    ("every day until tonight at 8", "en", 20),
+    ("every day until this evening at 7", "en", 19),
+    ("todos los días hasta esta noche a las 8", "es", 20),
+    ("ogni giorno fino a stasera alle 8", "it", 20),
+])
+def test_an_evening_that_ends_the_rule(text, lang, hour):
+    assert rule(text, lang) == (f"FREQ=DAILY;UNTIL=20170627T{hour}0000", "")
+
+
+# ruling 40: the small hours of a night are on the next day
+@pytest.mark.parametrize("text, lang, day", [
+    ("cada dilluns a la nit a les 2", "ca", "TU"),
+    ("todos los viernes por la noche a las 2", "es", "SA"),
+    ("toda sexta à noite às 2", "pt", "SA"),
+    ("cada venres pola noite ás 2", "gl", "SA"),
+])
+def test_the_small_hours_of_a_weekly_night(text, lang, day):
+    assert rule(text, lang) == (f"FREQ=WEEKLY;BYDAY={day};BYHOUR=2", "")
 
 
 # Monday 1 June 2026; 5, 12, 19 and 26 June are Fridays, and 22 June is a Monday.

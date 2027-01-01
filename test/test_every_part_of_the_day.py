@@ -196,8 +196,6 @@ def test_no_rule(text, lang):
     assert rule(text, lang) is None
 
 
-@pytest.mark.xfail(strict=True, reason="#2337: a night word before a clock puts the "
-                                       "hours 1 to 5 in the afternoon")
 def test_the_small_hours_of_a_catalan_night():
     assert rule("cada nit a les 2", "ca") == ("FREQ=DAILY;BYHOUR=2", "")
 

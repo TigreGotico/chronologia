@@ -56,7 +56,6 @@ def test_the_evening_belongs_to_the_clock(lang, text, day):
     assert _starts(lang, text) == (datetime(2026, 6, day, 21),) * 3
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2464")
 @pytest.mark.parametrize("lang,text,day", [
     ("ko", "9시에 오늘 저녁에 만나자", 1),
     ("ko", "9시에 금요일 저녁", 5),

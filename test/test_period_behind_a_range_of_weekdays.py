@@ -132,19 +132,19 @@ def test_a_range_over_the_weekend_leaves_the_week(lang, period, hour):
 
 @pytest.mark.parametrize("text,anchor,start,end,left", [
     ("from friday evening to monday morning this week", WEDNESDAY,
-     (12, 18), (15, 12), "this week"),
+     (12, 18), (15, 12), ""),
     ("from friday evening to sunday evening and back next week", WEDNESDAY,
      (12, 18), (14, 21), "and back next week"),
     ("from friday evening to sunday evening, next week i work", WEDNESDAY,
      (12, 18), (14, 21), "next week i work"),
     ("from friday evening to sunday evening, in two weeks i work", WEDNESDAY,
-     (12, 18), (15, 0), "evening, in two weeks i work"),
+     (12, 18), (14, 21), "in two weeks i work"),
     ("from friday evening to sunday evening. next week i work", WEDNESDAY,
      (12, 18), (14, 21), "next week i work"),
     ("from friday evening to friday next week", WEDNESDAY, (12, 18), (20, 0), ""),
     ("from friday evening to friday next week", SUNDAY, (19, 18), (20, 0), ""),
     ("from friday evening to friday evening next week", WEDNESDAY,
-     (12, 18), (12, 21), "next week"),
+     (12, 18), (19, 21), ""),
     ("from friday evening to sunday evening every week", WEDNESDAY,
      (12, 18), (14, 21), "every week"),
     ("from friday evening to sunday evening the week after next", WEDNESDAY,
@@ -152,17 +152,17 @@ def test_a_range_over_the_weekend_leaves_the_week(lang, period, hour):
     # the week in front
     ("next week from friday evening to sunday evening", WEDNESDAY,
      (12, 18), (14, 21), "next week"),
-    # the start has a day of its own, or no day
+    # the start has a day of its own, or no day: the week is that of the end
     ("from this friday evening to sunday evening next week", WEDNESDAY,
-     (12, 18), (14, 21), "next week"),
+     (12, 18), (21, 21), ""),
     ("from friday evening june 12 to sunday evening next week", WEDNESDAY,
-     (12, 18), (14, 21), "next week"),
+     (12, 18), (21, 21), ""),
     ("from 8 pm to sunday evening next week", WEDNESDAY,
-     (10, 20), (14, 21), "next week"),
+     (10, 20), (21, 21), ""),
     # no start
-    ("until sunday evening next week", WEDNESDAY, (10, 9), (14, 21), "next week"),
+    ("until sunday evening next week", WEDNESDAY, (10, 9), (21, 21), ""),
 ])
-def test_these_ranges_leave_the_week(text, anchor, start, end, left):
+def test_the_week_beside_a_range(text, anchor, start, end, left):
     got = extract_timespan(text, "en", anchor)
     assert (ends(got), got.remainder) == ((june(*start), june(*end)), left)
 
@@ -264,15 +264,16 @@ def test_a_count_behind_a_comma_is_a_mention_of_its_own():
 @pytest.mark.parametrize("text,end", [
     ("from friday evening to christmas", datetime(2026, 12, 26)),
     ("from friday evening to easter next year", datetime(2027, 3, 29)),
-    ("from friday evening june 12 to sunday evening in october",
-     datetime(2026, 10, 1, 21)),
+    # 4 October 2026 is a Sunday
+    pytest.param("from friday evening june 12 to sunday evening in october",
+                 datetime(2026, 10, 4, 21), marks=pytest.mark.xfail(
+                     strict=True, raises=AssertionError,
+                     reason="https://github.com/TigreGotico/chronologia/issues/2523")),
 ])
 def test_a_range_to_a_date_keeps_its_start(text, end):
     assert ends(extract_timespan(text, "en", WEDNESDAY)) == (june(12, 18), end)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="chronologia#2519")
 @pytest.mark.parametrize("text", [
     "every day until sunday evening next week",
     "every day from friday evening to sunday evening next week",
@@ -291,10 +292,7 @@ def test_la_semaine_prochaine_is_no_length_of_an_event(text, start, end):
 
 
 @pytest.mark.parametrize("text,lang,start,end", [
-    pytest.param("fra fredag kl. 20 til søndag kl. 21 næste uge", "da",
-                 (19, 20), (21, 21), marks=pytest.mark.xfail(
-                     strict=True, raises=AssertionError,
-                     reason="chronologia#2534")),
+    ("fra fredag kl. 20 til søndag kl. 21 næste uge", "da", (19, 20), (21, 21)),
     pytest.param("friday evening from 7 to 9 next week", "en",
                  (19, 19), (19, 21), marks=pytest.mark.xfail(
                      strict=True, raises=AssertionError,

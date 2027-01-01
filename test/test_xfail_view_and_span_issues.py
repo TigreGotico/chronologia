@@ -72,7 +72,6 @@ def test_range_does_not_cross_a_full_stop(lang, text, start, end):
     assert _ends(extract_candidates(text, lang, NOON)[0].span) == (start, end)
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True, reason=SENTENCE)
 def test_range_does_not_swallow_the_next_clause():
     text = ("From june 5th to june 12th we will travel, "
             "then rest next monday morning at 9 for 1 hour.")

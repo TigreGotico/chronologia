@@ -312,7 +312,7 @@ def _read(text, lang, anchor, jurisdiction, enable, scale, first, endpoint):
         composed = _composed_reasons(resolved, won)
         wide = replace(rep, span=(min(won), max(won) + 1))
         if all(m is not rep for m, _ in resolved):
-            # the composer made the match: "the 24th at 23:00" has none for the day
+            # the constraint core made the match: "the 24th at 23:00" has none for the day
             resolved = [(rep, res), *resolved]
         resolved = [(wide, res) if m is rep else (m, r) for m, r in resolved]
         if isinstance(rep, EventMatch):
