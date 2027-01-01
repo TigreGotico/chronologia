@@ -1,0 +1,41 @@
+# Words that take the clock behind a phrase of clause_main_phrase.voc back off
+# the day:
+# "demain il faut que j'explique pourquoi je suis arrivé à 8 heures".
+# They open a question or a reason, or name a thing that happened, so the clock
+# can be an hour that is over.
+# Only the words that clause_subordinator.voc lacks.  A word too many costs a
+# clock on its day; a word too few gives a wrong evening.
+# "combien, comment, où, pourquoi, quand", "lequel, quel, quoi"
+# (https://en.wiktionary.org/wiki/Category:French_interrogative_adverbs,
+# /Category:French_interrogative_pronouns); "survenir": "to occur", "arriver":
+# "to happen" (https://en.wiktionary.org/wiki/survenir, /arriver).
+pourquoi
+comment
+combien
+quel
+quelle
+quels
+quelles
+lequel
+laquelle
+lesquels
+lesquelles
+quoi
+puisque
+puisqu
+lorsque
+lorsqu
+survenu
+survenue
+survenus
+survenues
+arrivé
+arrivée
+arrivés
+arrivées
+car
+comme
+après
+avoir
+être
+apres

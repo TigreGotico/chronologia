@@ -94,6 +94,7 @@ _EXACT = {
     "clause_contrast": (("contrast_words", _SET),),
     "clause_subordinator": (("subordinators", _SET),),
     "clause_main_phrase": (("main_phrases", _SET),),
+    "clause_main_phrase_stop": (("main_phrase_stops", _SET),),
     "clause_persistive_verb": (("persistive_verbs", _SET),),
     "clause_persistive_memory": (("persistive_memory_verbs", _SET),),
     "clause_persistive_block": (("persistive_blockers", _SET),),

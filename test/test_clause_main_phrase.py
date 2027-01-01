@@ -114,6 +114,24 @@ def test_the_mention_is_the_day_with_its_clock(hour):
     ("fr", "aujourd'hui il faudrait que je sois parti à 8 heures", TUESDAY),
     ("it", "oggi bisognerebbe che fossimo già partiti alle 8", TUESDAY),
     ("fr", "aujourd'hui est-ce que le train est arrivé à 6 heures et demie", TUESDAY),
+    # a question, a reason, or a thing that happened
+    ("pt", "hoje tenho que dormir pois acordei às 6", TUESDAY),
+    ("pt", "hoje tenho que pedir desculpa por ter chegado tarde às 8", TUESDAY),
+    ("es", "hoy tengo que disculparme por haber llegado tarde a las 8", TUESDAY),
+    ("es", "hoy tengo que descansar después de levantarme a las 6", TUESDAY),
+    ("pt", "hoje tens que me contar como foi a reunião às 8", TUESDAY),
+    ("pt", "hoje tenho que saber quanto custava às 8", TUESDAY),
+    ("pt", "hoje tenho que falar do acidente ocorrido às 8", TUESDAY),
+    ("es", "hoy tienes que decirme dónde estabas a las 8", TUESDAY),
+    ("es", "hoy tienes que decirme como fue la reunión a las 8", TUESDAY),
+    ("es", "hoy tengo que explicar por qué llegué tarde a las 8", TUESDAY),
+    ("es", "hoy hay que averiguar quién llamó a las 6", TUESDAY),
+    ("es", "mañana tengo que preguntarle dónde estaba a las 8", WEDNESDAY),
+    ("es", "hoy tengo que hablar del accidente ocurrido a las 8", TUESDAY),
+    ("fr", "demain il faut que j'explique pourquoi je suis arrivé à 8 heures", WEDNESDAY),
+    ("fr", "aujourd'hui il faut que je parle de l'accident survenu à 8 heures", TUESDAY),
+    ("it", "oggi bisogna che sappia chi è entrato alle 6", TUESDAY),
+    ("it", "oggi bisogna che tu mi dica cosa è successo alle 8", TUESDAY),
     # other words behind it
     ("pt", "amanhã tenho que sair às 15 e janto às 20", WEDNESDAY),
     ("es", "mañana tengo que salir a las 15 y ceno a las 20", WEDNESDAY),
@@ -151,6 +169,11 @@ def test_a_clock_of_a_part_of_the_day(text, expected):
     # a present form with a perfect infinitive or subjunctive
     ("pt", "hoje ele tem que ter chegado às 8", "06-27 08:00"),
     ("es", "hoy tiene que haber llegado a las 8", "06-27 08:00"),
-    ("it", "oggi bisogna che sia arrivato alle 8", "06-27 08:00")])
+    ("it", "oggi bisogna che sia arrivato alle 8", "06-27 08:00"),
+    ("pt", "hoje ele tem que ter saído às 8", "06-27 08:00"),
+    ("it", "oggi bisogna che sia uscito alle 8", "06-27 08:00"),
+    # a noun or a participle of a thing that happened
+    ("pt", "hoje tenho que pagar a multa apanhada às 8", TUESDAY),
+    ("es", "hoy tengo que contar mi caída a las 8", TUESDAY)])
 def test_a_clock_of_a_past_form(lang, text, expected):
     assert start(lang, text, 14) == expected

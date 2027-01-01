@@ -7459,7 +7459,8 @@ def main_phrases_of(day, clk, tokens, spec):
     """The phrases that keep the clause of ``day`` open up to ``clk``: pt
     "amanhã tenho que sair às 8".
 
-    There are none beside a part of the day, before other words, or where a
+    There are none beside a part of the day, before other words, with a word of
+    ``main_phrase_stops`` in front of the clock ("dónde estabas"), or where a
     number or a range word stands in front of the clock ("das 9 às 17",
     "antes de las 8") or the day ("a partir de amanhã")."""
     start, end = clk.span
@@ -7487,6 +7488,8 @@ def main_phrases_of(day, clk, tokens, spec):
         for t in tokens[day.span[1]:start])
     # "das 8", and "de amanhã" is "of tomorrow"
     if ("DAYPART" in day.slots or end < len(tokens) or numbered
+            or any(_opened_by(tokens, at, spec.main_phrase_stops)
+                   for at in range(day.span[1] + 1, start + 1))
             or tokens[start].text in limits | leads
             or limited(start, limits | leads)
             or limited(day.span[0], limits - set(words.get("of", ())))):
