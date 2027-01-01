@@ -50,3 +50,15 @@ def test_the_first_candidate_is_the_reading(lang):
             differ.append((text, str(got.span), [str(c.span) for c in found[:3]]))
     assert differ == []
     assert read
+
+
+@pytest.mark.parametrize("lang, text", [
+    ("en", "show me the camera footage from last week on friday at 9 am"),
+    ("en", "email the notes from last week on friday at 9 am"),
+    ("ru", "отправь отчёт за прошлую неделю в пятницу в 9 утра"),
+])
+def test_the_friday_of_the_past_week_of_a_thing_is_a_candidate(lang, text):
+    found = [f"{c.span.start.datetime():%Y-%m-%d %H:%M}" for c in
+             extract_candidates(text, lang, datetime(2026, 6, 10, 9))]
+    assert found[0] == "2026-06-12 09:00"
+    assert "2026-06-05 09:00" in found[1:]

@@ -1,7 +1,7 @@
 """The value types of the constraint core: sets of days and times, no language."""
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import time
 from enum import Enum
 from itertools import chain, islice, takewhile
@@ -176,6 +176,13 @@ class Fact:
         return self.kind is Kind.DAY and (
             self.days.month is not None and self.days.day is not None
             or self.match.construction in _WRITTEN_DATES)
+
+
+@dataclass(frozen=True)
+class EventMatch(Match):
+    """The match of a reading that leaves open what a word belongs to, with the ``others``:
+    "the footage from last week on friday at 9" can be of next friday, or show last friday."""
+    others: Tuple[Resolution, ...] = field(default=(), compare=False)
 
 
 @dataclass(frozen=True, slots=True)

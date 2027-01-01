@@ -8,12 +8,14 @@ from typing import List, Optional, Sequence, Set, Tuple
 from chronologia.astrodate import AstroDate
 from chronologia.extract.constraints.choose import best
 from chronologia.extract.constraints.facts import facts_of
-from chronologia.extract.constraints.gaps import Event, has, names_period
+from chronologia.extract.constraints.gaps import (Event, dates_a_noun, has,
+                                                  names_period)
 from chronologia.extract.constraints.groups import (main_event, part_belongs_to,
                                                      split_events)
 from chronologia.extract.constraints.solve import solve
 from chronologia.extract.constraints.values import (NO_SINGLE_DAY, OTHER_WEEKDAY,
-                                                     Fact, Kind, Solution)
+                                                     EventMatch, Fact, Kind,
+                                                     Solution)
 from chronologia.extract.constraints.words import (Words, without_short_stops,
                                                     words_of)
 from chronologia.extract.model import LangSpec, Match, Resolution, Token
@@ -36,7 +38,7 @@ def compose(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
     facts = facts_of(resolved, spec, tokens, anchor, text)
     if not facts:
         return None, set(), None
-    words = None
+    words, other = None, None
     if all(fact.match is facts[0].match for fact in facts):
         event = facts
     else:
@@ -47,6 +49,7 @@ def compose(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
         events = [event for event in events if not _counts_back(event, anchor)] or events
         event = _with_later_period(main_event(events, tokens, words), events, tokens)
         event = with_clock_parts(event, tokens, words)
+        other = _in_past_period(events, tokens, words, anchor, spec)
     solution = best(solve(event, anchor), anchor, spec)
     if solution is None:
         return None, set(), None
@@ -55,10 +58,27 @@ def compose(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
     taken = [*solution.used, *(fact for fact, reason in solution.unused
                                if reason is OTHER_WEEKDAY)]
     consumed = {i for fact in taken for i in fact.resolution.consumed}
-    representative = min(solution.used, key=lambda fact: fact.kind.value)
+    match = min(solution.used, key=lambda fact: fact.kind.value).match
+    if other is not None:
+        match = EventMatch(match.construction, match.span, match.slots, match.calendar,
+                           match.doubt, match.reasons, (other,))
     return (Resolution(solution.span, tuple(sorted(consumed))),
             _joining_words(taken, tokens, words, spec) - consumed if words else set(),
-            representative.match)
+            match)
+
+
+def _in_past_period(events: Sequence[Event], tokens: Sequence[Token], words: Words,
+                    anchor: datetime, spec: LangSpec) -> Optional[Resolution]:
+    """The time in the past period that names a thing, as another reading: "the footage
+    from last week on friday at 9" shows last friday."""
+    for thing, event in zip(events, events[1:]):
+        if dates_a_noun(thing, tokens, words):
+            whole = with_clock_parts((*thing, *event), tokens, words)
+            solution = best(solve(whole, anchor), anchor, spec)
+            if solution is not None and not solution.unused:
+                consumed = {i for fact in solution.used for i in fact.resolution.consumed}
+                return Resolution(solution.span, tuple(sorted(consumed)))
+    return None
 
 
 def _with_later_period(event: Event, events: Sequence[Event],
