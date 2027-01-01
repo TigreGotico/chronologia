@@ -196,6 +196,7 @@ SPLIT = [
     ("en", "tomorrow we go to the cinema at 8", ["tomorrow at 8"], groups.FILLS_KIND),
     ("de", "morgen treffen wir uns um 8 im kino abends", ["morgen um 8 abends"],
      groups.FILLS_KIND),
+    ("pt", "amanhã às 8 no cinema à noite", ["amanhã às 8 à noite"], groups.FILLS_KIND),
     ("ru", "завтра в 8 в кино вечером", ["завтра в 8 вечером"], groups.FILLS_KIND),
     # a day with its clock is complete: a part of the day behind other words is of a thing
     ("en", "tomorrow at 9 the meeting in the afternoon", ["tomorrow at 9", "afternoon"],

@@ -1,0 +1,12 @@
+# Abbreviations whose closing dot does not end a sentence, so the dot after one of
+# them does not split "в 3 час. ночи" or an open range.
+# Sources: Wiktionary, "Category:Russian abbreviations" (в., г., гг., и др., и т. д.,
+# и т. п., мин., напр., ок.); gramota.ru uses "час." for "часов" ("235 час.").
+час.
+мин.
+г.
+гг.
+ок.
+в.
+напр.
+др.

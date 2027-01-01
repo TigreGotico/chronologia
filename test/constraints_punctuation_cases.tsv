@@ -94,6 +94,7 @@ issue	lang	text	anchor	expected	source	held	second	check	dev
 	de	Termin: Montag, 15.02.2027, 10:00 Uhr	2027-02-10T14:00	2027-02-15T10:00/2027-02-15T10:01	by hand	0		agree	right
 	de	Termin: Mo, 15.02.2027, 10:00 Uhr	2027-02-10T14:00	2027-02-15T10:00/2027-02-15T10:01	by hand	0		agree	right
 	de	Abendessen morgen Abend, 20 Uhr bei Luigi	2027-02-10T14:00	2027-02-11T20:00/2027-02-11T20:01	by hand	0		agree	right
+	de	Abendessen Freitagabend, 8 Uhr bei Luigi	2027-02-10T14:00	2027-02-12T20:00/2027-02-12T20:01	by hand	0		agree	right
 	de	Oma holt dich am Freitag, um 9 Uhr ab	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand	0		agree	right
 	de	holst du mich morgen, um 9 ab	2027-02-10T14:00	2027-02-11T09:00/2027-02-11T09:01	by hand	0		agree	right
 	de	erinnere mich morgen, um 9 Uhr Bob anzurufen	2027-02-10T14:00	2027-02-11T09:00/2027-02-11T09:01	by hand	0		agree	right

@@ -68,6 +68,7 @@ FIXED_SPANS = {
     "morgen früh um 6 uhr",
     "mañana temprano",
     "vekk meg i morgen tidlig",
+    "was ist das Wetter am freitag morgen",
     "om twee uur in de middag morgen",
 }
 FIXED_LENGTHS = {
