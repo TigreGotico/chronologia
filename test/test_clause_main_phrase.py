@@ -38,7 +38,19 @@ def start(lang, text, hour):
     ("fr", "demain il faut qu'il parte à 8 heures", "06-28 08:00"),
     ("fr", "demain il ne faut pas que je parte à 8 heures", "06-28 08:00"),
     ("it", "domani bisogna che io parta alle 8", "06-28 08:00"),
-    ("it", "venerdì occorre che tu chiami alle 10", "06-30 10:00")])
+    ("it", "venerdì occorre che tu chiami alle 10", "06-30 10:00"),
+    # ordinary requests with a word that looks like a question or a past event
+    ("pt", "amanhã tenho que ir depois do almoço às 3", "06-28 03:00"),
+    ("es", "mañana tengo que esperar la llegada del tren a las 8", "06-28 08:00"),
+    ("fr", "demain il faut que je prenne le car à 8 heures", "06-28 08:00"),
+    ("fr", "demain il faut que je sois arrivé à 8 heures", "06-28 08:00"),
+    ("it", "domani bisogna che sia lì alle 8", "06-28 08:00"),
+    # today, with a clock that names its half of the day
+    ("pt", "hoje tenho que sair às 20h", "06-27 20:00"),
+    ("pt", "hoje tenho que sair às 8 da noite", "06-27 20:00"),
+    ("es", "hoy tengo que salir a las 20:30", "06-27 20:30"),
+    ("fr", "aujourd'hui il faut que je parte à 20 heures", "06-27 20:00"),
+    ("it", "oggi bisogna che esca alle 20", "06-27 20:00")])
 def test_the_clock_belongs_to_the_day(lang, text, expected, hour):
     assert start(lang, text, hour) == expected
 
@@ -114,7 +126,21 @@ def test_the_mention_is_the_day_with_its_clock(hour):
     ("fr", "aujourd'hui il faudrait que je sois parti à 8 heures", TUESDAY),
     ("it", "oggi bisognerebbe che fossimo già partiti alle 8", TUESDAY),
     ("fr", "aujourd'hui est-ce que le train est arrivé à 6 heures et demie", TUESDAY),
+    # today, with an hour of both halves of the day
+    ("pt", "hoje tenho que pagar a multa apanhada às 8", TUESDAY),
+    ("pt", "terça tenho que pagar a multa apanhada às 8", TUESDAY),
+    ("pt", "hoje ele tem que ter saído às 8", TUESDAY),
+    ("es", "hoy tengo que contar mi caída a las 8", TUESDAY),
+    ("fr", "aujourd'hui il faut que je parle du vol commis à 6 heures et demie", TUESDAY),
+    ("it", "oggi bisogna che sia uscito alle 8", TUESDAY),
     # a question, a reason, or a thing that happened
+    ("pt", "amanhã tens que me contar como foi a reunião às 8", WEDNESDAY),
+    ("pt", "amanhã tenho que pedir desculpa por ter chegado tarde às 8", WEDNESDAY),
+    ("es", "mañana tengo que disculparme por haber llegado tarde a las 8", WEDNESDAY),
+    ("es", "mañana tengo que hablar del accidente ocurrido a las 8", WEDNESDAY),
+    ("fr", "demain il faut que je m'excuse d'être arrivé en retard à 8 heures", WEDNESDAY),
+    ("it", "domani bisogna che tu mi dica cosa è successo alle 8", WEDNESDAY),
+    ("it", "domani bisogna che mi scusi per essere arrivato tardi alle 8", WEDNESDAY),
     ("pt", "hoje tenho que dormir pois acordei às 6", TUESDAY),
     ("pt", "hoje tenho que pedir desculpa por ter chegado tarde às 8", TUESDAY),
     ("es", "hoy tengo que disculparme por haber llegado tarde a las 8", TUESDAY),
@@ -171,9 +197,25 @@ def test_a_clock_of_a_part_of_the_day(text, expected):
     ("es", "hoy tiene que haber llegado a las 8", "06-27 08:00"),
     ("it", "oggi bisogna che sia arrivato alle 8", "06-27 08:00"),
     ("pt", "hoje ele tem que ter saído às 8", "06-27 08:00"),
-    ("it", "oggi bisogna che sia uscito alle 8", "06-27 08:00"),
-    # a noun or a participle of a thing that happened
-    ("pt", "hoje tenho que pagar a multa apanhada às 8", TUESDAY),
-    ("es", "hoy tengo que contar mi caída a las 8", TUESDAY)])
+    ("it", "oggi bisogna che sia uscito alle 8", "06-27 08:00")])
 def test_a_clock_of_a_past_form(lang, text, expected):
     assert start(lang, text, 14) == expected
+
+
+@pytest.mark.xfail(strict=True, reason="#2649: today keeps off an hour of both halves of the day")
+@pytest.mark.parametrize("lang, text, expected", [
+    ("pt", "hoje tenho que sair às 8", "06-27 20:00"),
+    ("es", "hoy tengo que salir a las 8", "06-27 20:00"),
+    ("fr", "aujourd'hui il faut que je parte à 6 heures et demie", "06-27 18:30"),
+    ("it", "oggi bisogna che esca alle 8", "06-27 20:00")])
+def test_an_open_hour_of_today(lang, text, expected):
+    assert start(lang, text, 14) == expected
+
+
+@pytest.mark.xfail(strict=True, reason="#2645: the clock of a thing that happened goes to the later day")
+@pytest.mark.parametrize("lang, text", [
+    ("pt", "amanhã tenho que pagar a multa apanhada às 8"),
+    ("es", "mañana tengo que contar mi caída a las 8"),
+    ("fr", "demain il faut que je m'excuse car je suis arrivé à 8 heures")])
+def test_a_thing_that_happened_before_a_later_day(lang, text):
+    assert both(lang, text, 14) == WEDNESDAY

@@ -1990,7 +1990,8 @@ def _join_days_apart(clusters, tokens, raw, text, engine, anchor, read_span):
                 and start is not None and end is not None
                 and _closes_clause_of(
                     tokens, day_end, first, last, engine.spec,
-                    phrases=main_phrases_of(day[0][0], clock, tokens, engine.spec)
+                    phrases=main_phrases_of(day[0], said[0], tokens,
+                                            engine.spec, anchor)
                     if len(day) == len(said) == 1 else ())
                 # "tomorrow, not at 9 am"
                 and not _exclusion_governing_veto(

@@ -1,10 +1,9 @@
 # Words that take the clock behind a phrase of clause_main_phrase.voc back off
-# the day:
-# "hoy tienes que decirme dónde estabas a las 8".
-# They open a question or a reason, or name a thing that happened, so the clock
-# can be an hour that is over.
-# Only the words that clause_subordinator.voc lacks.  A word too many costs a
-# clock on its day; a word too few gives a wrong evening.
+# a later day:
+# "mañana tengo que preguntarle dónde estaba a las 8".
+# They open a question or a reason, or name a thing that happened, and the clock
+# is the hour of that.
+# Only the words that clause_subordinator.voc lacks.
 # "adónde, cuándo, cuánto, dónde, por qué", "cómo, cuál, qué, quién"
 # (https://en.wiktionary.org/wiki/Category:Spanish_interrogative_adverbs,
 # /Category:Spanish_interrogative_pronouns); "ocurrir": "to happen, to occur"
@@ -32,37 +31,21 @@ cuanta
 cuantos
 cuantas
 porqué
-cuyo
-cuya
-cuyos
-cuyas
-mientras
-aunque
 ocurrido
 ocurrida
 ocurridos
 ocurridas
-pasado
-pasada
-pasados
-pasadas
 sucedido
 sucedida
 sucedidos
 sucedidas
-llegado
-llegada
-llegados
-llegadas
 pues
-después
-tras
-haber
 haberme
 haberte
-haberle
-haberse
 habernos
-haberos
-haberles
-despues
+por haber
+de haber
+sin haber
+por haberle
+por haberse
+por haberles

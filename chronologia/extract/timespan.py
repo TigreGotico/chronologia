@@ -6709,7 +6709,8 @@ def _compose(resolved, engine, tokens, anchor=None, text=None,
                 and _closes_clause_of(
                     tokens, day.span[1], start, end, spec,
                     phrases=() if dayparts or endpoint
-                    else main_phrases_of(day, clk, tokens, spec)))
+                    else main_phrases_of(eff_dates[0], clocks[0], tokens, spec,
+                                         anchor)))
 
     def _holds(clk, joined, dp):
         # whether the part of the day holds the hour that it gave.  Beside a
@@ -7455,14 +7456,19 @@ def _is_part_of_today(dp, spec):
             or rel is not None and spec.rel_markers.get(rel.text) == 0)
 
 
-def main_phrases_of(day, clk, tokens, spec):
-    """The phrases that keep the clause of ``day`` open up to ``clk``: pt
-    "amanhã tenho que sair às 8".
+def main_phrases_of(dated, timed, tokens, spec, anchor):
+    """The phrases that keep the clause of the day ``dated`` open up to the
+    clock ``timed``: pt "amanhã tenho que sair às 8".  Both are a match with its
+    resolution.
 
+    There are none on the day of ``anchor`` for an hour of both halves: "hoje
+    tens que contar a tua queda às 8" can be about this morning, and the next
+    such hour is this evening.
     There are none beside a part of the day, before other words, with a word of
     ``main_phrase_stops`` in front of the clock ("dónde estabas"), or where a
     number or a range word stands in front of the clock ("das 9 às 17",
     "antes de las 8") or the day ("a partir de amanhã")."""
+    (day, day_res), (clk, clk_res) = dated, timed
     start, end = clk.span
     words = spec.connectors
     small = {w for key in ("at", "article", "of") for w in words.get(key, ())}
@@ -7487,7 +7493,8 @@ def main_phrases_of(day, clk, tokens, spec):
                  and (t.char_end or 0) - (t.char_start or 0) > 1)
         for t in tokens[day.span[1]:start])
     # "das 8", and "de amanhã" is "of tomorrow"
-    if ("DAYPART" in day.slots or end < len(tokens) or numbered
+    if ((_is_day_of(day_res.value, anchor) and _hour_is_open(clk, clk_res, spec))
+            or "DAYPART" in day.slots or end < len(tokens) or numbered
             or any(_opened_by(tokens, at, spec.main_phrase_stops)
                    for at in range(day.span[1] + 1, start + 1))
             or tokens[start].text in limits | leads
@@ -7528,6 +7535,12 @@ def _closes_clause_of(tokens, day_end, start, end, spec,
         between = between[:-1]
     return all(t.text not in stops or _opened_by(tokens, at, phrases)
                for at, t in enumerate(between, day_end + 1))
+
+
+def _is_day_of(span, anchor):
+    """Whether ``span`` starts on the calendar day of ``anchor``."""
+    d = span.start
+    return (d.year, d.month, d.day) == (anchor.year, anchor.month, anchor.day)
 
 
 def _day_in_span(day, span):
