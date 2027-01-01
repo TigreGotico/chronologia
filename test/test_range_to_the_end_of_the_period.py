@@ -150,6 +150,8 @@ def test_a_clock_behind_the_start_stays(lang, text, start):
      datetime(2026, 6, 11, 6), datetime(2026, 6, 15)),
     ("it", "lavoro da domani alla sera fino alla metà del mese",
      datetime(2026, 6, 11, 18), datetime(2026, 6, 21)),
+    ("it", "da sabato alla prossima settimana, alla fine del mese pago",
+     datetime(2026, 6, 20), datetime(2026, 6, 21)),
     ("it", "vado da marco domani alla fine della settimana",
      datetime(2026, 6, 11), datetime(2026, 6, 12)),
 ])

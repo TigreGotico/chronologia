@@ -2537,6 +2537,7 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
     # only a start right behind the lead to a part of a period
     part = next((i for i in range(lead_at + lead + 1, n - 1)
                  if tokens[i + 1].text in spec.period_parts
+                 and not tokens[i].break_before
                  and tokens[i].text in at_words
                  and tokens[i].text in spec.connectors.get("article", ())), None)
     if lead and part and (split is None or part < split[0]):
