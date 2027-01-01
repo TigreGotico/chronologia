@@ -401,14 +401,21 @@ def test_a_range_with_one_numbered_day(lang, text, start, end):
 
 
 @pytest.mark.parametrize("lang,text", [
-    ("fr", "le 24 à 7h30 du mois prochain"),
-    ("es", "el 24 a las 7:30 del mes que viene"),
     ("es", "el 24 desde las 10 hasta las 12"), ("fr", "tous les jours sauf le 24 à 9h"),
     ("fr", "pas le 24 à 9h"),
 ])
 def test_a_clock_that_is_not_on_that_day_of_this_month(lang, text):
     got = extract_timespans(text, lang, datetime(2026, 6, 1, 9))
     assert all(s.span.start.day != 24 for s in got)
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("fr", "le 24 à 7h30 du mois prochain"),
+    ("es", "el 24 a las 7:30 del mes que viene"),
+])
+def test_a_clock_on_that_day_of_the_next_month(lang, text):
+    got, = extract_timespans(text, lang, datetime(2026, 6, 1, 9))
+    assert got.span.start == _at(2026, 7, 24, 7, 30)
 
 
 @pytest.mark.parametrize("lang,text,day,clock", [
@@ -561,7 +568,6 @@ def test_a_count_of_days_is_no_length(lang, text):
     assert got.duration is None
 
 
-@_wrong(2553)
 @pytest.mark.parametrize("lang,text", [
     ("es", "trabajo mañana, el 24 a las 9 médico"),
     ("fr", "je pars demain, le 24 à 20h je rentre"),

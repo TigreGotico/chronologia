@@ -127,7 +127,6 @@ def test_a_second_day_behind_the_range(text, start, end):
 
 @pytest.mark.parametrize("text, start, end", [
     ("wake me up at 6:30 to run, dinner at 8 pm", (5, 6, 30), (5, 20, 0)),
-    ("tomorrow wake me up at 6:30 to pack, flight at 8 pm", (5, 6, 30), (5, 20, 0)),
     ("wake me at 7:00 to go to work, dinner with anna at 8 pm", (5, 7, 0), (5, 20, 0)),
     ("alarm 6:45 to walk the dog and pills at 9 pm", (5, 6, 45), (5, 21, 0)),
     ("wake me at 6:30 to catch the 8 pm train", (5, 6, 30), (5, 20, 0)),
@@ -140,6 +139,13 @@ def test_words_before_the_clock_of_the_end(text, start, end):
     assert [ends(m.span) for m in extract_timespans(text, "en", AT_NINE)] == [expected]
     assert ends(extract_event(text, "en", AT_NINE).span) == expected
     assert ends(extract_candidates(text, "en", AT_NINE)[0].span) == expected
+
+
+def test_a_verb_behind_the_clock_opens_no_end():
+    text = "tomorrow wake me up at 6:30 to pack, flight at 8 pm"
+    alarm = datetime(2026, 3, 5, 6, 30)
+    assert ends(extract_timespan(text, "en", AT_NINE).span) == (
+        alarm, alarm + MINUTE)
 
 
 @pytest.mark.parametrize("lang, text, end", [

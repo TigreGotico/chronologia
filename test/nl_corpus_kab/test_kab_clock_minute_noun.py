@@ -471,11 +471,11 @@ def test_the_range_of_one_text_leaves_the_next_text_alone():
     # until Thursday at 5:10
     ("yal ass armi lexmis 5 d 10 n {}", "FREQ=DAILY;UNTIL=20261224T051000"),
     ("yal ass armi letnayen lxemsa d ɛecra n {}", "FREQ=DAILY;UNTIL=20261228T051000"),
-    # a second clock behind the end stays unread
+    # the first clock is of the end, the second one of the rule
     ("yal ass armi lexmis lxemsa d 10 n {} akked lɛecṛa d 5 {}",
-     "FREQ=DAILY;UNTIL=20261224T051000;BYHOUR=5;BYMINUTE=10"),
+     "FREQ=DAILY;UNTIL=20261224T051000;BYHOUR=10;BYMINUTE=5"),
     ("yal ass alarmi lexmis lxemsa d 10 n {} akked ssetta d 5 {}",
-     "FREQ=DAILY;UNTIL=20261224T051000;BYHOUR=5;BYMINUTE=10"),
+     "FREQ=DAILY;UNTIL=20261224T051000;BYHOUR=6;BYMINUTE=5"),
     # a range with no "seg"
     ("yal letnayen 5 d 10 n {} ar 6 d 20 n {}",
      "FREQ=WEEKLY;BYDAY=MO;BYHOUR=5;BYMINUTE=10"),

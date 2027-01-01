@@ -22,8 +22,9 @@ MONDAY = datetime(2026, 10, 19, 12, 0)
 
 @pytest.mark.parametrize("text,anchor,offset,rest", [
     ("dinsdag morgen", SATURDAY, 3, "morgen"),
-    ("zondag morgen", SATURDAY, 1, "morgen"),
-    ("dinsdag morgen", MONDAY, 1, "morgen"),
+    # both words name one day
+    ("zondag morgen", SATURDAY, 1, ""),
+    ("dinsdag morgen", MONDAY, 1, ""),
 ])
 def test_weekday_before_the_day_word_is_not_folded(text, anchor, offset, rest):
     day = anchor.replace(hour=0) + timedelta(days=offset)

@@ -116,19 +116,25 @@ def test_a_count_of_days_with_another_weekday_is_refused(text):
     assert extract_timespan(text, "pt-PT", SATURDAY) is None
 
 
+# as "daqui a uma semana, na sexta-feira"; the next Friday is the 23rd too
+@pytest.mark.parametrize("text", [
+    "daqui a uma semana a sexta-feira",
+    "daqui a uma semana na próxima sexta-feira",
+])
+def test_a_weekday_with_its_own_marker_is_the_friday_of_that_week(text):
+    r = extract_timespan(text, "pt-PT", SATURDAY)
+    assert (r.span.start, r.remainder) == (day(10, 23), "")
+
+
 @pytest.mark.parametrize("text,expected,rest", [
     ("daqui a uma semana. sexta-feira trabalho", day(10, 24, h=12),
      "sexta-feira trabalho"),
     ("daqui a uma semana e sexta-feira", day(10, 24, h=12), "e sexta-feira"),
-    ("daqui a uma semana a sexta-feira", day(10, 24, h=12), "a sexta-feira"),
     ("há um mês sexta-feira", day(9, 17, h=12), "sexta-feira"),
-    ("daqui a uma semana na próxima sexta-feira", day(10, 24, h=12),
-     "na próxima sexta-feira"),
 ])
 def test_no_fold_keeps_the_count(text, expected, rest):
-    # No ruling names a weekday after a past month or a weekday with its own
-    # marker, and a sentence end, a list word or a range word ("a" is also
-    # "to") joins two references, so the count keeps its own reading: the
+    # No ruling names a weekday after a past month, and a sentence end or a
+    # list word joins two references, so the count keeps its own reading: the
     # anchor plus or minus the count, at the anchor's clock (class 1).
     r = extract_timespan(text, "pt-PT", SATURDAY)
     assert r is not None, f"{text!r} did not parse"

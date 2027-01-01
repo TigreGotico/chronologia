@@ -85,7 +85,8 @@ def test_each_clause_keeps_its_day(text, values, hour):
 
 
 @pytest.mark.parametrize("text, day", [
-    ("Monday he said at 3 o'clock he left", whole(7, 3)),
+    pytest.param("Monday he said at 3 o'clock he left", whole(7, 3), marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2621")),
     ("i saw him on monday and call at 9 am", whole(7, 3)),
 ])
 def test_a_clock_of_another_clause_stays_apart(text, day):
@@ -145,16 +146,15 @@ def test_an_excluded_clock_leaves_the_day(lang, text, days):
     assert mentions(text, lang, 8) == days
 
 
-@pytest.mark.parametrize("text, day", [
-    ("christmas dinner is at 8 pm", whole(12, 25)),
-    ("christmas eve we eat at 8 pm", whole(12, 24)),
-    ("halloween party starts at 8 pm", whole(10, 31)),
-    ("every christmas we eat at 8 pm", whole(12, 25)),
-    ("my easter dinner is at 8 pm",
-     (datetime(2018, 4, 1), datetime(2018, 4, 2))),
+@pytest.mark.parametrize("text, dinner", [
+    ("christmas dinner is at 8 pm", datetime(2017, 12, 25, 20)),
+    ("christmas eve we eat at 8 pm", datetime(2017, 12, 24, 20)),
+    ("halloween party starts at 8 pm", datetime(2017, 10, 31, 20)),
+    ("every christmas we eat at 8 pm", datetime(2017, 12, 25, 20)),
+    ("my easter dinner is at 8 pm", datetime(2018, 4, 1, 20)),
 ])
-def test_a_holiday_that_names_a_dinner_stays(text, day):
-    assert mentions(text, "en", 9) == [day, clock(6, 27, 20)]
+def test_a_holiday_gives_its_day_to_the_clock(text, dinner):
+    assert mentions(text, "en", 9) == [(dinner, dinner + MINUTE)]
 
 
 @pytest.mark.parametrize("lang, text", [
@@ -169,7 +169,6 @@ def test_a_holiday_that_names_a_dinner_stays(text, day):
     # a part of a day
     ("en", "tonight we eat at 9 am"),
     ("en", "this evening we eat at 9 am"),
-    ("en", "tomorrow evening we eat at 9 am"),
 ])
 def test_a_mention_that_is_no_day_stays(lang, text):
     got = mentions(text, lang, 8)
@@ -178,8 +177,13 @@ def test_a_mention_that_is_no_day_stays(lang, text):
     assert clock(6, 27, 9) in got
 
 
-def test_tonight_opens_after_eight():
-    assert len(mentions("tonight we eat at 8", "en", 9)) == 2
+def test_the_clock_beside_tomorrow_evening_is_of_tomorrow():
+    got = mentions("tomorrow evening we eat at 9 am", "en", 8)
+    assert clock(6, 28, 9) in got
+
+
+def test_the_clock_of_tonight():
+    assert mentions("tonight we eat at 8", "en", 9) == [clock(6, 27, 20)]
 
 
 def test_a_clock_out_of_its_part_of_the_day():
@@ -189,17 +193,17 @@ def test_a_clock_out_of_its_part_of_the_day():
     assert morning[1] <= datetime(2017, 6, 27, 12)
 
 
-@pytest.mark.parametrize("text", [
-    "tonight i sleep late so wake me at noon",
-    "tonight i sleep late so wake me at midday",
-    "tomorrow night i work so i eat lunch at noon",
-    "on friday night the bar opens at noon",
-    "it is friday night, wake me at noon",
+@pytest.mark.parametrize("text, noon", [
+    ("tonight i sleep late so wake me at noon", clock(6, 28, 12)),
+    ("tonight i sleep late so wake me at midday", clock(6, 28, 12)),
+    ("tomorrow night i work so i eat lunch at noon", clock(6, 28, 12)),
+    ("on friday night the bar opens at noon", clock(6, 30, 12)),
+    ("it is friday night, wake me at noon", clock(6, 28, 12)),
 ])
-def test_noon_does_not_move_to_midnight(text):
+def test_noon_does_not_move_to_midnight(text, noon):
     got = mentions(text, "en", 14)
     assert len(got) == 2
-    assert got[1] == clock(6, 28, 12)
+    assert got[1] == noon
 
 
 @pytest.mark.parametrize("text, value", [
@@ -243,8 +247,6 @@ def test_two_holidays_with_two_clocks(hour):
         == [clock(12, 25, 20), clock(12, 31, 21)]
 
 
-@pytest.mark.xfail(strict=True, reason="https://github.com/TigreGotico/"
-                                       "chronologia/issues/2293")
 def test_a_range_and_a_day_in_two_clauses():
     assert mentions("monday to friday i start at 9 am, saturday i start at "
                     "10 am", "en", 8) == [

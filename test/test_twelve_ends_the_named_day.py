@@ -114,7 +114,7 @@ OVER_MIDNIGHT = [
     ("es", "fiesta de 10 a 2 de la noche", A13, *TEN_TO_TWO, "fiesta"),
     ("es", "de 10 a 2 de la noche", A2330, *TEN_TO_TWO, ""),
     ("it", "dalle 10 alle 2 di sera", A13, *TEN_TO_TWO, "di"),
-    ("en", "from 12 to 2 at night", A13, dt(6, 28), dt(6, 28, 2, 1), "at night"),
+    ("en", "from 12 to 2 at night", A13, dt(6, 28), dt(6, 28, 2, 1), ""),
     # a start with minutes is a 12-hour clock too
     ("en", "from 9:30 to 1 at night", A13, *HALF_NINE_TO_ONE, ""),
     ("en", "from half past nine to one at night", A13, *HALF_NINE_TO_ONE, ""),
