@@ -78,7 +78,16 @@ HOURS = pytest.mark.parametrize("hour", [9, 14, 22])
     ("pt", "amanhã tenho que trabalhar da uma às três", WEDNESDAY),
     ("pt", "amanhã tenho que trabalhar das 9 às 12 da manhã", WEDNESDAY),
     ("pt", "amanhã trabalho das duas às seis", WEDNESDAY),
-    ("pt", "no sábado tenho de trabalhar das 9 às 17", SATURDAY)])
+    ("pt", "no sábado tenho de trabalhar das 9 às 17", SATURDAY),
+    ("pt", "amanhã tenho que trabalhar das nove horas às cinco", WEDNESDAY),
+    ("pt", "amanhã trabalho das 9 horas às 17", WEDNESDAY),
+    ("pt", "amanhã tenho que trabalhar a partir das 9 até às 17", WEDNESDAY),
+    ("pt", "amanhã tenho que trabalhar das 9 ou 10 às 17", WEDNESDAY),
+    ("it", "domani bisogna che lavori dall'una alle tre", WEDNESDAY),
+    ("it", "domani lavoro dall'una alle tre", WEDNESDAY),
+    ("it", "domani occorre che tu sia a casa dall'1 alle 3", WEDNESDAY),
+    ("pt", "amanhã à tarde trabalho das duas às seis", ("06-28 12:00", "06-28 19:00")),
+    ("pt", "hoje à noite trabalho das oito às onze", ("06-27 19:00", "06-28 00:00"))])
 def test_the_end_of_a_range_is_no_time_of_the_day(lang, text, day, hour):
     assert both(lang, text, hour) == day
 
@@ -100,7 +109,12 @@ def test_a_range_of_two_bare_hours(text):
     ("fr", "demain il faut que je travaille de 9h à 12h", ("06-28 09:00", "06-28 12:01")),
     ("it", "domani bisogna che io lavori dalle 9 alle 12", ("06-28 09:00", "06-28 12:01")),
     # a number of something is no start of a range
-    ("pt", "amanhã tenho que ir à sala 9 às 17", ("06-28 17:00", "06-28 17:01"))])
+    ("pt", "amanhã tenho que ir à sala 9 às 17", ("06-28 17:00", "06-28 17:01")),
+    ("pt", "amanhã tenho uma reunião de 2 horas às 8", ("06-28 08:00", "06-28 08:01")),
+    ("pt", "amanhã o autocarro das 7 chega às 8", ("06-28 08:00", "06-28 08:01")),
+    ("pt", "amanhã tenho que ir à aula das 2 turmas às 5", ("06-28 05:00", "06-28 05:01")),
+    ("en", "tomorrow I take the train from 7 at 8", ("06-28 08:00", "06-28 08:01")),
+    ("nl", "morgen komt de trein van 7 om 8 uur", ("06-28 08:00", "06-28 08:01"))])
 def test_a_range_on_the_day(lang, text, expected, hour):
     assert both(lang, text, hour) == expected
 
@@ -146,3 +160,32 @@ def test_an_hour_of_the_evening(lang, text, expected, hour):
     "mañana tengo que llamar después de las 8", "mañana hay que llamar a partir de las 8"])
 def test_a_limit_is_no_time_of_the_event(text):
     assert both("es", text, 9) != ("06-28 08:00", "06-28 08:01")
+
+
+@HOURS
+@pytest.mark.parametrize("lang, text, expected", [
+    ("en", "tonight the restaurant opens at 5 pm", "06-27 17:00"),
+    ("en", "tonight at 5 pm the restaurant opens", "06-27 17:00"),
+    ("en", "tonight the game starts at 17:30", "06-27 17:30"),
+    ("en", "tonight at 17:30 the game starts", "06-27 17:30"),
+    ("en", "saturday night the concert starts at 5 pm", "07-01 17:00"),
+    ("en", "this evening we meet at 4:30", "06-27 16:30"),
+    ("de", "heute Abend öffnet die Praxis um 15:30", "06-27 15:30"),
+    ("de", "heute Abend um 15:30 öffnet die Praxis", "06-27 15:30"),
+    ("de", "heute Abend treffen wir uns um halb 5", "06-27 16:30"),
+    ("nl", "vanavond begint de wedstrijd om 16:30", "06-27 16:30"),
+    ("nl", "vanavond om 16:30 begint de wedstrijd", "06-27 16:30"),
+    ("nl", "vanavond begint de wedstrijd om half 5", "06-27 16:30"),
+    ("pt", "hoje à noite saio às 4 da tarde", "06-27 16:00"),
+    ("pt", "esta noite o jogo começa às 17h", "06-27 17:00"),
+    ("pt", "esta noite às 17h o jogo começa", "06-27 17:00"),
+    ("es", "esta noche el partido empieza a las 17:00", "06-27 17:00"),
+    ("es", "esta noche a las 17:00 empieza el partido", "06-27 17:00"),
+    ("fr", "demain soir le train part à 15h30", "06-28 15:30"),
+    ("fr", "demain soir à 15h30 le train part", "06-28 15:30"),
+    ("it", "stasera il negozio apre alle 16:30", "06-27 16:30"),
+    ("it", "stasera alle 16:30 apre il negozio", "06-27 16:30"),
+    ("ru", "сегодня вечером матч начинается в 16:30", "06-27 16:30"),
+    ("ru", "сегодня вечером в 16:30 матч", "06-27 16:30")])
+def test_an_exact_clock_keeps_its_time(lang, text, expected, hour):
+    assert start(lang, text, hour) == expected
