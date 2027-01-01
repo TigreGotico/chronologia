@@ -110,11 +110,22 @@ def test_a_range_start_behind_other_words(text):
 @HOURS
 @pytest.mark.parametrize("text", ["consulta das 8 às 10 amanhã",
                                   "consulta das 8 às 10 de amanhã",
-                                  "amanhã das 9 horas às 17"])
+                                  "amanhã das 9 horas às 17",
+                                  "amanhã trabalho das 9 às 17",
+                                  "amanhã tenho que trabalhar das 9 às 17"])
 def test_the_mentions_hold_no_end_of_a_range(text, hour):
     found, = extract_timespans(text, "pt", datetime(2017, 6, 27, hour))
     assert (found.span.start.datetime(), found.span.end.datetime()) == (
         datetime(2017, 6, 28), datetime(2017, 6, 29))
+
+
+@HOURS
+@pytest.mark.parametrize("text", ["amanhã tenho que trabalhar das 9 às 5 da tarde",
+                                  "amanhã tenho que trabalhar das 9 horas às 17 horas"])
+def test_the_mentions_hold_a_range_that_is_read(text, hour):
+    found, = extract_timespans(text, "pt", datetime(2017, 6, 27, hour))
+    assert (found.span.start.datetime(), found.span.end.datetime()) == (
+        datetime(2017, 6, 28, 9), datetime(2017, 6, 28, 17, 1))
 
 
 @pytest.mark.xfail(strict=True, reason="#2632: a name before the clock reads as the start of a range")
