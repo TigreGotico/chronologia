@@ -152,17 +152,3 @@ def test_the_weekday_question_of_halloween():
     assert event is not None
     assert (event.span.start, event.span.end) == (
         datetime(2026, 10, 31), datetime(2026, 11, 1))
-
-
-@pytest.mark.xfail(raises=AssertionError, strict=True,
-                   reason="https://github.com/TigreGotico/chronologia/issues/2630")
-@pytest.mark.parametrize("text", [
-    "book a room from monday through the end of the week",
-    "book a room from monday until the end of the week",
-    "vacation from monday to the end of the week",
-    "vacation starting monday the rest of the week",
-])
-def test_an_event_to_the_end_of_the_week(text):
-    event = extract_event(text, "en", anchor=ANCHOR)
-    assert (event.span.start, event.span.end) == (
-        datetime(2026, 6, 15), datetime(2026, 6, 22))

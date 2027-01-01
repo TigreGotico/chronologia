@@ -1,0 +1,102 @@
+"""A range to the end of the week, the weekend or the month ends in the period that holds its start.
+
+The week runs from Monday to Sunday.  Anchor: Wednesday 10 June 2026, 09:00.
+"""
+from datetime import datetime
+
+import pytest
+
+from chronologia import extract_event, extract_timespan
+
+ANCHOR = datetime(2026, 6, 10, 9)
+MONDAY, NEXT_MONDAY = datetime(2026, 6, 15), datetime(2026, 6, 22)
+
+
+def _read(text, lang, anchor=ANCHOR):
+    event, span = extract_event(text, lang, anchor=anchor), extract_timespan(text, lang, anchor)
+    assert (event.span.start, event.span.end) == (span.span.start, span.span.end)
+    return span.span.start, span.span.end
+
+
+@pytest.mark.parametrize("lang, text", [
+    ("en", "book a room from monday to the end of the week"),
+    ("en", "book a room from monday until the end of the week"),
+    ("en", "book a room from monday through the end of the week"),
+    ("en", "book a room from monday till the end of the week"),
+    ("en", "book a room from monday until the weekend"),
+    ("es", "reserva una habitación desde el lunes hasta el final de la semana"),
+    ("es", "reserva una habitación desde el lunes hasta el fin de semana"),
+    ("fr", "réserve une chambre de lundi à la fin de la semaine"),
+    ("fr", "réserve une chambre de lundi jusqu'à la fin de la semaine"),
+    ("it", "prenota una camera da lunedì alla fine della settimana"),
+    ("it", "prenota una camera da lunedì fino alla fine della settimana"),
+    ("nl", "boek een kamer van maandag tot het einde van de week"),
+    ("de", "buche ein zimmer von montag bis zum ende der woche"),
+    ("de", "buche ein zimmer ab montag bis zum wochenende"),
+    ("pt", "reserva um quarto de segunda até ao fim da semana"),
+])
+def test_the_week_of_the_start(lang, text):
+    assert _read(text, lang) == (MONDAY, NEXT_MONDAY)
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    ("en", "book a room from thursday until the end of the week", 11),
+    ("es", "estoy fuera a partir del jueves hasta el final de la semana", 11),
+    ("fr", "réserve une chambre de demain à la fin de la semaine", 11),
+    ("it", "prenota una camera da venerdì alla fine della settimana", 12),
+    ("nl", "boek een kamer vanaf donderdag tot het einde van de week", 11),
+])
+def test_a_start_in_this_week(lang, text, start):
+    assert _read(text, lang) == (datetime(2026, 6, start), MONDAY)
+
+
+@pytest.mark.parametrize("lang, text", [
+    ("en", "book a room from july 3 to the end of the month"),
+    ("es", "reserva una habitación desde el 3 de julio hasta el fin del mes"),
+    ("nl", "boek een kamer vanaf 3 juli tot het einde van de maand"),
+    ("de", "buche ein zimmer vom 3. juli bis zum ende des monats"),
+    ("it", "prenota una camera dal 3 luglio alla fine del mese"),
+    ("fr", "réserve une chambre à partir du 3 juillet jusqu'à la fin du mois"),
+])
+def test_the_month_of_the_start(lang, text):
+    assert _read(text, lang) == (datetime(2026, 7, 3), datetime(2026, 8, 1))
+
+
+def test_the_month_of_a_start_in_the_next_year():
+    assert _read("book a room from january 3 to the end of the month", "en",
+                 datetime(2026, 12, 10, 9)) == (datetime(2027, 1, 3), datetime(2027, 2, 1))
+
+
+def test_said_on_a_sunday():
+    assert _read("book a room from tomorrow until the end of the week", "en",
+                 datetime(2026, 6, 14, 22)) == (MONDAY, NEXT_MONDAY)
+
+
+@pytest.mark.parametrize("text, start, end", [
+    ("from monday to friday", MONDAY, datetime(2026, 6, 20)),
+    ("until the end of the week", ANCHOR, MONDAY),
+    ("from june 1 to the end of the month", datetime(2026, 6, 1), datetime(2026, 7, 1)),
+    ("from june 8 to the end of the week", datetime(2026, 6, 8), MONDAY),
+    ("from monday until the end of next week", MONDAY, NEXT_MONDAY),
+    ("from monday to the end of june", MONDAY, datetime(2026, 7, 1)),
+    ("from july 3 until the end of the year", datetime(2026, 7, 3), datetime(2027, 1, 1)),
+])
+def test_these_ranges_stay(text, start, end):
+    assert _read(text, "en") == (start, end)
+
+
+@pytest.mark.xfail(raises=AssertionError, strict=True,
+                   reason="https://github.com/TigreGotico/chronologia/issues/2630")
+def test_the_rest_of_the_week():
+    assert _read("vacation starting monday the rest of the week", "en") == (
+        MONDAY, NEXT_MONDAY)
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    ("es", "pon una alarma a partir del lunes a las 9", datetime(2026, 6, 15, 9)),
+    ("fr", "mets une alarme à partir du 3 juillet à 9h", datetime(2026, 7, 3, 9)),
+    ("pt", "põe um alarme a partir da segunda às 9", datetime(2026, 6, 15, 9)),
+    ("it", "metti una sveglia da domani alla mattina presto", datetime(2026, 6, 11, 6)),
+])
+def test_a_clock_behind_the_start_stays(lang, text, start):
+    assert _read(text, lang)[0] == start
