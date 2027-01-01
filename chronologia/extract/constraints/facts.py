@@ -12,6 +12,7 @@ from chronologia.extract.constraints.days import (day_numbers, day_set, on_date,
                                                   weekday_facts)
 from chronologia.extract.constraints.parts import is_night, part_facts
 from chronologia.extract.constraints.values import DAY_BREAK, DaySet, Fact, Kind
+from chronologia.extract.constraints.words import is_repeated
 from chronologia.extract.model import LangSpec, Match, Resolution, Token
 
 #: constructions that name a time of the day and no day
@@ -42,6 +43,9 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
         elif match.construction == "year_ref" and not match.span[0] and len(resolved) == 2 \
                 and any(other.construction == "weekday_ref" for other, _ in resolved):
             continue    # no year of a weekday: "1500 on friday"
+        elif match.construction == "rel_period" and is_repeated(match, tokens, spec) \
+                and any(other.construction in _CLOCKS for other, _ in resolved):
+            continue    # fr "à midi chaque jour cette semaine" is not today
         else:
             days = day_set(match, resolution, spec, anchor)
             if anchor.hour < DAY_BREAK and _is_today_of_a_night(match, resolved, spec):
@@ -49,7 +53,7 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
             fact = Fact(Kind.DAY, match, resolution, days=days)
             facts += (weekday_facts(fact, resolved, spec, tokens)
                       if match.construction == "weekday_ref" else [fact])
-    facts = noon_as_part(facts, spec, tokens)
+    facts = noon_as_part(facts, spec, tokens, anchor)
     return facts + day_numbers(facts, resolved, spec, tokens, anchor, text)
 
 
