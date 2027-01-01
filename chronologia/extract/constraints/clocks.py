@@ -82,43 +82,31 @@ def clock_facts(match: Match, resolution: Resolution, spec: LangSpec,
     return facts
 
 
-def noon_as_part(facts: List[Fact], spec: LangSpec, tokens: Sequence[Token],
-                 anchor: datetime) -> List[Fact]:
+def noon_as_part(facts: List[Fact], spec: LangSpec, tokens: Sequence[Token]) -> List[Fact]:
     """The facts, with "noon" or "midnight" as the part of the day of a clock beside it
-    that is at most an hour away: de "Freitagmittag um 1" is 13:00.  Farther away the two
-    share no time, and a day beside them has no clock: nl "morgen om drie uur in de
-    middag".  Today, a clock with one reading still to come keeps that one.  Apart, the
-    word is a clock of its own: "lunch at noon, meeting at 1"."""
-    today = (DaySet((on_date(AstroDate.from_datetime(anchor)),)),
-             DaySet(weekday=anchor.weekday()))
+    that is at most an hour away: de "Freitagmittag um 1" is 13:00.  Else the word is a
+    clock of its own: "lunch at noon, meeting at 1"."""
     clocks = [fact for fact in facts if fact.kind is Kind.CLOCK]
     for noon in clocks if len(clocks) > 1 else ():
-        if noon.match.slots.keys() != {"LANDMARK"}:
+        if not is_noon(noon):
             continue
         centre = noon.times[0].hour
         # the keys are the hour on the dial, and the hour from 13
         hours = {said: (hour, 0) for hour in range(max(centre - 1, 0), centre + 2)
                  for said in (hour, hour % 12 or 12)}
-        beside = [clock for clock in clocks if clock is not noon and touches(
-            noon.match.span, _with_minutes(clock.match.span, tokens), tokens, words_of(spec))]
         if any(hours.get(clock.times[0].hour) in {(at.hour, 0) for at in clock.times}
-               for clock in beside):
+               and touches(noon.match.span, clock.match.span, tokens, words_of(spec))
+               for clock in clocks if clock is not noon):
             part = PartOfDay(noon.match.slots["LANDMARK"].text, noon.resolution.value, 0,
                              hours, of_clock=True)
             facts = [Fact(Kind.PART, noon.match, noon.resolution, part=part)
                      if fact is noon else fact for fact in facts]
-        elif beside and any(fact.kind is Kind.DAY for fact in facts):
-            sure = all(fact.days in today for fact in facts if fact.kind is Kind.DAY) and all(
-                clock.times[0].hour < anchor.hour < clock.times[-1].hour for clock in beside)
-            facts = [replace(fact, times=fact.times[-1:]) if fact in beside else fact
-                     for fact in facts if fact is not noon and (sure or fact not in beside)]
     return facts
 
 
-def _with_minutes(span: Tuple[int, int], tokens: Sequence[Token]) -> Tuple[int, int]:
-    """The clock with a number behind it that no grammar reads: nl "drie uur dertig"."""
-    start, end = span
-    return start, end + (end < len(tokens) and tokens[end].is_number)
+def is_noon(fact: Fact) -> bool:
+    """Whether the clock is the word "noon" or "midnight" alone."""
+    return fact.kind is Kind.CLOCK and fact.match.slots.keys() == {"LANDMARK"}
 
 
 def four_digit_clock(match: Match, resolution: Resolution,
@@ -149,56 +137,33 @@ def counts_next_word(match: Match, spec: LangSpec, tokens: Sequence[Token],
 def is_other_count(match: Match, spec: LangSpec, tokens: Sequence[Token],
                    text: Optional[str], others: Sequence[Match]) -> bool:
     """Whether the number of a clock is a try or a length: pt "hoje à primeira", "amanhã
-    jornada de 8h", ru "завтра спать 9 часов", fr "une réunion de deux heures".  "La
-    réunion de deux heures" is the one at two, and so is nl "een afspraak van twaalf uur
-    op zaterdag"."""
+    jornada de 8h", ru "завтра спать 9 часов"."""
     start, end = match.span
-    said, words = " " + (text or "")[:tokens[end - 1].char_end].lower(), words_of(spec)
+    said = " " + (text or "")[:tokens[end - 1].char_end].lower()
     return ("MERIDIEM" not in match.slots
             and any(said.endswith(" " + phrase) for phrase in spec.first_try)
             or start > 1 and tokens[start].text[0].isdigit()
             and tokens[start - 1].text in spec.connectors.get("of", ())
             and tokens[start - 2].text in spec.connectors.get("length_noun", ())
-            or _has_hour_unit(match, spec, tokens, text or "") and (
-                start > 2 and tokens[start - 1].text in words.of
-                and tokens[start - 3].text in words.articles
-                and tokens[min(end, len(tokens) - 1)].text not in spec.connectors.get("on", ())
-                or _is_bare_count(match, spec, tokens, others)))
+            or _is_bare_count(match, spec, tokens, text or "", others))
 
 
-def _has_hour_unit(match: Match, spec: LangSpec, tokens: Sequence[Token], text: str) -> bool:
-    """Whether a clock is an hour and its unit, and nothing else: "8h", fr "8 heures"."""
-    hour, clock = match.slots.get("HOUR"), match.slots.get("CLOCK")
-    return match.slots.keys() <= {"HOUR", "CLOCK"} and (
-        clock is not None and _HOUR_LETTER.search(
-            text[clock.char_start:clock.char_end].lower()) is not None
-        or hour is not None and any(spec.units.get(token.text) == "hour"
-                                    for token in tokens[hour.index + 1:match.span[1]]))
-
-
-def _is_bare_count(match: Match, spec: LangSpec, tokens: Sequence[Token],
+def _is_bare_count(match: Match, spec: LangSpec, tokens: Sequence[Token], text: str,
                    others: Sequence[Match]) -> bool:
     """Whether an hour with its unit has no clock word and stands apart from every other
-    time (ruling 2), or has a day between it and the clock: fr "2h le 9 juin à 14h".  A
-    word such as pt "reunião" names the time beside it."""
-    marks = {word for name in _CLOCK_MARKS for word in spec.connectors.get(name, ())}
-
-    def is_marked(clock):
-        first, end = clock.span
-        return not marks.isdisjoint(
-            token.text for token in tokens[max(first - 1, 0):end - 1])
-
-    if is_marked(match):
-        return False
-    words = words_of(spec)
-    if any(clock.construction == "clock_time" and is_marked(clock)
-           and touches(match.span, day.span, tokens, words)
-           and touches(day.span, clock.span, tokens, words)
-           for day, clock in zip(others, others[1:]) if match.span < day.span):
-        return True
-    linking = words.glue.union(*(
-        spec.connectors.get(name, ()) for name in ("cued_day_cue", "cued_day_cue_before")))
+    time (ruling 2).  A word such as pt "reunião" names the time beside it."""
     start, end = match.span
+    hour, clock = match.slots.get("HOUR"), match.slots.get("CLOCK")
+    counted = (clock is not None and _HOUR_LETTER.search(
+                   text[clock.char_start:clock.char_end].lower())
+               or hour is not None and any(spec.units.get(token.text) == "hour"
+                                           for token in tokens[hour.index + 1:end]))
+    marks = {word for name in _CLOCK_MARKS for word in spec.connectors.get(name, ())}
+    if not counted or not match.slots.keys() <= {"HOUR", "CLOCK"} \
+            or not marks.isdisjoint(token.text for token in tokens[max(start - 1, 0):end - 1]):
+        return False
+    linking = words_of(spec).glue.union(*(
+        spec.connectors.get(name, ()) for name in ("cued_day_cue", "cued_day_cue_before")))
     return not any(
         all(token.text in linking for token in tokens[min(end, other.span[1]):
                                                       max(start, other.span[0])])
