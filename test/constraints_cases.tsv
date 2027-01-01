@@ -946,3 +946,20 @@ issue	lang	text	anchor	expected	source	held	second	check	dev
 	de	morgen Mittag um halb eins	2026-06-01T09:00	2026-06-02T12:30/2026-06-02T12:31	by hand; the noon word is a clock of its own	0		open	
 	de	die 5. um 9 Uhr hat Mathe	2026-06-10T09:00	open	named cost of the bare day number: the ordinal counts a thing; dev reads 2026-06-10 09:00	0		open	
 	en	the kids have two matches on saturday the first at 10 am the second at noon	2026-06-10T09:00	open	named cost of the bare day number: the ordinal counts a thing; dev reads 2026-06-13 10:00	0		open	
+2629	en	remind me tomorrow to call mom at 8	2017-06-27T13:04	2017-06-28T08:00/2017-06-28T08:01	#2629 Expected	0		agree	wrong
+2629	en	remind me tomorrow to call at 8 pm	2017-06-27T13:04	2017-06-28T20:00/2017-06-28T20:01	#2629 Expected	0		agree	wrong
+2629	en	remind me on friday to pay at 9	2017-06-27T13:04	2017-06-30T09:00/2017-06-30T09:01	#2629 Expected	0		agree	wrong
+2629	en	set a reminder tomorrow to leave at 7	2017-06-27T13:04	2017-06-28T07:00/2017-06-28T07:01	#2629 Expected	0		agree	wrong
+2629	en	tomorrow i have to go to the doctor at 8	2017-06-27T13:04	2017-06-28T08:00/2017-06-28T08:01	#2629 Expected	0		agree	wrong
+2629	en	remind me at 8 to call mom at 9	2017-06-27T13:04	2017-06-27T20:00/2017-06-27T20:01	#2629 Expected	0		agree	wrong
+2629	en	remind me tomorrow morning to call mom at 8	2017-06-27T13:04	2017-06-28T08:00/2017-06-28T08:01	#2629 Expected	0		agree	wrong
+2629	da	mind mig i morgen om at gå til lægen klokken 8	2017-06-27T13:04	2017-06-28T08:00/2017-06-28T08:01	#2629 Expected	0		agree	wrong
+2629	nb	minn meg i morgen på å gå til legen klokken 8	2017-06-27T13:04	2017-06-28T08:00/2017-06-28T08:01	#2629 Expected	0		agree	wrong
+2629	sv	påminn mig i morgon att gå till affären klockan 8	2017-06-27T13:04	2017-06-28T08:00/2017-06-28T08:01	#2629 Expected	0		agree	wrong
+2629	cs	zítra jdu do práce v 8	2017-06-27T13:04	2017-06-28T08:00/2017-06-28T08:01	#2629 Expected	0		agree	wrong
+2629	sk	zajtra idem do práce o 8	2017-06-27T13:04	2017-06-28T08:00/2017-06-28T08:01	#2629 Expected	0		agree	wrong
+2629	sl	jutri grem do zdravnika ob 8	2017-06-27T13:04	2017-06-28T08:00/2017-06-28T08:01	#2629 Expected	0		agree	wrong
+2629	uk	завтра йти до лікаря о 8	2017-06-27T13:04	2017-06-28T08:00/2017-06-28T08:01	#2629 Expected	0		agree	wrong
+2629	ru	завтра дойти до врача в 8	2017-06-27T13:04	2017-06-28T08:00/2017-06-28T08:01	#2629 Expected	0		agree	wrong
+2629	pt	amanhã vou até à loja às 8	2017-06-27T13:04	2017-06-28T08:00/2017-06-28T08:01	#2629 Expected	0		agree	wrong
+2629	en	remind me on friday to call mom on sunday	2017-06-27T13:04	2017-06-30/2017-07-01	#2629 Expected	0		agree	wrong
