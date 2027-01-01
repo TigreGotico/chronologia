@@ -90,7 +90,6 @@
   },
   "conventions": {
     "week_start": "monday",
-    "evening_apart": true,
     "dmy": true,
     "hemisphere": null,
     "prefer_future": true
