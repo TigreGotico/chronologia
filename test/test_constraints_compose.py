@@ -624,3 +624,20 @@ def test_ruling_40_the_night_of_a_written_date(read, lang, text, start):
 ])
 def test_the_night_of_a_date_with_no_clock(read, lang, text, start):
     assert read(text, lang) == (start, "")
+
+
+@pytest.mark.parametrize("text, start", [
+    # the band of "Nacht" starts after midnight: an unread word can name another night
+    ("in der Nacht vor der Hochzeit um 23 Uhr", None),
+    ("in der Nacht auf Freitag um 23 Uhr", None),
+    ("Freitag Feier in der Nacht um 23 Uhr", None),
+    ("am 24. in der Nacht um 23 Uhr", None),
+    # no word, or a night that has its day
+    ("in der Nacht am Freitag um 23 Uhr", "2017-06-30 23:00"),
+    ("Freitag Nacht wecke mich um 23 Uhr", "2017-06-30 23:00"),
+    ("stelle einen Wecker in der Nacht um 23 Uhr", "2017-06-27 23:00"),
+    ("Raum 12 heute Nacht um 23 Uhr", "2017-06-27 23:00"),
+])
+def test_a_late_hour_outside_the_band_of_its_night(read, text, start):
+    found = read(text, "de")
+    assert (found and found[0]) == start
