@@ -4,8 +4,8 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import List, Optional, Sequence, Tuple
 
-from chronologia.extract.constraints.gaps import (Event, dates_a_noun, has, is_frame,
-                                                  labels, names_past, names_period,
+from chronologia.extract.constraints.gaps import (Event, beside_reminder, dates_a_noun,
+                                                  has, is_frame, labels, names_past, names_period,
                                                   names_topic, says_only_time,
                                                   sentence_ends)
 from chronologia.extract.constraints.solve import (SMALL_HOURS_END, is_single_day,
@@ -84,8 +84,12 @@ def main_event(events: Sequence[Event], tokens: Sequence[Token],
     The time of a thing does not count: "remind me tonight that the meeting is on
     friday at 9", "remind me tonight about the exam on friday at 9".  Nor does the
     day of the first event in another one, "remind me sunday evening about school at 8
-    am", unless that event opens the text: "tomorrow evening i eat at noon"."""
+    am", unless that event opens the text: "tomorrow evening i eat at noon".  With no word
+    such as "about", the time beside "remind" counts: :func:`beside_reminder`."""
     events = [event for event in events if not dates_a_noun(event, tokens, words)] or events
+    asked = beside_reminder(events, tokens, words)
+    if asked:
+        return asked
     first = events[0]
     if has(first, Kind.CLOCK) or not has(first, Kind.PART) and (
             # "in twelve weeks" counts to a day
