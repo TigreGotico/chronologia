@@ -44,10 +44,12 @@ def clock_facts(match: Match, resolution: Resolution, spec: LangSpec,
     apart = meridiem is not None and _is_word_apart(match, meridiem, spec, tokens, others)
     if on_dial and (apart or not _decides_half(meridiem, match, spec)):
         # "quarter to one" is 00:45 for the resolver and twelve on the dial
+        past_midnight = said.hour == 0
         said = said.replace(hour=said.hour % 12 or 12)
         clock = Fact(Kind.CLOCK, match, resolution,
                      times=(said, said.replace(hour=(said.hour + 12) % 24)),
-                     as_written=_reads_as_written(match, said, spec, tokens, text))
+                     as_written=not past_midnight
+                     and _reads_as_written(match, said, spec, tokens, text))
     else:
         clock = Fact(Kind.CLOCK, match, resolution, times=(said,))
     if apart:
@@ -139,13 +141,47 @@ def is_other_count(match: Match, spec: LangSpec, tokens: Sequence[Token],
     """Whether the number of a clock is a try or a length: pt "hoje à primeira", "amanhã
     jornada de 8h", ru "завтра спать 9 часов"."""
     start, end = match.span
+    hour = match.slots.get("HOUR")
     said = " " + (text or "")[:tokens[end - 1].char_end].lower()
     return ("MERIDIEM" not in match.slots
             and any(said.endswith(" " + phrase) for phrase in spec.first_try)
+            or hour is not None and match.slots.keys() == {"HOUR"} and (
+                # "a la 2": a singular article times the hour one only
+                hour.index == end - 1 and hour.value != 1
+                and tokens[hour.index - 1].text in spec.singular_at
+                # ca "les primeres tomaques"
+                or hour.ordinal and hour.index == start + 1 == end - 1 and end < len(tokens)
+                and tokens[start].text in spec.connectors.get("article", ())
+                and tokens[end].text not in words_of(spec).glue)
+            or _leaves_minutes(match, spec, tokens, others)
             or start > 1 and tokens[start].text[0].isdigit()
             and tokens[start - 1].text in spec.connectors.get("of", ())
             and tokens[start - 2].text in spec.connectors.get("length_noun", ())
             or _is_bare_count(match, spec, tokens, text or "", others))
+
+
+def _leaves_minutes(match: Match, spec: LangSpec, tokens: Sequence[Token],
+                    others: Sequence[Match]) -> bool:
+    """Whether a word of minutes beside the clock is unread, so that its hour is wrong: bg
+    "в три без петнайсет", pl "za pięć ósma"."""
+    start, end = match.span
+    read = {at for other in others for at in range(*other.span)}
+
+    def minutes_at(at):
+        """A number or "quarter" that no match reads, in the clause of the clock."""
+        return 0 <= at < len(tokens) and at not in read and (
+            tokens[at].is_number or tokens[at].text in spec.clock_fractions) \
+            and not tokens[max(at, start)].break_before
+
+    def minutes_behind():
+        """Not pt "às 8 para duas pessoas", where a thing follows the number."""
+        return (end + 1 < len(tokens) and tokens[end].text in spec.clock_dirs
+                and tokens[end].text not in words_of(spec).ends and tokens[end + 1].is_number
+                and (end + 2 == len(tokens) or end + 2 in read or tokens[end + 2].break_before))
+
+    return (minutes_at(start - 1) and start > 1 and tokens[start - 2].text in spec.clock_dirs
+            or minutes_behind()
+            or minutes_at(start - 1) and not tokens[start - 1].is_number)
 
 
 def _is_bare_count(match: Match, spec: LangSpec, tokens: Sequence[Token], text: str,
@@ -162,8 +198,9 @@ def _is_bare_count(match: Match, spec: LangSpec, tokens: Sequence[Token], text: 
     if not counted or not match.slots.keys() <= {"HOUR", "CLOCK"} \
             or not marks.isdisjoint(token.text for token in tokens[max(start - 1, 0):end - 1]):
         return False
-    linking = words_of(spec).glue.union(*(
-        spec.connectors.get(name, ()) for name in ("cued_day_cue", "cued_day_cue_before")))
+    linking = words_of(spec).glue.union(
+        (word for word, shift in spec.rel_markers.items() if shift == 0),   # vi "chiều nay"
+        *(spec.connectors.get(name, ()) for name in ("cued_day_cue", "cued_day_cue_before")))
     return not any(
         all(token.text in linking for token in tokens[min(end, other.span[1]):
                                                       max(start, other.span[0])])
