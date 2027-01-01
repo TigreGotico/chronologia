@@ -1,0 +1,14 @@
+# Words of limit or cause in a request to remind.  A part of the day behind one of them
+# belongs to the thing named there and gives the clock nothing: "напомни
+# в 6 помыться перед концертом сегодня вечером".
+# Where the word leads the part itself, list it with the words between them: "если не
+# сегодня вечером" needs none.
+# A locale with no such file has no such rule: the part of the day joins the clock or leaves
+# it as written, by the words that the other files hold.
+# https://en.wiktionary.org/wiki/перед and /до "before", /после "after", /из-за "because of",
+# /если "if" with /не "not".
+перед
+до
+после
+из-за
+если не

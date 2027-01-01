@@ -30,3 +30,9 @@ def test_the_words_of_a_request(lang, reminder, topic):
     ("ru", "что"), ("uk", "що")])
 def test_the_words_of_something_to_do(lang, word):
     assert word in load_lang_spec(lang).request_deeds
+
+
+@pytest.mark.parametrize("lang, phrase", [
+    ("en", "because of"), ("de", "wegen"), ("pt", "a não ser que"), ("ru", "из-за")])
+def test_the_words_of_limit_or_cause(lang, phrase):
+    assert phrase in load_lang_spec(lang).reminder_bounds

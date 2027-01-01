@@ -35,6 +35,7 @@ class Words(NamedTuple):
     limits: FrozenSet[str]      # before, after: an operator only behind "not"
     particles: FrozenSet[str]   # de "nicht": before a limit it can negate the verb
     reminders: FrozenSet[str]   # remind, reminder
+    bounds: Tuple[List[str], ...]   # before, because of: the longest first
     topics: FrozenSet[str]      # about: behind a reminder word, the time is that of a thing
     to_do: FrozenSet[str]       # to: "remind me at 8 to call mum"
     deeds: FrozenSet[str]       # pt "de", sv "att": the topics that also open a deed
@@ -79,6 +80,7 @@ def _read_words(spec: LangSpec) -> Words:
         limits=of("before", "after") - glue,
         particles=spec.exclusion_particles,
         reminders=spec.reminders,
+        bounds=tuple(sorted(map(str.split, spec.reminder_bounds), key=len, reverse=True)),
         topics=spec.request_topics | spec.request_deeds,
         deeds=spec.request_deeds,
         to_do=spec.request_deeds | (of("to") if spec.requests else frozenset()),

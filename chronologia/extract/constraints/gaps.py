@@ -7,7 +7,7 @@ from typing import FrozenSet, List, NamedTuple, Optional, Sequence, Tuple
 from chronologia.extract.constraints.values import Fact, Kind
 from chronologia.extract.constraints.words import Words, words_of
 from chronologia.extract.model import LangSpec, Token
-from chronologia.extract.places import _is_place_phrase
+from chronologia.extract.places import _is_place_phrase, _match_conn_at
 
 Event = Tuple[Fact, ...]
 
@@ -117,10 +117,14 @@ def times_the_clock(event: Event, phrase: Event, gap: Gap, tokens, words: Words)
     a number of people, one word or the deed of a reminder stands in front of it, and no
     word that opens another thing: "at 11 we meet in the bar tonight", "at 8 for two people
     tonight", "remind me at 8 to call mum tonight"; not "at 8 with ideas for tonight"."""
+    bound = _bound_in_reminder(event, phrase, tokens, words)
+    at_a_place = stands_behind_a_place(event, phrase, tokens, words)
+    if bound and not (at_a_place and bound.start == phrase_end(event, tokens, words)[0]):
+        return False    # de "vor dem Besuch heute Abend", not "um 8 vor dem Kino heute Abend"
     start, end = event[-1].match.span
     named = min(token.index for token in phrase[0].match.slots.values())
     if gap.at_end or tokens[end].text in words.planned_for and tokens[end + 1].is_number \
-            or stands_behind_a_place(event, phrase, tokens, words):
+            or at_a_place:
         return True
     deed = any(token.text in words.reminders for token in tokens[:start]) \
         and (not words.to_do or tokens[end].text in words.to_do)
@@ -212,23 +216,27 @@ def dates_a_noun(event: Event, tokens, words: Words) -> bool:
     return at > 0 and tokens[at].text in leads
 
 
+def _bound_in_reminder(event: Event, part: Event, tokens, words: Words) -> Optional[range]:
+    """Where a word of limit or cause stands between the clock of a reminder and a part of
+    the day, which belongs to the thing behind that word."""
+    if words.reminders.isdisjoint(token.text for token in tokens[:event[-1].match.span[0]]):
+        return None
+    for at in reversed(range(event[-1].match.span[1], part[0].match.span[0])):
+        size = _match_conn_at(tokens, at, words.bounds)
+        if size:
+            return range(at, at + size)
+    return None
+
+
 def is_of_the_deed(event: Event, part: Event, tokens, words: Words) -> bool:
     """Whether the evening behind a clock is that of a thing in the deed of a reminder, and
     says nothing about the clock: "remind me at 6 to shower before the concert tonight".
-    The evening itself stands behind the limit in "to finish before tonight", "unless it is
-    tonight"."""
-    start, end = event[-1].match.span
-    between = tokens[end:part[0].match.span[0]]
-    if not between or between[0].text not in words.to_do or words.reminders.isdisjoint(
-            token.text for token in tokens[:start]):
-        return False
-    other = words.topics | words.planned_for | words.clause | words.joins
-    bounds = words.limits | words.operators
-    marks = [at for at, token in enumerate(between)
-             if at and token.text in other | bounds]
-    return bool(marks) and between[marks[-1]].text in bounds and any(
+    The evening itself stands behind the word in "unless it is tonight".  Directly behind
+    the clock the thing is the topic: de "um 9 wegen der Party heute Abend"."""
+    bound = _bound_in_reminder(event, part, tokens, words)
+    return bound is not None and bound.start > phrase_end(event, tokens, words)[0] and any(
         token.text not in words.glue | words.spec.exclusion_filler
-        for token in between[marks[-1] + 1:])
+        for token in tokens[bound.stop:part[0].match.span[0]])
 
 
 def is_frame(event: Event, tokens, words: Words) -> bool:

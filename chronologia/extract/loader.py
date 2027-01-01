@@ -127,6 +127,7 @@ _EXACT = {
     "clause_request_deed": (("request_deeds", _SET),),
     "clause_choice": (("choices", _SET),),
     "clause_reminder": (("reminders", _SET),),
+    "clause_reminder_bound": (("reminder_bounds", _SET),),
     "clause_ring_once": (("rings_once", _SET),),
     "clause_counted_meridiem": (("counted_meridiems", _SET),),
     "clause_hour_ending": (("hour_endings", _SET),),
