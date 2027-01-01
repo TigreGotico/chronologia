@@ -704,6 +704,7 @@ def test_an_evening_with_its_clock_and_the_day_in_front(read, lang, text, start)
     ("en", "the summer concert starts at 6 pm", "2017-06-27 18:00"),
     ("en", "the summer concert starts at 6 pm CET", "2017-06-27 18:00"),
     ("en", "at 8 the 80s party starts", "2017-06-27 20:00"),
+    ("en", "friday the 13th in october", "2017-10-13 00:00"),
     # but one that leads the sentence is its time
     ("en", "in summer the concert starts at 6 pm", "2017-06-01 00:00"),
     ("en", "in 2018 we start at 9 am", "2018-01-01 00:00"),

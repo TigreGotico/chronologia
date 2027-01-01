@@ -223,8 +223,10 @@ def names_period(event: Event, longer_than: timedelta = _ONE_DAY) -> bool:
 def opens_at_hour(resolved, tokens: Sequence[Token], spec: LangSpec) -> bool:
     """Whether a day has an opening hour, a range with no end: de "heute ab 9 Uhr", ru
     "сегодня с 20:00".  A word that is also "of" opens none: pt "das"."""
+    if len(resolved) < 2:
+        return False
     opening = spec.connectors.get("from", frozenset()) - words_of(spec).glue
-    return len(resolved) > 1 and any(
+    return any(
         match.construction == "clock_time" and match.span[0]
         and tokens[match.span[0] - 1].text in opening for match, _ in resolved)
 

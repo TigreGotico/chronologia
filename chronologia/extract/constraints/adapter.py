@@ -31,10 +31,12 @@ def adapter(old: Callable, fold_year_holiday: Callable,
         resolved, apposed = fold_apposed_weekday(resolved, spec, tokens, text)
         if resolved is None:
             return None, set(), None
-        read, week = fold_period(resolved, spec, tokens, text)
-        if not week and len(read) < len(resolved):  # "friday evening in october" is october
-            return old(resolved, engine, tokens, anchor, text, endpoint, from_joins,
-                       no_range)
+        if len(resolved) > 2:   # a weekday, its time and a period
+            read, week = fold_period(resolved, spec, tokens, text)
+            if not week and len(read) < len(resolved):
+                # "friday evening in october" is october
+                return old(resolved, engine, tokens, anchor, text, endpoint, from_joins,
+                           no_range)
         if apposed:     # "tomorrow, friday, at 9 am we leave": the day word holds the weekday
             resolved = [(replace(match, span=(match.span[0], max(apposed) + 1))
                          if match.construction == "named_day" else match, res)
