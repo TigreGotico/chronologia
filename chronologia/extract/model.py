@@ -629,6 +629,8 @@ class LangSpec:
     choices: FrozenSet[str] = field(default_factory=frozenset)
     # The ending that digits take in the genitive of a day: ru "го" of "24-го".
     day_genitives: FrozenSet[str] = field(default_factory=frozenset)
+    #: words behind a day that point away from the speaker: fr "ce jour-là", that day
+    distal_words: FrozenSet[str] = field(default_factory=frozenset)
     # Words that open a request to remind: "remind me tonight about the exam".
     reminders: FrozenSet[str] = field(default_factory=frozenset)
     # Words of limit or cause in such a request: "remind me at 6 to shower before

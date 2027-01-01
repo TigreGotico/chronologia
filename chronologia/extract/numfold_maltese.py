@@ -139,6 +139,13 @@ _DUAL_PLURAL: Dict[str, str] = {
 }
 
 
+#: the article before a sibilant, alone or behind "fi" (at): "is-sagħtejn" is two
+#: o'clock, and "sagħtejn" alone two hours.  "Il-ħela tal-ħin", Leħen il-Malti,
+#: https://www.um.edu.mt/library/oar/handle/123456789/137938: "biex niċċekkja l-ħin -
+#: is-sagħtejn ta' filgħodu", "Kienu s-sagħtejn u sitt minuti".
+_CLOCK_ARTICLE = frozenset({"is", "s", "fis"})
+
+
 def _numeric(tok: Token, value: int, end: Token = None) -> Token:
     return Token(text=str(value), raw=str(value), index=tok.index,
                  is_number=True, value=value, char_start=tok.char_start,
@@ -151,6 +158,10 @@ def _dual_split(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
     changed = False
     for t in tokens:
         plural = None if t.is_number else _DUAL_PLURAL.get(t.text)
+        if t.text == "sagħtejn" and out and out[-1].text in _CLOCK_ARTICLE:
+            out.append(_numeric(t, 2))
+            changed = True
+            continue
         if plural is None:
             out.append(t)
             continue

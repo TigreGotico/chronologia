@@ -128,6 +128,7 @@ _EXACT = {
     "clause_request_deed": (("request_deeds", _SET),),
     "clause_choice": (("choices", _SET),),
     "clause_day_genitive": (("day_genitives", _SET),),
+    "clause_distal": (("distal_words", _SET),),
     "clause_reminder": (("reminders", _SET),),
     "clause_reminder_bound": (("reminder_bounds", _SET),),
     "clause_ring_once": (("rings_once", _SET),),

@@ -10,8 +10,8 @@ Səfər üç gün çəkir.	none
 Bağlama 5 gündən sonra gələcək.	none			wrong?
 Sabah axşam sənə zəng edəcəyəm.	2017-06-28T00:00:00	2017-06-29T00:00:00	axşam sənə zəng edəcəyəm	wrong?
 Qonşularla görüşü bu gün axşam saat onu rüb keçəyə təyin etdim.	2017-06-27T22:00:00	2017-06-27T22:01:00	Qonşularla görüşü rüb keçəyə təyin etdim	wrong?
-Diş həkimi ilə görüşü bu gün günortadan sonra saat dördün yarısına təyin etdim.	2017-06-27T00:00:00	2017-06-28T00:00:00	Diş həkimi ilə görüşü günortadan sonra saat dördün yarısına təyin etdim	wrong?
-Anamla görüşmək üçün bu gün axşam saat səkkizin yarısına kafedə masa sifariş etdim.	2017-06-27T20:00:00	2017-06-27T20:01:00	Anamla görüşmək üçün yarısına kafedə masa sifariş etdim	wrong?
+Diş həkimi ilə görüşü bu gün günortadan sonra saat dördün yarısına təyin etdim.	2017-06-27T15:30:00	2017-06-27T15:31:00	Diş həkimi ilə görüşü günortadan sonra təyin etdim	
+Anamla görüşmək üçün bu gün axşam saat səkkizin yarısına kafedə masa sifariş etdim.	2017-06-27T19:30:00	2017-06-27T19:31:00	Anamla görüşmək üçün kafedə masa sifariş etdim	
 Anbarın siqnalizasiya yoxlamasını bu gün gecə saat dördə on beş dəqiqə işləmişə qeyd etdim.	2017-06-27T04:00:00	2017-06-27T04:01:00	Anbarın siqnalizasiya yoxlamasını on beş dəqiqə işləmişə qeyd etdim	wrong?
 Axşam dostlarla birlikdə sahildə gəzməyə çıxacağıq.	none			wrong?
 Axşam qonşularla birlikdə bağçada çay içib söhbət edəcəyik.	none			wrong?
@@ -37,7 +37,7 @@ Bacım iki gündən sonra yeni işinə başlayacağı üçün çox həyəcanlıd
 Bacım saat beşdə dərsdən çıxıb birbaşa kitabxanaya gedəcəyini dedi.	2017-06-27T17:00:00	2017-06-27T17:01:00	Bacım dərsdən çıxıb birbaşa kitabxanaya gedəcəyini dedi	
 Bacım bu gün bazardan təzə ərik alıb gətirdi.	2017-06-27T00:00:00	2017-06-28T00:00:00	Bacım bazardan təzə ərik alıb gətirdi	
 Bacım beş gündən sonra Bakıya qayıdıb yeni işinə başlayacaq.	none			wrong?
-Bacım altı gün sonra axşamüstü saat beşdə yeni mənzilinə köçməyi planlaşdırır.	2017-07-03T13:04:00	2017-07-04T13:04:00	Bacım axşamüstü saat beşdə yeni mənzilinə köçməyi planlaşdırır	wrong?
+Bacım altı gün sonra axşamüstü saat beşdə yeni mənzilinə köçməyi planlaşdırır.	2017-07-03T17:00:00	2017-07-03T17:01:00	Bacım yeni mənzilinə köçməyi planlaşdırır	
 Bacım beş gündən sonra axşam saat doqquzda qonaqları evində qarşılamağa hazırlaşır.	2017-06-27T21:00:00	2017-06-27T21:01:00	Bacım beş gündən sonra qonaqları evində qarşılamağa hazırlaşır	wrong?
 Yeni ildən bir gün sonra bütün ailə nənəmgilə qonaq gedəcək.	2017-06-28T13:04:00	2017-06-29T13:04:00	Yeni ildən bütün ailə nənəmgilə qonaq gedəcək	wrong?
 Pasxa bayramından üç gün sonra bacım yeni evinə köçəcək və bizi qonaqlığa çağırıb.	2017-06-30T13:04:00	2017-07-01T13:04:00	Pasxa bayramından bacım yeni evinə köçəcək və bizi qonaqlığa çağırıb	wrong?
