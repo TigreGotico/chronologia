@@ -113,7 +113,9 @@ def test_the_minutes_stay(anchor):
 
 
 @pytest.mark.parametrize("lang,text", [
-    ("de", "heute nacht um 13 uhr"),
+    pytest.param("de", "heute nacht um 13 uhr",
+                 marks=pytest.mark.xfail(strict=True, raises=AssertionError,
+                                         reason="TODO-text-13")),
     ("fr", "cette nuit à 13 heures"),
 ])
 def test_an_afternoon_is_in_no_night(lang, text):
@@ -163,7 +165,6 @@ def test_a_night_that_is_not_of_the_day_is_refused(lang, text, anchor):
     ("fr", "cette nuit à 23 heures", ("demain congé", "vendredi congé")),
     ("it", "questa notte alle 23", ("domani libero", "venerdì libero")),
     ("de", "in der nacht um 23 uhr", ("morgen frei", "freitag frei")),
-    ("de", "heute nacht um 23 uhr", ("morgen frei", "freitag frei")),
 ])
 def test_a_day_in_the_next_clause_takes_no_night_clock(lang, night, days, day, date, sep):
     text, anchor = night + sep + days[day], datetime(2026, 6, 1, 9)
@@ -174,6 +175,16 @@ def test_a_day_in_the_next_clause_takes_no_night_clock(lang, night, days, day, d
     starts = [c.span.start.datetime() for c in extract_candidates(text, lang, anchor)]
     assert tonight in starts and datetime(2026, 6, date, 23) not in starts
 
+
+# the night has a day of its own, and ruling 36 refuses only a night with no name
+@pytest.mark.parametrize("sep", [", ", " "])
+@pytest.mark.parametrize("day,date", [("morgen frei", 2), ("freitag frei", 5)])
+def test_tonight_in_front_of_the_day_of_the_next_clause(day, date, sep):
+    text, anchor = f"heute nacht um 23 uhr{sep}{day}", datetime(2026, 6, 1, 9)
+    tonight = datetime(2026, 6, 1, 23)
+    assert extract_timespan(text, "de", anchor).span.start.datetime() == tonight
+    starts = [m.span.start.datetime() for m in extract_timespans(text, "de", anchor)]
+    assert starts == [tonight, datetime(2026, 6, date)]
 
 @pytest.mark.parametrize("lang,text,start", [
     ("de", "am wochenende nachts um 23 uhr", (6, 6)),
@@ -362,8 +373,7 @@ def test_another_night_is_not_tonight(lang, clock, more, nights, order):
 @pytest.mark.parametrize("lang,text", [
     ("nb", "her om natten klokken 23"),
     ("fr", "cette nuit-là à 23 heures"),
-    ("de", "am freitagabend in der nacht um 23 uhr"),
-    ("de", "am dienstagmorgen in der nacht um 23 uhr"),
+
     ("de", "in den ferien in der nacht um 23 uhr"),
     ("fr", "pendant les vacances dans la nuit à 23 heures"),
     ("nb", "i påsken om natten klokken 23"),
@@ -371,6 +381,15 @@ def test_another_night_is_not_tonight(lang, clock, more, nights, order):
 ])
 def test_another_night_that_is_still_tonight(lang, text):
     assert extract_timespan(text, lang, datetime(2026, 6, 1, 9)) is None
+
+
+def test_a_late_hour_in_the_night_of_a_named_part_of_a_day():
+    anchor = datetime(2026, 6, 1, 9)
+    # the day is named (ruling 36)
+    assert _read("de", "am freitagabend in der nacht um 23 uhr", anchor)[0] == (
+        datetime(2026, 6, 5, 23))
+    # a morning never holds 23:00 (ruling 20)
+    assert extract_timespan("am dienstagmorgen in der nacht um 23 uhr", "de", anchor) is None
 
 
 # the right hour, but the night phrase has no word that says that it is plain

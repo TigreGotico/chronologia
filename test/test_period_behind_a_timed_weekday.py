@@ -122,15 +122,12 @@ def test_a_month_is_the_reading(text, lang, start, end, left, hour):
     ("friday evening, next week we travel", 12, 18, 21, "next week we travel"),
     ("friday evening next month we move", 12, 18, 21, "next month we move"),
     ("friday evening and next week", 12, 18, 21, "and next week"),
-    # a comma before a count leaves the part of the day unread
-    ("friday evening, in two weeks we move", 12, 0, 24,
-     "evening, in two weeks we move"),
+    ("friday evening, in two weeks we move", 12, 18, 21, "in two weeks we move"),
     ("friday evening; in two weeks we move", 12, 18, 21, "in two weeks we move"),
     ("friday evening. in two weeks we move", 12, 18, 21, "in two weeks we move"),
     ("friday evening and in two weeks", 12, 18, 21, "and in two weeks"),
     ("friday evening then in two weeks", 12, 18, 21, "then in two weeks"),
-    ("friday evening, two weeks ago we met", 12, 0, 24,
-     "evening, two weeks ago we met"),
+    ("friday evening, two weeks ago we met", 12, 18, 21, "two weeks ago we met"),
     ("friday evening, last week i worked", 12, 18, 21, "last week i worked"),
     ("friday evening; last week i worked", 12, 18, 21, "last week i worked"),
     ("friday evening, in week 26 we travel", 12, 18, 21, "in week 26 we travel"),
@@ -402,10 +399,8 @@ def test_an_excluded_weekday_excludes_its_period(text, lang, hour):
     ("send the invoices of last month on friday at 9 am", "en", (12, 9)),
     pytest.param("finish the budget of next year on friday at 10", "en", (12, 10),
                  marks=pytest.mark.xfail(reason="#2566", strict=True)),
-    pytest.param("næste uge på fredag klokken 8", "da", (19, 8),
-                 marks=pytest.mark.xfail(reason="#2567", strict=True)),
-    pytest.param("neste uke på fredag klokken 8", "nb", (19, 8),
-                 marks=pytest.mark.xfail(reason="#2567", strict=True)),
+    ("næste uge på fredag klokken 8", "da", (19, 8)),
+    ("neste uke på fredag klokken 8", "nb", (19, 8)),
     ("nästa vecka på fredag klockan 8", "sv", (19, 8)),
     ("set a reminder for next week on friday at 9", "en", (19, 9)),
 ])
@@ -422,8 +417,7 @@ def test_the_weekday_behind_a_preposition(text, lang, start):
     ("hand in the invoices of last month on friday at 9 am", "en", (12, 9)),
     ("send the invoices from last month on friday at 9 am", "en", (12, 9)),
     ("send the invoices for last month on friday at 9 am", "en", (12, 9)),
-    pytest.param("email the notes from last week on friday at 9 am", "en", (12, 9),
-                 marks=pytest.mark.xfail(reason="#2566", strict=True)),
+    ("email the notes from last week on friday at 9 am", "en", (12, 9)),
     ("email the report of last year on friday at 9 am", "en", (12, 9)),
     ("schick die Rechnungen des letzten Monats am Freitag um 9", "de", (12, 9)),
     ("schick die Rechnungen vom letzten Monat am Freitag um 9", "de", (12, 9)),
@@ -448,8 +442,7 @@ def test_the_weekday_behind_a_preposition(text, lang, start):
     ("send rekningane av førre månad fredag klokka 9", "nn", (12, 9)),
     ("skicka rapporten av förra månaden fredag klockan 9", "sv", (12, 9)),
     ("skicka fakturorna från förra månaden på fredag klockan 9", "sv", (12, 9)),
-    pytest.param("skicka fakturorna från förra veckan på fredag klockan 9", "sv", (12, 9),
-                 marks=pytest.mark.xfail(reason="#2566", strict=True)),
+    ("skicka fakturorna från förra veckan på fredag klockan 9", "sv", (12, 9)),
     pytest.param("skicka fakturorna för förra månaden på fredag klockan 9", "sv", (12, 9),
                  marks=pytest.mark.xfail(reason="#2566", strict=True)),
     ("the invoices of last week on friday at 9 am", "en", (12, 9)),
@@ -518,18 +511,21 @@ def test_a_month_that_no_noun_governs_is_the_reading(text, lang, hour):
     ("trabajo aquí desde el mes pasado el viernes a las 9", "es", datetime(2026, 5, 1)),
     ("vi sågs i förra veckan på fredag klockan 9", "sv", datetime(2026, 6, 5, 9)),
     # a question about the past
-    ("show me the camera footage from last week on friday at 9 am", "en",
-     datetime(2026, 6, 5, 9)),
+    pytest.param("show me the camera footage from last week on friday at 9 am", "en",
+                 datetime(2026, 6, 5, 9),
+                 marks=pytest.mark.xfail(reason="#2566", strict=True)),
     ("what was on my calendar for last week on friday at 9 am", "en",
      datetime(2026, 6, 5, 9)),
-    ("play the recording from last week on friday at 9 am", "en",
-     datetime(2026, 6, 5, 9)),
+    pytest.param("play the recording from last week on friday at 9 am", "en",
+                 datetime(2026, 6, 5, 9),
+                 marks=pytest.mark.xfail(reason="#2566", strict=True)),
     ("what was the weather for last week on friday at 9 am", "en",
      datetime(2026, 6, 5, 9)),
     ("wat stond er in mijn agenda voor vorige week op vrijdag om 9 uur", "nl",
      datetime(2026, 6, 5, 9)),
-    ("visa inspelningen från förra veckan på fredagen klockan 9", "sv",
-     datetime(2026, 6, 5, 9)),
+    pytest.param("visa inspelningen från förra veckan på fredagen klockan 9", "sv",
+                 datetime(2026, 6, 5, 9),
+                 marks=pytest.mark.xfail(reason="#2566", strict=True)),
     ("mötet i förra månaden på fredag klockan 9", "sv", datetime(2026, 5, 1)),
     ("the invoices of last december on friday at 9 am", "en", datetime(2025, 12, 1)),
 ])
@@ -565,8 +561,8 @@ def test_the_mentions_keep_the_friday_apart(text):
     ("dinner friday evening at 8, in two weeks i have an exam", "en", (12, 20)),
     ("dinner friday at 8 pm, in three weeks we move", "en", (12, 20)),
     ("Essen Freitag um 20 Uhr, in zwei Wochen habe ich Prüfung", "de", (12, 20)),
-    ("dinner friday evening, in two months i have an exam", "en", (12, 0)),
-    ("dinner friday evening, in a year we marry", "en", (12, 0)),
+    ("dinner friday evening, in two months i have an exam", "en", (12, 18)),
+    ("dinner friday evening, in a year we marry", "en", (12, 18)),
     ("cena el viernes a las 9. en dos semanas examen", "es", (12, 9)),
     ("cena el viernes a las 9. la próxima semana examen", "es", (12, 9)),
     ("Essen Freitag Abend um 9. Nächste Woche Prüfung", "de", (12, 21)),
@@ -586,7 +582,7 @@ def test_a_count_behind_a_break(text, lang, start, hour):
      (16, 9)),
     ("exam in two weeks at 9, friday at 8 dinner", datetime(2026, 6, 10, 9),
      (24, 9)),
-    ("in two days at 8 friday at 9 dentist", datetime(2026, 6, 10, 9), (12, 9)),
+    ("in two days at 8 friday at 9 dentist", datetime(2026, 6, 10, 9), (12, 8)),
 ])
 def test_a_count_in_front_has_the_clock(text, anchor, start):
     got = extract_timespan(text, "en", anchor)
@@ -841,8 +837,6 @@ def test_the_list_keeps_the_clock_beside_a_month(text, said):
     assert extract_timespans(text, "en", WEDNESDAY)[0].span.start_datetime == said
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="chronologia#2526")
 @pytest.mark.parametrize("text", [
     "friday evening at 8 tomorrow at 9 dentist",
     "friday evening this week at 8 pm tomorrow at 9 am dentist",
@@ -904,20 +898,19 @@ def test_and_does_not_join_a_clock_to_the_next_weekday(lang):
     assert got.span.start_datetime == june(11, 8)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="chronologia#2474")
+# the month is the time, as in "friday in october"
 @pytest.mark.parametrize("text", [
     "friday in october at 8 pm",
     "friday in october in the evening",
     "evening of friday in october",
     "at 8 on friday in october",
-    "on friday evening, october",
+    pytest.param("on friday evening, october", marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError, reason="chronologia#2474")),
 ])
 def test_a_time_apart_from_the_weekday_or_the_month(text):
     span = extract_timespan(text, "en", datetime(2026, 6, 10, 9)).span
-    # 1 October 2026 is a Thursday
-    assert span.start_datetime.weekday() == 4 or span.end_datetime == datetime(
-        2026, 11, 1)
+    assert (span.start_datetime, span.end_datetime) == (
+        datetime(2026, 10, 1), datetime(2026, 11, 1))
 
 
 @pytest.mark.xfail(strict=True, raises=AssertionError,

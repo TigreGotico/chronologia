@@ -40,20 +40,20 @@ def test_em_month_fully_consumes(marker, month, num):
     assert r[0].start == AstroDate(_A.year + (num < _A.month), num, 1)
 
 
-@pytest.mark.parametrize("phrase,start_h,end_h", [
-    ("pela madrugada", 0, 6),
-    ("pela manhã", 6, 12),
-    ("pela tarde", 12, 19),
-    ("pela noite", 19, 24),
+@pytest.mark.parametrize("phrase,day,start_h,end_h", [
+    # over at 10:00: the next one (ruling 28)
+    ("pela madrugada", 15, 0, 6),
+    ("pela manhã", 14, 6, 12),
+    ("pela tarde", 14, 12, 19),
+    ("pela noite", 14, 19, 24),
 ])
-def test_pela_dayframe_control_unchanged(phrase, start_h, end_h):
-    # "pela"/"pelo" moved from marker_during.voc to marker_dayframe.voc; the
-    # part-of-day reading must resolve to the identical band as before.
+def test_pela_dayframe(phrase, day, start_h, end_h):
+    # "pela"/"pelo" stand in marker_dayframe.voc, not in marker_during.voc
     r = _span(phrase)
     assert r is not None
     assert r.remainder == ""
-    assert r[0].start == datetime(2026, 8, 14, start_h)
-    end = datetime(2026, 8, 15) if end_h == 24 else datetime(2026, 8, 14, end_h)
+    assert r[0].start == datetime(2026, 8, day, start_h)
+    end = datetime(2026, 8, day + 1) if end_h == 24 else datetime(2026, 8, day, end_h)
     assert r[0].end == end
 
 

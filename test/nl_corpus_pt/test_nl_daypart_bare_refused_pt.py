@@ -35,22 +35,23 @@ def test_bare_daypart_word_is_not_a_span(text):
     nomatch(text)
 
 
-@pytest.mark.parametrize("text,lo,hi", [
-    ("de manhã", 6, 12),
-    ("pela manhã", 6, 12),
-    ("a manhã", 6, 12),
-    ("esta manhã", 6, 12),
-    ("à tarde", 12, 19),
-    ("pela tarde", 12, 19),
-    ("pela noite", 19, 24),
-    ("esta noite", 19, 24),
-    ("de madrugada", 0, 6),
-    ("pela madrugada", 0, 6),
+# at 13:04 a morning or a small hour with no day is the next one (ruling 28)
+@pytest.mark.parametrize("text,day,lo,hi", [
+    ("de manhã", 28, 6, 12),
+    ("pela manhã", 28, 6, 12),
+    ("a manhã", 28, 6, 12),
+    ("esta manhã", 27, 6, 12),
+    ("à tarde", 27, 12, 19),
+    ("pela tarde", 27, 12, 19),
+    ("pela noite", 27, 19, 24),
+    ("esta noite", 27, 19, 24),
+    ("de madrugada", 28, 0, 6),
+    ("pela madrugada", 28, 0, 6),
 ])
-def test_the_framed_form_resolves(text, lo, hi):
+def test_the_framed_form_resolves(text, day, lo, hi):
     r = parse(text)
     assert r is not None, text
-    end = (AstroDate(2017, 6, 28, 0, 0, 0) if hi == 24
-           else AstroDate(2017, 6, 27, hi, 0, 0))
-    assert (r.span.start, r.span.end) == (AstroDate(2017, 6, 27, lo, 0, 0), end)
+    end = (AstroDate(2017, 6, day + 1) if hi == 24
+           else AstroDate(2017, 6, day, hi))
+    assert (r.span.start, r.span.end) == (AstroDate(2017, 6, day, lo), end)
     assert r.remainder == "", f"{text!r} stranded {r.remainder!r}"

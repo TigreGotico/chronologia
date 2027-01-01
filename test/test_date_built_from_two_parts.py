@@ -56,7 +56,6 @@ START = [
      date(2027, 12, 1)),
     ("es", "el próximo mes de octubre", _anchor(2026, 10, 17, 12),
      date(2027, 10, 1)),
-    ("en", "july the fourth", _anchor(2026, 10, 17, 12), date(2027, 7, 4)),
     # the Monday of next week, said on Saturday 17 October 2026
     ("pt-PT", "na segunda semana que vem", _anchor(2026, 10, 17, 12),
      date(2026, 10, 19)),
@@ -74,8 +73,9 @@ START = [
 ]
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE)
-@pytest.mark.parametrize("lang,text,anchor,expected", START)
+@pytest.mark.parametrize("lang,text,anchor,expected", [
+    ("en", "july the fourth", _anchor(2026, 10, 17, 12), date(2027, 7, 4)),
+    *(pytest.param(*row, marks=pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE)) for row in START)])
 def test_the_reading_keeps_both_parts(lang, text, anchor, expected):
     found = extract_timespan(text, lang, anchor)
     assert found is not None, f"no reading for {text!r}"

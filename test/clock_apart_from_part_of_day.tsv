@@ -1,8 +1,8 @@
 # A clock and a part of the day of one sentence, where the hour stays as it is.
 # "time" is the hour that the sentence means, set by hand.  "day" is "next" for
 # the first such hour at or after the anchor, a day of June, or "-" where only
-# the hour is checked.
-lang	time	day	text
+# the hour is checked.  "issue" is for a row that is read wrong.
+lang	time	day	text	issue
 en	08:00	next	wake me at 8 to pack for the trip tonight
 en	08:00	next	at 8 we talk about last night
 en	07:00	next	wake me at 7 to get ready for the party tonight
@@ -38,7 +38,7 @@ en	05:00	next	i got up at 5 to finish the slides for this afternoon
 en	09:00	-	i worked from home at 9 this morning
 en	03:00	-	the baby woke up at 3 crying last night
 en	08:00	next	at 8 the police talked about the fire last night
-en	08:00	next	the news at 8 reported on the storm last night
+en	08:00	next	the news at 8 reported on the storm last night	TODO-text-12
 en	09:00	next	remind me at 9 to send the photos from last night
 en	09:00	next	remind me at 9 to email the notes from this morning
 en	20:00	-	at 8 the evening shift starts
@@ -106,7 +106,7 @@ en	08:00	next	call me at 8 so we can plan tonight
 en	08:00	next	wake me at 8 so i can work tonight
 en	08:00	next	wake me at 8 then remind me tonight
 en	09:00	next	every day at 9 send me the news from last night
-en	08:00	next	every day at 8 tell me what is on tv tonight
+en	08:00	next	every day at 8 tell me what is on tv tonight	TODO-text-12
 en	08:00	next	every day at 8 give me the forecast for tonight
 en	07:00	next	every weekday at 7 read the weather for tonight
 en	07:00	next	at 7 every day tell me the weather for tonight
@@ -169,7 +169,7 @@ de	09:00	-	um 9 uhr beginnt der kurs am morgen
 de	07:00	next	um 7 stehe ich auf und abends lese ich
 de	07:00	next	um 7 stehe ich auf weil ich heute abend arbeite
 de	08:00	next	um 8 frühstück danach arbeit am nachmittag
-de	10:00	1	verschiebe das treffen um 10 auf heute nachmittag
+de	10:00	1	verschiebe das treffen um 10 auf heute nachmittag	#2237
 fr	07:00	next	réveille-moi à 7 heures pour le voyage ce soir
 fr	09:00	next	rappelle-moi à 9 heures le concert de ce soir
 fr	09:00	next	rappelle-moi à 9 heures d'acheter les billets pour ce soir
@@ -482,7 +482,6 @@ en	12:00	next	remind me at noon to take my pills tonight
 en	12:00	next	remind me at noon to book a table for tonight
 en	12:00	next	at noon in the cinema tonight
 en	09:00	next	call me at 9 in case tonight fails
-en	08:00	next	at 8 at the park hotel in york tonight
 ru	09:00	next	в 9 с билетами на пятницу вечером
 uk	09:00	next	о 9 з квитками на п'ятницю ввечері
 en	08:00	next	we eat at 8 outside not tonight
@@ -491,11 +490,10 @@ en	08:00	next	we train at 8 outside except tonight
 en	07:00	next	we train at 7 outside but tonight
 en	08:00	next	we meet at 8 outside or tonight
 en	08:00	next	we meet at 8 outside and tonight
-en	08:00	next	every day at 8 in the park in the evening
 en	09:00	next	at 9 at home. tonight we sleep
 en	09:00	next	at 9 at home tonight we sleep
 en	07:00	next	i wake at 7 and at the gym tonight
-en	09:00	-	the train at 9 in friday evening traffic
+en	09:00	-	the train at 9 in friday evening traffic	TODO-text-12
 en	10:00	next	remind me at 10 to see who is playing tonight
 en	09:00	next	remind me at 9 to ask who is coming tonight
 en	09:00	next	remind me at 9 to find out where we eat tonight

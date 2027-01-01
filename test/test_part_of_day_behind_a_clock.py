@@ -41,6 +41,7 @@ TODAY = [
     ("en", "let's move the team huddle to five o'clock this afternoon so everyone can make it",
      17, 0, "let's move the team huddle to so everyone can make it"),
     ("en", "eight o'clock this evening", 20, 0, ""),
+    ("en", "at 8 at the park hotel in york tonight", 20, 0, "at the park hotel in york"),
     ("de", "wir sehen uns um 8 im kino heute abend", 20, 0, "wir sehen uns im kino"),
     ("de", "wir sehen uns um 9 uhr im kino heute abend", 21, 0, "wir sehen uns im kino"),
     ("de", "treffen um 4 im park heute nachmittag", 16, 0, "treffen im park"),
@@ -135,8 +136,13 @@ def test_each_word_of_place_has_a_sentence(lang):
         row["word"] for row in PLACES if row["lang"] == lang}
 
 
+def _wrong(issue):
+    return pytest.mark.xfail(strict=True, raises=AssertionError, reason=issue)
+
+
 @pytest.mark.parametrize("row", [
-    pytest.param(row, id=f"{row['lang']}-{row['text']}")
+    pytest.param(row, id=f"{row['lang']}-{row['text']}",
+                 marks=_wrong(row["issue"]) if row["issue"] else ())
     for row in _table("clock_apart_from_part_of_day.tsv")])
 def test_the_clock_keeps_its_hour(row):
     hour, minute = map(int, row["time"].split(":"))
@@ -189,6 +195,7 @@ def test_a_part_of_another_day_behind_the_clock(lang, text, day, hour, rest, anc
 @pytest.mark.parametrize("anchor,day", [(7, 1), (9, 1), (14, 1), (22, 2)])
 @pytest.mark.parametrize("lang,text,rest", [
     ("en", "see you at 8 in the cinema in the evening", "see you in the cinema"),
+    ("en", "every day at 8 in the park in the evening", "every day in the park"),
     ("hr", "vidimo se u 8 u kinu navečer", "vidimo se u kinu"),
 ])
 def test_a_plain_evening_is_the_next_one(lang, text, rest, anchor, day):
@@ -230,14 +237,18 @@ def test_a_request_in_bulgarian(text, hour, anchor):
 @HOURS
 @pytest.mark.xfail(strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2484")
 @pytest.mark.parametrize("text", [
-    "remind me at 8 to take the pill unless it is tonight",
-    "remind me at 8 to take the pill unless i am out tonight",
     "remind me at 8 to take the pill without tonight",
     "remind me at 8 to take the pill besides tonight",
     "remind me at 8 to skip tonight",
 ])
 def test_an_excluded_evening_with_no_word_of_the_lists(text, anchor):
     assert _read("en", text, anchor)[0] == datetime(2026, 6, 1 if anchor < 8 else 2, 8)
+
+
+@HOURS
+def test_an_excluded_evening(anchor):
+    assert _read("en", "remind me at 8 to take the pill unless it is tonight", anchor)[0] == (
+        datetime(2026, 6, 1 if anchor < 8 else 2, 8))
 
 
 def test_a_request_names_no_morning_that_is_over():
@@ -291,21 +302,36 @@ def test_the_evening_of_a_thing_in_a_request(text, hour, anchor):
     assert _read("en", text, anchor)[0] == start
 
 
-# the evening can belong to the thing and to the reminder: the hour of the
-# reminder is the one of the thing's evening
+def _bare_clock(hour, anchor):
+    """Ruling 17: the next of the two readings of a clock with no day."""
+    return datetime(2026, 6, 1) + timedelta(
+        hours=next(h for h in (hour, hour + 12, hour + 24) if h >= anchor))
+
+
+# the evening belongs to the thing, so the clock of the reminder is a bare one
 @HOURS
-@pytest.mark.xfail(strict=True, reason="https://github.com/TigreGotico/chronologia/issues/2391")
 @pytest.mark.parametrize("text,hour", [
-    ("remind me at 10 to cancel the dinner tonight", 10),
-    ("remind me at 9 to buy tickets to the game tonight", 9),
     ("remind me at 9 to call anna before the party tonight", 9),
-    ("remind me at 8 to email everyone we meet tonight", 8),
-    ("remind me at 8 to iron the dress i wear tonight", 8),
     ("remind me at 8 to wait until late this evening", 8),
+    ("remind me at 8 to take the pill unless i am out tonight", 8),
 ])
+def test_the_evening_of_a_thing_leaves_a_bare_clock(text, hour, anchor):
+    assert _read("en", text, anchor)[0] == _bare_clock(hour, anchor)
+
+
+# read as the clock of the evening: right only where that is the next reading
+@pytest.mark.parametrize("text,hour,anchor", [
+    pytest.param(text, hour, anchor, marks=(
+        () if _bare_clock(hour, anchor) == datetime(2026, 6, 1, hour + 12)
+        else _wrong("TODO-text-36")))
+    for text, hour in [
+        ("remind me at 10 to cancel the dinner tonight", 10),
+        ("remind me at 9 to buy tickets to the game tonight", 9),
+        ("remind me at 8 to email everyone we meet tonight", 8),
+        ("remind me at 8 to iron the dress i wear tonight", 8)]
+    for anchor in (7, 9, 14, 22)])
 def test_the_evening_of_a_thing_without_a_mark(text, hour, anchor):
-    start = datetime(2026, 6, 1 if hour >= anchor else 2, hour)
-    assert _read("en", text, anchor)[0] == start
+    assert _read("en", text, anchor)[0] == _bare_clock(hour, anchor)
 
 
 # a second time in the sentence, a word before the end or no hour: the range of
