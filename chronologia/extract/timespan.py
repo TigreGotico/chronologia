@@ -577,10 +577,13 @@ def _first_to_split(tokens, left_start, to_surf, text, spec):
         if k == 1 and tokens[p].text not in own \
                 and fold_tokens((tokens[p],), spec, text)[0].is_number:
             k = 0
-        # the "a" of "a partir del jueves" opens the start
+        # the "a" of "a partir del jueves hasta el sábado" opens the start
         if k == 1 and p + 1 < n and any(
                 [t.text for t in tokens[p:p + 2]] == words[:2] for words in openers):
-            k = 0
+            joint = _first_to_split(tokens, p + 1, to_surf, text, spec)
+            if joint and not _date_to_period(
+                    tokens[p:joint[0]], tokens[sum(joint):], text, spec):
+                return joint
         # the "до" of "до н. э." and the "a" of "a. C." are parts of the mark
         if k and (_connector_span("bc", tokens, p, spec)
                   or (len(tokens[p].text) == 1 and tokens[p].trailing_dot)):
@@ -729,21 +732,17 @@ def _weekday_lead(tokens, surfaces, to_surf, lead_required, spec):
     :func:`_unambiguous_lead`) is a lead when a weekday follows it and a
     "to" connector joins that weekday to a second weekday, with an optional
     article before the second: "abre de segunda a quinta", "del lunes al
-    jueves".  "de demain à la fin de la semaine": a named day opens a range
-    too, and a part of a period ends one.  None of these takes a genitive day
-    or month, so the particle reading cannot apply.  A number, daypart or
-    meridiem after the range refuses the lead.  Only a connector in
-    ``lead_required`` qualifies: any other connector reads the range unled,
-    with the words before the lead kept in the left endpoint ("volgende week
-    van donderdag tot ...").
+    jueves".  A weekday takes no genitive day or month, so the particle
+    reading cannot apply.  A number, daypart or meridiem after the range
+    refuses the lead.  Only a connector in ``lead_required`` qualifies:
+    any other connector reads the range unled, with the words before the
+    lead kept in the left endpoint ("volgende week van donderdag tot ...").
     """
     weekdays = spec.weekdays
-    days = weekdays.keys() | spec.named_days.keys()
-    ends = weekdays.keys() | spec.period_parts.keys()
     articles = spec.connectors.get("article", ())
     n = len(tokens)
     for i in range(1, n - 3):
-        if tokens[i + 1].text not in days \
+        if tokens[i + 1].text not in weekdays \
                 or _match_conn_at(tokens, i, surfaces) != 1:
             continue
         j = i + 2
@@ -756,7 +755,7 @@ def _weekday_lead(tokens, surfaces, to_surf, lead_required, spec):
         r = j + k
         if r < n - 1 and tokens[r].text in articles:
             r += 1
-        if r < n and tokens[r].text in ends:
+        if r < n and tokens[r].text in weekdays:
             # a time of day after the range ("de lunes a viernes por la mañana
             # sobre las 7") is the reading the speaker wants: no lead
             clock = spec.dayparts.keys() | spec.meridiems.keys()
@@ -2114,13 +2113,6 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
             lead_required.add(word)
         else:
             from_surf.append([word])
-    # it "da venerdì alla fine della settimana": "alla" is "at the" and joins a
-    # range only before a part of a period
-    for a, b in zip(tokens, tokens[1:]):
-        if (b.text in spec.period_parts and a.text in at_words
-                and a.text in spec.connectors.get("article", ())):
-            to_surf.append([a.text])
-            lead_required.add(a.text)
     fraction_marker_words = (set(spec.connectors.get("half", ()))
                              | set(spec.connectors.get("quarter_word", ())))
 
@@ -2541,6 +2533,17 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
     else:
         lead_at, lead = 0, 0
     split = _first_to_split(tokens, lead_at + lead, to_surf, text, spec)
+    # it "da venerdì | alla | fine della settimana": "alla" is "at the", and joins
+    # only a start right behind the lead to a part of a period
+    part = next((i for i in range(lead_at + lead + 1, n - 1)
+                 if tokens[i + 1].text in spec.period_parts
+                 and tokens[i].text in at_words
+                 and tokens[i].text in spec.connectors.get("article", ())), None)
+    if lead and part and (split is None or part < split[0]):
+        start = endpoint(tokens[lead_at + lead:part])
+        if start is not None and not start[1] and not _date_to_period(
+                tokens[lead_at + lead:part], tokens[part + 1:], text, spec):
+            split = part, 1
     if split is not None:
         p, k = split
         left_tok, right_tok = hour_led(lead_at, lead, p, k)
@@ -4025,6 +4028,18 @@ def _longest_period(sub, spec):
     return next((_PERIOD_DAYS[k] for k in kinds if k in _PERIOD_DAYS), None)
 
 
+def _names_written_date(tokens, spec):
+    return any(t.text in spec.months or _NUMERIC_DATE.fullmatch(t.text)
+               for t in tokens)
+
+
+def _date_to_period(left, right, text, spec):
+    """Whether a range runs from a written date to a week or a month, as "from
+    july 3 to the end of the month"."""
+    return (_names_written_date(left, spec)
+            and _longest_period(fold_tokens(tuple(right), spec, text), spec) is not None)
+
+
 def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
                    bare_of=_lone_numeral, monthly=None, previous=None,
                    daily=None, since=False, following=None, holding=None,
@@ -4345,20 +4360,21 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
         day = timedelta(days=1)
         start -= ((start - end) // day + 1) * day
     # "from monday to the end of the week": the week that holds the start.  A
-    # start that is this period's own, read a year ahead ("from june 1 to the
-    # end of the month" said on june 10), is for the year pull below.
+    # written date with no year ("from march 3") keeps the year pull below.
     longest = _longest_period(fold(right_tok), spec)
-    if (end <= start and longest and following is not None and not since
+    words = _words_at(left_tok, left[5])
+    if (end <= start and longest and following is not None
+            and not _names_written_date(words, spec)
+            and (_weekdays_read(left_tok, left[5], spec)
+                 or _definite_endpoint(words, spec))
             and right[2] == "dated" and not right[3] and not shared_right
             and (monthly is None or monthly(right_tok) is None)
             and not _definite_endpoint(right_tok, spec)):
-        pulled = None if left[3] else _minus_one_year(start)
-        if pulled is None or end - pulled > longest:
-            again = following(right_tok, start)
-            if again is not None:
-                held = _align_awareness(left[0], again[0])[1].end
-                if start < held <= start + longest:
-                    end = held
+        again = following(right_tok, start)
+        if again is not None:
+            held = _align_awareness(left[0], again[0])[1].end
+            if start < held <= start + longest:
+                end = held
     if end <= start and not left[3] and not daily_clock \
             and not _definite_endpoint(left_tok, spec) \
             and start.year != right_span.start.year:
