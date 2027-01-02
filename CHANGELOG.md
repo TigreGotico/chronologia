@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.94.44a4](https://github.com/TigreGotico/chronologia/tree/0.94.44a4) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.44a3...0.94.44a4)
+
+**Merged pull requests:**
+
+- refactor: shorten the base grammar, the compiler and the confidence score [\#2660](https://github.com/TigreGotico/chronologia/pull/2660) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.44a3](https://github.com/TigreGotico/chronologia/tree/0.94.44a3) (2027-01-02)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.44a2...0.94.44a3)
@@ -757,10 +765,6 @@
 ## [0.84.40a1](https://github.com/TigreGotico/chronologia/tree/0.84.40a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.39a1...0.84.40a1)
-
-**Merged pull requests:**
-
-- fix: a dose behind a clock is no minute: "um 10 Uhr zwei Tabletten nehmen" [\#2283](https://github.com/TigreGotico/chronologia/pull/2283) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.39a1](https://github.com/TigreGotico/chronologia/tree/0.84.39a1) (2026-12-27)
 
