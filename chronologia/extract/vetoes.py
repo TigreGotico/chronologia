@@ -2032,6 +2032,15 @@ def _minute_noun_veto(tokens, match, spec) -> bool:
                 and tokens[k + 1].text in spec.months)
 
 
+def _counted_units_veto(match, spec) -> bool:
+    """Whether the units of this month are a count: de "die ersten fünfzehn Tage diesen
+    Monat" has no 15th day, and "diesen Monat" stays."""
+    unit = match.slots.get("UNIT")
+    return (match.construction == "scoped_ordinal" and "REL_MARKER" in match.slots
+            and unit is not None and unit.text in spec.plural_units
+            and match.slots["REL_MARKER"].index == unit.index + 1)
+
+
 def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
     """Combined pre-selection veto: readings whose surrounding context makes
     them the WRONG parse ("the new year" is the period not the holiday; a
@@ -2085,6 +2094,7 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _num_preamble_named_day_idiom_veto(tokens, match, spec)
             or _subday_named_day_idiom_veto(match, spec)
             or _stranded_year_veto(tokens, match, spec)
+            or _counted_units_veto(match, spec)
             or _skip_one_idiom_veto(tokens, match, spec)
             or _part_marker_veto(tokens, match, spec)
             or _bare_holiday_modifier_veto(tokens, match, spec)
