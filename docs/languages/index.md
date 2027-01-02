@@ -89,7 +89,7 @@ python tools/language_support.py write
 | [Belarusian](be.md) | be | be | numtag | yes | yes | partial | yes | partial | partial | no | no | not measured |
 | [Bulgarian](bg.md) | bg | bg | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | [Catalan](ca.md) | ca | ca | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
-| [Chinese](zh.md) | zh | zh | numtag | partial | partial | partial | partial | no | no | no | no | no |
+| [Chinese](zh.md) | zh | zh | numtag | partial | partial | partial | partial | partial | no | no | no | no |
 | [Croatian](hr.md) | hr | hr | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | [Czech](cs.md) | cs | cs | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | [English](en.md) | en | en | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
@@ -103,7 +103,7 @@ python tools/language_support.py write
 | [Hausa](ha.md) | ha | ha | numfold_chadic | yes | yes | yes | yes | yes | partial | no | no | not measured |
 | [Hebrew](he.md) | he | he | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | [Hungarian](hu.md) | hu | hu | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
-| [Icelandic](is.md) | is | is | numfold_icelandic | yes | yes | partial | yes | no | no | no | no | not measured |
+| [Icelandic](is.md) | is | is | numfold_icelandic | yes | yes | partial | yes | no | partial | no | no | not measured |
 | [Indonesian](id.md) | id | id | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | [Irish](ga.md) | ga | ga | numfold_irish | yes | yes | partial | yes | yes | partial | no | no | not measured |
 | [Japanese](ja.md) | ja | ja | numtag | partial | partial | partial | partial | no | no | no | no | no |
@@ -130,7 +130,7 @@ python tools/language_support.py write
 | [Thai](th.md) | th | th | numfold_thai | yes | yes | partial | yes | partial | partial | no | no | not measured |
 | [Turkish](tr.md) | tr | tr | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | [Ukrainian](uk.md) | uk | uk | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
-| [Vietnamese](vi.md) | vi | vi | numtag | yes | yes | partial | yes | no | no | no | no | not measured |
+| [Vietnamese](vi.md) | vi | vi | numtag | yes | yes | partial | yes | partial | no | no | no | not measured |
 | [Welsh](cy.md) | cy | cy | numfold_welsh | yes | yes | partial | yes | no | yes | no | no | not measured |
 | [West Frisian](fy.md) | fy | fy | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
 <!-- support-table:end -->
