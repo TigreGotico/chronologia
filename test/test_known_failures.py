@@ -175,9 +175,11 @@ def test_every_day_before_friday_is_a_rule():
     assert str(found.recurrence) == "FREQ=DAILY;UNTIL=20260605T000000"
 
 
-def test_each_row_names_an_issue():
-    assert all(row["issue"].isdigit() for row in ROWS)
-    assert len({(row["lang"], row["now"], row["text"]) for row in ROWS}) == len(ROWS)
+@pytest.mark.parametrize("name", ["known_failures.tsv", "known_list_failures.tsv"])
+def test_each_row_names_an_issue(name):
+    rows = [param.values[0] for param in xfails(name)]
+    assert all(row["issue"].isdigit() for row in rows)
+    assert len({(row["lang"], row["now"], row["text"]) for row in rows}) == len(rows)
 
 
 @pytest.mark.xfail(strict=True, raises=AssertionError, reason=f"{URL}2779")
