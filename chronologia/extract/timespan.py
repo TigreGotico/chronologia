@@ -3587,10 +3587,10 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
                               bare, lone)
     if not lefts:
         return None
-    # de "von 9 bis 11 Uhr in der Nacht": the night of 23:00 is that of both hours, and not
-    # in "from 12 to 2 at night"
+    # de "von 9 bis 11 Uhr in der Nacht": the night of 23:00 is that of both hours
     if borrow is None and any(t.text in spec.dayparts for t in right_tok) and any(
-            right[0].start.hour >= 21 for right in rights[:2]):
+            right.start.hour > 12 and right.end - right.start == timedelta(minutes=1)
+            for right, *_ in rights[:2]):
         lefts.sort(key=lambda left: left[0].start.hour < 12)
     lent = _in_half_of_end(
         left_tok, right_tok, lefts[0][0], rights[0][0],
