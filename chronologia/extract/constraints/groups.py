@@ -424,11 +424,9 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
     if decided is not None:
         return decided
     gap = gap_between(event, phrase, tokens, words)
-    between = tokens[event[-1].match.span[1]:phrase[0].match.span[0]]
-    unread_part = words.glue | words.spec.meridiems.keys()
-    if event[-1].kind is Kind.DAY and not any(
-            token.break_before for token in (*between, tokens[phrase[0].match.span[0]])) \
-            and all(token.text in unread_part for token in between):
+    unbroken = not (gap.breaks_at_end or gap.breaks_at_phrase or gap.breaks_between)
+    if event[-1].kind is Kind.DAY and unbroken \
+            and gap.words <= words.glue | words.spec.meridiems.keys():
         return TOUCH, True      # ru "со вчерашнего | вечера | в шесть вечера"
     if event[0].as_written and event[0].kind is Kind.DAY and not gap.at_end:
         return UNDECIDED, False     # "until friday | we eat in the evening at 8"
@@ -442,9 +440,11 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
     # "party on saturday, 8 pm at tom's place", but not "exam tomorrow at 9, in the
     # evening we celebrate"
     clock_beside = gap.at_end and has(phrase, Kind.CLOCK)
+    between = tokens[event[-1].match.span[1]:phrase[0].match.span[0]]
     read = {at for fact in event for at in fact.resolution.consumed}
     unread = [token.text for token in between if token.index not in read]
-    if _is_joined(phrase, gap, unread, words) or gap.breaks_at_phrase and not (day_ends or frame or clock_beside):
+    if _is_joined(phrase, gap, unread, words) \
+            or gap.breaks_at_phrase and not (day_ends or frame or clock_beside):
         return NEW_CLAUSE, False
 
     if has(event, Kind.CLOCK) and any(
@@ -460,7 +460,6 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
             for part in event if part.kind is Kind.PART)    # not "heute abend | ab 1 uhr"
         return (FILLS_KIND if opens else UNDECIDED), opens
 
-    unbroken = not (gap.breaks_at_end or gap.breaks_at_phrase or gap.breaks_between)
     if unbroken and _times_a_thing(event, phrase, unread, tokens, words):
         return FILLS_KIND, True
 
