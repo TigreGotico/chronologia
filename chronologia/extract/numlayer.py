@@ -46,7 +46,7 @@ NUMTAG_LANGS = {"pt": "pt-PT", "en": "en", "es": "es", "gl": "gl", "ca": "ca",
                 "pl": "pl", "ru": "ru", "sk": "sk", "sl": "sl", "uk": "uk",
                 "be": "be", "mk": "mk",
                 "bn": "bn", "mwr": "mwr", "hi": "hi", "vi": "vi", "ko": "ko",
-                "sw": "sw", "lt": "lt", "sr": "sr", "eo": "eo", "sq": "sq"}
+                "sw": "sw", "lt": "lt", "lv": "lv", "sr": "sr", "eo": "eo", "sq": "sq"}
 
 _LOCALE_DIR = Path(__file__).resolve().parent.parent / "locale"
 

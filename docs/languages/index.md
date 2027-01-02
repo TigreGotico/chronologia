@@ -36,7 +36,7 @@ A source named on these pages was consulted directly. Author and year appear whe
 
 ## How numbers are read
 
-numtag reads the spelled numbers of the locales in `NUMTAG_LANGS` in `chronologia/extract/numlayer.py`. chronologia keeps no number words for them. The other locales read numbers with their own `numfold_*` module in `chronologia/extract/`. Latvian keeps its own number words, because `pusdivi` (half past one) holds the half and the hour in one word. The Numbers column of the table names the reader of each tag. The tags `pt-BR`, `fr-BE` and `fr-CH` read numbers with a regional numtag lexicon.
+numtag reads the spelled numbers of the locales in `NUMTAG_LANGS` in `chronologia/extract/numlayer.py`. chronologia keeps no number words for them. The other locales read numbers with their own `numfold_*` module in `chronologia/extract/`. The Numbers column of the table names the reader of each tag. The tags `pt-BR`, `fr-BE` and `fr-CH` read numbers with a regional numtag lexicon.
 
 ## Support table
 
@@ -108,7 +108,7 @@ python tools/language_support.py write
 | [Irish](ga.md) | ga | ga | numfold_irish | yes | yes | partial | yes | yes | partial | no | no | not measured |
 | [Japanese](ja.md) | ja | ja | numtag | partial | partial | partial | partial | no | no | no | no | no |
 | [Korean](ko.md) | ko | ko | numtag | yes | yes | yes | yes | no | no | no | no | not measured |
-| [Latvian](lv.md) | lv | lv | numfold_latvian | yes | yes | partial | yes | partial | partial | no | no | not measured |
+| [Latvian](lv.md) | lv | lv | numtag | yes | yes | partial | yes | partial | partial | no | no | not measured |
 | [Lithuanian](lt.md) | lt | lt | numtag | yes | yes | partial | yes | yes | partial | no | no | no |
 | [Macedonian](mk.md) | mk | mk | numtag | yes | yes | partial | yes | partial | partial | no | no | not measured |
 | [Malay](ms.md) | ms | ms | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |

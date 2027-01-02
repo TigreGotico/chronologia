@@ -21,8 +21,6 @@ from datetime import timedelta
 
 import pytest
 
-from chronologia.extract.numfold_latvian import read_run
-
 from ._corpus import ANCHOR, ad, nomatch, start
 
 # -- government, end to end -------------------------------------------------
@@ -93,33 +91,26 @@ def test_spelled_dative_numeral_governs_its_noun(phrase, n):
     assert start(phrase) == ad(ANCHOR - timedelta(days=n))
 
 
-# -- the run reader, on its own ---------------------------------------------
+# -- the larger numbers and the case forms ----------------------------------
 
-@pytest.mark.parametrize("text,value", [
-    ("viens", 1), ("divi", 2), ("desmit", 10), ("vienpadsmit", 11),
-    ("deviņpadsmit", 19), ("divdesmit", 20), ("divdesmit pieci", 25),
-    ("deviņdesmit deviņi", 99), ("simts", 100), ("simts divdesmit pieci", 125),
-    ("tūkstotis", 1000), ("divi tūkstoši", 2000),
-    ("divi tūkstoši divdesmit pieci", 2025),
+@pytest.mark.parametrize("phrase,n", [
+    ("pirms simts dienām", 100),
+    ("pirms simts divdesmit piecām dienām", 125),
+    ("pirms divi simti dienām", 200),
+    ("pirms tūkstotis dienām", 1000),
+    ("pirms divi tūkstoši divdesmit piecām dienām", 2025),
 ])
-def test_read_run(text, value):
-    assert read_run(text) == value
-
-
-@pytest.mark.parametrize("text", ["divi simti", "trīs simti"])
-def test_the_plural_of_the_hundred_is_not_read(text):
-    """"simts" ships in the nominative and its attested synonym "simt" only:
-    no dictionary consulted declines it, so a multiplied hundred is refused
-    rather than spelled from a guessed paradigm."""
-    assert read_run(text) is None
-
-
-@pytest.mark.parametrize("text", ["gads", "maijs", "pirms", ""])
-def test_read_run_refuses_a_non_numeral(text):
-    assert read_run(text) is None
+def test_hundreds_and_thousands(phrase, n):
+    assert start(phrase) == ad(ANCHOR - timedelta(days=n))
 
 
 def test_a_teen_never_continues_a_run():
     """11-19 are whole numerals: "divdesmit vienpadsmit" is not 31, and not a
     number at all."""
     nomatch("pirms divdesmit vienpadsmit dienām")
+
+
+def test_a_year_in_words_keeps_its_last_unit():
+    """"pieci" is also the hour of "puspieci", and here it is part of 2025."""
+    s = start("divi tūkstoši divdesmit pieci")
+    assert (s.year, s.month, s.day) == (2025, 1, 1)

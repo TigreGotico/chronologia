@@ -60,7 +60,7 @@ Digit runs become numeric tokens. Everything else is language-neutral. Three per
 
 numtag reads the numbers of most locales. The table in [languages/index.md](languages/index.md) says which. The list is `NUMTAG_LANGS` in `numlayer.py`. `pretokens` tags the input text once, and each token inside a number mention carries that mention beside its word.
 
-The generic fold lives in `numlayer.py`. A locale whose `lang.json` has a `number_fold` object (bn, da, de, eo, fy, id, kab, lt, ms, mwr, nb, nl, nn, sq, sr and sv) reads it there, from the `.voc` files of the locale and the object (see [adding-a-language.md](adding-a-language.md)). The other locales name a fold module with `hook`:
+The generic fold lives in `numlayer.py`. A locale whose `lang.json` has a `number_fold` object (bn, da, de, eo, fy, id, kab, lt, lv, ms, mwr, nb, nl, nn, sq, sr and sv) reads it there, from the `.voc` files of the locale and the object (see [adding-a-language.md](adding-a-language.md)). The other locales name a fold module with `hook`:
 
 - `numlayer_<code>.py` serves one language each. The codes are an, ast, ca, el, en, es, fa, fr, gl, it, mwl, oc, pt and ro. `numlayer_en.py` and `numlayer_pt.py` stand alone. The other Romance modules build on `numlayer_romance.py`.
 - `numlayer_semitic.py` serves Arabic and Hebrew.

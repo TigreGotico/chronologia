@@ -56,5 +56,54 @@
  "guards": {
   "bare_year_min_digits": 4
  },
- "hook": "chronologia.extract.numfold_latvian:fold_lv"
+ "number_fold": {
+  "compounds": [
+   {
+    "heads": {
+     "pus": "pus"
+    },
+    "tails": [
+     "divi",
+     "trīs",
+     "četri",
+     "pieci",
+     "seši",
+     "septiņi",
+     "astoņi",
+     "deviņi",
+     "desmit",
+     "vienpadsmit",
+     "divpadsmit"
+    ],
+    "source": "pronuncia.io, \"How to Tell Time and Dates in Latvian for English Speakers\": \"Ir pusastoņi\" is 7:30 and \"pusčetri\" is 3:30. No source gives the compound of \"viens\"."
+   }
+  ],
+  "word_numbers": [
+   {
+    "words": {
+     "divi": 2,
+     "trīs": 3,
+     "četri": 4,
+     "pieci": 5,
+     "seši": 6,
+     "septiņi": 7,
+     "astoņi": 8,
+     "deviņi": 9,
+     "desmit": 10,
+     "vienpadsmit": 11,
+     "divpadsmit": 12
+    },
+    "ordinal": false,
+    "source": "The hours behind the split head \"pus\", which are in no mention of the text."
+   },
+   {
+    "words": {
+     "desmitiem": 10,
+     "desmitos": 10
+    },
+    "ordinal": false,
+    "source": "Tēzaurs.lv, desmit: the dative and the locative. numtag leaves them unread, because they are also \"tens of\"."
+   }
+  ]
+ }
 }
