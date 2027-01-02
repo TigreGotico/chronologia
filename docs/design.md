@@ -24,7 +24,7 @@ flowchart LR
     N <--> C["Coptic<br/>1742-01-13"]
 ```
 
-The names on each arrow are `to_jdn` and `from_jdn`. This code makes the values of the diagram:
+`to_jdn` leads to the day number, and `from_jdn` leads back. For the Gregorian calendar, the two functions are `gregorian_to_jdn` and `jdn_to_gregorian`. This code makes the values of the diagram:
 
 ```python
 from chronologia import CALENDARS, jdn_to_gregorian

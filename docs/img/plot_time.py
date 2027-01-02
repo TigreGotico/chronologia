@@ -156,7 +156,7 @@ def draw_day_parts(fig, theme, data):
             ax.barh(y, part["end"] - part["start"], left=part["start"], height=0.6,
                     color=theme["series"][COLOURS[part["name"]]], edgecolor="white")
             ax.text((part["start"] + part["end"]) / 2, y, part["name"].replace("manana", "mañana"), ha="center", va="center",
-                    color="white", fontsize=9, fontweight="bold")
+                    color="black", fontsize=9, fontweight="bold")
     ax.set_yticks(range(len(data)), list(data))
     ax.invert_yaxis()
     ax.set_xticks(range(0, 31, 6), ["0:00", "6:00", "12:00", "18:00", "24:00", "6:00"])
