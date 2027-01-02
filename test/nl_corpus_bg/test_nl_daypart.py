@@ -20,7 +20,11 @@ A = datetime(2017, 6, 27, 13, 4)
 
 
 _BANDS = [
-    ('днес сутрин', AstroDate(2017, 6, 27, 4, 0), AstroDate(2017, 6, 27, 14, 0)),
+    # CLDR: morning1 of bg is 04:00 to 11:00
+    pytest.param('днес сутрин', AstroDate(2017, 6, 27, 4, 0), AstroDate(2017, 6, 27, 11, 0),
+                 marks=pytest.mark.xfail(
+                     strict=True, raises=AssertionError,
+                     reason="https://github.com/TigreGotico/chronologia/issues/2743")),
     ('вчера вечер', AstroDate(2017, 6, 26, 18, 0), AstroDate(2017, 6, 26, 22, 0)),
     ('утре следобед', AstroDate(2017, 6, 28, 14, 0), AstroDate(2017, 6, 28, 18, 0)),
     ('нощем', AstroDate(2017, 6, 27, 22, 0), AstroDate(2017, 6, 28, 4, 0)),
