@@ -155,6 +155,12 @@ def test_recurrence_count_past_the_ceiling(text):
     extract_recurrence(text, "en", ANCHOR)
 
 
-@pytest.mark.xfail(strict=True, raises=OverflowError, reason=ISSUE + "2047")
 def test_deep_time_number_past_the_reach_of_a_float():
-    extract_timespan("9" * 400 + " million years ago", "en", ANCHOR)
+    """Deep time counts back from 1950, and a float ends near 1.8e308.
+
+    The start may be one unit too early (issue 2667).
+    """
+    count = 10 ** 400 - 1
+    start = extract_timespan(f"{count} million years ago", "en",
+                             ANCHOR).span.start.year
+    assert 0 <= 1950 - count * 10 ** 6 - start <= 10 ** 6
