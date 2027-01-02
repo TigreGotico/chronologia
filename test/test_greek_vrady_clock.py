@@ -37,10 +37,8 @@ def at(day, hour, minute=0):
     ("στις 2 το απόγευμα", at(27, 14), ""),
     ("στις 2 τη νύχτα", at(28, 2), ""),
     ("σε δύο ώρες το βράδυ", at(27, 15, 4), "το βράδυ"),
-    pytest.param("καλό βράδυ, στις 9", at(27, 21), "καλό βράδυ", marks=pytest.mark.xfail(
-        strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2373")),
-    pytest.param("καλό βράδυ στις 9", at(27, 21), "καλό βράδυ", marks=pytest.mark.xfail(
-        strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2373")),
+    ("καλό βράδυ, στις 9", at(27, 21), "καλό βράδυ"),
+    ("καλό βράδυ στις 9", at(27, 21), "καλό βράδυ"),
     pytest.param("στις 2, το βράδυ θα βρέξει", at(27, 14), "θα βρέξει", marks=pytest.mark.xfail(
         strict=True, raises=AssertionError, reason="TODO-text-36")),
     pytest.param("στις 9, το βράδυ θα βρέξει", at(27, 21), "θα βρέξει", marks=pytest.mark.xfail(
