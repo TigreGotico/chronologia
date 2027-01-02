@@ -143,7 +143,9 @@ def is_of_unread_noun(day: Match, resolved: Sequence[Tuple[Match, Resolution]],
         token.break_before for token in tokens[end:end + 2]) \
         and end + 1 not in read \
         and tokens[end + 1].text not in words.glue | words.spec.months.keys() \
-        and bool(get_close_matches(tokens[end + 1].text, words.spec.months, 1))
+        and bool(get_close_matches(
+            # not a name: "do dia 20 | da Maria" (março), es "de Julia"
+            tokens[end + 1].text, words.spec.months, 1, 0.82))
 
 
 def day_numbers(facts: Sequence[Fact], resolved: Sequence[Tuple[Match, Resolution]],

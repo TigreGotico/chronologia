@@ -96,7 +96,7 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
     facts = noon_as_part(facts, spec, tokens)
     facts += day_numbers(facts, resolved, spec, tokens, anchor, text)
     if as_written:
-        facts = [replace(fact, as_written=True) for fact in facts]
+        facts = [replace(fact, as_written=True, is_bound=True) for fact in facts]
     return facts, left_out
 
 
