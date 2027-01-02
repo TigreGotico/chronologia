@@ -54,7 +54,7 @@ from chronologia import daypart_span
 
 tuesday = date(2027, 6, 8)
 print(daypart_span(tuesday, "afternoon").end.isoformat())            # 2027-06-08T18:00:00
-print(daypart_span(tuesday, "tarde", region="es").end.isoformat())  # 2027-06-08T20:00:00
+print(daypart_span(tuesday, "tarde", lang="es").end.isoformat())  # 2027-06-08T20:00:00
 ```
 
 ## What it refuses to do

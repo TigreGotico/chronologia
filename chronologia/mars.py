@@ -224,7 +224,6 @@ DARIAN_EPOCH_MSD = -93460
 
 _QUARTER_SOLS = (28, 28, 28, 28, 28, 27)      # months within a quarter
 _COMMON_YEAR_SOLS = 668
-_LEAP_YEAR_SOLS = 669
 
 
 def _darian_leap(year: int) -> bool:

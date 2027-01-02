@@ -8,9 +8,7 @@ civil date and returns a :class:`DateSpan`.
 A day-part is a convention and conventions differ: English splits the
 post-noon day into *afternoon* and *evening*, Spanish runs one *tarde* across
 both.  The boundaries are therefore data, tagged by language (``tarde`` is
-Spanish in Madrid and Los Angeles alike), never engine logic.  ``region`` stays
-as an alias of ``lang`` on :class:`DayPart`, :func:`lookup` and
-:func:`daypart_span`.
+Spanish in Madrid and Los Angeles alike), never engine logic.
 
 Sources.  The per-language rows are transcribed from the Unicode CLDR Day
 Period Rules (TR35, CLDR 47; the chart is in the papers library at
@@ -121,11 +119,6 @@ class DayPart:
                 f"crosses_midnight={self.crosses_midnight} disagrees with "
                 f"endpoints {self.start}..{self.end}; a part wraps iff "
                 f"end <= start")
-
-    @property
-    def region(self) -> Optional[str]:
-        """Deprecated spelling of :attr:`lang`."""
-        return self.lang
 
     @property
     def key(self) -> str:
@@ -552,15 +545,10 @@ _LANGUAGES: List[DayPart] = [
 DAY_PARTS: Dict[str, DayPart] = {p.key: p for p in _DEFAULTS + _LANGUAGES}
 
 
-def lookup(name: str, lang: Optional[str] = None, *,
-           region: Optional[str] = None) -> DayPart:
+def lookup(name: str, lang: Optional[str] = None) -> DayPart:
     """Resolve a day-part by ``name``: the ``lang`` entry, else the global
-    default.  ``region`` is the old spelling of ``lang``, used only when
-    ``lang`` is absent.  Raises :class:`UnknownDayPartError` when neither
-    exists.
+    default.  Raises :class:`UnknownDayPartError` when neither exists.
     """
-    if lang is None:
-        lang = region
     if lang is not None:
         specific = DAY_PARTS.get(f"{name}_{resolve_tag(lang).partition('-')[0]}")
         if specific is not None:
@@ -616,13 +604,12 @@ def _span_on_date(part: DayPart, y: int, m: int, d: int,
 
 def daypart_span(date_or_span: Union[AstroDate, date, datetime, DateSpan],
                  name: str, lang: Optional[str] = None,
-                 zone: Optional[_tzinfo] = None, *,
-                 region: Optional[str] = None) -> DateSpan:
+                 zone: Optional[_tzinfo] = None) -> DateSpan:
     """The span a day-part occupies on a concrete date.
 
     ``lang`` selects a language's carve-up of the day ("tarde" in ``es`` runs
-    to 20:00); ``region`` is its old spelling.  A :class:`DateSpan` argument
-    contributes the civil date of its ``start``.
+    to 20:00).  A :class:`DateSpan` argument contributes the civil date of its
+    ``start``.
 
     A midnight-crosser anchors to the named date and reaches into the next day:
     ``daypart_span(tuesday, "night")`` is Tue 21:00 to Wed 06:00.  When
@@ -637,7 +624,7 @@ def daypart_span(date_or_span: Union[AstroDate, date, datetime, DateSpan],
     :func:`_resolve_boundary`, so :attr:`DateSpan.width` shows the real elapsed
     time across a DST transition.
     """
-    part = lookup(name, lang, region=region)
+    part = lookup(name, lang)
     anchor = (date_or_span.start if isinstance(date_or_span, DateSpan)
               else date_or_span)
     y, m, d = anchor.year, anchor.month, anchor.day

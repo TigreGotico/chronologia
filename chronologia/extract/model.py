@@ -1,7 +1,6 @@
 """Frozen value types shared by every stage of the declarative engine.
 
-These mirror the object model in
-``docs/design/declarative-datetime-engine.md``.  Every value type is a
+Every value type is a
 frozen dataclass so each pipeline stage consumes and produces immutable,
 hashable, comparable values and can be unit-tested in isolation.
 

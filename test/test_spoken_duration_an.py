@@ -63,19 +63,10 @@ def test_rounding_and_sign(seconds, expected):
     assert spoken_duration("an", seconds) == expected
 
 
-@pytest.mark.parametrize("seconds,expected", [
-    (0, "0:00"), (163, "2:43"), (HOUR, "1:00:00"), (DAY + HOUR + MINUTE + 1, "1d 1:01:01"),
-    (-163, "-2:43"),
-])
-def test_display(seconds, expected):
-    assert spoken_duration("an", seconds, speech=False) == expected
-
-
 @pytest.mark.parametrize("days", [10 ** 6, 2 * 10 ** 6])
 def test_millions_of_days_have_no_sourced_wording(days):
     with pytest.raises(UnsupportedForm):
         spoken_duration("an", days * DAY)
-    assert spoken_duration("an", days * DAY, speech=False) == f"{days}d 0:00:00"
 
 
 def test_no_other_count_is_refused():

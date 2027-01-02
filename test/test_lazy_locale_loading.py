@@ -21,7 +21,7 @@ import sys
 import threading
 
 import chronologia
-from chronologia.extract import _timespan_engine
+from chronologia.extract.timespan import _timespan_engine
 
 
 # ---------------------------------------------------------------------------
@@ -99,11 +99,7 @@ def test_concurrent_first_calls_different_langs(monkeypatch):
     """Concurrent first-loads of different languages from separate threads all
     succeed with the right engine -- the cache lock serialises the compiles
     without deadlocking or cross-wiring specs."""
-    import chronologia.extract as ex
     import chronologia.extract.timespan as ts
-    # the cache + its lock live in timespan.py; patch there, not the facade
-    # alias re-exported into chronologia.extract, or _timespan_engine (whose
-    # globals are timespan.py's) keeps using the real, warm cache.
     monkeypatch.setattr(ts, "_TIMESPAN_ENGINES", {})
 
     langs = ["en", "de", "fr", "es", "nl", "pt", "ru"]
@@ -114,7 +110,7 @@ def test_concurrent_first_calls_different_langs(monkeypatch):
     def worker(lang):
         try:
             barrier.wait()               # release all threads together
-            results[lang] = ex._timespan_engine(lang)
+            results[lang] = ts._timespan_engine(lang)
         except Exception as exc:         # noqa: BLE001
             errors.append((lang, exc))
 
@@ -128,17 +124,13 @@ def test_concurrent_first_calls_different_langs(monkeypatch):
     for lang in langs:
         assert results[lang].spec.lang == lang
         # the object left in the cache is the one every later call gets
-        assert ex._timespan_engine(lang) is results[lang]
+        assert ts._timespan_engine(lang) is results[lang]
 
 
 def test_concurrent_first_calls_same_lang_compiled_once(monkeypatch):
     """Ten threads racing to first-load the *same* language all receive the one
     identical engine object -- the double-checked lock compiles it once."""
-    import chronologia.extract as ex
     import chronologia.extract.timespan as ts
-    # the cache + its lock live in timespan.py; patch there, not the facade
-    # alias re-exported into chronologia.extract, or _timespan_engine (whose
-    # globals are timespan.py's) keeps using the real, warm cache.
     monkeypatch.setattr(ts, "_TIMESPAN_ENGINES", {})
 
     seen = []
@@ -148,7 +140,7 @@ def test_concurrent_first_calls_same_lang_compiled_once(monkeypatch):
     def worker():
         try:
             barrier.wait()
-            seen.append(ex._timespan_engine("en"))
+            seen.append(ts._timespan_engine("en"))
         except Exception as exc:         # noqa: BLE001
             errors.append(exc)
 
