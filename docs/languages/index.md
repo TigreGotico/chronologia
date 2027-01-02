@@ -28,7 +28,7 @@ Each page opens with a short example you can run, then follows one shape.
 
 **Checked examples** run as doctests, so the output on the page is the output of the code.
 
-**Saying dates and times as words** shows what `chronologia.spoken` writes in the language, and the forms that it refuses. Only a language with a writer has this section.
+**Saying dates and times as words** shows what `chronologia.spoken` writes in the language, and the forms that it refuses. A language with a writer has this section. The sections of German and Dutch lead to [Speaking dates, times, years and lengths of time](../spoken.md), which also has Bosnian and Luxembourgish, two languages with a writer and no page here.
 
 **Known limits** closes the page. Each line is a bug that has an open issue and a strict `xfail` test. An example names its reader, language and anchor date, and the page's verify command runs it again. A limit leaves the page when its issue closes.
 

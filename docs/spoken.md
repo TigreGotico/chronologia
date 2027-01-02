@@ -10,7 +10,7 @@ see: docs/spoken-in-a-sentence.md, docs/spoken-data.md, docs/languages/index.md
 
 This page answers: how do I turn a date, a time, a year or a length of time into the words a person says aloud?
 
-The functions of `chronologia.spoken` are the reverse of `extract_timespan`. They take a language tag and numbers, and they return words only. The Spoken column of the [support table](languages/index.md#support-table) shows which languages have a writer. The page of each language shows its forms, under the heading "Saying dates and times as words". A language with no writer raises `UnsupportedForm`.
+The functions of `chronologia.spoken` are the reverse of `extract_timespan`. They take a language tag and numbers, and they return words only. The Spoken column of the [support table](languages/index.md#support-table) shows which languages have a writer. The page of each language shows its forms, under the heading "Saying dates and times as words". Bosnian and Luxembourgish have a writer and no page of their own, so [Bosnian](#bosnian) and [Luxembourgish](#luxembourgish) are on this page, with [Dutch](#dutch) and [German](#german). A language with no writer raises `UnsupportedForm`.
 
 ```python
 from chronologia.spoken import spoken_date, spoken_time, spoken_year
@@ -25,11 +25,6 @@ print(spoken_year("it-IT", 2003))                        # duemilatré
 ```
 
 By default, the words leave out what the sentence around them gives, such as the article of the hour in Spanish. Pass `standalone=True` when the words fill a slot with no word before them. Pass `at=True` when the words say when something happens. [Saying a date inside a sentence](spoken-in-a-sentence.md) gives the details.
-
-```python
-print(spoken_date("de-DE", day=4, month=3, year=2026, weekday=2, standalone=True))   # Mittwoch, vierter März zweitausendsechsundzwanzig
-print(spoken_time("es", 7, 5, clock="12h", style="phrase", standalone=True))         # las siete y cinco
-```
 
 The number words come from `numtag.spell`. The month names, the joiner between day, month and year, and the day periods come from `chronologia/locale/<lang>/spoken.json`. A tag that carries a private-use part (`pt-PT-x-lisbon`) falls back to its base tag. A tag whose region is not in the `tags` list of the data reads as the language, as in RFC 4647 lookup: `es-GQ` reads as `es` and `pt-AO` reads as `pt`. A tag whose language has no data has no writer and raises `UnsupportedForm`.
 
