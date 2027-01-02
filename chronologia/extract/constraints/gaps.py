@@ -142,7 +142,8 @@ def times_the_clock(event: Event, phrase: Event, gap: Gap, tokens, words: Words)
     lone = any(len(fact.times) == 1 for fact in event if fact.kind is Kind.CLOCK)
     # cs "ve 3 | večírek dnes večer": an evening has no hour 3
     return (deed or named == end + 1) and (lone or _is_hour_of(phrase, event)) \
-        and gap.lead not in words.source and _of_another_thing(words).isdisjoint(gap.words - words.to_do - after)
+        and gap.lead not in words.source \
+        and _of_another_thing(words).isdisjoint(gap.words - words.to_do - after)
 
 
 def _is_hour_of(phrase: Event, event: Event) -> bool:

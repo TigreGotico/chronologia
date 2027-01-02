@@ -8,8 +8,8 @@ from datetime import datetime, time, timedelta
 from typing import List, Optional, Sequence, Tuple
 
 from chronologia.astrodate import AstroDate, DateSpan
-from chronologia.extract.constraints.parts import (is_this_behind,
-                                                 part_facts, part_of_day)
+from chronologia.extract.constraints.parts import (is_this_behind, part_facts,
+                                                 part_of_day)
 from chronologia.extract.constraints.values import Fact, Kind, PartOfDay
 from chronologia.extract.constraints.words import Words, touches, words_of
 from chronologia.extract.model import LangSpec, Match, Resolution, Token
