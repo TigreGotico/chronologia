@@ -1,4 +1,13 @@
-"""Which facts of a text belong to one event: the only place that decides it."""
+"""Which facts of a text belong to one event.
+
+:func:`split_events` joins in four passes: a weekday and the date behind it, the facts that
+touch, and twice the phrases of one clause.  The steps around the passes take out a fact
+that another one replaces, or give an event the day of its neighbour.
+
+Some rules for one kind of word stand elsewhere: a holiday and its year (``facts``), a noon
+as a part of the day (``clocks``), a late clock in a night (``nights``), and a period of the
+sentence (``read``).
+"""
 from __future__ import annotations
 
 from typing import List, Optional, Sequence, Tuple
@@ -21,7 +30,7 @@ from chronologia.extract.constraints.words import Words, touches
 from chronologia.extract.model import Token
 from chronologia.extract.places import postposition_at
 
-#: the rules, in the order in which they apply; the first that applies decides
+#: why two facts are one event or two; the numbers are names and no order
 SENTENCE_END = "G1"     # two events
 TWO_CLOCKS = "G2"       # two events
 TOUCH = "G3"            # one event
@@ -189,8 +198,8 @@ def _with_day_before(parted: List[Parted], tokens, words: Words) -> List[Event]:
 
 def main_event(events: Sequence[Event], tokens: Sequence[Token],
                words: Words) -> Event:
-    """The event that a reader of one time gives: the first, when it names one day or a
-    clock.  "This evening" and "in july" yield to an event with a day and a clock ("i am
+    """The event that a reader of one time gives: the one beside a reminder word, or else
+    the first that names one day or a clock.  "This evening" and "in july" yield to an event with a day and a clock ("i am
     busy this evening, let's meet tomorrow at 9"), and "in the evening" to any clock.
 
     The time of a thing does not count: "remind me tonight that the meeting is on
@@ -395,7 +404,8 @@ def _is_in_other_year(weekday: Fact, year: Fact) -> bool:
 
 def _touch_rule(event: Event, part: Event, tokens, words: Words,
                 text: str) -> Optional[Tuple[str, bool]]:
-    """G1 to G4, or ``None`` when only the clause can decide."""
+    """The decision by the facts of both sides and the words beside them; ``None`` when only
+    the clause can decide."""
     if sentence_ends(event[-1], part[0], tokens, text):
         goes_on = not event[0].as_written and says_only_time(part, tokens, words) and (
             _same_date(event, part) or _adds_only_new_kinds(event, part))
