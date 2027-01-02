@@ -64,5 +64,16 @@
  "guards": {
   "bare_year_min_digits": 4
  },
- "number_fold": {}
+ "number_fold": {},
+ "base_grammar": {
+  "extend": {
+   "scoped_ordinal": [
+    "ORD MONTH WEEKDAY",
+    "ORD MONTH UNIT"
+   ],
+   "weekend_of_month": [
+    "ORD MONTH WEEKEND"
+   ]
+  }
+ }
 }

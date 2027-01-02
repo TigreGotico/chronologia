@@ -28,12 +28,30 @@ def test_days_and_amounts(text, first, last, rest):
     assert left == rest
 
 
-@pytest.mark.xfail(strict=True, reason="#2664: the ordinal reads as the day")
-@pytest.mark.parametrize("text,day", [
-    ("pirmasis gegužės pirmadienis", (2027, 5, 3)),
-    ("pirmąjį gegužės pirmadienį", (2027, 5, 3)),
-    ("antrąjį birželio šeštadienį", (2027, 6, 12)),
+@pytest.mark.parametrize("text,first,last", [
+    ("pirmasis gegužės pirmadienis", (2027, 5, 3), (2027, 5, 4)),
+    ("pirmąjį gegužės pirmadienį", (2027, 5, 3), (2027, 5, 4)),
+    ("antrąjį birželio šeštadienį", (2027, 6, 12), (2027, 6, 13)),
+    ("trečią birželio sekmadienį", (2027, 6, 20), (2027, 6, 21)),
+    ("pirmąjį gegužės savaitgalį", (2027, 5, 1), (2027, 5, 3)),
+    ("trečioji gegužės diena", (2027, 5, 3), (2027, 5, 4)),
 ])
-def test_the_ordinal_ranks_the_weekday(text, day):
-    got = extract_timespan(text, "lt", ANCHOR).span
+def test_the_ordinal_ranks_the_noun_after_the_month(text, first, last):
+    """"Lietuvoje švenčiama pirmąjį gegužės sekmadienį", lt.wikipedia.org,
+    Motinos diena; "Turkija - trečią birželio sekmadienį", Tėvo diena."""
+    got, rest = extract_timespan(text, "lt", ANCHOR)
+    assert (got.start.year, got.start.month, got.start.day) == first
+    assert (got.end.year, got.end.month, got.end.day) == last
+    assert rest == ""
+
+
+@pytest.mark.parametrize("text,day,rest", [
+    ("po trijų dienų dešimtą valandą", (2026, 11, 25), "dešimtą valandą"),
+    ("šiandien trečią valandą po pietų", (2026, 11, 22),
+     "trečią valandą po pietų"),
+])
+def test_an_ordinal_counts_no_hours(text, day, rest):
+    """"dešimtą valandą" is "at ten o'clock", and never ten hours more."""
+    got, left = extract_timespan(text, "lt", ANCHOR)
     assert (got.start.year, got.start.month, got.start.day) == day
+    assert left == rest
