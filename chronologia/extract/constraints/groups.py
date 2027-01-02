@@ -6,7 +6,7 @@ from typing import List, Optional, Sequence, Tuple
 from chronologia.extract.constraints.clocks import is_noon
 from chronologia.extract.constraints.days import counts_days, is_instant
 from chronologia.extract.constraints.gaps import (MONTH, WEEK, YEAR, Event, Gap, beside_reminder,
-                                                  dates_a_noun, gap_between, has,
+                                                  dates_a_noun, distinct, gap_between, has,
                                                   is_frame, labels, names_past,
                                                   names_period, names_topic,
                                                   one_day_each, opens_clause,
@@ -190,8 +190,11 @@ def main_event(events: Sequence[Event], tokens: Sequence[Token],
     day of the first event in another one, "remind me sunday evening about school at 8
     am", unless that event opens the text: "tomorrow evening i eat at noon".  With no word
     such as "about", the time beside "remind" counts: :func:`beside_reminder`."""
+    # a noon far behind is a meal: he "צהריים"
+    timed = any(fact.kind is Kind.CLOCK and not is_noon(fact) for event in events for fact in event)
     events = [event for at, event in enumerate(events)
-              if not dates_a_noun(event, tokens, words)
+              # "the meeting of yesterday was long, today i rest" has no other time
+              if not ((timed or names_period(event)) and dates_a_noun(event, tokens, words))
               and not (_names_by_hour(event, tokens, words)
                        and any(has(other, Kind.DAY) and not names_period(other)
                                and not _is_new_time(event, other, tokens, words)
@@ -357,6 +360,7 @@ def _is_some_night(event: Event, part: Event, tokens, words: Words) -> bool:
     night = event[-1].match
     if event[-1].kind is not Kind.PART or has(event, Kind.DAY) or not has(part, Kind.CLOCK) \
             or not tokens[part[0].match.span[0]].break_before \
+            or "DAYPART" not in night.slots \
             or not is_night(words.spec, night.slots["DAYPART"].text):
         return False
     at = night.slots["DAYPART"].index
@@ -438,7 +442,7 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
             and not all(fact.kind is Kind.DAY for fact in (*event, *part)):
         return NOTHING_SHARED, False
     closes = phrase_end(part, tokens, words)[1]
-    if has(event, Kind.CLOCK) and has(event, Kind.DAY) and not closes \
+    if has(event, Kind.CLOCK) and event[-1].kind is Kind.DAY and not closes \
             and _says_this(part, tokens, words):
         return NOTHING_SHARED, False    # sv "klockan 9 i morgon | i natt jobbar jag"
     between = {token.text
@@ -508,7 +512,8 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
     if event[-1].kind is Kind.DAY and unbroken \
             and gap.words <= words.glue | words.spec.meridiems.keys():
         return TOUCH, True      # ru "со вчерашнего | вечера | в шесть вечера"
-    if event[0].as_written and event[0].kind is Kind.DAY and not gap.at_end:
+    if event[0].as_written and event[0].kind is Kind.DAY and not gap.at_end \
+            and words.glue.issuperset(t.text for t in tokens[:event[0].match.span[0]]):
         return UNDECIDED, False     # "until friday | we eat in the evening at 8"
     if _repeats_day_number(event, phrase) and words.clause.isdisjoint(gap.words):
         return FILLS_KIND, True
@@ -609,6 +614,9 @@ def is_governed(event: Event, phrase: Event, tokens, words: Words) -> bool:
         return True
     return at >= 0 and (
         tokens[at].text in words.governs
+        # nn "flyttar vi til i dag, kvart på tre" has a new time, and no end
+        and not (at > 0 and tokens[at].text in words.goals
+                 and words.spec.units.get(tokens[at - 1].text) != "day")
         and (phrase[0].kind is Kind.PART or tokens[at].text not in words.for_day)
         or at > 0 and tokens[at].text in words.ends and words.is_day(tokens[at - 1]))
 
@@ -710,6 +718,7 @@ def _share_time(*sides: Sequence[Fact]) -> bool:
     """Whether one time obeys every fact.  A weekday has to fit the date of the other
     side, but not the one of its own: "friday, july 13 at 9" has a clock on july 13.
     The repeating days are counted from the day of the first fact."""
+    sides = [distinct(side) for side in sides]
     event = [fact for side in sides for fact in side]
     if {fact.kind for fact in event} == {Kind.DAY, Kind.CLOCK} and len(event) == 2 \
             and any(fact.days.spans or fact.is_weekday() for fact in event if fact.days):

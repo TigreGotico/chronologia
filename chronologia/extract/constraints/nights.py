@@ -50,7 +50,7 @@ def holds_clock(clock: Match, night: Match, near: Sequence[Fact],
             return False
         if start == stop and not behind:
             return True
-    weekdays = tuple(name for name in words.spec.weekdays if len(name) > 4)
+    weekdays = tuple(words.spec.weekday_full)
     read = {at for fact in near for at in range(*fact.match.span)}
     return not any(
         token.is_number or not words.spec.day_or_longer.isdisjoint(token.text.split())

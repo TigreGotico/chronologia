@@ -71,7 +71,7 @@ def misfit_weekdays(group: Sequence[Fact], anchor) -> List[Fact]:
     agrees with a date that has passed.  "Friday the 13th" waits for a friday.
     """
     words = [fact for fact in group if fact.is_weekday()]
-    others = [fact for fact in group if fact.kind is Kind.DAY and fact not in words]
+    others = [fact for fact in group if fact.kind is Kind.DAY and not fact.is_weekday()]
     if not words or not any(fact.is_written_date() for fact in others):
         return []
     sets = [fact.days for fact in others]

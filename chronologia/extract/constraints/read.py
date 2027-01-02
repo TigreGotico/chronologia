@@ -10,8 +10,8 @@ from chronologia.extract.constraints.choose import best
 from chronologia.extract.constraints.days import is_instant, on_date
 from chronologia.extract.constraints.facts import facts_of
 from chronologia.extract.constraints.gaps import (MONTH, WEEK, Event, dates_a_noun,
-                                                  has, is_of_the_deed, names_period,
-                                                  names_topic, weeks_with)
+                                                  has, is_morning, is_of_the_deed,
+                                                  names_period, weeks_with)
 from chronologia.extract.constraints.groups import (is_governed, main_event,
                                                      part_belongs_to, split_events)
 from chronologia.extract.constraints.nights import holds_clock, late_night
@@ -124,16 +124,19 @@ def _read_one(event: Event, events: Sequence[Event], facts: Sequence[Fact], spec
 
 def _has_own_hour(event: Event, other: Event, tokens: Sequence[Token], words: Words) -> bool:
     """Whether a clock before 6 has nothing of the evening of ``other`` behind it: "dentist at
-    3, party tonight", "remind me at 2 about the party tonight" and es "a las 2 la fiesta de
+    3, tonight we party", "remind me at 2 about the party tonight" and es "a las 2 la fiesta de
     esta noche" are in the afternoon, and "at 2 we leave the bar tonight" in the night."""
     end, start = event[-1].match.span[1], other[0].match.span[0]
     between = tokens[end:start]
-    return bool(between) and any(
+    if any(is_morning(fact) for fact in other):
+        return False    # gl "ás 2 en punto | da mañá"
+    said = {token.text for token in between}
+    return any(
         fact.kind is Kind.CLOCK and fact.times[0].hour < SMALL_HOURS_END for fact in event) \
         and (any(token.break_before for token in tokens[end:start + 1])
-             or words.limits.isdisjoint(token.text for token in between) and (
+             or bool(between) and words.limits.isdisjoint(said) and (
                  tokens[start].text in words.source or between[-1].text in words.source
-                 or names_topic(end, start, tokens, words)))
+                 or not words.topics.isdisjoint(said)))
 
 
 def _solved(event: Sequence[Fact], spec: LangSpec, tokens: Sequence[Token],

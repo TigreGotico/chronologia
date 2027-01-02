@@ -10,7 +10,7 @@ ANCHOR = datetime(2026, 6, 10, 8)
 
 @pytest.mark.parametrize("lang, clock, words", [
     ("ko", "9시에 오늘 저녁", ("빼고", "말고", "제외하고", "대신", "전에", "까지")),
-    ("hi", "9 बजे आज शाम", ("को छोड़कर", "के सिवाय", "के बजाय")),
+    ("hi", "9 बजे आज शाम", ("को छोड़कर", "के सिवाय", "के बजाय", "के अलावा")),
     ("bn", "৯টায় আজ সন্ধ্যা", ("ছাড়া",)),
     ("eu", "9etan gaur arratsaldean", ("izan ezik",))])
 def test_the_hour_keeps_its_morning(lang, clock, words):

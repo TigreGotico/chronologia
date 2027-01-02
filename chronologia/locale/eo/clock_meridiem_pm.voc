@@ -2,5 +2,3 @@
 # (https://en.wiktionary.org/wiki/posttagmeze).  It fixes the half of the day of a
 # clock.  It names no span, because CLDR gives no day periods for eo.
 posttagmeze
-# The international form beside a digit clock: "9:30 am" is 09:30.
-pm

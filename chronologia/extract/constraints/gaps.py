@@ -35,12 +35,20 @@ def sentence_ends(last: Fact, first: Fact, tokens, text: str) -> bool:
     return bool(ends)
 
 
+def distinct(event: Event) -> List[Fact]:
+    """The facts of ``event``, each once: the same words of a text say the same."""
+    return list({(fact.kind, fact.match.construction, fact.part and fact.part.of_clock,
+                  *((name, token.text, token.value)
+                    for name, token in fact.match.slots.items())): fact
+                 for fact in event}.values())
+
+
 def one_day_each(event: Event, part: Event) -> Optional[Tuple[Fact, Fact]]:
     """The day of ``event`` and that of ``part``, when each has exactly one.  A day said
     twice is one: "tomorrow, tomorrow"."""
     days = [[fact for fact in side if fact.kind is Kind.DAY] for side in (event, part)]
-    if all(side and all(day.resolution.value == side[-1].resolution.value for day in side)
-           for side in days):
+    if all(side and all(day.resolution.value == side[-1].resolution.value
+                        for day in distinct(side)) for side in days):
         return days[0][-1], days[1][0]
     return None
 
@@ -107,6 +115,9 @@ class Gap(NamedTuple):
 
 def gap_between(event: Event, phrase: Event, tokens, words: Words) -> Gap:
     end, start = event[-1].match.span[1], phrase[0].match.span[0]
+    if event[-1].kind is Kind.CLOCK and end < start and not tokens[end].break_before \
+            and words.spec.units.get(tokens[end].text) == "hour":
+        end += 1        # hr "danas u dva sata | poslijepodne"
     opening = start
     while opening > end and not tokens[opening].break_before \
             and tokens[opening - 1].text in words.glue:
@@ -116,6 +127,10 @@ def gap_between(event: Event, phrase: Event, tokens, words: Words) -> Gap:
     if lead in words.limits and opening - 1 > end \
             and tokens[opening - 2].text not in words.particles:
         lead = tokens[opening - 2].text     # "not before 11 am"
+    spec = words.spec
+    if opening == end + 1 and spec.positions.get("from") == "post" \
+            and lead in spec.connectors.get("from", ()):
+        lead = ""       # hi "दोपहर से | 2 दिन पहले": the word belongs to the event
     return Gap(frozenset(token.text for token in tokens[end:start]), lead, opening == end,
                end in breaks, opening in breaks, bool(breaks - {end, opening}))
 
@@ -247,14 +262,18 @@ def _bound_in_reminder(event: Event, part: Event, tokens, words: Words) -> Optio
     if not words.bounds or words.reminders.isdisjoint(
             token.text for token in tokens[:event[-1].match.span[0]]):
         return None
-    morning = any(fact.part.answer.start.hour < 12 and not fact.part.yields_to
-                  for fact in part if fact.kind is Kind.PART)
+    morning = any(map(is_morning, part))
     for at in reversed(range(event[-1].match.span[1], part[0].match.span[0])):
         size = _match_conn_at(tokens, at, words.bounds) \
             or morning and tokens[at].text in words.limits
         if size:
             return range(at, at + size)
     return None
+
+
+def is_morning(fact: Fact) -> bool:
+    return (fact.kind is Kind.PART and fact.part.answer.start.hour < 12
+            and not fact.part.yields_to)
 
 
 def is_of_the_deed(event: Event, part: Event, tokens, words: Words) -> bool:

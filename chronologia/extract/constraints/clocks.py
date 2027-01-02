@@ -102,6 +102,13 @@ def noon_as_part(facts: List[Fact], spec: LangSpec, tokens: Sequence[Token]) -> 
                for clock in clocks if clock is not noon):
             part = PartOfDay(noon.match.slots["LANDMARK"].text, noon.resolution.value, 0,
                              hours, of_clock=True)
+            first, last = noon.match.span[1], clocks[-1].match.span[0]
+            if any(fact.kind is Kind.DAY and first < fact.match.span[0] < last for fact in facts):
+                # "noon meeting | tomorrow at 1": the noon is a word of the meeting
+                facts = [replace(fact, times=(time(part.hours[fact.times[0].hour][0]),))
+                         if fact in clocks and len(fact.times) == 2 and fact.times[0].hour in hours
+                         else fact for fact in facts if fact is not noon]
+                continue
             facts = [Fact(Kind.PART, noon.match, noon.resolution, part=part)
                      if fact is noon else fact for fact in facts]
     return facts
@@ -170,6 +177,7 @@ def is_other_count(match: Match, spec: LangSpec, tokens: Sequence[Token],
             or "CLOCKDIR" in match.slots and start > 0
             and tokens[start - 1].text in spec.connectors.get("recur_part_of_day", ())
             or _is_length_ahead(match, spec, tokens)
+            or _is_article_one(match, tokens, others, spec)
             or start > 1 and tokens[start].text[0].isdigit()
             and tokens[start - 1].text in spec.connectors.get("of", ())
             and tokens[start - 2].text in spec.connectors.get("length_noun", ())
@@ -283,20 +291,49 @@ def _is_bare_count(match: Match, spec: LangSpec, tokens: Sequence[Token], text: 
             and tokens[start - 1].text in spec.connectors.get("of", ()) \
             and tokens[end].text in spec.connectors.get("before", ()):
         return True     # fr "un avertissement de deux heures | avant la réunion"
+    of_length = {*spec.connectors.get("of", ()), *spec.connectors.get("for_date", ())} \
+        - set(spec.connectors.get("at", ()))
+    has_marked_clock = any(
+        other.construction == match.construction and other.slots.keys() & {"HOUR", "CLOCK"}
+        and not (marks - of_length).isdisjoint(
+            token.text for token in tokens[max(other.span[0] - 1, 0):other.span[1]])
+        for other in others)
+    if counted and has_marked_clock and match.slots.keys() <= {"HOUR", "CLOCK"} \
+            and tokens[start - 1].text in of_length and (marks - of_length).isdisjoint(
+                token.text for token in tokens[start:end - 1]) \
+            and not (end < len(tokens) and tokens[end].text in words_of(spec).clock_ends):
+        return True     # nl "een vergadering van 2 uur | om 9 uur", not fr "de 8h à 10h"
     if not counted or not match.slots.keys() <= {"HOUR", "CLOCK"} \
             or not marks.isdisjoint(token.text for token in tokens[max(start - 1, 0):end - 1]):
         return False
-    if hour is not None and hour.value == 1 and any(
-           other.construction == match.construction and other.slots.keys() & {"HOUR", "CLOCK"}
-           and not marks.isdisjoint(token.text for token in tokens[slice(*other.span)])
-           for other in others):
+    if hour is not None and hour.value == 1 and has_marked_clock:
         return True     # fr "une heure après demain à 9h"
-    linking = words_of(spec).glue.union(
+    return stands_apart(match, others, tokens, spec)
+
+
+def stands_apart(match: Match, others: Sequence[Match], tokens: Sequence[Token],
+                 spec: LangSpec) -> bool:
+    """Whether a word with a meaning stands between ``match`` and every other time."""
+    (start, end), linking = match.span, words_of(spec).glue.union(
         *(spec.connectors.get(name, ()) for name in ("cued_day_cue", "cued_day_cue_before")))
     return not any(
         all(token.text in linking for token in tokens[min(end, other.span[1]):
                                                       max(start, other.span[0])])
         for other in others)
+
+
+def _is_article_one(match: Match, tokens: Sequence[Token], others: Sequence[Match],
+                    spec: LangSpec) -> bool:
+    """Whether a spelled "one" counts the thing behind it, apart from every other time: ca
+    "ahir vam arribar a un acord", "yesterday we looked at one house"."""
+    end, hour = match.span[1], match.slots.get("HOUR")
+    words = words_of(spec)
+    return (match.slots.keys() == {"HOUR"} and hour.value == 1 and hour.index == end - 1
+            and bool(hour.spelled) and bool(others)
+            and tokens[max(hour.index - 1, 0)].text not in words.day_articles - words.on
+            and end < len(tokens) and not tokens[end].break_before
+            and tokens[end].text not in words.glue | words.tails | words.ends | words.joins
+            and stands_apart(match, others, tokens, spec))
 
 
 def _written_hour(match: Match) -> Optional[int]:
@@ -340,7 +377,7 @@ def _reads_as_written(match: Match, spec: LangSpec, tokens: Sequence[Token],
         return True
     hour, clock = slots.get("HOUR"), slots.get("CLOCK")
     if hour is not None:
-        # the letter h marks the 24-hour form
+        # "h", the symbol of the unit in each language, marks the 24-hour form
         return (re.search(r"\d\s*[h:]", hour.raw.lower()) is not None
                 or any(token.text == "h"
                        for token in tokens[hour.index + 1:hour.index + 2]))

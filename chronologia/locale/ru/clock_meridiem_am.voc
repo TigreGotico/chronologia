@@ -1,6 +1,3 @@
 утра
 # "до полудня": "a.m." (https://en.wiktionary.org/wiki/до_полудня).
 до полудня
-# CLDR 47 ru, dayPeriods abbreviated: "AM" and "PM"
-# (https://github.com/unicode-org/cldr-json/tree/47.0.0/cldr-json/cldr-dates-full/main/ru).
-am
