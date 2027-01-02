@@ -152,3 +152,12 @@ def test_a_period_in_front_leaves_the_day_of_another_clause(lang, text, first):
 def test_a_period_beside_its_weekday_stays_one_phrase():
     for text in ("friday at 8 pm in october", "in october on friday at 8 pm"):
         assert spans(text, "en") == [(datetime(2026, 10, 1), datetime(2026, 11, 1))]
+
+
+@pytest.mark.parametrize("text", [
+    "Сегодня понедельник. Встреча состоится в среду. Крайний срок в пятницу.",
+    "Сегодня понедельник. Встреча состоится в среду."])
+def test_a_contradiction_does_not_hide_the_next_sentence(text):
+    """Said on a Tuesday: today is no Monday (ruling 20)."""
+    got = extract_timespan(text, "ru", datetime(2017, 6, 27, 13, 4))
+    assert got.span.start == datetime(2017, 6, 28)

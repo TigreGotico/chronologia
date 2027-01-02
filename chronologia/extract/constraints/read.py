@@ -12,7 +12,8 @@ from chronologia.extract.constraints.days import is_instant, on_date
 from chronologia.extract.constraints.facts import facts_of
 from chronologia.extract.constraints.gaps import (MONTH, WEEK, Event, dates_a_noun,
                                                   has, is_morning, is_of_the_deed,
-                                                  names_period, weeks_with)
+                                                  names_period, sentence_at,
+                                                  weeks_with)
 from chronologia.extract.constraints.groups import (is_governed, main_event,
                                                      part_belongs_to, split_events)
 from chronologia.extract.constraints.nights import holds_clock, late_night
@@ -64,8 +65,13 @@ def read_event(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
     event = events[0] if as_written else _with_later_period(
         main_event(events, tokens, words), events, tokens, words)
     reading = _read_one(event, events, facts, spec, tokens, anchor, text, as_written)
+    if reading is None:
+        # "it is 15:00 in the morning. we meet on wednesday": the next sentence has its time
+        _, end = sentence_at(event[-1].match.span[0], tokens)
+        behind = [pair for pair in resolved if pair[0].span[0] >= end]
+        return read_event(behind, spec, tokens, anchor, text, as_written) if behind else None
     other = _in_past_period(events, tokens, words, anchor, spec)
-    if reading is None or other is None:
+    if other is None:
         return reading
     match = reading.match
     return reading._replace(match=EventMatch(
