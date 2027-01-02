@@ -313,6 +313,9 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
     if has(event, Kind.CLOCK) and has(part, Kind.DAY) \
             and _opens_next_range(event, part, tokens, words):
         return UNDECIDED, False
+    if event[-1].as_written and event[-1].kind is Kind.DAY and _range_opens_at(
+            event[-1].match.span[1], tokens, words):
+        return UNDECIDED, False     # es "de lunes [a viernes | de las 9] a las 18"
     if has(event, Kind.CLOCK) and has(part, Kind.PART) and postposition_at(
             tokens, part[-1].match.span[1], words.spec):
         return UNDECIDED, False     # hu "9 órakor ma este helyett"
@@ -492,9 +495,13 @@ def _opens_next_range(event: Event, part: Event, tokens, words: Words) -> bool:
     from 2 to 4"; not "from 9 to 11 tuesday | from 2 to 4 friday"."""
     at, apart = part[-1].match.span[1], any(token.break_before for token in tokens[
         event[-1].match.span[1]:part[0].match.span[0] + 1])
-    if at == len(tokens) or tokens[at].text not in words.opens | words.between \
-            or tokens[at].break_before and not apart \
-            or not (apart or _has_day_in_front(event, tokens, words)):
+    return (_range_opens_at(at, tokens, words) and (apart or not tokens[at].break_before)
+            and (apart or _has_day_in_front(event, tokens, words)))
+
+
+def _range_opens_at(at: int, tokens, words: Words) -> bool:
+    """Whether a range of hours starts at a position: "from 9 to 11"."""
+    if at == len(tokens) or tokens[at].text not in words.opens | words.between:
         return False
     ends = words.joins if tokens[at].text in words.between else words.clock_ends
     while at < len(tokens) and tokens[at].text in words.opens | words.between | words.glue:

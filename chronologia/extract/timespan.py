@@ -795,8 +795,8 @@ def _day_before_range(text, prefix_tok, engine, anchor, hours=None):
     the day fold as they do for any date (:func:`_fold_date_article`): "on
     monday" takes its "on", and the "on" of "turn the lights on tomorrow"
     stays with the verb.  A part of a named day that holds the ``hours`` of the
-    range gives its day too, when a place follows it: "monday morning at the gym
-    from 9 to 11 am", not "tomorrow morning i am off call bob from 9 to 10"."""
+    range gives its day too, with a place or nothing behind it: "monday morning at
+    the gym from 9 to 11 am", not "tomorrow morning i am off call bob from 9 to 10"."""
     folded = fold_tokens(tuple(prefix_tok), engine.spec, text)
     core = _resolve_core(folded, engine, anchor, text)
     if core is None:
@@ -823,8 +823,7 @@ def _day_before_range(text, prefix_tok, engine, anchor, hours=None):
     if not claimed or claimed != list(range(claimed[0], claimed[-1] + 1)):
         return None, last
     end = claimed[-1] + 1
-    if holds_hours and not any(
-            t.text in engine.spec.place_leads for t in folded[end:end + 1]):
+    if holds_hours and folded[end:] and folded[end].text not in engine.spec.place_leads:
         return None, last
     return (midnight, folded[claimed[0]:end], folded[:claimed[0]],
             folded[end:]), last
@@ -2608,6 +2607,7 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
             # "at" word between a day and a clock gives the day its hour
             if got is not None and conn_words in at_words \
                     and got[4].span.end - got[4].span.start <= timedelta(minutes=1) \
+                    and not _names_day(folded(right_tok), spec) \
                     and not names_date(right_tok, got[4].pieces, got[4].span) \
                     and got[3].span.end - got[3].span.start > timedelta(hours=1):
                 got = None
