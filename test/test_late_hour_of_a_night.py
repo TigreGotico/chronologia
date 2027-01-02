@@ -36,7 +36,7 @@ def _minute(start):
 
 
 _NEXT_NIGHT = {"um 23 uhr in der nacht", "klokken 23 i nat",
-               "klockan 23 i natt", "klokken 23 i natt"}
+               "klokken 23 i natt"}
 
 
 @ANCHORS

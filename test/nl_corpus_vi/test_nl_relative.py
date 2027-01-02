@@ -18,7 +18,7 @@ from datetime import timedelta
 import pytest
 from dateutil.relativedelta import relativedelta
 
-from ._corpus import ANCHOR, ad, start
+from ._corpus import ANCHOR, ad, parse, start
 
 
 @pytest.mark.parametrize("text,days", [
@@ -139,3 +139,10 @@ def test_relative_year(text, year):
 def test_relative_week_starts_on_monday(text, monday):
     s = start(text)
     assert (s.year, s.month, s.day) == (monday.year, monday.month, monday.day)
+
+
+def test_until_friday_runs_from_now():
+    found = parse("cho đến thứ sáu")
+    assert (found.span.start_datetime, found.span.end_datetime) == (
+        ANCHOR, ANCHOR.replace(day=1, month=7, hour=0, minute=0))
+    assert found.remainder == ""

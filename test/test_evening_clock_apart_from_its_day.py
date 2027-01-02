@@ -330,8 +330,8 @@ GOVERNED = {
            "viernes, en vez del viernes, en vez de el viernes, en lugar del "
            "viernes, hasta el viernes, desde el viernes, a partir del "
            "viernes, antes del viernes, antes de mañana, después del "
-           "viernes, antes del 5 de junio, después del 5 de junio, para el "
-           "viernes, en vez del 5 de junio, a excepción del viernes"),
+           "viernes, antes del 5 de junio, después del 5 de junio, "
+           "en vez del 5 de junio, a excepción del viernes"),
     "pt": ("jantamos à noite às 8",
            "exceto sexta-feira, exceto na sexta, menos na sexta, não na "
            "sexta, em vez de sexta-feira, em vez da sexta, em vez do dia 5 "
@@ -351,7 +351,7 @@ GOVERNED = {
     "fr": ("nous mangeons le soir à 8 heures",
            "sauf vendredi, sauf le vendredi, excepté vendredi, pas vendredi, "
            "au lieu de vendredi, au lieu du vendredi, au lieu du 5 juin, "
-           "jusqu'à vendredi, jusqu'au 5 juin, dès vendredi, avant vendredi, "
+           "jusqu'à vendredi, jusqu'au 5 juin, avant vendredi, "
            "avant le 5 juin, après vendredi, après le 5 juin, à partir du 5 "
            "juin, d'ici vendredi, à la place de vendredi"),
     "it": ("ceniamo la sera alle 8",
@@ -427,6 +427,16 @@ def test_a_day_that_a_word_governs_does_not_take_the_evening(lang, text):
         # viernes" a day with its clock in the other
         assert evening_after(hour) in (one.span.start_datetime,
                                        last.span.start_datetime), hour
+@pytest.mark.parametrize("lang,text", [
+    ("es", "para el viernes cenamos por la noche a las 8"),
+    ("fr", "dès vendredi nous mangeons le soir à 8 heures"),
+])
+def test_a_day_ahead_takes_the_evening_of_its_sentence(lang, text):
+    for hour in HOURS:
+        assert extract_timespan(text, lang, june(1, hour)
+                                ).span.start_datetime == june(5, 20), hour
+
+
 #: The word of a rule that governs the day leaves the rule its hour.
 RULES = [
     ("en", "every day but tomorrow we eat in the evening at 8"),
