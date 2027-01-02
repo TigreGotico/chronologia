@@ -11,7 +11,7 @@ from chronologia.extract.constraints.gaps import (MONTH, WEEK, YEAR, Event, Gap,
                                                   names_past, names_period, names_topic,
                                                   one_day_each, opens_clause,
                                                   phrase_end, says_only_time, sentence_ends,
-                                                  stands_behind_a_place,
+                                                  stands_behind_a_place, tells_content,
                                                   times_the_clock, weeks_with)
 from chronologia.extract.constraints.parts import is_night
 from chronologia.extract.constraints.solve import (SMALL_HOURS_END, is_single_day,
@@ -586,7 +586,9 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
             and not _names_today_twice(event, phrase) \
             or not _in_named_time(event, phrase, topic):
         return UNDECIDED, False
-    of_thing = _is_of_the_topic(event, phrase, between, topic, words)
+    of_thing = _is_of_the_topic(event, phrase, between, topic, words) \
+        or has(event, Kind.CLOCK) and not has(phrase, Kind.PART) \
+        and tells_content(event[-1].match.span[1], phrase[0].match.span[0], tokens, words)
     joins = _in_one_clause(event, phrase, gap, frame, of_thing)
     return (FILLS_KIND if joins else UNDECIDED), joins
 

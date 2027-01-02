@@ -240,6 +240,16 @@ def names_topic(start: int, end: int, tokens, words: Words) -> bool:
             and any(token.text in words.reminders for token in tokens[first:last]))
 
 
+def tells_content(start: int, end: int, tokens, words: Words) -> bool:
+    """Whether the words between the clock of a reminder and a day say what to remember:
+    "remind me at one | i have an exam | tomorrow".  One word more, "please", does not, and
+    neither does en "to": "remind me at 5 to call mom tomorrow"."""
+    first, last = sentence_at(start, tokens)
+    said = [token.text for token in tokens[start:end] if token.text not in words.glue]
+    return len(said) > 1 and words.to_do.isdisjoint(token.text for token in tokens[start:end]) \
+        and any(token.text in words.reminders for token in tokens[first:last])
+
+
 def names_past(fact: Fact, words: Words) -> bool:
     return any(token.text in words.past for token in fact.match.slots.values())
 

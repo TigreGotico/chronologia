@@ -169,3 +169,42 @@ def test_a_contradiction_does_not_hide_the_next_sentence(text):
     """Said on a Tuesday: today is no Monday (ruling 20)."""
     got = extract_timespan(text, "ru", datetime(2017, 6, 27, 13, 4))
     assert got.span.start == datetime(2017, 6, 28)
+
+
+@pytest.mark.parametrize("lang, text, hour", [
+    ("en", "remind me at one i have an exam tomorrow", 13),
+    ("en", "remind me at 5 i have an exam tomorrow", 17),
+    ("en", "remind me at 5 pm call mom on friday", 17),
+    ("es", "recuérdame a la una comprar pan para mañana", 13),
+    ("es", "recuérdame a las 5 tengo examen mañana", 17),
+    ("pt", "lembra-me às 5 tenho exame amanhã", 17),
+    ("fr", "rappelle-moi à 17h j'ai un examen demain", 17),
+    ("it", "ricordami alle 17 ho un esame domani", 17),
+    ("de", "erinnere mich um 5 ich habe morgen prüfung", 17),
+    ("nl", "herinner me om 5 uur ik heb morgen examen", 17),
+    ("sv", "påminn mig klockan 17 jag har prov i morgon", 17),
+    ("pl", "przypomnij mi o 17 mam jutro egzamin", 17),
+    ("ru", "напомни в 17:00 позвонить маме завтра", 17),
+])
+def test_the_content_of_a_reminder_keeps_its_day(lang, text, hour):
+    day = datetime(2026, 6, 12 if "friday" in text else 11)
+    assert start_of(text, lang) == datetime(2026, 6, 10, hour)
+    assert [span[0] for span in spans(text, lang)] == [datetime(2026, 6, 10, hour), day]
+
+
+@pytest.mark.parametrize("text, start", [
+    ("remind me at 5 to call mom tomorrow", datetime(2026, 6, 11, 5)),
+    ("remind me tomorrow at 5 i have an exam", datetime(2026, 6, 11, 5)),
+    ("remind me at 5 tomorrow i have an exam", datetime(2026, 6, 11, 5)),
+    ("remind me at 5 pm please tomorrow", datetime(2026, 6, 11, 17)),
+    ("at 5 pm i have a meeting tomorrow", datetime(2026, 6, 11, 17)),
+])
+def test_the_day_of_a_reminder_is_its_own(text, start):
+    assert start_of(text, "en") == start
+
+
+@pytest.mark.xfail(strict=True, reason="#2741: no mark and no word opens the second clause")
+@pytest.mark.parametrize("text", ["alarm at 5 pm grandma arrives tomorrow",
+                                  "the 5 pm news said it will rain on thursday"])
+def test_a_clause_that_nothing_opens(text):
+    assert start_of(text, "en") == datetime(2026, 6, 10, 17)
