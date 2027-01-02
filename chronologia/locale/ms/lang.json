@@ -113,6 +113,9 @@
       "season_ref": [
         "SEASON REL_MARKER"
       ],
+      "daypart_ref": [
+        "DAYPART REL_MARKER"
+      ],
       "scoped_ordinal": [
         "CMUNIT ordinal_prefix? ORD"
       ]

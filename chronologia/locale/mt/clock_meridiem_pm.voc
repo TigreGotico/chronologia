@@ -3,3 +3,9 @@
 # filgħaxija; Unicode CLDR 47, mt ca-gregorian.json, dayPeriods.format.wide.
 filgħaxija
 pm
+# "Fl-erbgħa u nofs waranofsinhar" is half past four in the afternoon
+# (https://preply.com/en/blog/telling-the-time-in-maltese).  Also two words: "wara",
+# after, and "nofsinhar", midday; the linker "ta'" can stand before them.
+waranofsinhar
+wara nofsinhar
+ta' wara nofsinhar

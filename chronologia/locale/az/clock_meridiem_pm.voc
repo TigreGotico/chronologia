@@ -6,3 +6,6 @@
 axşam
 # Unicode CLDR 47, ca-gregorian az.json, dayPeriod evening1, 17:00 to 19:00.
 axşamüstü
+# "after noon": "günorta" is noon (Unicode CLDR 47, az, dayPeriod noon), and "sonra"
+# behind an ablative is "after" (https://en.wiktionary.org/wiki/sonra).
+günortadan sonra

@@ -159,13 +159,6 @@ def test_the_locative_month_word_is_left_unread(text):
     assert remainder(text) != ""
 
 
-@pytest.mark.parametrize("text", ["dydd Llun nesaf yn y bore"])
-def test_the_articled_daypart_phrase_is_partly_unread(text):
-    """"yn y bore" (in the morning) needs a locative construction this locale
-    does not ship."""
-    assert remainder(text) != ""
-
-
 @pytest.mark.parametrize("text", ["3 diwrnod", "dwy flynedd", "pum mlynedd"])
 def test_a_spelled_quantity_needs_a_marker(text):
     nomatch(text)

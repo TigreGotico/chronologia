@@ -5,3 +5,8 @@ popodne
 # Unicode CLDR 47, common/main/sr.xml and sr_Latn.xml, dayPeriod afternoon1.
 po podne
 по подне
+# "poslepodne": "afternoon" (https://en.wiktionary.org/wiki/poslepodne), also two words.
+poslepodne
+послеподне
+posle podne
+после подне
