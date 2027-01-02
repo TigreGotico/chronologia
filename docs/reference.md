@@ -137,7 +137,7 @@ Guide: [timelines.md](timelines.md)
 |---|---|
 | `CivilLabel` | A civil date label `(year, month, day)` under the calendar in force. |
 | `Discontinuity` | A one-time civil-label event at `jdn` (see `DiscontinuityKind`). |
-| `DiscontinuityKind` | The four ways a civil label-mapping can jump (see module docstring). |
+| `DiscontinuityKind` | What a calendar reform does to the dates: they never existed, one comes twice, no calendar gives one, or the year changes its start or number. |
 | `NeverExisted` | Typed result: a label that no JDN ever bore, and why. |
 | `proleptic` | A zero-discontinuity timeline over one calendar — the default behaviour. |
 | `Timeline` | A jurisdiction's ordered segments and one-time discontinuities. |
@@ -375,6 +375,29 @@ Guide: [mars-and-beyond.md](mars-and-beyond.md)
 | `MISSION_ERAS` | constant, `dict` |
 | `UNIVERSE_AGE_GYR` | constant, `Decimal` |
 | `UNIVERSE_AGE_UNCERTAINTY_GYR` | constant, `Decimal` |
+
+## Names that the guides import from a module
+
+| Name | Module | What it is |
+|---|---|---|
+| `spoken_date` | `chronologia.spoken` | The spoken form of a full or partial date. |
+| `spoken_time` | `chronologia.spoken` | The spoken form of a clock time. |
+| `spoken_date_time` | `chronologia.spoken` | The spoken form of a date with a clock time: "Friday at nine o'clock". |
+| `spoken_year` | `chronologia.spoken` | The spoken form of a year from 1 to 9999. |
+| `spoken_duration` | `chronologia.spoken` | A length of time: "two minutes forty-three seconds", or "2:43" with `speech=False`. |
+| `writes` | `chronologia.spoken` | True when chronologia has a date, a time and a year writer for the tag. |
+| `revision` | `chronologia.spoken` | The version string of the writer data. |
+| `UnsupportedForm` | `chronologia.spoken` | The language has no reading for this form, field, style or case. |
+| `written_date` | `chronologia.written` | The full or partial date. `weekday` is 0 for Monday. |
+| `written_time` | `chronologia.written` | The clock time in digits: "6:30 PM", "18:30". With no minute, the hour alone: "6 PM", "18 Uhr". |
+| `written_day_period` | `chronologia.written` | The text that a 12-hour time has for the part of the day: "PM", "abends". |
+| `written_duration` | `chronologia.written` | A length of time as a clock: "1:30", "1:00:00", "1d 2:00:00". |
+| `mayan_long_count_to_jdn` | `chronologia.calendars` | Five-place Maya Long Count -> JDN (mixed radix 20/20/18/20/1). |
+| `mayan_long_count_from_jdn` | `chronologia.calendars` | JDN -> five-place Maya Long Count `(baktun, katun, tun, uinal, kin)`. |
+| `DateTimeEngine` | `chronologia.extract` | The stages of the extractor for one language, for work on the library itself; a program calls `extract_timespan`. |
+| `load_lang_spec` | `chronologia.extract` | The locale data of `lang`, from the folder `locale_dir`. |
+| `reads` | `chronologia.extract.numlayer` | Whether numtag reads the numbers of `lang`, a locale or a region tag. |
+| `main` | `chronologia.__main__` | Parse `argv` and run the chosen subcommand; return an exit code. |
 
 <!-- names:end -->
 
