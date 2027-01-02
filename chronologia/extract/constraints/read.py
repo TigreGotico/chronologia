@@ -260,7 +260,7 @@ def _running_periods(event: Event, anchor: datetime, spec: LangSpec) -> List[Fac
     timed = len(days) == 1 and names_period(days, WEEK) and has(event, Kind.CLOCK)
     return [fact for fact in (days if timed else beside)
             if (fact.match.construction in ("rel_period", "year_ref", "named_day")
-                or timed and fact.match.construction == "calendar_date"
+                or timed and fact.match.construction in ("calendar_date", "season_ref")
                 or "REL_MARKER" in fact.match.slots)    # "this summer", not "in summer"
             and fact.resolution.value.contains(now)]
 
@@ -274,14 +274,14 @@ def _month_of_a_weekday(event: Event, tokens: Sequence[Token], spec: LangSpec,
 
 
 def _on_first_day(event: Sequence[Fact]) -> List[Fact]:
-    """The event, with its one month, year or weekend as the first day when a clock stands
+    """The event, with its one month, season, year or weekend as the first day when a clock stands
     beside it: pt "julho às três".  With a part of the day the period stays: "march evening"."""
     days = [fact for fact in event if fact.kind is Kind.DAY]
     if len(days) != 1 or not has(event, Kind.CLOCK):
         return event
     named = days[0].match.construction
     if not (named.startswith("weekend")
-            or names_period(days, WEEK) and named in ("calendar_date", "year_ref")):
+            or names_period(days, WEEK) and named in ("calendar_date", "season_ref", "year_ref")):
         return event
     first = DaySet((on_date(days[0].resolution.value.start),))
     return [replace(fact, days=first) if fact is days[0] else fact for fact in event]
