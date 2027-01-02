@@ -3559,6 +3559,11 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
     # "from 7 to 9 pm on friday", but not "from 8 on friday to 10 pm on sunday"
     if borrow is None and not _names_day(left_tok, spec):
         borrow = _meridiem_of_hour(right_tok, spec)
+    # it "dalle venti alle nove": a start past 12 is on the 24-hour clock, and 9 is not 21:00
+    if borrow is None and late is None \
+            and _bare_hour_pos(left_tok, spec, _BARE_HOUR_24) is not None \
+            and _bare_hour_pos(right_tok, spec) is not None:
+        return None
     bare = _is_bare_pair(left_tok, right_tok, spec)
     lone = bare and _is_lone_pair(text, left_tok, right_tok, engine, anchor)
     rights = _clock_candidates(text, right_tok, engine, anchor, bare=bare,

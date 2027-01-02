@@ -406,7 +406,7 @@ def _times_a_thing(event: Event, phrase: Event, unread: Sequence[str], tokens,
     return ({fact.kind for fact in event} == {Kind.CLOCK}
             and {fact.kind for fact in phrase} == {Kind.DAY} and not names_period(phrase)
             and tokens[event[0].match.span[0]].text not in words.spec.connectors.get("at", ())
-            and thing and thing not in leads | words.glue and words.glue | leads >= set(behind))
+            and thing and thing not in leads | words.glue | words.ends and words.glue | leads >= set(behind))
 
 
 def _is_joined(phrase: Event, gap: Gap, unread: Sequence[str], words: Words) -> bool:
