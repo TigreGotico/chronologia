@@ -8,6 +8,3 @@
 hapon
 gabi
 tanghali
-# CLDR 47 fil, dayPeriods abbreviated: "AM" and "PM"
-# (https://github.com/unicode-org/cldr-json/tree/47.0.0/cldr-json/cldr-dates-full/main/fil).
-pm

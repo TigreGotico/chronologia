@@ -8,6 +8,3 @@
 # "'s avonds, elke avond".
 middeis
 jûns
-# CLDR 47 fy, dayPeriods abbreviated: "AM" and "PM"
-# (https://github.com/unicode-org/cldr-json/tree/47.0.0/cldr-json/cldr-dates-full/main/fy).
-pm
