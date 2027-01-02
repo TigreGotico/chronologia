@@ -34,17 +34,6 @@ if TYPE_CHECKING:
     from numtag import NumberMention
 
 
-class Direction(Enum):
-    """Declared direction of an offset marker.
-
-    The *sign* of a ``relative_offset`` comes from the marker's declared
-    direction, engine-side -- never re-derived per language.  This is what
-    makes the "N units ago" sign-flip bug class unwritable.
-    """
-    PAST = -1
-    FUTURE = 1
-
-
 @dataclass(frozen=True)
 class Token:
     """A single lexical unit.

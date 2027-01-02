@@ -117,7 +117,7 @@ for m in matches:
 
 **6. Resolver** (`resolver.py`). `Match` + `anchor` → `Resolution`. This is where *all* the date math lives, once, engine-side. Each construction has a `_resolve_<name>` method.
 
-The sign of a "N units ago" offset is read from the marker's declared `Direction`. So a language cannot get ago/hence backwards because it never writes the sign. An impossible date never raises , `resolve` returns `None` and the construction simply did not fire. A caller can opt in to learn that a refusal was an impossible date: see "Impossible dates and out-of-range ordinals" below.
+The sign of a "N units ago" offset is read from the direction that the marker declares. So a language cannot get ago/hence backwards because it never writes the sign. An impossible date never raises , `resolve` returns `None` and the construction simply did not fire. A caller can opt in to learn that a refusal was an impossible date: see "Impossible dates and out-of-range ordinals" below.
 
 ### One phrase, end to end
 

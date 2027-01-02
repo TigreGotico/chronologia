@@ -6326,13 +6326,6 @@ def _make_resolve_ref(tokens, engine, anchor, enable, jurisdiction, text,
     return resolve_ref
 
 
-def _is_whole_year(span) -> bool:
-    s, e = span.start, span.end
-    return ((s.month, s.day, s.hour, s.minute) == (1, 1, 0, 0)
-            and (e.year, e.month, e.day, e.hour, e.minute)
-            == (s.year + 1, 1, 1, 0, 0))
-
-
 def _is_this_day(match, spec) -> bool:
     """True for "this day" ("ce jour"): the anchor's own day, a date a clock may narrow."""
     return (match.construction == "rel_period"
