@@ -243,7 +243,8 @@ print(umm.date(1446, 9, 1))  # 2025-03-01T00:00:00
 from chronologia import CalendarRangeError
 
 try:
-    umm.date(1200, 1, 1)            # before the table begins
+    # before the table begins
+    umm.date(1200, 1, 1)
 except CalendarRangeError as error:
     print(error.fallback)
     # islamic_civil

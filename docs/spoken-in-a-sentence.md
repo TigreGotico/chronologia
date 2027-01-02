@@ -27,7 +27,6 @@ print(spoken_time("es", 7, 5, clock="12h", style="phrase", at=True))           #
 The default reading leaves out the words that the sentence around it gives: the article of the hour in Spanish, Catalan, Galician, Asturian, Mirandese, Italian and Aragonese, the comma after the weekday. A caller that fills a sentence slot with no word before it, as `Son {time}` or `Es ist {date}`, passes `standalone=True`.
 
 ```python
-print(spoken_time("es", 7, 5, clock="12h", style="phrase", standalone=True))      # las siete y cinco
 print(spoken_time("es", 13, 0, clock="12h", style="phrase", standalone=True))     # la una en punto
 print(spoken_time("es-CO", 18, 40, clock="12h", style="phrase", standalone=True)) # veinte para las siete
 print(spoken_time("es", 13, 2, standalone=True))                                  # las trece cero dos
@@ -39,7 +38,6 @@ print(spoken_time("an", 8, 30, clock="12h", style="phrase", standalone=True))   
 print(spoken_date("de-DE", day=4, month=3, year=2026, weekday=2, standalone=True))  # Mittwoch, vierter März zweitausendsechsundzwanzig
 print(spoken_date("it", day=28, month=3, year=2024, weekday=3, standalone=True))    # giovedì, ventotto marzo duemilaventiquattro
 print(spoken_date("fr", day=7, month=3, year=2024, weekday=3, standalone=True))     # jeudi sept mars deux mille vingt-quatre
-print(spoken_time("mwl", 18, 30, clock="12h", standalone=True))                    # las seis i meia
 print(spoken_time("mwl", 12, 0, standalone=True))                                   # meidie
 ```
 

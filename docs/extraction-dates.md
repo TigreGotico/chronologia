@@ -83,11 +83,11 @@ from chronologia import extract_timespan
 from datetime import datetime
 anchor = datetime(2017, 6, 27)
 
-extract_timespan("the XII century", "en", anchor)[0].start.year   # 1100
-extract_timespan("século XII",      "pt", anchor)[0].start.year   # 1100
-extract_timespan("siglo XII",       "es", anchor)[0].start.year   # 1100
-extract_timespan("secolo XII",      "it", anchor)[0].start.year   # 1100
-extract_timespan("XIIe siècle",     "fr", anchor)[0].start.year   # 1100
+print(extract_timespan("the XII century", "en", anchor)[0].start.year)   # 1100
+print(extract_timespan("século XII",      "pt", anchor)[0].start.year)   # 1100
+print(extract_timespan("siglo XII",       "es", anchor)[0].start.year)   # 1100
+print(extract_timespan("secolo XII",      "it", anchor)[0].start.year)   # 1100
+print(extract_timespan("XIIe siècle",     "fr", anchor)[0].start.year)   # 1100
 ```
 
 The Portuguese/Spanish/Italian form puts the numeral *after* the unit (`século XII`). French puts an ordinal-suffixed numeral *before* it (`XIIe siècle`: the `e` is the ordinal marker, and `Ier` is the first). Both read to the same span. An explicit year in Roman numerals works too, beside a year word: `anno MMXX` and `year MMXX` both land on 2020.
@@ -103,18 +103,19 @@ So `mix it up`, `dix ans`, `vi o filme`, `V for Vendetta` and a lone `MMXX` all 
 
 ```python
 # ab urbe condita, the Varronian epoch (AUC 1 = 753 BC, AUC 753 = 1 BC)
-extract_timespan("753 ab urbe condita", "en", anchor)[0].start.year   # 0  (1 BC)
-extract_timespan("AUC 753", "en", anchor)[0].start.year               # 0
+print(extract_timespan("753 ab urbe condita", "en", anchor)[0].start.year)   # 0
+print(extract_timespan("AUC 753", "en", anchor)[0].start.year)   # 0
 
 # Olympiads, a 4-year span from the 776 BC first Olympiad, opening at midsummer.
 # Olympiad 1 = 776 to 772 BC; Olympiad N opens in Gregorian year 4N−779.
-extract_timespan("the third olympiad", "en", anchor)[0].start   # AstroDate(-767, 7, 1)
+print(extract_timespan("the third olympiad", "en", anchor)[0].start)   # -000767-07-01T00:00:00
 # an inner "Nth year of" narrows to one year of the tetrad:
 # Olympiad 87.2 = 431 BC, the outbreak of the Peloponnesian War
-extract_timespan("the 2nd year of the 87th olympiad", "en", anchor)[0].start  # -430-07-01
+print(extract_timespan("the 2nd year of the 87th olympiad", "en", anchor)[0].start)   # -000430-07-01T00:00:00
 
 # Attic eponymous archonships, the archon-year ran midsummer to midsummer
-extract_timespan("in the archonship of eucleides", "en", anchor)[0].start  # -402-07-01 (403/402 BC)
+# 403/402 BC
+print(extract_timespan("in the archonship of eucleides", "en", anchor)[0].start)   # -000402-07-01T00:00:00
 ```
 
 Only **securely-dated, unambiguously-named** archons are wired (Solon, Themistocles, Eucleides, Pythodorus, …), from a small primary-cited table (`chronologia/calendar_data/attic_archons.tab`). A name that was never an eponymous archon, *Pericles*, who held the generalship, not the archonship, is simply absent. So `in the archonship of pericles` resolves to nothing rather than to a guess.
@@ -133,8 +134,8 @@ Rulers whose names carry a Roman-numeral ordinal (*Ramesses II*, *Thutmose III*)
 
 ```python
 # Ramesses II (low chronology) acceded 1279 BC; regnal year 5 = 1275 BC
-extract_timespan("the fifth year of ramesses ii", "en", anchor)[0].start.year   # -1274
-extract_timespan("the third year of reiwa", "en", anchor)[0].start.year          # 2021
+print(extract_timespan("the fifth year of ramesses ii", "en", anchor)[0].start.year)   # -1274
+print(extract_timespan("the third year of reiwa", "en", anchor)[0].start.year)   # 2021
 ```
 
 Rulers that the registry does **not** contain (Nero, Augustus, Elizabeth II, Louis XIV) do not resolve. The extractor wires only what the data attests, and the coverage table above is the whole of it.
@@ -146,8 +147,9 @@ Most historical surfaces above are *unambiguous*. Nobody writes "the XII century
 ```python
 text = "ante diem III kalendas apriles"
 
-extract_timespan(text, "en", anchor)                         # None  (off by default)
-extract_timespan(text, "en", anchor, enable=("classical",))  # 30 March span
+# off by default
+print(extract_timespan(text, "en", anchor))   # None
+print(extract_timespan(text, "en", anchor, enable=("classical",))[0].start_datetime.date())   # 2017-03-30
 ```
 
 **The doctrine**. A construction carrying a `"group": <name>` tag in `lang.json` is off unless `<name>` appears in the `enable=(...)` tuple passed to `extract_timespan`. A construction with no group tag is always on. Use this rule of thumb to decide *which* group holds a surface. **Default-on surfaces are the ones that a modern writer produces without ambiguity**.
@@ -161,11 +163,11 @@ Examples are Roman-numeral centuries, AUC, Olympiads, archonships and the everyd
 ```python
 anchor = datetime(2017, 6, 27, 13, 4)
 
-extract_timespan("the ides of march", "en", anchor)[0].start_datetime   # 2017-03-15
-extract_timespan("os idos de março",  "pt", anchor)[0].start_datetime   # 2017-03-15
-extract_timespan("los idus de marzo", "es", anchor)[0].start_datetime   # 2017-03-15
-extract_timespan("le idi di marzo",   "it", anchor)[0].start_datetime   # 2017-03-15
-extract_timespan("die Iden des März", "de", anchor)[0].start_datetime   # 2017-03-15
+print(extract_timespan("the ides of march", "en", anchor)[0].start_datetime.date())   # 2017-03-15
+print(extract_timespan("os idos de março",  "pt", anchor)[0].start_datetime.date())   # 2017-03-15
+print(extract_timespan("los idus de marzo", "es", anchor)[0].start_datetime.date())   # 2017-03-15
+print(extract_timespan("le idi di marzo",   "it", anchor)[0].start_datetime.date())   # 2017-03-15
+print(extract_timespan("die Iden des März", "de", anchor)[0].start_datetime.date())   # 2017-03-15
 ```
 
 Every surface is attested, not invented. Each `roman_anchor_kalends.voc`, `roman_anchor_nones.voc` and `roman_anchor_ides.voc` file (`chronologia/locale/<lang>/`) has a header that cites the Wikipedia "Roman calendar" article of that language as the source of the word it wires. The `en` and `oc` files have no header. For example, `pt/roman_anchor_ides.voc` cites `pt.wikipedia.org/wiki/Calendário_romano`. `nl` cites the dedicated `Nonen (kalender)` and `Iden (kalender)` articles.
@@ -173,16 +175,16 @@ Every surface is attested, not invented. Each `roman_anchor_kalends.voc`, `roman
 **The distinctive part is composition, not the vocabulary**. To the anchored-arithmetic engine, these anchors are one more named reference point. The same engine resolves "3 days before christmas" (see below). So **any** offset composes with **any** anchor in **any** of the twelve languages, for free. The offset logic needs nothing month-specific or language-specific:
 
 ```python
-extract_timespan("a week before the ides of march", "en", anchor)[0].start_datetime
+print(extract_timespan("a week before the ides of march", "en", anchor)[0].start_datetime.date())
 # 2017-03-08
 
-extract_timespan("3 dias antes das calendas de abril", "pt", anchor)[0].start_datetime
+print(extract_timespan("3 dias antes das calendas de abril", "pt", anchor)[0].start_datetime.date())
 # 2017-03-29
 
-extract_timespan("une semaine avant les ides de mars", "fr", anchor)[0].start_datetime
+print(extract_timespan("une semaine avant les ides de mars", "fr", anchor)[0].start_datetime.date())
 # 2017-03-08
 
-extract_timespan("de Nonen van juli", "nl", anchor)[0].start_datetime
+print(extract_timespan("de Nonen van juli", "nl", anchor)[0].start_datetime.date())
 # 2017-07-07
 ```
 
@@ -191,8 +193,8 @@ extract_timespan("de Nonen van juli", "nl", anchor)[0].start_datetime
 Every other month it falls on the 13th. The Nones is always the 8th day before the Ides (inclusive Roman counting). So it lands on the 7th in those four months and on the 5th elsewhere. The phrase `los idus de abril` resolves to April 13th, not the 15th. April is not one of the four long months:
 
 ```python
-extract_timespan("los idus de abril", "es", anchor)[0].start_datetime   # 2017-04-13
-extract_timespan("los idus de marzo", "es", anchor)[0].start_datetime   # 2017-03-15
+print(extract_timespan("los idus de abril", "es", anchor)[0].start_datetime.date())   # 2017-04-13
+print(extract_timespan("los idus de marzo", "es", anchor)[0].start_datetime.date())   # 2017-03-15
 ```
 
 The library computes this per month (`chronologia.roman._ides_day` / `_nones_day`) rather than hard-coding a single day-of-month. So the composition above is correct for every month, not just the famous March case.
@@ -204,19 +206,23 @@ The phrase `ante diem III kalendas apriles` is the *3rd* day, counted inclusivel
 In every language it is **plain, non-inclusive arithmetic**, like "3 days before christmas". It is *not* the Roman count: "3 days before the kalends of april" and "the third day before the kalends of april" both land on March 29th. That is one day earlier than the "3rd day" of the Latin idiom:
 
 ```python
-extract_timespan("ante diem III kalendas apriles", "en", anchor,
-                  enable=("classical",))[0].start_datetime
-# 2017-03-30  (Roman inclusive count)
+# Roman inclusive count
+print(extract_timespan("ante diem III kalendas apriles", "en", anchor,
+                        enable=("classical",))[0].start_datetime.date())
+# 2017-03-30
 
-extract_timespan("pridie kalendas apriles", "en", anchor,
-                  enable=("classical",))[0].start_datetime
-# 2017-03-31  (Roman inclusive count)
+# Roman inclusive count
+print(extract_timespan("pridie kalendas apriles", "en", anchor,
+                        enable=("classical",))[0].start_datetime.date())
+# 2017-03-31
 
-extract_timespan("3 days before the kalends of april", "en", anchor)[0].start_datetime
-# 2017-03-29  (plain, non-inclusive offset)
+# plain, non-inclusive offset
+print(extract_timespan("3 days before the kalends of april", "en", anchor)[0].start_datetime.date())
+# 2017-03-29
 
-extract_timespan("the third day before the kalends of april", "en", anchor)[0].start_datetime
-# 2017-03-29  (plain, non-inclusive offset -- same value as above)
+# plain, non-inclusive offset -- same value as above
+print(extract_timespan("the third day before the kalends of april", "en", anchor)[0].start_datetime.date())
+# 2017-03-29
 ```
 
 ## The week of a date, and decades before Christ
@@ -296,7 +302,11 @@ print(span.start_datetime.date())  # 2026-12-30
 for lang, phrase in [("pt", "em 2 dias úteis"), ("es", "en 2 días hábiles"),
                      ("de", "in 2 Werktagen"), ("fr", "dans 2 jours ouvrés")]:
     s, _ = extract_timespan(phrase, lang, anchor, jurisdiction=lang.upper())
-    print(s.start_datetime.date())   # 2026-12-28
+    print(lang, s.start_datetime.date())
+# pt 2026-12-28
+# es 2026-12-28
+# de 2026-12-28
+# fr 2026-12-28
 ```
 
 On `ouvrable` vs `ouvré` (and similar fine distinctions elsewhere): French law separates *jours ouvrables* (all days bar the weekly rest day and holidays) from *jours ouvrés* (days actually worked). Chronologia does not model that payroll-grade split. Both resolve to the same Monday-to-Friday-minus-holidays business day, the everyday sense a speaker means by "working day".

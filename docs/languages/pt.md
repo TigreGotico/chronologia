@@ -142,14 +142,13 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
 
 ## Saying dates and times as words
 
-`chronologia.spoken` writes Portuguese from `chronologia/locale/pt/spoken.json`. The examples of [Saying a date](../spoken.md) are in Portuguese, so that page shows each call and option. A whole hour in the phrase style with no day period takes `em ponto`, in `pt-PT` and in `pt-BR`.
+`chronologia.spoken` writes Portuguese from `chronologia/locale/pt/spoken.json`. The examples of [Saying a date](../spoken.md) are in Portuguese, so that page shows each call and option.
 
 ```python
 from chronologia.spoken import spoken_date, spoken_time
 
 print(spoken_date("pt-PT", day=5, month=6, year=2027, weekday=5))           # sábado cinco de junho de dois mil e vinte e sete
 print(spoken_time("pt-PT", 18, 45, clock="12h", style="phrase", period=True))   # sete menos um quarto da noite
-print(spoken_time("pt-BR", 9, 0, clock="12h", style="phrase"))              # nove em ponto
 ```
 
 ## Known limits

@@ -1,6 +1,9 @@
 """The generated tables of the docs match the data that writes them."""
+import ast
+import glob
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -34,6 +37,25 @@ def test_time_figure_matches_the_library(name):
     with open(os.path.join(ROOT, "docs", "img", f"{name}.json"), encoding="utf-8") as f:
         assert plot_time.FIGURES[name][0]() == json.load(f), (
             f"docs/img/{name}.json differs from the library; run python docs/img/plot_time.py")
+
+
+def test_the_guides_import_only_names_of_the_reference_page():
+    public = {name for names in public_names.chronologia._EXPORTS.values() for name in names}
+    public |= {name for names in public_names.IN_MODULES.values() for name in names}
+    public |= {module.removeprefix("chronologia.") for module in public_names.IN_MODULES}
+    pages = [os.path.join(ROOT, "README.md"), *glob.glob(os.path.join(ROOT, "docs", "**", "*.md"), recursive=True)]
+    missing = set()
+    for page in pages:
+        with open(page, encoding="utf-8") as f:
+            text = f.read()
+        doctests = "\n".join(re.findall(r"^ *(?:>>>|\.\.\.) (.*)$", text, re.MULTILINE))
+        for code in [*re.findall(r"```python\n(.*?)```", text, re.DOTALL), doctests]:
+            missing |= {(os.path.relpath(page, ROOT), node.module, alias.name)
+                        for node in ast.walk(ast.parse(code)) if isinstance(node, ast.ImportFrom)
+                        and node.module.startswith("chronologia")
+                        for alias in node.names if alias.name not in public}
+    assert not missing, ("add the name to IN_MODULES in tools/public_names.py and run "
+                         "python tools/public_names.py write, or take it out of the page")
 
 
 def test_each_tested_feature_has_a_row_that_must_pass(request):
