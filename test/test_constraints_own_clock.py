@@ -151,6 +151,14 @@ TUESDAY = datetime(2017, 6, 27, 13, 4)
     ("en", "call me at 4 about the concert tonight", datetime(2017, 6, 27, 16)),
     ("en", "wake me at 2, tonight", datetime(2017, 6, 28, 2)),
     ("en", "noon meeting tomorrow at 1", datetime(2017, 6, 28, 13)),
+    # a sentence with nothing but the day goes on with the one in front
+    ("en", "Dentist at 12:30. On friday.", datetime(2017, 6, 30, 12, 30)),
+    ("de", "Zahnarzt um 9 Uhr. Am Freitag.", datetime(2017, 6, 30, 9)),
+    ("fr", "Dentiste à 9h30. Vendredi.", datetime(2017, 6, 30, 9, 30)),
+    ("es", "a las 9 horas. El viernes.", datetime(2017, 6, 30, 9)),
+    # a name behind "of" is no misspelt month
+    ("pt", "a festa do dia 20 da Maria às 21h", datetime(2017, 7, 20, 21)),
+    ("pt", "a festa do dia 20 da Joana às 21h", datetime(2017, 7, 20, 21)),
     # "for" opens what the alarm is for, and "am" says nothing about an evening
     ("en", "alarm for 5 for 8 am flight", datetime(2017, 6, 28, 5)),
 ])
@@ -172,6 +180,15 @@ def test_the_clock_beside_other_words(lang, text, start):
     ("gl", "onte chegamos a un acordo", 26),
     ("bg", "утре ще ходя в една книжарница", 28),
     ("ru", "вчера он был в одном магазине", 26),
+    ("ca", "demà vaig a una festa", 28),
+    ("ro", "mâine am o programare la un dentist", 28),
+    ("hr", "sutra idemo u jedan restoran", 28),
+    ("sr", "sutra idemo u jedan restoran", 28),
+    ("sr", "у петак идемо у један музеј", 30),
+    ("uk", "завтра йдемо в один ресторан", 28),
+    ("cs", "zítra jsme v jedné restauraci", 28),
+    ("sl", "v petek gremo v en muzej", 30),
+    ("el", "αύριο πάμε στη μία γιορτή", 28),
 ])
 def test_the_day_stands_alone(lang, text, day):
     span = extract_timespan(text, lang, TUESDAY).span
