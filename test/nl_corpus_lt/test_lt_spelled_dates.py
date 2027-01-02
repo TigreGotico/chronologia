@@ -37,6 +37,7 @@ def test_days_and_amounts(text, first, last, rest):
     ("trečią birželio sekmadienį", (2027, 6, 20), (2027, 6, 21)),
     ("pirmąjį gegužės savaitgalį", (2027, 5, 1), (2027, 5, 3)),
     ("trečioji gegužės diena", (2027, 5, 3), (2027, 5, 4)),
+    ("pirmas gegužės pirmadienis 2028", (2028, 5, 1), (2028, 5, 2)),
 ])
 def test_the_ordinal_ranks_the_noun_after_the_month(text, first, last):
     """"Lietuvoje švenčiama pirmąjį gegužės sekmadienį", lt.wikipedia.org,
@@ -59,8 +60,9 @@ def test_an_ordinal_counts_no_hours(text, day, rest):
     assert left == rest
 
 
-@pytest.mark.xfail(strict=True, reason="#2664: the ordinal reads as the day")
-def test_the_ordinal_ranks_a_meeting():
+def test_an_ordinal_before_the_month_is_no_day():
     """The third meeting of May, and not 3 May."""
-    got = extract_timespan("trečią gegužės susitikimą", "lt", ANCHOR).span
+    got, rest = extract_timespan("trečią gegužės susitikimą", "lt", ANCHOR)
+    assert (got.start.year, got.start.month, got.start.day) == (2027, 5, 1)
     assert (got.end.year, got.end.month, got.end.day) == (2027, 6, 1)
+    assert rest == "trečią susitikimą"
