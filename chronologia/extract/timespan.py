@@ -863,13 +863,19 @@ def _frame_band(text, frame, engine, anchor, after):
     weekday right ``after`` the range.
 
     "heute Nachmittag", "esta tarde", "this afternoon": the slice resolves in
-    full to a span of two hours or more and less than one day.
+    full to a span of two hours or more and less than one day.  A word that
+    names only a half of the day, oc "aqueste vèspre", is that half.
     """
     spec = engine.spec
     if any(t.is_number or t.text in spec.months
            or after and t.text in spec.weekdays for t in frame):
         return None
     got = _range_endpoint(text, frame, engine, anchor)
+    half = spec.meridiems.get(" ".join(t.text for t in frame[1:]))
+    if got is None and half is not None \
+            and spec.rel_markers.get(frame[0].text) == 0:
+        start = AstroDate.from_datetime(anchor).replace(hour=half, minute=0, second=0, microsecond=0)
+        return DateSpan(start, start + timedelta(hours=12))
     if got is None or got[1]:
         return None
     span = got[0]
@@ -1120,7 +1126,8 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
         k = _match_conn_at(tokens, i, leads)
         if not k:
             continue
-        is_of = tokens[i].text in spec.connectors.get("of", ())
+        of = spec.connectors.get("of", frozenset())
+        is_of = tokens[i].text in of
         if is_of and _of_ends_clock(text, tokens, i, i + k, words, engine, anchor):
             continue
         frames = [(i - k, i) for k in (5, 4, 3, 2, 1) if i >= k]
@@ -1194,8 +1201,9 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
                                             scale_mode, band)
                         if read is not None and not read[1][1]:
                             got, stop = read, end
-            # es "del | aeropuerto tengo una reunión a las tres de la tarde" is no range
-            if got is None or is_of and got[1][1]:
+            # es "del | aeropuerto tengo una reunión a las tres de la tarde" is no range, and
+            # "de dos a seis | de esta tarde" is one
+            if got is None or is_of and not of.issuperset(got[1][1].split()):
                 continue
             if after:
                 dated = _range_before_day(text, tokens, i, hi, engine, anchor,
@@ -3125,7 +3133,9 @@ def _meridiem_surfaces(spec, bare):
               else spec.night_meridiems | spec.am_night_meridiems)
 
     def pick(offset):
-        forms = sorted((s for s, off in spec.meridiems.items() if off == offset),
+        # the international "am" says how digits are written, and nothing of a pair
+        forms = sorted((s for s, off in spec.meridiems.items()
+                        if off == offset and s not in spec.digit_meridiems),
                        key=lambda s: (s in nights, len(s)))
         return forms[0] if forms else None
     return pick(0), pick(12)

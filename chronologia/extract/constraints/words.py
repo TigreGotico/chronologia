@@ -168,5 +168,5 @@ def _is_short_name(word: str, spec: LangSpec) -> bool:
     same = [name for name, month in spec.months.items()
             if month == spec.months.get(word) and name != word and len(name) >= len(word)]
     # ru "июне" is a case form: "июнь" does not hold its letters
-    return len(word) < 5 and bool(same) and all(
+    return bool(same) and all(
         re.fullmatch(".*".join(map(re.escape, word)) + ".*", name) for name in same)
