@@ -86,6 +86,8 @@ START = [
      datetime(2026, 9, 25, 12), datetime(2026, 9, 25, 17, 0)),
     ("en", "play christmas music on friday", datetime(2026, 9, 25, 12),
      datetime(2026, 9, 25, 0, 0)),
+    ("en", "good friday plans, remind me friday", datetime(2026, 9, 22, 12),
+     datetime(2026, 9, 25, 0, 0)),
     # "friday at 9am" said on Friday at 12:00 is the next Friday (ruling 16)
     ("en", "play christmas music on friday at 9am", datetime(2026, 9, 25, 12),
      datetime(2026, 10, 2, 9, 0)),
@@ -105,6 +107,7 @@ START = [
 
 
 FIXED = {
+    "good friday plans, remind me friday",
     "buy christmas presents at 5pm", "play christmas music at 9pm",
     "christmas island at 9am", "play christmas music on friday",
     "play christmas music on friday at 9am",
