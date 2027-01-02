@@ -11,7 +11,9 @@ With no year stated the date resolves FORWARD from the anchor
 """
 import pytest
 
-from ._corpus import remainder, start
+from chronologia import extract_timespans
+
+from ._corpus import ANCHOR, remainder, start
 
 
 @pytest.mark.parametrize("text,y,m,d", [
@@ -95,3 +97,8 @@ def test_digit_ordinal_is_never_an_hour(text, wrong_hour, wrong_minute):
     got = start(text)
     assert (got.date(), got.hour, got.minute) != \
         (ANCHOR.date(), wrong_hour, wrong_minute)
+
+
+def test_the_digit_ordinal_is_in_the_mention_whole():
+    [mention] = extract_timespans("la 3-a", "eo", ANCHOR)
+    assert mention.text == "la 3-a"
