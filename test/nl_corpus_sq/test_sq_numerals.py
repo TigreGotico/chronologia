@@ -10,6 +10,8 @@ from datetime import timedelta
 
 import pytest
 
+from chronologia import extract_timespan
+
 from ._corpus import ANCHOR, nomatch, parse, start
 from ruling17 import moved
 
@@ -145,3 +147,10 @@ def test_a_unit_word_does_not_open_a_compound(text):
 
 def test_a_number_word_inside_another_word_is_not_a_number():
     nomatch("dygjuhësh")
+
+
+def test_a_count_of_people_is_no_year():
+    """Two thousand people tomorrow."""
+    got, rest = extract_timespan("dy mijë njerëz nesër", "sq", ANCHOR)
+    assert (got.start.month, got.start.day) == (6, 28)
+    assert rest == "dy mijë njerëz"

@@ -9,7 +9,9 @@ should be revisited.
 """
 import pytest
 
-from ._corpus import nomatch, parse, remainder
+from chronologia import extract_timespan
+
+from ._corpus import ANCHOR, nomatch, parse, remainder
 
 
 @pytest.mark.parametrize("text", [
@@ -64,3 +66,10 @@ def test_spelled_hundreds_need_a_marker(text):
     """A spelled quantity is still only a quantity without a direction
     marker."""
     nomatch(text)
+
+
+def test_a_count_of_people_is_no_year():
+    """Two thousand people tomorrow."""
+    got, rest = extract_timespan("du tūkstančiai žmonių rytoj", "lt", ANCHOR)
+    assert (got.start.month, got.start.day) == (6, 28)
+    assert rest == "du tūkstančiai žmonių"
