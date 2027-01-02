@@ -445,9 +445,8 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
             and not all(fact.kind is Kind.DAY for fact in (*event, *part)):
         return NOTHING_SHARED, False
     closes = phrase_end(part, tokens, words)[1]
-    if has(event, Kind.CLOCK) and event[-1].kind is Kind.DAY and not closes \
-            and _says_this(part, tokens, words):
-        return NOTHING_SHARED, False    # sv "klockan 9 i morgon | i natt jobbar jag"
+    if not closes and _is_this_part_apart(event, part, tokens, words):
+        return NOTHING_SHARED, False
     between = {token.text
                for token in tokens[event[-1].match.span[1]:part[0].match.span[0]]}
     # "tomorrow next monday" is no one day
@@ -468,6 +467,15 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
                 and (closes or not has(part, Kind.DAY))):
         return TOUCH, True
     return None if shares else (NOTHING_SHARED, False)
+
+
+def _is_this_part_apart(event: Event, part: Event, tokens, words: Words) -> bool:
+    """sv "klockan 9 i morgon | i natt jobbar jag", "tomorrow at 9 | this evening i cook"."""
+    return (has(event, Kind.CLOCK) and _says_this(part, tokens, words)
+            and (event[-1].kind is Kind.DAY or any(
+                fact.kind is Kind.DAY
+                and not fact.resolution.value.contains(part[0].resolution.value.start)
+                for fact in event)))
 
 
 def _times_a_thing(event: Event, phrase: Event, unread: Sequence[str], tokens,

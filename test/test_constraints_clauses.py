@@ -154,6 +154,14 @@ def test_a_period_beside_its_weekday_stays_one_phrase():
         assert spans(text, "en") == [(datetime(2026, 10, 1), datetime(2026, 11, 1))]
 
 
+@pytest.mark.parametrize("text, start", [
+    ("wake me tomorrow at 7 this evening i have guests", datetime(2026, 6, 11, 7)),
+    ("i start tomorrow at 9 this evening i cook", datetime(2026, 6, 11, 9)),
+])
+def test_this_evening_is_not_tomorrow(text, start):
+    assert start_of(text, "en") == start
+
+
 @pytest.mark.parametrize("text", [
     "Сегодня понедельник. Встреча состоится в среду. Крайний срок в пятницу.",
     "Сегодня понедельник. Встреча состоится в среду."])
