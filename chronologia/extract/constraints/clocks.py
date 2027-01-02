@@ -206,6 +206,10 @@ def ends_unread_range(match: Match, tokens: Sequence[Token], words: Words,
                 if at > 0 and tokens[at].text in words.clock_ends), 0)
     day_ends = connector("day_range_to", frozenset())
     read = {at for other in others for at in range(*other.span)}
+    # fr "un film de 5 épisodes | à 9h" counts
+    of_time = words.glue | words.hours | words.spec.meridiems.keys() | words.spec.dayparts.keys() \
+        | words.spec.units.keys() | words.spec.clock_fractions.keys() | words.spec.months.keys() \
+        | words.spec.weekdays.keys() | words.spec.named_days.keys()
     for at in range(end - 1, 0, -1):
         is_noon = tokens[at].text in words.spec.clock_landmarks
         # pt "na noite de nove para dez | às 23h" has its end
@@ -213,6 +217,8 @@ def ends_unread_range(match: Match, tokens: Sequence[Token], words: Words,
                 or tokens[at].text in day_ends and (
                     tokens[at].text not in words.glue
                     or tokens[at - 1].is_number and tokens[at + 1].is_number):
+            return None
+        if not (is_noon or tokens[at].is_number or tokens[at].text in of_time):
             return None
         if tokens[at - 1].text in opens:
             # fr "le soir du 22 | à 20h": a later hour in front is a day of the month, as

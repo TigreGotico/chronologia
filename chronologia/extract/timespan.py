@@ -1137,6 +1137,8 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
             if not any(lo <= m < hi for m in marks):
                 continue
             after = lo > i
+            if after and is_of and lo - i > _MAX_RANGE_WORDS:
+                break       # behind "of" each word is of the range: see below
             if (lo, hi) not in bands:
                 frame = (text[tokens[lo].char_start:tokens[hi - 1].char_end],
                          after)
