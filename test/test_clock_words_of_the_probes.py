@@ -59,3 +59,26 @@ def test_french_pour_leads_the_day_that_a_thing_is_planned_for():
     span = extract_timespan("envoie les factures pour le mois dernier vendredi à 9h",
                             "fr", DAY).span
     assert (span.start.month, span.start.day, span.start.hour) == (6, 12, 9)
+
+
+@pytest.mark.parametrize("anchor_hour", [1, 9, 14])
+@pytest.mark.parametrize("lang, text", [
+    ("ro", "diseară la 9"), ("ro", "deseară la 9"), ("ro", "astă-seară la 9"),
+    ("ro", "ne vedem la 9 la cinema diseară"), ("fi", "tänä iltana kello 9"),
+    ("fi", "nähdään kello 9 elokuvissa tänä iltana")])
+def test_this_evening_holds_its_clock(lang, text, anchor_hour):
+    span = extract_timespan(text, lang, DAY.replace(hour=anchor_hour)).span
+    assert (span.start.day, span.start.hour) == (10, 21)
+
+
+@pytest.mark.parametrize("lang, text", [("ro", "ne vedem diseară"),
+                                        ("fi", "nähdään tänä iltana")])
+def test_this_evening_alone_is_a_band(lang, text):
+    span = extract_timespan(text, lang, DAY.replace(hour=14)).span
+    assert (span.start.day, span.start.hour) == (10, 18)
+
+
+def test_catalan_excepte_leaves_out_the_numbered_day_behind_it():
+    result = extract_timespan("excepte el 24 a les 9", "ca", DAY)
+    assert result.span.start.day == 10
+    assert result.remainder == "excepte el 24"
