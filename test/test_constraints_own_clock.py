@@ -81,3 +81,13 @@ def test_a_length_is_no_clock_of_friday(text):
 def test_a_repeated_word_is_read_once():
     assert extract_timespan("this evening " * 60, "en", NOW).span.start_datetime == \
         datetime(2027, 9, 15, 18)
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    ("cs", "připomeň mi ve 3 večírek dnes večer", datetime(2027, 9, 16, 3)),
+    ("en", "remind me at 10 to call mum this afternoon", datetime(2027, 9, 16, 10)),
+])
+def test_a_part_of_the_day_without_the_hour(lang, text, start):
+    """Said at 21:30: 15:00 today is over, and no afternoon has a ten."""
+    assert extract_timespan(text, lang, datetime(2027, 9, 15, 21, 30)
+                            ).span.start_datetime == start
