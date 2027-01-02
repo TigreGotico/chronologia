@@ -1,2 +1,5 @@
 p.l.
 pärastlõunal
+# "pärastlõunal" (CLDR 47 et) in two words: "lõuna" is "noon"
+# (https://en.wiktionary.org/wiki/lõuna).
+pärast lõunat

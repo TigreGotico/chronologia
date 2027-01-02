@@ -32,6 +32,15 @@
       ],
       "prefer_future": true
     },
+    "clock_this_daypart": {
+      "orders": [
+        "at? CLOCK thisdeixis MERIDIEM ZONE?",
+        "FRACTION CLOCKDIR HOUR thisdeixis MERIDIEM ZONE?",
+        "FRACTION HOUR thisdeixis MERIDIEM ZONE?",
+        "MINUTE CLOCKDIR HOUR thisdeixis MERIDIEM ZONE?",
+        "at? HOUR thisdeixis MERIDIEM ZONE?"
+      ]
+    },
     "clock_time": {
       "orders": [
         "CLOCK MERIDIEM? ZONE?",
@@ -171,6 +180,32 @@
     "bare_year_min_digits": 4
   },
   "number_fold": {
+    "compounds": [
+      {
+        "heads": {
+          "måndags": "måndag",
+          "tysdags": "tysdag",
+          "onsdags": "onsdag",
+          "torsdags": "torsdag",
+          "fredags": "fredag",
+          "laurdags": "laurdag",
+          "sundags": "sundag"
+        },
+        "tails": {
+          "kveld": "kveld",
+          "kvelden": "kvelden",
+          "føremiddag": "føremiddag",
+          "føremiddagen": "føremiddagen",
+          "formiddag": "føremiddag",
+          "formiddagen": "føremiddagen",
+          "ettermiddag": "ettermiddag",
+          "ettermiddagen": "ettermiddagen",
+          "natt": "natt",
+          "natta": "natta"
+        },
+        "source": "Nynorskordboka \"fredagskveld\": \"kveld på ein fredag\" (https://ord.uib.no/nn/article/21826.json)"
+      }
+    ],
     "word_numbers": [
       {
         "words": {

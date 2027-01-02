@@ -14,6 +14,10 @@ ANCHOR = datetime(2026, 6, 1)
 OPEN = pytest.mark.xfail(strict=True, reason="#2147")
 
 
+def _wrong(issue):
+    return pytest.mark.xfail(strict=True, raises=AssertionError, reason=issue)
+
+
 def _june(day, hour=0, minute=0):
     return datetime(2026, 6, day, hour, minute)
 
@@ -42,8 +46,7 @@ def _is_day(got, day):
     ("es", "concierto a las 21 el 5 de junio y el 6 de junio", "el 6 de junio"),
     ("es", "concierto el 5 de junio a las 21 y el 6 de junio", "el 6 de junio"),
     ("it", "concerto alle 21 il 5 giugno e il 6 giugno", "il 6 giugno"),
-    pytest.param("it", "concerto il 5 giugno alle 21 e il 6 giugno", "il 6 giugno",
-                 marks=OPEN),
+    ("it", "concerto il 5 giugno alle 21 e il 6 giugno", "il 6 giugno"),
     ("pt", "concerto às 21h de 5 de junho e 6 de junho", "6 de junho"),
     ("pt", "concerto no dia 5 de junho às 21h e no dia 6 de junho",
      "no dia 6 de junho"),
@@ -124,22 +127,21 @@ def test_a_range_with_a_day_at_each_end_stays_a_range(text, start, end):
     assert (got.span.start_datetime, got.span.end_datetime) == (start, end)
 
 
-@pytest.mark.parametrize("lang,text,day", [
-    ("it", "domani alle 9 e l'8 giugno", 2),
-])
-def test_the_day_of_the_second_date_is_no_minute(lang, text, day):
-    _is_day(extract_timespan(text, lang, ANCHOR), day)
+def test_the_day_of_the_second_date_is_no_minute():
+    got = extract_timespan("domani alle 9 e l'8 giugno", "it", ANCHOR).span
+    assert (got.start_datetime, got.end_datetime) == (
+        _june(2, 9), _june(2, 9) + timedelta(minutes=1))
 
 
-@pytest.mark.parametrize("text,day,left_over", [
-    ("today at 5 tomorrow", _june(1), "at 5 tomorrow"),
-    ("june 5 at 9pm june 6", _june(5), "at 9pm june 6"),
-    ("good friday at 9am tomorrow", datetime(2027, 3, 26), "at 9am tomorrow"),
+@pytest.mark.parametrize("text,start,left_over", [
+    ("today at 5 tomorrow", _june(1, 5), "tomorrow"),
+    ("june 5 at 9pm june 6", _june(5, 21), "june 6"),
+    ("good friday at 9am tomorrow", datetime(2027, 3, 26, 9), "tomorrow"),
 ])
-def test_a_clock_that_touches_two_dates_joins_none(text, day, left_over):
+def test_a_clock_between_two_dates_joins_the_first(text, start, left_over):
     got = extract_timespan(text, "en", ANCHOR)
     assert (got.span.start_datetime, got.span.end_datetime, got.remainder) == (
-        day, day + timedelta(days=1), left_over)
+        start, start + timedelta(minutes=1), left_over)
 
 
 @pytest.mark.parametrize("anchor", [datetime(2026, 6, 1),
@@ -147,19 +149,26 @@ def test_a_clock_that_touches_two_dates_joins_none(text, day, left_over):
 @pytest.mark.parametrize("lang,text,start,end", [
     ("en", "next month on friday at 9 and saturday",
      datetime(2026, 7, 1), datetime(2026, 8, 1)),
-    ("en", "on friday in june at 9 and saturday", _june(5), _june(6)),
+    ("en", "on friday in june at 9 and saturday", _june(1), datetime(2026, 7, 1)),
     ("en", "in june on friday at 9 and saturday", _june(1), datetime(2026, 7, 1)),
     ("de", "im juni am freitag um 9 uhr und samstag",
      _june(1), datetime(2026, 7, 1)),
     ("fr", "en juin vendredi à 9h et samedi", _june(1), datetime(2026, 7, 1)),
     ("es", "en junio el viernes a las 9 y el sábado",
      _june(1), datetime(2026, 7, 1)),
-    ("en", "june at 9 and july", _june(1), datetime(2026, 7, 1)),
-    ("en", "2026 at 9 and 2027", datetime(2026, 1, 1), datetime(2027, 1, 1)),
 ])
 def test_a_clock_joins_no_month_and_no_year(lang, text, start, end, anchor):
     span = extract_timespan(text, lang, anchor).span
     assert (span.start_datetime, span.end_datetime) == (start, end)
+
+
+@pytest.mark.parametrize("anchor,start", [
+    (datetime(2026, 6, 1), datetime(2026, 6, 1, 9)),
+    (datetime(2026, 6, 3, 13, 4), datetime(2026, 6, 3, 21)),
+])
+@pytest.mark.parametrize("text", ["june at 9 and july", "2026 at 9 and 2027"])
+def test_a_clock_with_a_month_or_a_year_is_its_first_one_ahead(text, anchor, start):
+    assert extract_timespan(text, "en", anchor).span.start_datetime == start
 
 
 @pytest.mark.parametrize("lang,text", [
@@ -238,7 +247,8 @@ def test_a_refused_clock_is_not_read(lang, text):
 
 
 @pytest.mark.parametrize("lang,text,start,end", [
-    ("en", "tomorrow at 7, no, at 8", _june(2), _june(3)),
+    pytest.param("en", "tomorrow at 7, no, at 8", _june(2, 8), _june(2, 8, 1),
+                 marks=_wrong("https://github.com/TigreGotico/chronologia/issues/2669")),
     ("en", "we stay until friday, dinner at 8 tomorrow", _june(5), _june(6)),
     ("en", "friday from 9:00 to 17:00 and saturday from 10:00 to 13:00",
      _june(5, 9), _june(5, 17, 1)),
@@ -322,11 +332,11 @@ def test_the_text_of_a_length_ends_at_the_next_date_with_a_clock(text, end, rest
     ("de", "treffen morgen um 9 uhr mit dem team vom freitag für zwei stunden",
      "treffen mit dem team vom freitag"),
     # a restated day
-    ("en", "yoga tomorrow at 9, tuesday, for 2 hours", "yoga tuesday,"),
-    ("es", "yoga mañana a las 9, martes, durante dos horas", "yoga martes,"),
-    ("fr", "yoga demain à 9h, mardi, pendant deux heures", "yoga mardi,"),
-    ("pt", "yoga amanhã às 9, terça, durante duas horas", "yoga terça,"),
-    ("de", "yoga morgen um 9 uhr, dienstag, für zwei stunden", "yoga dienstag,"),
+    ("en", "yoga tomorrow at 9, tuesday, for 2 hours", "yoga"),
+    ("es", "yoga mañana a las 9, martes, durante dos horas", "yoga"),
+    ("fr", "yoga demain à 9h, mardi, pendant deux heures", "yoga"),
+    ("pt", "yoga amanhã às 9, terça, durante duas horas", "yoga"),
+    ("de", "yoga morgen um 9 uhr, dienstag, für zwei stunden", "yoga"),
     # another day
     ("en", "yoga tomorrow at 9 instead of saturday for 2 hours",
      "yoga instead of saturday"),

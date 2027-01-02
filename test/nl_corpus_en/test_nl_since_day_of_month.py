@@ -82,13 +82,14 @@ def test_range_to_a_monthly_weekday_is_not_rolled_by_weeks(text, begin, end):
     assert r.remainder == ""
 
 
-# "from sunday to the 31st of the month" said on Monday 2026-12-28: the
-# Sunday is 3 January 2027 and the 31st is 31 December, so no range holds
-# both; the left end is not pulled back a year.
-def test_range_to_a_day_of_month_before_the_left_end_names_no_range():
+# ruling 1: "the month" behind a range is the month of the start.  On Monday
+# 2026-12-28 the Sunday is 3 January 2027.
+def test_range_to_a_day_of_the_month_of_its_start():
     r = parse("from sunday to the 31st of the month",
               datetime(2026, 12, 28, 12, 0))
-    assert r is None or r.remainder != "", f"read {r!r}"
+    assert (r.span.start, r.span.end) == (ad(datetime(2027, 1, 3)),
+                                          ad(datetime(2027, 2, 1)))
+    assert r.remainder == ""
 
 
 # "since X until today" ends today: a day word counts from now, not from the

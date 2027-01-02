@@ -33,16 +33,16 @@ def test_a_bidirectional_day_word_is_refused(text):
     nomatch(text)
 
 
-@pytest.mark.parametrize("text", [
-    "कल सुबह", "कल शाम", "परसों दोपहर", "कल रात",
+@pytest.mark.parametrize("text,offset", [
+    # the morning has ended at the anchor, 13:04
+    ("कल सुबह", 1), ("कल शाम", 0), ("परसों दोपहर", 0), ("कल रात", 0),
 ])
-def test_a_bidirectional_day_word_never_anchors_a_daypart(text):
-    """The daypart still resolves on the anchor day; what must not happen is
-    the day word silently shifting it a day either way."""
+def test_a_bidirectional_day_word_never_anchors_a_daypart(text, offset):
+    """The daypart resolves as if it stood alone: the day word does not shift it."""
     r = parse(text)
     assert r is not None
     assert (r[0].start.year, r[0].start.month,
-            r[0].start.day) == (ANCHOR.year, ANCHOR.month, ANCHOR.day)
+            r[0].start.day) == (ANCHOR.year, ANCHOR.month, ANCHOR.day + offset)
     assert text.split()[0] in r[1]
 
 

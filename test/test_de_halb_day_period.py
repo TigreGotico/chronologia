@@ -75,5 +75,6 @@ def test_halb_that_is_not_a_clock_reads_no_time(text):
 
 def test_die_halbe_nacht_stays_the_night_band():
     got = extract_timespan("Wir haben die halbe Nacht geredet.", "de", ANCHOR)
-    assert got.span.start_datetime == datetime(2017, 6, 27, 0)
-    assert got.span.end_datetime == datetime(2017, 6, 27, 5)
+    # the night of the anchor day, 00:00 to 05:00, has ended
+    assert got.span.start_datetime == datetime(2017, 6, 28, 0)
+    assert got.span.end_datetime == datetime(2017, 6, 28, 5)

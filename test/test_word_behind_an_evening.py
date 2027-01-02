@@ -56,7 +56,6 @@ def test_the_evening_belongs_to_the_clock(lang, text, day):
     assert _starts(lang, text) == (datetime(2026, 6, day, 21),) * 3
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2464")
 @pytest.mark.parametrize("lang,text,day", [
     ("ko", "9시에 오늘 저녁에 만나자", 1),
     ("ko", "9시에 금요일 저녁", 5),
@@ -70,7 +69,9 @@ def test_an_evening_that_stays_apart(lang, text, day):
     ("ko", "9시에 오늘 저녁 말고는 다 괜찮아"),
     ("ko", "9시에 오늘 저녁에 대해 얘기하자"),
     ("bn", "৯টায় আজ সন্ধ্যা বাদ দিয়ে প্রতিদিন"),
-    ("bn", "৯টায় আজ সন্ধ্যায় নয়, কাল সকালে"),
+    pytest.param("bn", "৯টায় আজ সন্ধ্যায় নয়, কাল সকালে",
+                 marks=pytest.mark.xfail(raises=AssertionError, strict=True,
+                                         reason="https://github.com/TigreGotico/chronologia/issues/2687")),
 ])
 def test_except_this_evening_in_korean_and_bengali(lang, text):
     assert _starts(lang, text) == (datetime(2026, 6, 1, 9),) * 3

@@ -24,7 +24,8 @@ BANDS = [
 
 
 def _band(hour_from, hour_to):
-    base = datetime(2027, 5, 12)
+    # the anchor is 13:04, and a band that has ended is the one of the next day
+    base = datetime(2027, 5, 13 if hour_to <= 13 else 12)
     return (ad(base.replace(hour=hour_from)),
             ad(base.replace(hour=hour_to % 24) if hour_to < 24
                else datetime(2027, 5, 13)))

@@ -32,6 +32,15 @@
       ],
       "prefer_future": true
     },
+    "clock_this_daypart": {
+      "orders": [
+        "at? CLOCK thisdeixis MERIDIEM ZONE?",
+        "FRACTION CLOCKDIR HOUR thisdeixis MERIDIEM ZONE?",
+        "FRACTION HOUR thisdeixis MERIDIEM ZONE?",
+        "MINUTE CLOCKDIR HOUR thisdeixis MERIDIEM ZONE?",
+        "at? HOUR thisdeixis MERIDIEM ZONE?"
+      ]
+    },
     "clock_time": {
       "orders": [
         "CLOCK MERIDIEM? ZONE?",
@@ -182,6 +191,31 @@
       }
     ],
     "compounds": [
+      {
+        "heads": {
+          "mandags": "mandag",
+          "tirsdags": "tirsdag",
+          "onsdags": "onsdag",
+          "torsdags": "torsdag",
+          "fredags": "fredag",
+          "lørdags": "lørdag",
+          "søndags": "søndag"
+        },
+        "tails": {
+          "kveld": "kveld",
+          "kvelden": "kvelden",
+          "formiddag": "formiddag",
+          "formiddagen": "formiddagen",
+          "ettermiddag": "ettermiddag",
+          "ettermiddagen": "ettermiddagen",
+          "natt": "natt",
+          "natta": "natta",
+          "natten": "natten",
+          "morgen": "morgen",
+          "morgenen": "morgen"
+        },
+        "source": "Bokmålsordboka \"fredagskveld\": \"kveld på en fredag\" (https://ord.uib.no/bm/article/114678.json)"
+      },
       {
         "heads": {
           "halv": "halv"

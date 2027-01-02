@@ -127,8 +127,9 @@ EVENINGS = datetime(2026, 11, 22, 23, 0)
     ("nl", "om 8 u. 's avonds", datetime(2026, 11, 23, 20, 0)),
     ("de", "um 8 Std. abends", datetime(2026, 11, 23, 20, 0)),
     ("pt", "às 5 p.m.", datetime(2026, 11, 23, 17, 0)),
+]) + [
     ("pt", "às 5 pm", datetime(2026, 11, 23, 17, 0)),
-]))
+])
 def test_meridiem_after_abbreviated_hour_word(lang, text, start):
     result = extract_timespan(text, lang, EVENINGS)
     assert result is not None
@@ -287,10 +288,10 @@ def test_daypart_before_the_clock_event_start():
     assert event.span.start.datetime() == datetime(2026, 11, 22, 20, 0)
 
 
-@pytest.mark.parametrize("text,start", rows(1325, [
-    ("the 23rd in the evening at 8", datetime(2026, 11, 23, 20, 0)),
+@pytest.mark.parametrize("text,start", [
     ("the 23rd at 8 in the evening", datetime(2026, 11, 23, 20, 0)),
-]))
+    *rows(1325, [("the 23rd in the evening at 8", datetime(2026, 11, 23, 20, 0)),
+])])
 def test_day_before_a_daypart_and_clock(text, start):
     result = extract_timespan(text, "en", ANCHOR)
     assert result is not None
@@ -403,7 +404,7 @@ def test_es_length_before_esta_manana_is_this_morning():
     assert result.remainder == "reunión de dos horas"
 
 
-@pytest.mark.parametrize("text", rows(1333, [("last night at 11",), ("at 11 last night",)]))
+@pytest.mark.parametrize("text", ["last night at 11", "at 11 last night"])
 def test_last_night_with_a_clock(text):
     result = extract_timespan(text, "en", ANCHOR)
     assert result is not None

@@ -56,8 +56,10 @@ def test_pola_dayframe_control_unchanged(phrase, start_h, end_h):
     r = _span(phrase)
     assert r is not None
     assert r.remainder == ""
-    assert r[0].start == datetime(2026, 8, 14, start_h)
-    end = datetime(2026, 8, 15) if end_h == 24 else datetime(2026, 8, 14, end_h)
+    # the anchor is 14 August 10:00, and a band that has ended is the next one
+    day = 15 if end_h <= 10 else 14
+    assert r[0].start == datetime(2026, 8, day, start_h)
+    end = datetime(2026, 8, 15) if end_h == 24 else datetime(2026, 8, day, end_h)
     assert r[0].end == end
 
 

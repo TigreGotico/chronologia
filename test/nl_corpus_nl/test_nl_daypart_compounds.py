@@ -11,14 +11,8 @@ span, for every stem the tokenizer now splits:
   "gisteren"), "overmorgen" (day after tomorrow)
 * weekdays: any of the seven weekday names
 * day-parts: "ochtend" [06:00, 12:00), "avond" [18:00, 24:00), "nacht"
-  [00:00, 06:00), and "middag" -- which, per ``test_nl_daypart.py``, is this
-  locale's word for the bare NOON INSTANT rather than a [12:00, 18:00) band,
-  so a "-middag" compound resolves to that instant exactly like the
-  space-separated "<day> middag" already does.
-
-"vanmiddag" is deliberately left unparsed: "middag" carries no band
-vocabulary in this locale by design (it is reserved for the noon instant),
-so there is no band reading for "van" + "middag" to compose into.
+  [00:00, 06:00), "middag" [12:00, 18:00). "middag" alone is noon
+  (``test_nl_middag_afternoon.py``).
 
 Anchor: Tuesday 2017-06-27 13:04.
 """
@@ -27,10 +21,6 @@ import pytest
 from ._corpus import ANCHOR, AstroDate, parse, span  # noqa: F401
 
 from chronologia.extract import extract_recurrence
-
-
-def _instant(y, m, d, h, mi):
-    return AstroDate(y, m, d, h, mi), AstroDate(y, m, d, h, mi + 1)
 
 
 _BANDS = [
@@ -56,21 +46,6 @@ def test_compound_band(text, start, end):
     assert (s.start, s.end) == (start, end), f"{text!r} resolved to {s}"
 
 
-_INSTANTS = [
-    # "-middag" compounds resolve to the noon instant, exactly like the
-    # already-supported space-separated "<day> middag" spelling.
-    ('morgenmiddag', *_instant(2017, 6, 28, 12, 0)),
-    ('gistermiddag', *_instant(2017, 6, 26, 12, 0)),
-    ('woensdagmiddag', *_instant(2017, 6, 28, 12, 0)),
-]
-
-
-@pytest.mark.parametrize("text,start,end", _INSTANTS)
-def test_compound_noon_instant(text, start, end):
-    s = span(text)
-    assert (s.start, s.end) == (start, end), f"{text!r} resolved to {s}"
-
-
 def test_full_composition_with_clock_time():
     """The compound composes with a following clock time exactly as the
     split spelling does: the day-part is dead weight once an exact hour is
@@ -83,13 +58,11 @@ def test_full_composition_with_clock_time():
 
 
 def test_recurrence_weekday_daypart_compound():
-    """"elke woensdagmiddag" behaves like the split "elke woensdag middag":
-    BYDAY binds the weekday and BYHOUR binds the noon instant -- the same
-    convention the space-separated spelling already uses, not a new one."""
+    """The rule has no hour for a part of the day, as "elke woensdagavond" has none."""
     got = extract_recurrence('elke woensdagmiddag', 'nl', anchor=ANCHOR)
     assert got is not None
-    assert got[0].to_string() == 'FREQ=WEEKLY;BYDAY=WE;BYHOUR=12'
-    assert got[1] == ''
+    assert got[0].to_string() == 'FREQ=WEEKLY;BYDAY=WE'
+    assert got[1] == 'middag'
 
 
 @pytest.mark.parametrize("text", [

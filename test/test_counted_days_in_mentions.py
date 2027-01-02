@@ -62,9 +62,21 @@ def test_no_count_from_now(text):
 
 
 def test_a_long_list_of_counts():
-    found = extract_timespans("3 fridays from now, " * 300, "en",
-                              datetime(2026, 6, 1, 9))
-    assert spans(found) == [(d(6, 19), d(6, 20))] * 300
+    found = extract_timespans("3 fridays from now, 2 mondays from now, " * 150,
+                              "en", datetime(2026, 6, 1, 9))
+    assert spans(found) == [(d(6, 19), d(6, 20)), (d(6, 15), d(6, 16))] * 150
+
+
+@pytest.mark.parametrize("text, day", [
+    ("tomorrow, tomorrow", 2),
+    ("tomorrow, tomorrow, tomorrow", 2),
+    ("friday, friday, friday, friday", 5),
+])
+def test_one_day_said_many_times_is_one_mention(text, day):
+    now = datetime(2026, 6, 1, 9)
+    assert spans(extract_timespans(text, "en", now)) == [(d(6, day), d(6, day + 1))]
+    one = extract_timespan(text, "en", now)
+    assert (one.span.start_datetime, one.remainder) == (datetime(2026, 6, day), "")
 
 
 @pytest.mark.parametrize("hour", [9, 14, 22])

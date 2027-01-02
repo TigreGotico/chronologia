@@ -57,7 +57,7 @@ def test_each_row_has_its_source():
 BEFORE = {"bn", "ja", "ko", "zh"}
 #: (language, word) -> the issue of a word that stays beside a clock in digits
 LEFT = {
-    ("cy", "yb"): 2145, ("cy", "yh"): 2145, ("fil", "hatinggabi"): 2145,
+    ("fil", "hatinggabi"): 2145,
     ("fil", "tanghali"): 2145, ("kab", "azal"): 2145,
 }
 #: no speaker says it beside a clock: "early", and plurals

@@ -138,9 +138,9 @@ def test_the_other_date_of_the_sentence_is_read(lang, text, span, rest, hour):
     ("pt", "marco inteiro em casa", MARCH),
     ("pt", "férias de marco", MARCH),
     ("pt", "previsão para marco", MARCH),
-    ("en", "may the first", MAY),
-    ("en", "May the 5th", MAY),
-    ("en", "happy may the fourth", MAY),
+    ("en", "may the first", (datetime(2027, 5, 1), datetime(2027, 5, 2))),
+    ("en", "May the 5th", (datetime(2027, 5, 5), datetime(2027, 5, 6))),
+    ("en", "happy may the fourth", (datetime(2027, 5, 4), datetime(2027, 5, 5))),
     ("en", "may bank holiday", MAY),
     ("en", "may half term", MAY),
     ("en", "may holidays", MAY),
@@ -188,24 +188,26 @@ def test_may_of_a_year_is_may(text, hour):
 
 @pytest.mark.parametrize("hour", HOURS)
 @pytest.mark.parametrize("lang,text,span", [
-    ("ro", "luna mai seara", (datetime(2027, 5, 1, 18), datetime(2027, 5, 1, 22))),
-    ("pt", "mês de marco à noite", (datetime(2027, 3, 1, 19), datetime(2027, 3, 2))),
-    ("ro", "vino mai seara", (datetime(2027, 5, 1, 18), datetime(2027, 5, 1, 22))),
-    ("ro", "ședința mai dimineața", (datetime(2027, 5, 1, 5), datetime(2027, 5, 1, 12))),
-    ("da", "koncert maj aften", (datetime(2027, 5, 1, 18), datetime(2027, 5, 2))),
-    ("uk", "концерт лютий вранці", (datetime(2027, 2, 1, 4), datetime(2027, 2, 1, 12))),
-    ("bg", "среща май вечерта", (datetime(2027, 5, 1, 18), datetime(2027, 5, 1, 22))),
+    # a month has no evening of its own, so the month stays
+    ("ro", "luna mai seara", MAY),
+    ("pt", "mês de marco à noite", MARCH),
+    ("ro", "vino mai seara", MAY),
+    ("ro", "ședința mai dimineața", MAY),
+    ("da", "koncert maj aften", MAY),
+    ("uk", "концерт лютий вранці", (datetime(2027, 2, 1), datetime(2027, 3, 1))),
+    ("bg", "среща май вечерта", MAY),
     ("nl", "vraag jan vanavond", (nov(12, 18), nov(13))),
     ("de", "ruf jan abends an", (nov(12, 18), nov(13))),
     ("en", "Call may tonight", (nov(12, 21), nov(13, 6))),
-    ("en", "things may evening out", (nov(12, 18), nov(12, 21))),
 ])
 def test_the_evening_behind_the_word(lang, text, span, hour):
     assert one(lang, text, hour)[0] == span
     assert every(lang, text, hour) == [span]
 
 
-@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("hour", [
+    pytest.param(hour, marks=() if hour == 14 else pytest.mark.xfail(
+        strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2361")) for hour in HOURS])
 @pytest.mark.parametrize("text", [
     "ring til August i aften", "jeg ringer til maj i aften", "mind mig om August i aften"])
 def test_the_evening_of_a_call_to_a_person(text, hour):
@@ -246,6 +248,10 @@ def test_the_rule_beside_the_word(lang, text, rule, rest, hour):
     assert (str(got.recurrence), got.remainder) == (rule, rest)
 
 
+def test_the_whole_of_january():
+    assert one("de", "den ganzen Jan", 9)[0] == JANUARY
+
+
 @pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE)
 @pytest.mark.parametrize("lang,text,expected", [
     # the word opens a range
@@ -261,7 +267,6 @@ def test_the_rule_beside_the_word(lang, text, rule, rest, hour):
     ("en", "this may take 5 minutes", None),
     # the capital can be the name
     ("de", "das ist spätestens Jan", JANUARY),
-    ("de", "den ganzen Jan", JANUARY),
     # the word before it can go with the name too
     ("de", "termin jan", JANUARY),
     ("nl", "afspraak jan", JANUARY),

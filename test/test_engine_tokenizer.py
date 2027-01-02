@@ -1,7 +1,8 @@
 """Tokenizer stage: mode flags and number/iso detection."""
 import pytest
 
-from chronologia.extract import Tokenizer, TokenizerModes
+from chronologia.extract.model import TokenizerModes
+from chronologia.extract.tokenizer import Tokenizer
 
 
 def _texts(tokens):

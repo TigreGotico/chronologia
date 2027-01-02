@@ -291,7 +291,7 @@ def _week_span(start_astro: AstroDate, week_start_name: str) -> DateSpan:
 #: constructions that name a *date* (a day or a wider calendar period); a
 #: clock_time in the same text composes onto the day these select.
 DATE_CONSTRUCTIONS = frozenset({
-    "calendar_date", "reckoned_date", "nongregorian_date", "iso_date",
+    "calendar_date", "reckoned_date", "iso_date",
     "numeric_date", "numeric_day_month", "spoken_numeric_date",
     "weekday_ref", "weekday_of_week", "named_day", "season_ref", "solar_event",
     "scoped_ordinal",
@@ -325,22 +325,6 @@ DATE_CONSTRUCTIONS = frozenset({
     "year_ref"})
 
 
-def compose_date_clock(date_res: Resolution, clock_res: Resolution,
-                       next_day: bool = False) -> Resolution:
-    """Intersect a date span with a clock span: the clock time (minute-wide, or an hour
-    wide for an ordinal hour) placed on the day the date construction selected."""
-    d = date_res.value.start
-    if next_day:
-        d = civil_add(d, days=1)
-    c = clock_res.value.start
-    start = AstroDate(d.year, d.month, d.day,
-                      c.hour, c.minute, c.second, c.microsecond,
-                      tzinfo=c.tzinfo)
-    consumed = tuple(sorted(set(date_res.consumed) | set(clock_res.consumed)))
-    width = clock_res.value.end - clock_res.value.start
-    return Resolution(DateSpan(start, start + width), consumed)
-
-
 def _daypart_band(day: AstroDate, name: str,
                   after_evening: bool = False) -> DateSpan:
     """The conventional time-of-day band ``name`` on the civil ``day``. The boundaries come
@@ -351,15 +335,6 @@ def _daypart_band(day: AstroDate, name: str,
     if after_evening and daypart_lookup(name).follows_evening:
         day = civil_add(day, days=1)
     return daypart_span(AstroDate(day.year, day.month, day.day), name)
-
-
-def compose_date_daypart(date_res: Resolution, daypart_res: Resolution,
-                         name: str, after_evening: bool = False) -> Resolution:
-    """Narrow a resolved day to the ``name`` day-part band on that day."""
-    d = date_res.value.start
-    band = _daypart_band(d, name, after_evening)
-    consumed = tuple(sorted(set(date_res.consumed) | set(daypart_res.consumed)))
-    return Resolution(band, consumed)
 
 
 def daypart_follows_evening(name: str) -> bool:
@@ -1484,8 +1459,7 @@ class Resolver:
         return Resolution(span, self._consumed(match))
 
     def _resolve_reckoned_date(self, match, anchor):
-        """Reckoned date over a registered calendar ("5 Tishrei 5785", "15 Sha'ban"): the
-        unified family the design folds ``era_date`` and ``nongregorian_date`` into."""
+        """A date of a registered calendar: "5 Tishrei 5785", "15 Sha'ban"."""
         cal_key = match.calendar
         surface = match.slots["CAL_MONTH"].text
         month = self.spec.calendar_months[cal_key][surface]
@@ -1540,10 +1514,6 @@ class Resolver:
             end = AstroDate(*jdn_to_gregorian(calendar.to_jdn(nyear, nmonth, 1)))
             span = DateSpan(start, end)
         return Resolution(span, self._consumed(match))
-
-    # ``nongregorian_date`` is the legacy construction name kept as an alias
-    # for the unified ``reckoned_date`` family (zz/ar/he lang.json still use it)
-    _resolve_nongregorian_date = _resolve_reckoned_date
 
     def _resolve_iso_date(self, match, anchor):
         """An ISO-8601 year-first literal: full date or day-less year-month.
@@ -3253,7 +3223,6 @@ class Resolver:
         "new_year_ref": _resolve_new_year_ref,
         "clock_time": _resolve_clock_time,
         "subdivision_time": _resolve_subdivision_time,
-        "nongregorian_date": _resolve_nongregorian_date,
         "military_time": _resolve_military_time,
         "clock_this_daypart": _resolve_clock_this_daypart,
     }

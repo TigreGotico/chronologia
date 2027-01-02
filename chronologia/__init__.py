@@ -272,11 +272,6 @@ _EXPORTS = {
     ),
 }
 
-#: Deprecated public names kept importable through the 1.x line -> their
-#: replacement. Accessing one emits a DeprecationWarning and returns the new
-#: object (see :pep:`562`).
-_DEPRECATED_NAMES = {"TimeSpanResult": "DateSpanResult"}
-
 _MODULE_OF = {name: module for module, names in _EXPORTS.items()
               for name in names}
 
@@ -289,13 +284,6 @@ def __getattr__(name: str) -> Any:
         value = getattr(importlib.import_module(module), name)
         globals()[name] = value
         return value
-    replacement = _DEPRECATED_NAMES.get(name)
-    if replacement is not None:
-        import warnings
-        warnings.warn(
-            f"chronologia.{name} is deprecated; use chronologia.{replacement}",
-            DeprecationWarning, stacklevel=2)
-        return __getattr__(replacement)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 

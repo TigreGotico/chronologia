@@ -7,6 +7,7 @@ confident answer built on an unsourced guess.
 """
 import pytest
 
+from chronologia import extract_recurrence
 from chronologia.extract.numfold_filipino import read_spanish_run
 
 from ._corpus import nomatch, remainder, span, start
@@ -99,9 +100,10 @@ def test_reduplicated_recurrence_is_not_shipped(text):
 
 
 def test_the_reduplicated_week_is_not_read_as_a_recurrence():
-    """``linggo-linggo`` is two Sunday surfaces to this locale, so one of
-    them is left unconsumed rather than the pair reading as "every week"."""
-    assert "linggo" in remainder("linggo-linggo")
+    """``linggo-linggo`` is two Sunday surfaces to this locale: one Sunday,
+    never "every week"."""
+    assert start("linggo-linggo").weekday() == 6
+    assert extract_recurrence("linggo-linggo", "fil", ANCHOR) is None
 
 
 @pytest.mark.parametrize("text", ["tagsibol", "taglagas", "taglamig",

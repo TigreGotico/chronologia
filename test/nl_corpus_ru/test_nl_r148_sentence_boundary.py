@@ -63,15 +63,14 @@ def test_r148_ru_second_clause_survives_as_its_own_mention():
     assert fri.span.start == AstroDate(2026, 8, 14)
 
 
-def test_r148_ru_three_sentences_four_mentions():
-    """'Сегодня' (today) itself names a mention alongside the three weekday
-    references -- none of the four may be absorbed across a period."""
+def test_r148_ru_three_sentences_three_mentions():
+    """'Сегодня понедельник' names one day, and none of the three may be
+    absorbed across a period."""
     ms = mentions(
         "Сегодня понедельник. Встреча состоится в среду. "
         "Крайний срок в пятницу."
     )
-    assert len(ms) == 4
-    assert [m.span.start.day for m in ms] == [10, 10, 12, 14]
+    assert [m.span.start.day for m in ms] == [10, 12, 14]
 
 
 # --------------------------------------------------------------------------

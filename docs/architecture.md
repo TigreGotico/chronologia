@@ -1,7 +1,7 @@
 # How the extraction pipeline works
 
 <!-- agent-hint
-covers: how one sentence travels through tokenizer, number fold, matcher, resolver and the composition passes, and which module does each step
+covers: how one sentence travels through tokenizer, number fold, matcher, resolver and the constraint core, and which module does each step
 source: chronologia/extract/
 generated: no
 verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.argv[1];t=open(p).read();ns={};n=bad=0\nfor b in re.findall(r\"\\x60\\x60\\x60python\\n(.*?)\\x60\\x60\\x60\",t,re.S):\n    if \"# doctest: skip\" in b: continue\n    L=b.split(\"\\n\")\n    for s in ast.parse(b).body:\n        o=io.StringIO()\n        with c.redirect_stdout(o): exec(compile(ast.Module([s],[]),p,\"exec\"),ns)\n        n+=isinstance(s,ast.Assert)\n        m=re.match(r\"^\\s*print\\(.*\\)\\s+# (.+)$\",L[s.end_lineno-1]) if isinstance(s,ast.Expr) and s.lineno==s.end_lineno else None\n        if m: n+=1; bad|=m[1].strip()!=o.getvalue().strip()\nsys.exit(bad or n==0)\n")' docs/architecture.md
@@ -26,11 +26,11 @@ flowchart LR
     FD -->|Token…| MW[multiword merge]
     MW -->|Token…| MT[Matcher]
     MT -->|Match…| RS[Resolver]
-    RS -->|Resolution…| CP[compose / range]
+    RS -->|Resolution…| CP[constraint core / range]
     CP --> S[DateSpan + remainder]
 ```
 
-The core stations are `Tokenizer`, `TemporalNormaliser`, `ConstructionMatcher` and `Resolver`. They live in `chronologia/extract/`, and every language shares them. `DateTimeEngine` is the facade that wires them together for one language. `extract_timespan` is the public front door. It adds the range and composition passes on top.
+The core stations are `Tokenizer`, `TemporalNormaliser`, `ConstructionMatcher` and `Resolver`. They live in `chronologia/extract/`, and every language shares them. `DateTimeEngine` is the facade that wires them together for one language. `extract_timespan` is the public front door. It adds the ranges and the constraint core on top.
 
 > **Note**, `DateTimeEngine` and the per-stage classes below are shown here to
 > illustrate the pipeline. They are internal, not part of the public API (not in
@@ -117,7 +117,7 @@ for m in matches:
 
 **6. Resolver** (`resolver.py`). `Match` + `anchor` → `Resolution`. This is where *all* the date math lives, once, engine-side. Each construction has a `_resolve_<name>` method.
 
-The sign of a "N units ago" offset is read from the marker's declared `Direction`. So a language cannot get ago/hence backwards because it never writes the sign. An impossible date never raises , `resolve` returns `None` and the construction simply did not fire. A caller can opt in to learn that a refusal was an impossible date: see "Impossible dates and out-of-range ordinals" below.
+The sign of a "N units ago" offset is read from the direction that the marker declares. So a language cannot get ago/hence backwards because it never writes the sign. An impossible date never raises , `resolve` returns `None` and the construction simply did not fire. A caller can opt in to learn that a refusal was an impossible date: see "Impossible dates and out-of-range ordinals" below.
 
 ### One phrase, end to end
 
@@ -146,7 +146,7 @@ for m in engine.matcher.match(toks):
 
 `calendar_date` matches the whole span `(3, 8)`, "on the 5 of june", with the literal `on`, `the` and `of` connective tokens. It binds the slots `DAY` (token 5) and `MONTH` (token 7). It resolves to the day-wide span `2024-06-05`. `clock_time` binds `FRACTION CLOCKDIR HOUR` ("half past 9") and resolves to the minute-wide span `09:30`. The words `the meeting is` and `at` bind nothing (the leading `on the` is consumed inside the date's match span).
 
-Next, the **composition pass** in `extract_timespan` finds one lone date and one lone clock in the same text. It folds them together (`compose_date_clock`). It intersects the day that the date names with the time of day that the clock names. The result is the calendar day of June 5th, at 09:30:
+Next, the **constraint core** reads the two matches as facts of one event. The date allows one day, and the clock allows the times 09:30 and 21:30 of every day. The times that obey both are 5 June at 09:30 and at 21:30, and a named day keeps the hour as said. The result is June 5th at 09:30:
 
 ```python
 from chronologia import extract_timespan
@@ -164,9 +164,8 @@ The result is the minute-wide span at half past nine on the fifth of June, and t
 
 ```python
 from chronologia import explain
-from chronologia.extract import load_lang_spec
 
-trace = explain(sentence, load_lang_spec("en"), datetime(2024, 1, 1))
+trace = explain(sentence, "en", datetime(2024, 1, 1))
 print(len(trace.winners), "winner(s)")   # 2 winner(s)
 for w in trace.winners:
     print(w.match.construction, sorted(w.match.slots.keys()))
@@ -174,7 +173,7 @@ for w in trace.winners:
 # clock_time ['CLOCKDIR', 'FRACTION', 'HOUR']
 ```
 
-The trace mirrors the matcher blocks above token for token. It does *not* show the composition pass that folds the lone date and lone clock into one span. That pass lives above the grammar (see below). `explain` remains the right tool to understand *why a candidate lost*.
+The trace mirrors the matcher blocks above token for token, and it shows why a candidate lost. The constraint core then joins the winners. [`left_out`](#a-time-that-the-reading-leaves-out) lists each time of the text that the core does not use, with the reason.
 
 ### Precedence: the verbatim order
 
@@ -187,7 +186,7 @@ Precedence is **not** the first tie-breaker. Span length is. Two candidates only
 | 2 | `scoped_ordinal`, `month_fuzzy`, `half_period`, `month_day_ref`, `decade_ref` |
 | 3 | `season_ref` |
 | 4 | `iso_date` |
-| 5 | `reckoned_date`, `nongregorian_date` |
+| 5 | `reckoned_date` |
 | 6 | `calendar_date`, `subdivision_time`, `year_ref` |
 | 7 | `clock_time` |
 | 8 | `weekday_ref`, `cycle_ref`, `daypart_ref`, `named_day_after`, `named_day_before`, `weekday_offset` |
@@ -206,9 +205,8 @@ You can watch a real precedence decision, here `military_time` beats `year_ref` 
 
 ```python
 from chronologia import explain
-from chronologia.extract import load_lang_spec
 
-report = explain("1500 hours", load_lang_spec("en"), datetime(2024, 1, 1)).report().splitlines()
+report = explain("1500 hours", "en", datetime(2024, 1, 1)).report().splitlines()
 print(report[2].strip())  # MATCH military_time span=(0, 2) slots={'MILTIME': '1500'} -> 2024-01-01 15:00 – 15:01
 print(report[3].strip())  # lost  year_ref span=(0, 1): overlaps military_time span=(0, 2) which is longer
 ```
@@ -226,15 +224,102 @@ print(span.start.year, span.end.year, "|", repr(remainder))  # -299 -199 | ''
 
 The 3rd century BC is the BC years 300..201, astronomically `[-299, -199)`, a century-wide span, `bc` consumed, nothing stranded in the remainder. An explicit `ad`/`ce` marker takes the same shape on the AD axis (`scoped_ad`), so "2nd century ad" resolves to `[100, 200)` with the marker consumed rather than left over. The lesson generalises: when a phrase joins two vocabularies the table alone cannot bridge them. You add the order that spans both. Ranking decides ties. It never substitutes for a missing rule.
 
-### The assembly passes: ranges and composition
+### Above the grammar: ranges and the constraint core
 
-The function `read` in `chronologia/extract/reading.py` tokenizes a text once and lists its readings. The range, the open range, the reading of the present instant and the "new year" reading come first. The point readings follow in scoring order. Both `extract_timespan` and `extract_candidates` select from that list. Two behaviours live in `chronologia/extract/timespan.py`, **above** the token grammar, because they compose *whole sub-parses* rather than bind tokens:
+The function `read` in `chronologia/extract/reading.py` tokenizes a text once and lists its readings. The range, the open range, the reading of the present instant and the "new year" reading come first. The point readings follow in scoring order. Both `extract_timespan` and `extract_candidates` select from that list. Three behaviours work **above** the token grammar, because they join *whole sub-parses* rather than bind tokens. The ranges live in `chronologia/extract/timespan.py`, and the constraint core in `chronologia/extract/constraints/`:
 
 - **Ranges** (`_extract_range`). "from A to B" / "between A and B" a surface regex detects it, then **each endpoint is parsed independently** by a full recursive `extract_timespan`. The engine stitches the two spans: the left edge of A to the right edge of B. If B wraps past A, the engine rolls B forward a day or a week. This fires only when both sides parse on their own. That keeps "quarter to five" (a clock, not a range) from reading as "quarter" → "five". Suppose B rolled past A only because the future preference of A leaped it a whole year ahead (a range that straddles the anchor). Then the engine pulls A back one year instead. So both endpoints stay in one frame.
 - **Open-ended ranges** (`_extract_open_range`). A leading `until` or `through` (open start) or `since` (open end) marker with a single parseable endpoint. The open edge is the anchor instant. The endpoint keeps its closed-range edge: `.end` for an *until* endpoint, `.start` for a *since* endpoint.
-- **Date ∩ clock composition** (the pass you saw in the worked trace). When a text yields exactly one lone date and one lone clock, they fold into a single minute-wide span on that day.
+- **The constraint core** (the step you saw in the worked trace). It joins days, clocks and parts of the day that belong to one event.
 
 These live above the grammar on purpose: a construction's job is to bind a contiguous run of tokens to one meaning. A range framing and a date-plus-time pairing each combine *two independent meanings*, which is not something a single token-span construction can express. Keeping them out of the matcher keeps every construction a local, testable token rule, and keeps the cross-construction logic in one readable place.
+
+### The constraint core: facts, groups, solve, choose
+
+"Friday evening at 8" holds three matches: a day, a part of the day and a clock. Each match says which times it allows, and the reading is the time that all of them allow.
+
+```mermaid
+flowchart LR
+    R["matches with their resolutions"] --> F["facts: what each match allows"]
+    F --> G["groups: which facts belong to one event"]
+    G --> S["solve: every time that obeys all facts of the event"]
+    S --> C["choose: the time that the rulings put first"]
+    C --> O["one Resolution"]
+```
+
+1. **Facts** (`facts.py`). Each match becomes a fact of one kind: a set of days, the readings of a clock, or a part of the day with the hours that it allows. "Friday" allows each Friday. "8" allows 08:00 and 20:00. "Evening" allows the clock 8 as 20:00 only. "Tonight" gives two facts, a day and a part of the day.
+2. **Groups** (`groups.py`). "Dinner friday at 8, call mum on sunday" names two events, and no fact of one may limit the other. The function `split_events` reads the words and the punctuation between two facts, in four passes: a weekday and the date behind it, the facts that touch, and twice the phrases of one clause. A code from `G1` to `G7` names the reason for each join and each boundary. The numbers are names and give no order.
+3. **Solve** (`solve.py`). It intersects the facts of one event and gives every time that obeys them, past ones included. It is set arithmetic, with no words and no text. Facts that share no time have no solution: "15:00 in the morning" is no reading. A written date wins over a weekday that does not fit it.
+4. **Choose** (`choose.py`). It sorts the solutions by [the rulings](rulings.md): a time that is ahead before one that has passed, the hour as said on a named day, the nearest day first. Every preference has its place in one sort key, so a ruling changes in one place.
+
+A fact that the chosen event does not use stays in the remainder.
+
+```python
+from datetime import datetime
+from chronologia import extract_timespan
+
+anchor = datetime(2017, 6, 27, 13, 4)      # a Tuesday
+for text in ("friday evening at 8", "friday at 8", "dinner friday at 8, call mum on sunday"):
+    span, remainder = extract_timespan(text, "en", anchor)
+    print(span.start_datetime, "|", remainder)
+# 2017-06-30 20:00:00 | 
+# 2017-06-30 08:00:00 | 
+# 2017-06-30 08:00:00 | dinner call mum on sunday
+```
+
+Five rules about one kind of word stand outside `groups.py`:
+
+| Function | What it does |
+|---|---|
+| `_holidays_of_years` in `facts.py` | makes one date of a holiday and its year, before there are facts |
+| `noon_as_part` in `clocks.py` | makes "noon" a part of the day beside a clock that is at most an hour away: German "Freitagmittag um 1" is 13:00 |
+| `holds_clock` in `nights.py` | refuses an event where a clock from 21:00 stands beside a night that can be another night ([ruling 36](rulings.md)) |
+| `_with_later_period` in `read.py` | gives a clock with no day the week or the month behind it: "i work at 7 am all next week" is that week, and not today |
+| `_running_periods` in `read.py` | sets aside the present period where another word names the time: "this month at 8" is the next 8 o'clock |
+
+The core holds no word of any language. The words that join or part two facts come from the `.voc` files of the locale, through `words.py`. [Adding a language](adding-a-language.md#clock-landmarks-and-dayparts) lists the files. So a fix for one sentence is one of three things: a fact that says the wrong times, a general rule of the groups, or a missing word in a `.voc` file.
+
+### Who calls the core
+
+`read.py` runs the four steps. It has three uses:
+
+| Use | Called by | What it returns |
+|---|---|---|
+| `read_event` | `extract_timespan`, `explain` | the time of one event. `main_event` in `groups.py` says which one: in most texts the first event that names a day or a clock |
+| `read_events` | `extract_timespans` | each event of the text with its time. An event whose facts contradict each other has no time, and each of its matches is a mention |
+| `read_event` with `as_written` | the ends of a range, the hours of a repeat | the same, with each hour as it is written. The other end or the repeat sets the day, so "8" is 08:00 and does not move to the next 8 o'clock |
+
+Two kinds of phrase do not come from the core. The range code of `timespan.py` finds the two ends of a range, reads each end with the core, and puts the ends together. The recurrence code of `nseries.py` finds the rule of a repeat ("every friday") and reads the times in it with the core.
+
+### A time that the reading leaves out
+
+A text can name a time that the reading does not use. `trace.left_out` lists each one with its match and the reason, and `report()` prints a line for it:
+
+```python
+from chronologia import explain
+
+trace = explain("dentist at 3, tonight we party", "en", anchor)
+for left in trace.left_out:
+    print(" ".join(token.text for token in trace.tokens[slice(*left.match.span)]), "|", left.reason)
+# tonight | in another clause
+```
+
+| Reason | When it applies |
+|---|---|
+| in another sentence | a sentence ends between the two times: "monday. we eat at 8" leaves out "at 8" |
+| in another clause | a clause begins between them: "dentist at 3, tonight we party" leaves out "tonight" |
+| another clock | the text has two clocks: "the meeting is on friday at 9 and the party on saturday at 8" leaves out "saturday" and "at 8" |
+| on another day or at another hour | the two times share no moment: "friday saturday at 8" leaves out "saturday" and "at 8" |
+| no rule joins it to the time | other words stand between the two times, and no rule reads them: "until friday we eat at 8" leaves out "at 8" |
+| the written date is on another weekday | the weekday and the date disagree: "friday in a week, october 30" leaves out "friday" |
+| does not agree with the day or the clock beside it | another time word disagrees: the same text leaves out "in a week" |
+| the reading is a period, which has no one hour | a clock stands beside a period, such as a month, that names no one day: "at 8 next month" leaves out "at 8" |
+| says nothing about the hour beside it | a word for a part of the day gives that hour no reading: "tonight at 17:00" leaves out "tonight" |
+| a count or a length, and no hour | the number counts hours: Dutch "morgen een vergadering van 2 uur om 9 uur" leaves out "2 uur" |
+| the number of another thing | the number belongs to a word that is no date or clock: Italian "tra il dieci e il tredici maggio" leaves out "il dieci e il tredici" |
+| no year of the weekday beside it | a number that can be a year stands beside a weekday: "1500 on friday" leaves out "1500" |
+| says how often, and the clock gives the time | a repeat stands beside a clock: French "à midi chaque jour cette semaine" leaves out the match "jour cette" |
+| the end of a range that starts at the clock in front | a clock ends a range: French "réunion de midi à 14h demain" leaves out "à 14h" |
 
 ### Adding a capability vs. adding a language
 
@@ -266,7 +351,7 @@ The pipeline runs in two halves, split so a range can reuse it:
 
 1. range detection (`from A to B`, `between A and B`, `A - B`) scans the pre-fold stream for the first connector. It is a scan, never a recursion per connector. It resolves each endpoint from a *slice* of that stream, folded in isolation. No substring is re-tokenized, and a pathological connector chain cannot exhaust the stack.
 2. open-range detection (`until friday`, `since 2019`) does the same with a leading or postposed marker.
-3. the single-span core (`_resolve_core`) folds the whole stream, matches and resolves. It then runs the post-resolution passes: business days, anchored offsets, ordinal counts, "week of" widening and date + clock composition. All of these transform match and resolution objects over that same stream, and they mark which token positions they consumed.
+3. the single-span core (`_resolve_core`) folds the whole stream, matches and resolves. It then runs the post-resolution passes: business days, anchored offsets, ordinal counts, "week of" widening and the constraint core. All of these transform match and resolution objects over that same stream, and they mark which token positions they consumed.
 
 The engine then renders the **remainder** from the tokens that no construction claimed. `render_remainder` slices each run of consecutive unconsumed tokens out of the original text. Punctuation *inside* a run survives. It also collapses whitespace. It is the single source of every leftover string the public edges return, `extract_timespan`, `extract_candidates`, `extract_duration`, `extract_recurrence` all route through it. Because the remainder is sliced from recorded extents rather than re-joined from token surfaces, there is no raw-string range regex left to re-scan the input. No offset ever has to be recovered by searching.
 

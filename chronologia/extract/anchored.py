@@ -185,13 +185,10 @@ _SUB_DAY_UNITS = frozenset({"minute", "hour"})
 
 
 def _offset_glue(spec: LangSpec) -> frozenset:
-    """Function words that may legitimately bridge a resolved date and an
-    adjacent clock time within one reference ("March 3 **at** 9am") -- the
-    same "glue" concept :func:`~chronologia.extract.timespan._compose` uses
-    to decide date+clock adjacency (composed later, once the date+clock
-    resolutions are merged).  This pass runs BEFORE that composition, so it
-    needs the same signal early to recognise "before/after DATE at CLOCK" as
-    one clock-anchored reference rather than a bare date.
+    """Function words that may bridge a date and a clock time beside it
+    within one reference ("March 3 **at** 9am").  This pass runs before the
+    constraint core joins the two, and needs the words to read "before/after
+    DATE at CLOCK" as one reference with a clock.
     """
     sep_keys = {"and", "or", "to", "from", "between", "until", "since",
                 "with"}
@@ -515,6 +512,11 @@ def _one_offset_pass(tokens, resolved: List[Pair], spec: LangSpec,
         if got is False:
             refused.add(id(match))
             continue
+        if got is not None and any(
+                clock.construction == "clock_time"
+                and clock.span[0] < got[0].span[0] < clock.span[1] - 1
+                for clock, _ in resolved):
+            continue    # nl "om 10 uur | voor 2 uur" counts no ten hours
         if got is not None:
             gained = set(range(*got[0].span)) - set(range(*match.span))
             if not gained:

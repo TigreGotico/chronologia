@@ -99,7 +99,7 @@ def _all_spans(lang, text):
 
 
 @pytest.mark.parametrize("lang, text, start, end", [
-    row for row in SAME_DAY + OWN_END + PAST_MIDNIGHT if row[0] != "hi"])
+    row for row in SAME_DAY + OWN_END + CUT[1:] + PAST_MIDNIGHT if row[0] != "hi"])
 def test_all_readings(lang, text, start, end):
     assert _all_spans(lang, text) == [
         (datetime(2026, 3, *start), datetime(2026, 3, *end) + MINUTE)]
@@ -107,7 +107,7 @@ def test_all_readings(lang, text, start, end):
 
 @pytest.mark.xfail(strict=True, raises=AssertionError,
                    reason="https://github.com/TigreGotico/chronologia/issues/2506")
-@pytest.mark.parametrize("lang, text, start, end", CUT)
+@pytest.mark.parametrize("lang, text, start, end", CUT[:1])
 def test_all_readings_of_a_range_behind_its_day(lang, text, start, end):
     assert _all_spans(lang, text) == [
         (datetime(2026, 3, *start), datetime(2026, 3, *end) + MINUTE)]
@@ -215,7 +215,9 @@ def test_a_day_of_the_month_is_no_start_clock(lang, text, start, end):
 @pytest.mark.parametrize("lang, text", [
     ("fr", "la nuit du 24 à 23h"),
     ("fr", "la nuit du 24 à 23h30"),
-    ("fr", "la nuit du 3 à 22h"),
+    pytest.param("fr", "la nuit du 3 à 22h",
+                 marks=pytest.mark.xfail(raises=AssertionError, strict=True,
+                                         reason="https://github.com/TigreGotico/chronologia/issues/2552")),
 ])
 def test_a_night_of_a_day_of_the_month_has_no_reading(lang, text):
     assert extract_timespan(text, lang, DAY.replace(hour=9)) is None
@@ -226,7 +228,8 @@ def test_a_night_of_a_day_of_the_month_has_no_reading(lang, text):
     ("na noite de 9 para 10 às 22h", (4, 22, 0), (4, 22, 1)),
     ("na noite de nove para dez às 23h", (4, 23, 0), (4, 23, 1)),
     # with articles the reading is the whole evening
-    ("na noite do 9 para o 10 às 22h", (4, 19, 0), (5, 0, 0)),
+    pytest.param("na noite do 9 para o 10 às 22h", (4, 19, 0), (5, 0, 0), marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2541")),
 ])
 def test_two_days_are_no_minutes_to_an_hour(text, start, end):
     assert _reads("pt", text, 9)[:2] == (

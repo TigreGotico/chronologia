@@ -9,3 +9,9 @@
 # https://en.wiktionary.org/wiki/illalla
 # CLDR 47 fi names this period "illalla" in the format-wide day periods.
 illalla
+# "tänä iltana": https://en.wiktionary.org/wiki/tonight, Finnish, "during today's
+# evening".
+tänä iltana
+# The essive, which stands behind a weekday: "perjantai-iltana".
+# https://en.wiktionary.org/wiki/iltana, essive of "ilta".
+iltana

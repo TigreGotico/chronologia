@@ -74,7 +74,7 @@ WORDS = [
     ("nb", "halv åtte om kvelden", "19:30"),
     ("nn", "halv tolv om morgonen", "11:30"),
     ("nb", "kvart på tolv om morgenen", "11:45"),
-    known(2514, "cy", "chwarter i ddeuddeg y bore", "11:45"),
+    ("cy", "chwarter i ddeuddeg y bore", "11:45"),
 ]
 
 # The mark, or the word for the small hours, belongs to the twelve.
@@ -184,7 +184,7 @@ def test_clock(lang, text, clock, anchor):
      (4, 12, 15), (4, 14, 1)),
     ("nb", "møtet er på fredag kvart over tolv om formiddagen",
      (6, 12, 15), (6, 12, 16)),
-    known(1811, "de", "heute Morgen um halb zwölf", (4, 11, 30), (4, 11, 31)),
+    ("de", "heute Morgen um halb zwölf", (4, 11, 30), (4, 11, 31)),
 ])
 def test_range_or_day(lang, text, start, end):
     span, _ = extract_timespan(text, lang, ANCHORS[1])
@@ -214,7 +214,6 @@ def test_rule(lang, text, rule):
     assert str(extract_recurrence(text, lang, ANCHORS[1]).recurrence) == rule
 
 
-@pytest.mark.xfail(strict=True, reason="TigreGotico/chronologia#2515")
 def test_half_an_hour_past_noon_when_it_has_passed():
     span, _ = extract_timespan("halb eins mittags", "de", ANCHORS[2])
     assert span.start == datetime(2026, 3, 5, 12, 30)

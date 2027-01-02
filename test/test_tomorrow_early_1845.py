@@ -34,6 +34,9 @@ CHANGED = [
     ("da", "i morgen tidlig, så jeg går i seng i aften.", DA_TOMORROW_MORNING),
     ("da", "Vi tager af sted i morgen tidlig, og i aften pakker vi.", DA_TOMORROW_MORNING),
     ("da", "I morgen tidlig. Jeg går i seng i aften.", DA_TOMORROW_MORNING),
+    # "i aften" is the evening of today: two times, and the first one is read
+    ("da", "i morgen tidlig og i aften", DA_TOMORROW_MORNING),
+    ("da", "i morgen tidlig eller i aften", DA_TOMORROW_MORNING),
     ("da", "i morgen om morgenen, så jeg går i seng i aften.", DA_TOMORROW_MORNING),
     ("da", "på fredag om morgenen, men i aften spiser vi ude.", band("06-30", 5, 10)),
     ("es", "Mañana temprano salimos para Bogotá.", ES_TOMORROW_MORNING),
@@ -53,7 +56,6 @@ CHANGED = [
 ]
 
 UNCHANGED = [
-    ("da", "i morgen tidlig og i aften", TOMORROW),
     ("da", "i morgen", TOMORROW),
     ("da", "i morgen tidlig", DA_TOMORROW_MORNING),
     ("da", "Jeg kom for tidligt hjem.", None),
@@ -78,8 +80,7 @@ UNCHANGED = [
     # a day part in the same clause is an alternative or an addition
     ("es", "mañana temprano o esta noche", TOMORROW),
     ("es", "mañana temprano y por la tarde", TOMORROW),
-    ("da", "i morgen tidlig eller i aften", TOMORROW),
-    ("da", "i morgen tidlig, om eftermiddagen hviler jeg", TOMORROW),
+    ("da", "i morgen tidlig, om eftermiddagen hviler jeg", DA_TOMORROW_MORNING),
     ("gl", "mañá, cedo", band("06-28", 6, 12)),
 ]
 

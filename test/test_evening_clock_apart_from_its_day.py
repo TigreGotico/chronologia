@@ -330,8 +330,8 @@ GOVERNED = {
            "viernes, en vez del viernes, en vez de el viernes, en lugar del "
            "viernes, hasta el viernes, desde el viernes, a partir del "
            "viernes, antes del viernes, antes de mañana, después del "
-           "viernes, antes del 5 de junio, después del 5 de junio, para el "
-           "viernes, en vez del 5 de junio, a excepción del viernes"),
+           "viernes, antes del 5 de junio, después del 5 de junio, "
+           "en vez del 5 de junio, a excepción del viernes"),
     "pt": ("jantamos à noite às 8",
            "exceto sexta-feira, exceto na sexta, menos na sexta, não na "
            "sexta, em vez de sexta-feira, em vez da sexta, em vez do dia 5 "
@@ -351,7 +351,7 @@ GOVERNED = {
     "fr": ("nous mangeons le soir à 8 heures",
            "sauf vendredi, sauf le vendredi, excepté vendredi, pas vendredi, "
            "au lieu de vendredi, au lieu du vendredi, au lieu du 5 juin, "
-           "jusqu'à vendredi, jusqu'au 5 juin, dès vendredi, avant vendredi, "
+           "jusqu'à vendredi, jusqu'au 5 juin, avant vendredi, "
            "avant le 5 juin, après vendredi, après le 5 juin, à partir du 5 "
            "juin, d'ici vendredi, à la place de vendredi"),
     "it": ("ceniamo la sera alle 8",
@@ -427,11 +427,25 @@ def test_a_day_that_a_word_governs_does_not_take_the_evening(lang, text):
         # viernes" a day with its clock in the other
         assert evening_after(hour) in (one.span.start_datetime,
                                        last.span.start_datetime), hour
+@pytest.mark.parametrize("lang,text", [
+    ("es", "para el viernes cenamos por la noche a las 8"),
+    ("fr", "dès vendredi nous mangeons le soir à 8 heures"),
+])
+def test_a_day_ahead_takes_the_evening_of_its_sentence(lang, text):
+    for hour in HOURS:
+        assert extract_timespan(text, lang, june(1, hour)
+                                ).span.start_datetime == june(5, 20), hour
+
+
 #: The word of a rule that governs the day leaves the rule its hour.
 RULES = [
     ("en", "every day but tomorrow we eat in the evening at 8"),
     ("en", "every day except friday we eat in the evening at 8"),
     ("en", "every day before friday we eat in the evening at 8"),
+    ("en", "every day before christmas we eat in the evening at 8"),
+    ("pt", "todos os dias antes de sexta jantamos à noite às 8"),
+    ("es", "todos los días antes de navidad cenamos por la noche a las 8"),
+    ("de", "jeden tag vor weihnachten essen wir am abend um 8"),
     ("en", "every day until friday take the pills in the evening at 8"),
     ("de", "jeden tag bis freitag nimm die tabletten am abend um 8"),
     ("pt", "todos os dias até sexta-feira toma os comprimidos à noite às 8"),
@@ -470,20 +484,23 @@ def test_a_weekly_rule_with_an_end_keeps_its_hour():
         assert (rule.byday, rule.byhour) == (((None, 0),), (19,))
 
 
-@pytest.mark.parametrize("lang,text,day", [
-    # a comma behind a day that does not open the text
-    ("en", "dentist tomorrow, dinner in the evening at 8", june(2)),
-    # the day has a part of its own
-    ("en", "tomorrow morning we work we eat in the evening at 8",
-     june(2, 6)),
-    ("en", "tomorrow in the morning we work we eat in the evening at 8",
-     june(2, 6)),
-])
-def test_two_mentions_at_each_hour(lang, text, day):
+def test_a_comma_behind_a_day_that_does_not_open_the_text():
+    text = "dentist tomorrow, dinner in the evening at 8"
     for hour in HOURS:
         assert [m.span.start_datetime
-                for m in extract_timespans(text, lang, june(1, hour))] \
-            == [day, evening_after(hour)], hour
+                for m in extract_timespans(text, "en", june(1, hour))] \
+            == [june(2), evening_after(hour)], hour
+
+
+@pytest.mark.parametrize("text", [
+    "tomorrow morning we work we eat in the evening at 8",
+    "tomorrow in the morning we work we eat in the evening at 8",
+])
+def test_the_evening_of_the_day_in_front(text):
+    for hour in HOURS:
+        assert [m.span.start_datetime
+                for m in extract_timespans(text, "en", june(1, hour))] \
+            == [june(2, 6), june(2, 20)], hour
 
 
 @pytest.mark.parametrize("text,mentions", [
@@ -512,7 +529,9 @@ def test_a_clock_of_the_next_sentence_leaves_the_evening():
     for hour in HOURS:
         mentions = extract_timespans(text, "en", june(1, hour))
         assert len(mentions) == 3, hour
-        assert mentions[1].span.start_datetime == june(1, 18), hour
+        # ruling 28: at 22 the evening of today is over
+        assert mentions[1].span.start_datetime \
+            == june(2 if hour == 22 else 1, 18), hour
 
 
 @pytest.mark.parametrize("comma", ["", ","])
@@ -564,8 +583,9 @@ def test_tonight_has_a_day_of_its_own(lang, text, comma):
     ("en", "next week we meet in the evening at 8", TODAY),
     ("en", "in june we meet in the evening at 8", TODAY),
     # a clock that does not close the clause, and a past night
-    ("en", "tomorrow he said in the evening at 8 he left", TODAY),
-    ("en", "tomorrow i send what you wrote last night at 8", TODAY),
+    pytest.param("en", "tomorrow he said in the evening at 8 he left", TODAY, marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2621")),
+    ("en", "tomorrow i send what you wrote last night at 8", june(2)),
     ("en", "tomorrow, not in the evening at 8", None),
     # da "om" and a clause
     ("da", "i morgen spørger jeg om vi spiser om aftenen klokken 8", TODAY),
@@ -593,12 +613,13 @@ def test_a_longer_period_does_not_take_the_evening(text):
         assert got.span.start_datetime == evening_after(hour)
 
 
-@pytest.mark.xfail(strict=True, reason=ISSUE + "2554")
 @pytest.mark.parametrize("lang,text,expected", [
+    ("en", "on friday, 5 june, we meet in the evening at 8", june(5, 20)),
+    ("en", "every friday we meet in the evening at 8", june(5, 20)),
     ("en", "tomorrow we meet in the evening at 8 at the cinema", june(2, 20)),
     ("es", "mañana nos vemos por la noche a las 8 en el cine", june(2, 20)),
     ("bg", "утре се срещаме вечерта в 8 пред киното", june(2, 20)),
-    ("en", "on friday, 5 june, we meet in the evening at 8", june(5, 20)),
+    *(pytest.param(*row, marks=pytest.mark.xfail(strict=True, reason=ISSUE + "2554")) for row in [
     ("it", "ci vediamo domani al cinema la sera alle 8", june(2, 20)),
     ("it", "ci vediamo domani al cinema alle 20:00", june(2, 20)),
     # the day does not open the text, or is over
@@ -608,15 +629,13 @@ def test_a_longer_period_does_not_take_the_evening(text):
     ("sk", "stretneme sa zajtra v kine večer o 8", june(2, 20)),
     ("en", "we stay home but on friday we eat out in the evening at 8",
      june(5, 20)),
-    ("en", "every friday we meet in the evening at 8", june(5, 20)),
     ("en", "yesterday we met in the evening at 8",
      datetime(2026, 5, 31, 20)),
-])
+])])
 def test_the_clock_that_still_loses_its_day(lang, text, expected):
     assert starts(text, lang, june(1, 9)) == agree(expected)
 
 
-@pytest.mark.xfail(strict=True, reason=ISSUE + "2001")
 def test_the_end_of_a_rule_takes_its_clock():
     rule = extract_recurrence("every day until friday take the pills at 20:00",
                               "en", june(1, 9)).recurrence

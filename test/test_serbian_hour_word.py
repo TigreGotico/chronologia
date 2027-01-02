@@ -167,16 +167,18 @@ COUNTS = pytest.mark.xfail(
     reason="https://github.com/TigreGotico/chronologia/issues/2447")
 
 
-@COUNTS
 @pytest.mark.parametrize("text,start", [
-    # at the start of the text
     ("dva časa klavira sutra", _at(2, 0)),
+    ("dva časa posle ručka sutra", _at(2, 0)),
+    ("film traje dva sata i počinje u 8", _at(1, 20)),
+    ("dva časa pre leta sutra", _at(2, 0)),
+    ("podseti me 2 časa pre sastanka u petak", _at(5, 0)),
+    ("sastanak sutra u 10 od dva časa", _at(2, 10)),
+    *(pytest.param(*row, marks=COUNTS) for row in [
+    # at the start of the text
     ("dva časa", None),
     ("24 časa dnevno", None),
     # a length before or after an event
-    ("dva časa pre leta sutra", _at(2, 0)),
-    ("dva časa posle ručka sutra", _at(2, 0)),
-    ("podseti me 2 časa pre sastanka u petak", _at(5, 0)),
     ("sutra pre 9 časova", _at(2, 0)),
     ("posle 17 časova u petak", _at(5, 0)),
     ("za dva časa sutra", _at(2, 0)),
@@ -184,15 +186,13 @@ COUNTS = pytest.mark.xfail(
     # behind a word that can also lead a clock
     ("zakaži sastanak od 2 časa u petak u 10", _at(5, 10)),
     ("predavanje od dva časa u sredu u 12", _at(3, 12)),
-    ("sastanak sutra u 10 od dva časa", _at(2, 10)),
     ("kurs od 20 časova počinje u ponedeljak", _at(1, 0)),
     ("od drugog časa sutra", _at(2, 0)),
     # "sat" is a clock with no lead
     ("imam dva sata danas", _at(1, 0)),
     ("imam 5 sati u petak", _at(5, 0)),
-    ("film traje dva sata i počinje u 8", _at(1, 20)),
     ("traje dva sata", None),
-])
+])])
 def test_a_count_that_reads_as_a_clock(text, start):
     got = extract_timespan(text, "sr", ANCHOR)
     assert (got and (got.span.start, got.span.end)) == (

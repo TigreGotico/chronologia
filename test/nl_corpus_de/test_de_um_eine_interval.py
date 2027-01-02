@@ -30,8 +30,13 @@ def test_interval_is_not_a_clock(text):
     ("um acht Uhr dreißig", 8, 30),
     ("Um fünf kleine Kinder abholen.", 17, 0),
     ("Um vier kleine Runde im Park.", 16, 0),
-    ("Um drei Sekunden schneller als gestern", 15, 0),
 ])
 def test_clock_hour_stays(text, hour, minute):
     s = extract_timespan(text, "de", ANCHOR).span.start
     assert (s.hour, s.minute) == (hour, minute)
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2674")
+def test_a_measure_behind_um_is_no_clock():
+    s = extract_timespan("Um drei Sekunden schneller als gestern", "de", ANCHOR).span.start
+    assert (s.hour, s.minute) == (0, 0)

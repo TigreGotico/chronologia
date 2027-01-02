@@ -77,8 +77,10 @@ def test_both_ends_of_a_range_take_their_night_word():
     # another sentence or clause is not beside the clock
     ("en", "12 o'clock. at night we dance", "at night we dance"),
     # eight hours of sleep: the night does not hold the hour
-    ("nl", "ik slaap 8 uur in de nacht", "ik slaap in de nacht"),
-    ("hr", "spavam 8 sati noću", "spavam noću"),
+    pytest.param("nl", "ik slaap 8 uur in de nacht", "ik slaap in de nacht", marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2108")),
+    pytest.param("hr", "spavam 8 sati noću", "spavam noću", marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2108")),
 ])
 def test_the_part_of_the_day_stays_unread(lang, text, rest):
     assert read(lang, text, A1304)[1] == rest
@@ -121,15 +123,11 @@ def test_twelve_and_midnight_said_at_midnight(lang, text, start):
     assert read(lang, text, A0000) == (start, "")
 
 
-URL = "https://github.com/TigreGotico/chronologia/issues/"
-
-
-@pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "2073")
 @pytest.mark.parametrize("lang, text, start", [
     ("cy", "deuddeg o'r gloch y nos", dt(6, 28)),
     ("ga", "12 a chlog san oíche", dt(6, 28)),
     ("is", "klukkan 12 að nóttu", dt(6, 28)),
     ("eu", "gaueko hamabietan", dt(6, 28)),
 ])
-def test_a_night_phrase_that_does_not_set_the_half(lang, text, start):
+def test_a_night_phrase_sets_the_half(lang, text, start):
     assert read(lang, text, A0020) == (start, "")

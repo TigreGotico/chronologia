@@ -50,6 +50,7 @@ FIXED_SPANS = {
     "a dues hores a la tarda demà",
     "1 05 de la madrugada",
     "11 55 de la tarde",
+    "recuérdame ir al trabajo entre semana por la mañana a las 8",
     "gogorarazi astegun guztietako arratsaldean amari deitzeko 6etan",
     "good evening, set an alarm at 7",
     "good night, set an alarm at 7",
@@ -68,7 +69,9 @@ FIXED_SPANS = {
     "morgen früh um 6 uhr",
     "mañana temprano",
     "vekk meg i morgen tidlig",
+    "was ist das Wetter am freitag morgen",
     "om twee uur in de middag morgen",
+    "la mañana de mañana",
 }
 FIXED_LENGTHS = {
     "sæt en timer",

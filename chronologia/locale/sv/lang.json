@@ -31,6 +31,15 @@
       ],
       "prefer_future": true
     },
+    "clock_this_daypart": {
+      "orders": [
+        "at? CLOCK thisdeixis MERIDIEM ZONE?",
+        "FRACTION CLOCKDIR HOUR thisdeixis MERIDIEM ZONE?",
+        "FRACTION HOUR thisdeixis MERIDIEM ZONE?",
+        "MINUTE CLOCKDIR HOUR thisdeixis MERIDIEM ZONE?",
+        "at? HOUR thisdeixis MERIDIEM ZONE?"
+      ]
+    },
     "clock_time": {
       "orders": [
         "at? CLOCK of? MERIDIEM ZONE?",
@@ -165,6 +174,30 @@
   },
   "number_fold": {
     "compounds": [
+      {
+        "heads": {
+          "måndags": "måndag",
+          "tisdags": "tisdag",
+          "onsdags": "onsdag",
+          "torsdags": "torsdag",
+          "fredags": "fredag",
+          "lördags": "lördag",
+          "söndags": "söndag"
+        },
+        "tails": [
+          "kväll",
+          "kvällen",
+          "morgon",
+          "morgonen",
+          "förmiddag",
+          "förmiddagen",
+          "eftermiddag",
+          "eftermiddagen",
+          "natt",
+          "natten"
+        ],
+        "source": "Tatoeba has \"fredagskväll\", \"fredagskvällar\" and \"söndagsmorgon\"."
+      },
       {
         "heads": {
           "halv": "halv"

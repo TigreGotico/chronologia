@@ -1,2 +1,6 @@
 # Unicode CLDR 47, locale ga, gregorian calendar: the pm marker.
 i.n.
+# "iarnóin": "afternoon" (https://en.wiktionary.org/wiki/iarnóin). "tráthnóna": "in the
+# afternoon, in the evening" (https://en.wiktionary.org/wiki/tráthnóna).
+iarnóin
+tráthnóna

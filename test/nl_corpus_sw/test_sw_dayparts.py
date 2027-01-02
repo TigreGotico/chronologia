@@ -27,9 +27,13 @@ BANDS = [
 ]
 
 
+#: the anchor is 12 May 13:04, and a band that has ended is the one of the next day
+DAY = {"alfajiri": 13, "asubuhi": 13}
+
+
 @pytest.mark.parametrize("word,lo,hi,days", BANDS)
 def test_each_band_resolves_to_its_cldr_hours(word, lo, hi, days):
-    assert start_end(word) == band(2027, 5, 12, lo, hi, days)
+    assert start_end(word) == band(2027, 5, DAY.get(word, 12), lo, hi, days)
 
 
 @pytest.mark.parametrize("word,lo,hi,days", BANDS)
@@ -92,7 +96,7 @@ def test_a_qualifier_on_a_band_narrows_nothing():
 
 @pytest.mark.parametrize("word,lo,hi,days", BANDS)
 def test_a_bare_band_survives_the_counted_hour_veto(word, lo, hi, days):
-    assert start_end(word) == band(2027, 5, 12, lo, hi, days)
+    assert start_end(word) == band(2027, 5, DAY.get(word, 12), lo, hi, days)
 
 
 @pytest.mark.parametrize("word,lo,hi,days", BANDS)

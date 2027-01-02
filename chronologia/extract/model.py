@@ -1,7 +1,6 @@
 """Frozen value types shared by every stage of the declarative engine.
 
-These mirror the object model in
-``docs/design/declarative-datetime-engine.md``.  Every value type is a
+Every value type is a
 frozen dataclass so each pipeline stage consumes and produces immutable,
 hashable, comparable values and can be unit-tested in isolation.
 
@@ -33,17 +32,6 @@ from chronologia.astrodate import DateSpan
 
 if TYPE_CHECKING:
     from numtag import NumberMention
-
-
-class Direction(Enum):
-    """Declared direction of an offset marker.
-
-    The *sign* of a ``relative_offset`` comes from the marker's declared
-    direction, engine-side -- never re-derived per language.  This is what
-    makes the "N units ago" sign-flip bug class unwritable.
-    """
-    PAST = -1
-    FUTURE = 1
 
 
 @dataclass(frozen=True)
@@ -317,10 +305,6 @@ class Conventions:
     # binds with no CLOCKDIR.  Source: Cambridge Dictionary, "half past";
     # British native-speaker consensus that "half nine" == "half past nine".
     bare_half_past: bool = False
-    # An evening behind a clock stays apart from it, because the words for
-    # "except" and "instead of" stand behind their noun and no list closes them:
-    # ko "9시에 오늘 저녁 빼고", at 9 except this evening.
-    evening_apart: bool = False
     # Additive bare QUARTER, the past-side mirror of bare_quarter_to: a bare
     # quarter-fraction names the quarter *past* the stated hour ("सवा एक" ==
     # 01:15).  English rejects a bare quarter because "quarter nine" is not
@@ -495,6 +479,9 @@ class LangSpec:
     # that keep an explicit 24-hour clock from 18:00 as written ("23:30
     # nachts").  A surface here is also present in ``meridiems`` with 0.
     am_night_meridiems: FrozenSet[str] = field(default_factory=frozenset)
+    # The international "am" and "pm" in a language with words of its own; also
+    # present in ``meridiems``.
+    digit_meridiems: FrozenSet[str] = field(default_factory=frozenset)
     # pm-side day-part words whose band a usage source pins: over an explicit
     # 24-hour clock they hold only an hour in that band ("22h da tarde" names
     # no time).  A surface here is also present in ``meridiems`` with 12.
@@ -626,6 +613,20 @@ class LangSpec:
     # Words behind that "to" that give the part of the day to a thing: "remind
     # me at 8 to buy wine for tonight".
     request_topics: FrozenSet[str] = field(default_factory=frozenset)
+    # Words behind a request to remind that open something to do or a told clause:
+    # pt "lembra-me às 9 de ligar à mãe esta noite".
+    request_deeds: FrozenSet[str] = field(default_factory=frozenset)
+    # The word "or" of a language with no ``marker_month_or.voc``: "at 3 pm or on tuesday".
+    choices: FrozenSet[str] = field(default_factory=frozenset)
+    # The ending that digits take in the genitive of a day: ru "го" of "24-го".
+    day_genitives: FrozenSet[str] = field(default_factory=frozenset)
+    #: words behind a day that point away from the speaker: fr "ce jour-là", that day
+    distal_words: FrozenSet[str] = field(default_factory=frozenset)
+    # Words that open a request to remind: "remind me tonight about the exam".
+    reminders: FrozenSet[str] = field(default_factory=frozenset)
+    # Words of limit or cause in such a request: "remind me at 6 to shower before
+    # the concert tonight".
+    reminder_bounds: FrozenSet[str] = field(default_factory=frozenset)
     # Words of an alarm or a reminder, which rings once: "wake me up every
     # weekday 5 to 7 am" is five minutes to seven, and no range.
     rings_once: FrozenSet[str] = field(default_factory=frozenset)
@@ -957,6 +958,6 @@ class Resolution:
     #: set by the "week of X" post-pass when it widens an inner date to its
     #: seven-day calendar week.  A widened week is a span, not a day: a lone
     #: clock/daypart must NOT compose a pinpoint time onto it ("the week of
-    #: June 15 at 3pm" is not a one-minute reading), so the composer reads this
+    #: June 15 at 3pm" is not a one-minute reading), so the constraint core reads this
     #: flag to keep the week and strand the clock in the remainder instead.
     week_widened: bool = False

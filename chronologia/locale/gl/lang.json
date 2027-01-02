@@ -50,6 +50,7 @@
         "at HOUR MINZERO MINUTE oclock? ZONE?",
         "at HOUR oclock ZONE?",
         "at HOUR oclock of? article? MERIDIEM ZONE?",
+        "at HOUR sharp of? article? MERIDIEM? ZONE?",
         "at HOUR of? article? MERIDIEM ZONE?",
         "at? HOUR of? article? MERIDIEM ZONE?",
         "at? HOUR MERIDIEM ZONE?",

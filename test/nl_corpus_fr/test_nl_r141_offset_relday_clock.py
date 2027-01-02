@@ -126,6 +126,7 @@ def test_control_bare_idiom_unaffected(text, start, end):
 
 # -- documented, UNFIXED ambiguity: "avant hier" / "après demain" ----------
 
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2680")
 def test_known_unfixed_ambiguity_avant_hier_with_offset_and_clock():
     # KNOWN SEPARATE issue, explicitly out of scope for R141 (see module
     # docstring): the "avant-hier" idiom's multi-word fold wins over the
@@ -136,6 +137,7 @@ def test_known_unfixed_ambiguity_avant_hier_with_offset_and_clock():
     assert extract_timespan("une heure avant hier à 9h", LANG, _A) is None
 
 
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2680")
 def test_known_unfixed_ambiguity_apres_demain_with_offset_and_clock():
     # same idiom-fold collision, mirrored for "après-demain".
     assert extract_timespan("une heure après demain à 9h", LANG, _A) is None

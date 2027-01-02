@@ -1,0 +1,19 @@
+# A word that takes the part of the day in front of it off the clock:
+# "9시에 오늘 저녁 빼고", except this evening.
+# https://www.italki.com/post/question-112073, a teacher on "except": "~(을/를)
+# 말고(는) or ~(을/를) 빼고(는) in spoken", and "~(을/를) 제외하고(는)" in written speech.
+# https://en.wiktionary.org/wiki/except, Korean: 말고는, 을 빼면.
+빼고
+말고
+말고는
+제외하고
+# https://en.wiktionary.org/wiki/대신: "instead of", "in place of".
+대신
+# https://en.wiktionary.org/wiki/전: "before (time)", "집에 가기 전에".  The tokenizer parts
+# the particle from the word.
+전 에
+# https://en.wiktionary.org/wiki/까지: particle, "until, till, by (a time), up to".
+까지
+# https://en.wiktionary.org/wiki/대하다: "to pertain or relate to a topic", with the particle 에.
+에 대해
+에 대해서

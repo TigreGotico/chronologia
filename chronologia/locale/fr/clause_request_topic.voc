@@ -1,0 +1,8 @@
+# Behind a request to remind, the time after this word belongs to a thing and
+# not to the reminder.  "du" and "des" are "de le" and "de les"
+# (https://en.wiktionary.org/wiki/du, /des).
+du
+des
+# "à propos de": "about (with respect to), with regard to"
+# (https://en.wiktionary.org/wiki/à_propos_de).
+propos

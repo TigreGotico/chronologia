@@ -37,7 +37,7 @@ _BANDS = [
     ('i kveld', AstroDate(2017, 6, 27, 18, 0), AstroDate(2017, 6, 28)),
     ('igår kveld', AstroDate(2017, 6, 26, 18, 0), AstroDate(2017, 6, 27)),
     ('imorgen kveld', AstroDate(2017, 6, 28, 18, 0), AstroDate(2017, 6, 29)),
-    ('i natt', AstroDate(2017, 6, 27), AstroDate(2017, 6, 27, 6, 0)),
+    ('i natt', AstroDate(2017, 6, 28), AstroDate(2017, 6, 28, 6, 0)),
 ]
 
 

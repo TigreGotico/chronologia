@@ -227,8 +227,6 @@ def test_the_date_is_read(lang, text, span, rest, anchor):
     ("en", "one of the birthdays at 3 pm"),
     ("es", "uno de los próximos tres días a las 9"),
     ("es", "uno de los festivos a las 9"),
-    ("es", "uno de los largos lunes de mayo"),
-    ("es", "uno de los fríos jueves de enero a las 9"),
     ("es", "uno de los largos lunes esta semana"),
     ("es", "el cinco de la misma semana que viene"),
     ("nl", "een van de volgende mooie en zonnige dagen om 9 uur"),
@@ -249,7 +247,6 @@ def test_the_date_is_read(lang, text, span, rest, anchor):
     ("pt", "um dos longos e quentes fins de semana de 2005"),
     # a clock or a part of the day in a year, with no day
     ("en", "one of the fridays in 2005 at 9 am"),
-    ("en", "one of the long mornings in 2005"),
     ("en", "one of the first 3 days of 2005 at 9 am"),
     ("en", "one of the last days of 2005 at 9 am"),
     # a misspelt month in words behind an article or a word for the day
@@ -291,9 +288,23 @@ def test_a_day_of_every_month_is_no_clock_of_today(lang, text, anchor):
 
 @at_each_hour
 @pytest.mark.parametrize("lang, text", [
-    ("de", "im Jahr 2005 der 32. der Woche"), ("es", "uno de los lunes de mayo")])
+    ("de", "im Jahr 2005 der 32. der Woche")])
 def test_only_the_timespan_is_refused(lang, text, anchor):
     assert extract_timespan(text, lang, anchor) is None
+
+
+# the group has no day, and its month or its year stays
+@at_each_hour
+@pytest.mark.parametrize("lang, text, start, end", [
+    ("es", "uno de los lunes de mayo", datetime(2027, 5, 1), datetime(2027, 6, 1)),
+    ("es", "uno de los largos lunes de mayo", datetime(2027, 5, 1), datetime(2027, 6, 1)),
+    ("es", "uno de los fríos jueves de enero a las 9",
+     datetime(2027, 1, 1), datetime(2027, 2, 1)),
+    ("en", "one of the long mornings in 2005", datetime(2005, 1, 1), datetime(2006, 1, 1)),
+])
+def test_the_period_of_a_group_is_read(lang, text, start, end, anchor):
+    span = extract_timespan(text, lang, anchor).span
+    assert (span.start.datetime(), span.end.datetime()) == (start, end)
 
 
 #: ``extract_event`` takes the length out of the text before it reads the date

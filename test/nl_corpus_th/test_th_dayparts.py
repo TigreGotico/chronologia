@@ -17,11 +17,13 @@ BANDS = [
     ("ค่ำ", (18, 0), (21, 0), 0),
     ("กลางคืน", (21, 0), (6, 0), 1),
 ]
+#: the anchor is 12 May 13:04, and a band that has ended is the one of the next day
+DAY = {"เช้า": 13}
 
 
 @pytest.mark.parametrize("word,lo,hi,days", BANDS)
 def test_each_band_spans_its_own_hours(word, lo, hi, days):
-    assert start_end(word) == band(2027, 5, 12, lo, hi, days=days)
+    assert start_end(word) == band(2027, 5, DAY.get(word, 12), lo, hi, days=days)
 
 
 @pytest.mark.parametrize("word,lo,hi,days",
@@ -29,7 +31,8 @@ def test_each_band_spans_its_own_hours(word, lo, hi, days):
 def test_the_prefixed_forms_name_the_same_band(word, lo, hi, days):
     """CLDR's wide labels prefix ในตอน to the morning, afternoon and evening
     words; the bare and prefixed forms are the same band."""
-    assert start_end("ในตอน" + word) == band(2027, 5, 12, lo, hi, days=days)
+    assert start_end("ในตอน" + word) == band(
+        2027, 5, DAY.get(word, 12), lo, hi, days=days)
 
 
 def test_the_late_afternoon_and_the_night_are_different_words():

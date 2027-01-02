@@ -2,3 +2,6 @@
 # cldr-dates-full/main/hy/ca-gregorian.json).
 # dayPeriod "pm", which this locale writes with the Latin abbreviation.
 pm
+# "կեսօր" is "noon" (https://en.wiktionary.org/wiki/կեսօր), and "հետո" behind an ablative is
+# "after" (https://en.wiktionary.org/wiki/հետո).
+կեսօրից հետո

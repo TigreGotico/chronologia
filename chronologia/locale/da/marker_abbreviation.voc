@@ -1,0 +1,8 @@
+# Abbreviations whose closing dot does not end a sentence, so the dot after one of
+# them does not split "i morgen kl. 9" or an open range.
+# Sources: Wiktionary, Danish: "kl." (abbreviation of "klokken"), "ca.", "osv.",
+# "dvs." (https://en.wiktionary.org/wiki/kl.).
+kl.
+ca.
+osv.
+dvs.

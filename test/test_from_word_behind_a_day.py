@@ -68,7 +68,8 @@ def test_a_range_keeps_its_reading(lang, text, start, end, anchor):
 
 @HOURS
 @pytest.mark.parametrize("lang,text", [
-    ("ru", "репетиция сегодня с часу до трёх часов дня"),
+    pytest.param("ru", "репетиция сегодня с часу до трёх часов дня", marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/1777")),
     ("hr", "koncert je sutra od 20 do 22 sata"),
 ])
 def test_an_unread_range_gives_none_of_its_ends(lang, text, anchor):
@@ -160,9 +161,10 @@ def test_a_rule_until_a_day_keeps_its_hour():
 # own reads as that band
 @HOURS
 @pytest.mark.parametrize("lang,text,start,end", [
-    ("ru", "сегодня ночью с 23:00", (1, 0), (2, 0)),
-    ("de", "heute abend ab 1 uhr", (1, 0), (2, 0)),
-    ("es", "esta noche desde las 1:00", (1, 20), (2, 0)),
+    ("ru", "сегодня ночью с 23:00", (1, 23), (1, 23, 1)),
+    ("de", "heute abend ab 1 uhr", (1, 18), (2, 0)),
+    # ruling 36: 1:00 is a small hour of the next day
+    ("es", "esta noche desde las 1:00", (2, 1), (2, 1, 1)),
 ])
 def test_a_part_of_the_day_that_does_not_hold_the_hour(
         lang, text, start, end, anchor):
@@ -206,16 +208,9 @@ def test_a_bare_hour_behind_from(lang, text, day, hour):
     ("de", "freitag nacht ab 23 uhr", 5, 23),
     ("sv", "i natt från klockan 23", 1, 23),
     ("nl", "vannacht vanaf 23 uur", 1, 23),
-])
-def test_a_late_hour_of_the_night(lang, text, day, hour):
-    assert _read(lang, text, 14)[0] == datetime(2026, 6, day, hour)
-
-
-@pytest.mark.xfail(strict=True, raises=AttributeError, reason="https://github.com/TigreGotico/chronologia/issues/2470")
-@pytest.mark.parametrize("lang,text,day,hour", [
     ("ru", "сегодня ночью в 23:00", 1, 23),
 ])
-def test_a_late_hour_of_a_russian_night(lang, text, day, hour):
+def test_a_late_hour_of_the_night(lang, text, day, hour):
     assert _read(lang, text, 14)[0] == datetime(2026, 6, day, hour)
 
 

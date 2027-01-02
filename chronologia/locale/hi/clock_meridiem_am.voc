@@ -2,3 +2,7 @@
 # ships locale hi's am/pm markers as the Latin abbreviations themselves.
 पूर्वाह्न
 am
+# तड़के “at the crack of dawn”: en.wiktionary.org, entry “तड़का”, with the
+# usage example “मैं तड़के उठा”.  “तड़के सवा तीन बजे” is 03:15.
+तड़के
+तड़के

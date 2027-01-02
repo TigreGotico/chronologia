@@ -1282,7 +1282,7 @@ def _subday_named_day_idiom_veto(match, spec) -> bool:
     against the general offset reading, the resolver then drops it, and
     "in an hour today" loses both the offset and the day.  Vetoing it lets
     the matcher read "in an hour" and "today" as two references, which
-    :func:`_compose` joins.
+    the constraint core joins.
     """
     if match.construction != "named_day_span_idiom":
         return False
@@ -2032,6 +2032,15 @@ def _minute_noun_veto(tokens, match, spec) -> bool:
                 and tokens[k + 1].text in spec.months)
 
 
+def _counted_units_veto(match, spec) -> bool:
+    """Whether the units of this month are a count: de "die ersten fünfzehn Tage diesen
+    Monat" has no 15th day, and "diesen Monat" stays."""
+    unit = match.slots.get("UNIT")
+    return (match.construction == "scoped_ordinal" and "REL_MARKER" in match.slots
+            and unit is not None and unit.text in spec.plural_units
+            and match.slots["REL_MARKER"].index == unit.index + 1)
+
+
 def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
     """Combined pre-selection veto: readings whose surrounding context makes
     them the WRONG parse ("the new year" is the period not the holiday; a
@@ -2085,6 +2094,7 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or _num_preamble_named_day_idiom_veto(tokens, match, spec)
             or _subday_named_day_idiom_veto(match, spec)
             or _stranded_year_veto(tokens, match, spec)
+            or _counted_units_veto(match, spec)
             or _skip_one_idiom_veto(tokens, match, spec)
             or _part_marker_veto(tokens, match, spec)
             or _bare_holiday_modifier_veto(tokens, match, spec)
@@ -2601,7 +2611,7 @@ def _year_follows(tokens, end, spec) -> bool:
 
 #: sub-day offset units -- a ``relative_offset`` bound to one of these is
 #: already a clock-level point ("2 saat əvvəl" == an hour-wide span, not a
-#: day), so :func:`_compose` never treats it as a composable date; only a
+#: day), so it takes no clock; only a
 #: day-or-coarser offset ("3 gün əvvəl") is a whole day a trailing clock can pin a minute on.
 _SUBDAY_OFFSET_UNITS = frozenset({"second", "minute", "hour"})
 
@@ -2626,7 +2636,7 @@ def _indefinite_daypart_phrase(tokens, consumed, text, spec):
     Hindi "सर्दियों की एक सुबह" and Kabyle "yiwet n tṣebḥit n tegrest" are
     "one winter morning": the marker makes the morning indefinite, so the
     phrase names no date.  The test reads the written surface, because the
-    number fold turns the marker into 1.  It looks from three tokens before
+    number fold turns the marker into 1.  It looks from four tokens before
     the consumed tokens to three tokens after them, and lets one word stand
     between the marker and the daypart ("एक धुंधली सुबह", "yiwet n tṣebḥit").
     A marker behind an "at" word is a clock hour ("ɣef yiwet n tmeddit").
@@ -2666,7 +2676,7 @@ def _indefinite_daypart_phrase(tokens, consumed, text, spec):
         return None
     at = spec.connectors.get("at", frozenset())
     n = len(tokens)
-    for k in range(max(0, min(consumed) - 3), min(n, max(consumed) + 4)):
+    for k in range(max(0, min(consumed) - 4), min(n, max(consumed) + 4)):
         t = tokens[k]
         if (t.char_start is not None
                 and text[t.char_start:t.char_end].lower() in indef

@@ -1,6 +1,6 @@
 text	start	end	remainder	note
 Megbeszélésünk van 9-kor.	2017-06-27T21:00:00	2017-06-27T21:01:00	Megbeszélésünk van	
-Holnap a múzeum 10-kor nyit.	2017-06-28T00:00:00	2017-06-29T00:00:00	a múzeum 10-kor nyit	wrong?
+Holnap a múzeum 10-kor nyit.	2017-06-28T10:00:00	2017-06-28T10:01:00	a múzeum nyit	
 14-én megyek orvoshoz.	none			wrong?
 A koncert március 3-án lesz.	2018-03-03T00:00:00	2018-03-04T00:00:00	A koncert lesz	
 1998-ban költözött ide.	1998-01-01T00:00:00	1999-01-01T00:00:00	ban költözött ide	
@@ -40,7 +40,7 @@ A nagymamám holnap délután süt nekünk egy finom meggyes pitét.	2017-06-28T
 Két nap múlva délután háromkor találkozunk a könyvtár előtt, ne késs!	2017-06-29T15:00:00	2017-06-29T15:01:00	találkozunk a könyvtár előtt, ne késs	
 A kertész három nap múlva délután háromkor jön megmetszeni a rózsabokrokat.	2017-06-30T15:00:00	2017-06-30T15:01:00	A kertész jön megmetszeni a rózsabokrokat	
 Karácsony után két nappal végre elutazunk a nagymamához vidékre.	2017-12-25T00:00:00	2017-12-26T00:00:00	után két nappal végre elutazunk a nagymamához vidékre	wrong?
-Húsvét vasárnapja után három nappal végre elkezdjük felújítani a nagymama régi konyháját.	2018-04-01T00:00:00	2018-04-02T00:00:00	vasárnapja után három nappal végre elkezdjük felújítani a nagymama régi konyháját	wrong?
+Húsvét vasárnapja után három nappal végre elkezdjük felújítani a nagymama régi konyháját.	2018-04-01T00:00:00	2018-04-02T00:00:00	után három nappal végre elkezdjük felújítani a nagymama régi konyháját	wrong?
 A kertben négy almafát ültettünk el a szomszéd gyerekeivel együtt.	none			
 A kertben nyolc almafa áll, és idén mindegyik roskadozik a gyümölcstől.	none			
 A piacon öt érett paradicsomot választottam ki a vacsorához készülő salátába.	none			

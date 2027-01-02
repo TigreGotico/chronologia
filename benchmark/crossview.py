@@ -1,25 +1,35 @@
-"""Cross-view harness: one phrase through the four extractors, two trees compared.
+"""Cross-view harness: one phrase through the five extractors, two trees compared.
 
 Every phrase-like string of every ``test/nl_corpus_<lang>/`` package, plus generated
 grids of ordinal, impossible-date and bound phrases, runs through
-``extract_timespan``, ``extract_candidates``, ``extract_recurrence`` and
-``extract_event`` in default and raise mode at two fixed anchors.  One TSV row
+``extract_timespan``, ``extract_timespans``, ``extract_candidates``,
+``extract_recurrence`` and ``extract_event`` in default and raise mode at two fixed anchors.  One TSV row
 per call holds a normalised result and the call time in microseconds.
 
-    python -m benchmark.crossview run out.tsv [--chunk 0/4] [--lang en,pt]
+    python -m benchmark.crossview run out.tsv [--chunk 0/4] [--lang en,pt] [--rows FILE...]
     python -m benchmark.crossview diff --base base.tsv... --head head.tsv...
+    python -m benchmark.crossview score CASES... --base base.tsv... --head head.tsv...
     python -m benchmark.crossview disagree out.tsv... [--limit 20]
 
 ``run`` writes sorted rows, so two runs of one tree differ only in the time
 column.  ``diff`` compares two trees on every column except the time and
 reports per-view timing.  ``disagree`` lists phrases whose views contradict
 each other on one tree.
+
+``--rows`` reads the rows of these files in place of the corpora.  A ``.tsv`` file has
+a header with ``text`` and, optionally, ``lang`` and ``anchor``; without ``lang`` the
+file name is the language, and a row with no anchor is read at both anchors.
+``score`` takes files of that form with a column ``expected`` and counts the rows that
+each tree reads right.  ``expected`` is one ``start/end`` for each event, joined by
+" + ", or ``none``; ``open`` stands for an event that nobody settled, and
+``not:start/end`` is any other reading.
 """
 from __future__ import annotations
 
 import argparse
 import ast
 import collections
+import csv
 import glob
 import os
 import re
@@ -30,21 +40,27 @@ from time import perf_counter_ns
 from typing import Dict, Iterable, List, Set, Tuple
 
 from chronologia import (extract_candidates, extract_event, extract_recurrence,
-                         extract_timespan)
+                         extract_timespan, extract_timespans)
 from chronologia.extract.impossible import ImpossibleDateError
 
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 ANCHORS = (datetime(2026, 11, 22, 9, 0), datetime(2017, 6, 27, 13, 4))
 MODES = ("none", "raise")
+MINUTE = "%Y-%m-%dT%H:%M"
 VIEWS = {
     "timespan": extract_timespan,
+    "timespans": extract_timespans,
     "candidates": extract_candidates,
     "recurrence": extract_recurrence,
     "event": extract_event,
 }
+# ``extract_timespans`` refuses nothing, so it has no raise mode.
+CALLS = tuple((view, mode) for view in VIEWS for mode in MODES
+              if (view, mode) != ("timespans", "raise"))
 PARTS = {
     "timespan": ("span", "remainder"),
+    "timespans": ("timespans",),
     "candidates": ("candidates",),
     "recurrence": ("rule", "remainder"),
     "event": ("summary", "span", "duration", "rule", "confidence"),
@@ -119,6 +135,9 @@ SPELLED = ("first", "second", "third", "fourth", "fifth", "sixth", "seventh",
 
 # URLs, printf-style assert messages, "a,b" parametrize headers, snake_case names
 NOT_A_PHRASE = re.compile(r"://|%[rsd]|^\w+(,\w+)+$|^[a-z0-9]+(_[a-z0-9]+)+$")
+
+
+SPAN = re.compile(r"(?:^| ; )(\d\S*?)/(\S+) \S+ \| ")
 
 
 def _ordinal(n: int) -> str:
@@ -223,6 +242,9 @@ def normalise(view: str, result) -> str:
     if view == "candidates":
         return " ; ".join(f"{span_text(c.span)} | {c.remainder} | {c.construction} | {c.confidence:.4f}"
                           for c in result) or "[]"
+    if view == "timespans":
+        return " ; ".join(f"{span_text(m.span)} | {m.text} | {m.confidence:.4f}"
+                          for m in result) or "[]"
     if result is None:
         return "none"
     if view == "timespan":
@@ -236,7 +258,8 @@ def normalise(view: str, result) -> str:
 def call(view: str, text: str, lang: str, anchor: datetime, mode: str) -> Tuple[str, int]:
     start = perf_counter_ns()
     try:
-        out = normalise(view, VIEWS[view](text, lang, anchor, impossible=mode))
+        refusal = {} if view == "timespans" else {"impossible": mode}
+        out = normalise(view, VIEWS[view](text, lang, anchor, **refusal))
     except ImpossibleDateError as err:
         out = f"raise {err.reason} | {err.lang} | {err.text}"
     except Exception as err:
@@ -245,20 +268,93 @@ def call(view: str, text: str, lang: str, anchor: datetime, mode: str) -> Tuple[
 
 
 def run(inputs: Iterable[Tuple[str, str]], anchors=ANCHORS) -> List[Row]:
+    return run_at((lang, text, anchor) for lang, text in inputs for anchor in anchors)
+
+
+def run_at(inputs: Iterable[Tuple[str, str, datetime]]) -> List[Row]:
     rows = []
     warm = set()
-    for lang, text in sorted(inputs):
+    for lang, text, anchor in sorted(inputs):
         if lang not in warm:
             warm.add(lang)
             for view in VIEWS:
-                call(view, "today", lang, anchors[0], "none")
-        for anchor in anchors:
-            for view in VIEWS:
-                for mode in MODES:
-                    out, micros = call(view, text, lang, anchor, mode)
-                    rows.append((lang, text, view, mode, anchor.strftime("%Y-%m-%dT%H:%M"),
-                                 out, str(micros)))
+                call(view, "today", lang, anchor, "none")
+        for view, mode in CALLS:
+            out, micros = call(view, text, lang, anchor, mode)
+            rows.append((lang, flat(text), view, mode, anchor.strftime(MINUTE),
+                         out, str(micros)))
     return sorted(rows, key=lambda row: row[:5])
+
+
+def flat(text: str) -> str:
+    return " ".join(text.split())
+
+
+def file_rows(paths: List[str]) -> List[Dict[str, str]]:
+    """The rows of ``.tsv`` files with a header; ``lang`` is the file name by default."""
+    found = []
+    for path in paths:
+        with open(path, encoding="utf-8", newline="") as f:
+            stem = os.path.splitext(os.path.basename(path))[0]
+            found += [{"lang": stem, **row}
+                      for row in csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE)]
+    return found
+
+
+def file_inputs(paths: List[str]) -> Set[Tuple[str, str, datetime]]:
+    """A row whose anchor is ``none`` holds a length, which no view here reads."""
+    return {(row["lang"], row["text"].replace("\\n", "\n"), anchor)
+            for row in file_rows(paths) if row.get("anchor") != "none"
+            for anchor in ([datetime.fromisoformat(row["anchor"])] if row.get("anchor")
+                           else ANCHORS)}
+
+
+def events(result: str) -> List[str]:
+    """Each span of a normalised result as ``start/end``, to the minute."""
+    return [f"{start[:16]}/{end[:16]}" for start, end in SPAN.findall(result)]
+
+
+def is_right(expected: str, first: List[str], spans: List[str]) -> bool:
+    """Beside an open event only the first event counts."""
+    if expected.startswith("not:"):
+        return first != [expected[len("not:"):]]
+    parts = expected.split(" + ")
+    if parts == ["none"]:
+        return not first
+    if parts[0] == "open":
+        return set(parts) - {"open"} <= set(spans)
+    return first == parts[:1] and (len(parts) == 1 or "open" in parts or set(parts) == set(spans))
+
+
+def score(cases: List[Dict[str, str]], base: List[Row], head: List[Row]) -> int:
+    """Print the rows that only the base reads right, then the counts; return how many.
+
+    A row with ``held`` 1 is counted and never printed."""
+    sides = [{row[:5]: row[5] for row in side} for side in (base, head)]
+    counts = collections.defaultdict(collections.Counter)
+    lost = 0
+    for row in cases:
+        # a rule or a length has views of its own
+        if (row["expected"] in ("", "-", "open") or row["anchor"] == "none"
+                or row["expected"].startswith(("RRULE:", "rule:", "DURATION:"))):
+            continue
+        when = datetime.fromisoformat(row["anchor"]).strftime(MINUTE)
+        text = flat(row["text"].replace("\\n", "\n"))
+        read = [[events(side[row["lang"], text, view, "none", when])
+                 for view in ("timespan", "timespans")] for side in sides]
+        right = tuple(is_right(row["expected"], *views) for views in read)
+        counts[row["lang"]][right] += 1
+        if right == (True, False):
+            lost += 1
+            if row.get("held") != "1":
+                print("lost", row["lang"], when, text, row["expected"],
+                      " + ".join(read[1][0]) or "none", sep="\t")
+    print("lang", "rows", "base right", "head right", "gained", "lost", sep="\t")
+    for lang, n in [*sorted(counts.items()), ("all", sum(counts.values(), collections.Counter()))]:
+        print(lang, sum(n.values()), n[True, True] + n[True, False], n[True, True] + n[False, True],
+              n[False, True], n[True, False], sep="\t")
+    print(f"{len(cases)} cases, {sum(sum(n.values()) for n in counts.values())} scored")
+    return lost
 
 
 def read_rows(paths: List[str]) -> List[Row]:
@@ -285,8 +381,8 @@ def kind(result: str) -> str:
 def change_class(view: str, before: str, after: str) -> str:
     a, b = kind(before), kind(after)
     if a == "read" and b == "read":
-        parts = (before.split(" | ") if view != "candidates" else [before],
-                 after.split(" | ") if view != "candidates" else [after])
+        parts = (before.split(" | ") if len(PARTS[view]) > 1 else [before],
+                 after.split(" | ") if len(PARTS[view]) > 1 else [after])
         names = [name for name, x, y in zip(PARTS[view], *parts) if x != y]
         return "read>read " + "+".join(names)
     return f"{a}>{b}"
@@ -402,6 +498,11 @@ def main(argv=None) -> None:
     run_cmd.add_argument("out")
     run_cmd.add_argument("--chunk", default="0/1", help="i/n: run every n-th input from i")
     run_cmd.add_argument("--lang", help="comma-separated languages to keep")
+    run_cmd.add_argument("--rows", nargs="+", metavar="FILE", help="read these .tsv files instead")
+    score_cmd = sub.add_parser("score", help="count the cases that each tree reads right")
+    score_cmd.add_argument("cases", nargs="+")
+    score_cmd.add_argument("--base", nargs="+", required=True)
+    score_cmd.add_argument("--head", nargs="+", required=True)
     diff_cmd = sub.add_parser("diff", help="compare two trees")
     diff_cmd.add_argument("--base", nargs="+", required=True)
     diff_cmd.add_argument("--head", nargs="+", required=True)
@@ -413,13 +514,17 @@ def main(argv=None) -> None:
 
     if args.command == "run":
         index, total = map(int, args.chunk.split("/"))
-        inputs = sorted(corpus_inputs() | grid_inputs())
+        inputs = sorted(file_inputs(args.rows) if args.rows else
+                        {(lang, text, anchor) for lang, text in corpus_inputs() | grid_inputs()
+                         for anchor in ANCHORS})
         if args.lang:
             langs = args.lang.split(",")
             inputs = [item for item in inputs if item[0] in langs]
         mine = inputs[index::total]
-        write_rows(args.out, run(mine))
-        print(f"{len(mine)} inputs, {len(mine) * len(ANCHORS) * len(VIEWS) * len(MODES)} rows -> {args.out}")
+        write_rows(args.out, run_at(mine))
+        print(f"{len(mine)} inputs, {len(mine) * len(CALLS)} rows -> {args.out}")
+    elif args.command == "score":
+        sys.exit(1 if score(file_rows(args.cases), read_rows(args.base), read_rows(args.head)) else 0)
     elif args.command == "diff":
         sys.exit(1 if diff(read_rows(args.base), read_rows(args.head), args.limit) else 0)
     else:

@@ -136,8 +136,8 @@ def _open(number, *values):
           datetime(2026, 6, 6, 14), datetime(2026, 6, 6, 16, 1)),
     _open(1445, "wat is er gisteren gebeurd van drie tot vier uur in de middag",
           datetime(2026, 5, 31, 15), datetime(2026, 5, 31, 16, 1)),
-    _open(1960, "elke woensdag in maart om twaalf uur in de middag",
-          datetime(2027, 3, 3, 12), datetime(2027, 3, 3, 12, 1)),
+    ("elke woensdag in maart om twaalf uur in de middag",
+     datetime(2027, 3, 3, 12), datetime(2027, 3, 3, 12, 1)),
     _open(2511, "wat is er op de veertiende in de middag",
           datetime(2026, 6, 14, 12), datetime(2026, 6, 14, 18)),
 ])

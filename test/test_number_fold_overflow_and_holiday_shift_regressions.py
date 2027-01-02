@@ -179,14 +179,14 @@ def test_explain_compiler_does_not_serve_a_stale_table_for_a_new_spec():
     mod._COMPILER._cache.clear()
     spec = load_lang_spec("en")
     stripped = replace(spec, orders={})          # a different spec, same lang
-    assert len(mod.explain("next friday", spec, _A).winners) == 1
+    assert len(mod.trace("next friday", spec, _A).winners) == 1
     # the stripped spec has no construction orders -> it must match NOTHING,
     # not be served the first spec's cached compiled table.
-    assert len(mod.explain("next friday", stripped, _A).winners) == 0
+    assert len(mod.trace("next friday", stripped, _A).winners) == 0
     # and order-independent: stripped first, real spec after
     mod._COMPILER._cache.clear()
-    assert len(mod.explain("next friday", stripped, _A).winners) == 0
-    assert len(mod.explain("next friday", spec, _A).winners) == 1
+    assert len(mod.trace("next friday", stripped, _A).winners) == 0
+    assert len(mod.trace("next friday", spec, _A).winners) == 1
 
 
 # -- CA .tab redundant-decree cleanup (follow-up to DATA-002) --------------

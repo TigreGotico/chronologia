@@ -41,21 +41,23 @@ def test_en_mana_stays_tomorrow():
                                           AstroDate(2017, 6, 29))
 
 
-@pytest.mark.parametrize("text,lo,hi", [
-    ("pola mañá", 6, 12),
-    ("a mañá", 6, 12),
-    ("esta mañá", 6, 12),
-    ("á tarde", 13, 21),
-    ("pola tarde", 13, 21),
-    ("pola noite", 21, 24),
-    ("esta noite", 21, 24),
-    ("de madrugada", 0, 6),
-    ("pola madrugada", 0, 6),
+# the anchor is 27 June 13:04: a part that has ended is the one of the next day,
+# and "esta" names the day of the anchor
+@pytest.mark.parametrize("text,day,lo,hi", [
+    ("pola mañá", 28, 6, 12),
+    ("a mañá", 28, 6, 12),
+    ("esta mañá", 27, 6, 12),
+    ("á tarde", 27, 13, 21),
+    ("pola tarde", 27, 13, 21),
+    ("pola noite", 27, 21, 24),
+    ("esta noite", 27, 21, 24),
+    ("de madrugada", 28, 0, 6),
+    ("pola madrugada", 28, 0, 6),
 ])
-def test_the_framed_form_resolves(text, lo, hi):
+def test_the_framed_form_resolves(text, day, lo, hi):
     r = parse(text)
     assert r is not None, text
-    end = (AstroDate(2017, 6, 28, 0, 0, 0) if hi == 24
-           else AstroDate(2017, 6, 27, hi, 0, 0))
-    assert (r.span.start, r.span.end) == (AstroDate(2017, 6, 27, lo, 0, 0), end)
+    end = (AstroDate(2017, 6, day + 1) if hi == 24
+           else AstroDate(2017, 6, day, hi))
+    assert (r.span.start, r.span.end) == (AstroDate(2017, 6, day, lo), end)
     assert r.remainder == "", f"{text!r} stranded {r.remainder!r}"

@@ -1,0 +1,19 @@
+# Words of limit or cause in a request to remind.  A part of the day behind one of them
+# belongs to the thing named there and gives the clock nothing: "remind
+# me at 6 to shower before the concert tonight".
+# Where the word leads the part itself, list it with the words between them: "unless it is
+# tonight" needs none, because marker_exclusion_filler.voc holds "it is".
+# The word "after" is not here.  What comes after the dinner of tonight is never in the
+# morning.  Only beside a morning is it such a word, and the code reads marker_after.voc for that.
+# A locale with no such file has no such rule: the part of the day joins the clock or leaves
+# it as written, by the words that the other files hold.
+# https://en.wiktionary.org/wiki/before, /until, /till, /unless,
+# /because_of, /except, /but and /not.
+before
+until
+till
+unless
+because of
+except
+but
+not

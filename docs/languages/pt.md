@@ -175,7 +175,7 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 - A part of the day said alone gives no reading. Example (reader `extract_timespan`, lang `pt`, anchor 2023-01-15 12:00): `tarde` gives no reading. [#1103](https://github.com/TigreGotico/chronologia/issues/1103)
 
-- The meridiem after an abbreviated hour word is lost. Example (reader `extract_timespan`, lang `pt`, anchor 2026-11-22 23:00): `às 5 pm` gives 2026-11-23 05:00 to 2026-11-23 05:01 and `pm` left over. [#1312](https://github.com/TigreGotico/chronologia/issues/1312)
+- The meridiem after an abbreviated hour word is lost. Example (reader `extract_timespan`, lang `pt`, anchor 2026-11-22 23:00): `às 5 p.m.` gives 2026-11-23 05:00 to 2026-11-23 05:01 and `p.m.` left over. [#1312](https://github.com/TigreGotico/chronologia/issues/1312)
 
 **Dates, ranges and weeks**
 

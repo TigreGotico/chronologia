@@ -55,11 +55,6 @@ class TestDefaults(unittest.TestCase):
                      "noon", "midnight"):
             self.assertIsNone(lookup(name).lang)
 
-    def test_defaults_have_no_region_under_the_old_spelling(self):
-        # ``region`` is the pre-rename name of ``lang`` and still reads.
-        for name in ("morning", "afternoon", "evening", "night"):
-            self.assertIsNone(lookup(name).region)
-
     def test_default_source_does_not_claim_cldr(self):
         # The default set is chronologia's English convention, not CLDR en; a
         # wrong citation would be worse than none, so the string must not
@@ -122,35 +117,35 @@ class TestAnchors(unittest.TestCase):
         self.assertFalse(lookup("midnight").crosses_midnight)
 
 
-class TestRegionVariant(unittest.TestCase):
+class TestLanguageVariant(unittest.TestCase):
     def test_tarde_boundaries(self):
-        s = daypart_span(TUE, "tarde", region="es")
+        s = daypart_span(TUE, "tarde", lang="es")
         self.assertEqual(s.start, AstroDate(2027, 6, 8, 12))
         self.assertEqual(s.end, AstroDate(2027, 6, 8, 20))
 
     def test_tarde_outspans_default_afternoon(self):
         # the lesson: es "tarde" covers English afternoon AND early evening.
-        tarde = daypart_span(TUE, "tarde", region="es")
+        tarde = daypart_span(TUE, "tarde", lang="es")
         afternoon = daypart_span(TUE, "afternoon")
         self.assertGreater(tarde.width, afternoon.width)
         self.assertTrue(tarde.contains(daypart_span(TUE, "evening").start))
 
-    def test_region_falls_back_to_default(self):
+    def test_language_falls_back_to_default(self):
         # es overrides "tarde", not "morning": morning resolves to the default.
-        self.assertEqual(daypart_span(TUE, "morning", region="es"),
+        self.assertEqual(daypart_span(TUE, "morning", lang="es"),
                          daypart_span(TUE, "morning"))
 
     def test_madrugada_is_small_hours_no_crossing(self):
         # madrugada [00:00,06:00) sits wholly before dawn; it does not wrap.
-        mad = lookup("madrugada", region="es")
+        mad = lookup("madrugada", lang="es")
         self.assertFalse(mad.crosses_midnight)
-        s = daypart_span(TUE, "madrugada", region="es")
+        s = daypart_span(TUE, "madrugada", lang="es")
         self.assertEqual(s.start, AstroDate(2027, 6, 8, 0))
         self.assertEqual(s.end, AstroDate(2027, 6, 8, 6))
 
-    def test_region_case_insensitive(self):
-        self.assertEqual(lookup("tarde", region="ES"),
-                         lookup("tarde", region="es"))
+    def test_language_case_insensitive(self):
+        self.assertEqual(lookup("tarde", lang="ES"),
+                         lookup("tarde", lang="es"))
 
 
 class TestInputTypes(unittest.TestCase):
@@ -198,13 +193,13 @@ class TestAdversarial(unittest.TestCase):
     def test_unknown_name_is_keyerror(self):
         self.assertTrue(issubclass(UnknownDayPartError, KeyError))
 
-    def test_region_only_name_without_region_raises(self):
-        # "tarde" is not a global name; asking for it with no region fails.
+    def test_language_only_name_without_language_raises(self):
+        # "tarde" is not a global name; asking for it with no language fails.
         with self.assertRaises(UnknownDayPartError):
             daypart_span(TUE, "tarde")
 
-    def test_unknown_region_falls_back_to_default(self):
-        self.assertEqual(daypart_span(TUE, "morning", region="zz"),
+    def test_unknown_language_falls_back_to_default(self):
+        self.assertEqual(daypart_span(TUE, "morning", lang="zz"),
                          daypart_span(TUE, "morning"))
 
     def test_crosses_flag_must_match_endpoints(self):

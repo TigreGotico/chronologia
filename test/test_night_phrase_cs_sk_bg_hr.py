@@ -263,7 +263,8 @@ def test_a_year_is_no_clock(lang, text, start, end):
 @pytest.mark.parametrize("lang,text,start", [
     ("bg", "в 10 и 5 през нощта", at(27, 22)),
     ("bg", "в 11 и 20 през нощта", at(27, 23)),
-    ("bg", "в 10 без 5 през нощта", at(27, 22)),
+    # "без" is "minus"
+    ("bg", "в 10 без 5 през нощта", at(27, 21, 55)),
     ("bg", "в 9 и 11 през нощта", at(27, 21)),
     ("bg", "в 9 или 10 през нощта", at(27, 21)),
     ("cs", "v 9 a 11 v noci", at(27, 21)),

@@ -47,22 +47,31 @@ def test_leading_words_stay_in_the_remainder():
     assert got.remainder == "remind me"
 
 
-#: another named day plus a counted offset is a contradiction at every
-#: anchor, including when the offset lands on that day
+#: another named day plus a counted offset is a contradiction
 CONTRADICTIONS = [
     ("en", "tomorrow in an hour", datetime(2017, 6, 27, 13, 4)),
     ("en", "yesterday in an hour", datetime(2017, 6, 27, 13, 4)),
     ("en", "in an hour tomorrow", datetime(2017, 6, 27, 13, 4)),
-    ("en", "tomorrow in an hour", datetime(2017, 6, 27, 23, 30)),
-    ("en", "in an hour tomorrow", datetime(2017, 6, 27, 23, 30)),
-    ("en", "yesterday an hour ago", datetime(2017, 6, 27, 0, 10)),
-    ("cs", "zítra za hodinu", datetime(2017, 6, 27, 23, 30)),
 ]
 
 
 @pytest.mark.parametrize("lang,text,anchor", CONTRADICTIONS)
 def test_other_named_day_contradicts_a_subday_offset(lang, text, anchor):
     assert extract_timespan(text, lang, anchor) is None
+
+
+#: (lang, text, anchor, offset): the offset lands on the day that is named
+LANDS_ON_THE_DAY = [
+    ("en", "tomorrow in an hour", datetime(2017, 6, 27, 23, 30), timedelta(hours=1)),
+    ("en", "in an hour tomorrow", datetime(2017, 6, 27, 23, 30), timedelta(hours=1)),
+    ("en", "yesterday an hour ago", datetime(2017, 6, 27, 0, 10), timedelta(hours=-1)),
+    ("cs", "zítra za hodinu", datetime(2017, 6, 27, 23, 30), timedelta(hours=1)),
+]
+
+
+@pytest.mark.parametrize("lang,text,anchor,offset", LANDS_ON_THE_DAY)
+def test_an_offset_on_the_named_day_is_read(lang, text, anchor, offset):
+    assert extract_timespan(text, lang, anchor).span.start_datetime == anchor + offset
 
 
 #: (lang, text, anchor, offset): "today" and an offset that crosses midnight

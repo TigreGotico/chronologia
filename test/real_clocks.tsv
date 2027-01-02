@@ -13,14 +13,14 @@ de	09:00	morning	morgens				schalte einen wecker für neun uhr morgens ein
 de	18:00	evening	abends				spiele das lied von gestern abend um sechs uhr abends
 de	08:00	morning	morgens				alarm um acht uhr morgens gestellt
 de	05:00	morning	morgens				stell den wecker auf fünf uhr morgens
-de	05:00	morning	morgens	2145			spiele morgen rein in blood von slayer um fünf uhr morgens um sicher zu sein dass ich tatsächlich aufwache
+de	05:00	morning	morgens				spiele morgen rein in blood von slayer um fünf uhr morgens um sicher zu sein dass ich tatsächlich aufwache
 de	05:00	morning	morgens				es ist fünf uhr morgens in berlin wie spät ist es dann hier
 de	20:00	evening	abends				es ist acht uhr abends in deutschland wie spät ist es in new york
 de	08:00	morning	morgens				stelle einen alarm für jeden dienstag im märz auf acht uhr morgens
 de	10:00	morning	am morgen				alarm einstellen für die ganze woche im april um zehn uhr am morgen
 de	06:00	morning	morgens				ist mein weckalarm um sechs uhr morgens gestellt
 de	08:00	morning	morgens				stell einen wecker um acht uhr morgens nächsten dienstag
-de	05:00	morning	morgens	2145			wecker für den sechsten juni zweitausendundsiebzehn um fünf uhr morgens einstellen
+de	05:00	morning	morgens				wecker für den sechsten juni zweitausendundsiebzehn um fünf uhr morgens einstellen
 de	08:00	morning	morgens				ich brauche einen wecker für sonntag um acht uhr morgens kannst du mir bitte einen stellen
 de	20:00	evening	abends				bitte stell den wecker auf mittwoch abend um acht uhr abends
 de	07:00	morning	morgens				ist mein wecker für sieben uhr morgens eingestellt
@@ -83,16 +83,16 @@ nl	08:00	morning	in de ochtend				verwijder mijn alarm van acht uur in de ochten
 nl	17:30	evening	in de avond				zal er om half zes in de avond zonsondergang zijn morgen
 nl	08:00	morning	's ochtends				zet de wekker alsjeblieft om acht uur 's ochtends voor de volgende zaterdag
 nl	18:00	evening	's avonds				mag ik alsjeblieft weten wat de tijd zal zijn om zes uur 's avonds hier in australië
-nl	04:00	morning	ochtend	2145			zet een wekker voor vier uur morgen ochtend
+nl	04:00	morning	ochtend				zet een wekker voor vier uur morgen ochtend
 nl	08:00	morning	's morgens				zet koffie om acht uur 's morgens
 nl	19:00	evening	's avonds				bestel afhaal pizza van domino's voor zeven uur 's avonds
 nl	06:00	morning	in de ochtend				maak de alarm van woensdag zes uur in de ochtend uit
 nl	07:00	morning	in de ochtend				zet mijn alarm om zeven uur in de ochtend
 nl	20:00	evening	's avonds				als het acht uur 's avonds aan de oostkust hoe laat is het in sacramento californië
-nl	05:00	morning	in de ochtend	2145			stel de wekker op vijf uur in de ochtend
+nl	05:00	morning	in de ochtend				stel de wekker op vijf uur in de ochtend
 nl	06:30	morning	ochtend				zet mijn wekker voor half zeven morgen ochtend
 nl	05:30	morning	in de ochtend				zet een wekker voor half zes in de ochtend
-nl	05:00	morning	in de ochtend	2145			zet wekker voor vijf uur in de ochtend
+nl	05:00	morning	in de ochtend				zet wekker voor vijf uur in de ochtend
 nl	22:00	evening	's avonds				als het tien uur 's avonds in californië hoe laat is het in alabama
 nl	05:00	morning	's ochtends				het is vijf uur 's ochtends in berlijn hoe laat is het hier
 nl	20:00	evening	's avonds				het is acht uur 's avonds in frankrijk hoelaat is het in new york
@@ -101,15 +101,15 @@ nl	09:00	morning	in de ochtend				verwijder dinsdag wekker voor negen uur in de 
 nl	06:00	morning	's ochtends				verwijder het zes uur 's ochtends alarm van hele week voor de toekomst
 nl	06:00	morning	's ochtends	2145			zet alarm van alleen maandag morgen zes uur 's ochtends
 nl	10:00	morning	in de ochtend	2145			zet de wekker van de hele week tien uur in de ochtend in de maand april
-nl	10:00	morning	's ochtends	2145			controleer het alarm dat vandaag is ingesteld voor tien uur 's ochtends
+nl	10:00	morning	's ochtends				controleer het alarm dat vandaag is ingesteld voor tien uur 's ochtends
 nl	06:00	morning	in de ochtend				maakt me wakker om zes uur in de ochtend
-nl	05:00	morning	in de ochtend	2145			zet een alarm voor vijf uur in de ochtend
+nl	05:00	morning	in de ochtend				zet een alarm voor vijf uur in de ochtend
 nl	05:00	morning	in de ochtend				stel de wekker om vijf uur in de ochtend
 nl	05:00	morning	in de ochtend				maak me wakker om vijf uur in de ochtend
 nl	06:30	morning	in de ochtend				zet een alarm om half zeven in de ochtend
 nl	06:00	morning	in de ochtend				is mijn wekdienst alarm ingesteld voor zes uur in de ochtend
 nl	22:00	evening	's avonds				wanneer het tien uur 's avonds is hier hoelaat is het dan in amsterdam
-nl	04:00	morning	in de ochtend	2145			verwijder mijn alarm van vier uur in de ochtend
+nl	04:00	morning	in de ochtend				verwijder mijn alarm van vier uur in de ochtend
 nl	09:00	morning	's morgens				converteer alstublieft negen uur 's morgens c. s. t. naar e. s. t. tijd
 nl	09:00	morning	's morgens				ik wil dat je negen uur 's morgens c. s. t. overzet naar e. s. t. tijd
 nl	09:00	morning	's morgens				wat is negen uur 's morgens c. s. t. naar e. s. t.
@@ -165,7 +165,7 @@ nl	08:00	morning	in de ochtend				ik wil een wekker zetten voor acht uur in de o
 nl	04:00	morning	in de ochtend				is er een wekker om vier uur in de ochtend
 nl	10:00	morning	's ochtends				wat is tien uur 's ochtends oostelijke tijd
 nl	19:00	evening	's avonds				laat me alsjeblieft weten wat de tijd zeven uur 's avonds is in p. s. t.
-nl	04:00	morning	in de ochtend	2145			verwijder de wekker die voor vier uur in de ochtend staat
+nl	04:00	morning	in de ochtend				verwijder de wekker die voor vier uur in de ochtend staat
 nl	10:00	morning	ochtend				zet een alarm voor tien uur morgen ochtend
 nl	09:00	morning	in de ochtend				maak me om negen uur in de ochtend wakker
 nl	07:30	morning	in de ochtend				zet een alarm voor half acht in de ochtend
@@ -185,7 +185,7 @@ nl	06:00	morning	in de ochtend				zet een nieuw alarm voor zes uur in de ochtend
 nl	06:00	morning	in de ochtend				maak een wekker aan voor zes uur in de ochtend
 nl	07:00	morning	in de ochtend				olly stel de koffie in om gezet te worden om zeven uur in de ochtend
 nl	05:00	morning	's morgens				is er een wekker na vijf uur 's morgens
-nl	05:00	morning	in de ochtend	2145			controleer of er een alarm is na vijf uur in de ochtend
+nl	05:00	morning	in de ochtend				controleer of er een alarm is na vijf uur in de ochtend
 nl	06:00	morning	in de ochtend				bel me om zes uur in de ochtend
 nl	06:00	morning	in de ochtend				ik wil wakker worden om zes uur in de ochtend
 nl	07:30	morning	in de ochtend				kan je een alarm zetten voor half acht in de ochtend
@@ -193,8 +193,8 @@ nl	07:30	morning	in de ochtend				maak me alsjeblieft om half acht in de ochtend
 nl	07:00	morning	's morgens				zet een doorlopende wekker alleen met de optie voor zeven uur 's morgens alsjeblieft
 nl	08:00	morning	's ochtends				acht uur 's ochtends manilla tijd is wat in oostelijke tijd
 nl	08:00	morning	's morgens				zet acht uur 's morgens manilla tijd om in new york tijd
-nl	05:00	morning	in de ochtend	2145			heb jij de alarm voor vijf uur in de ochtend gezet
-nl	05:00	morning	in de ochtend	2145			zet een wekker voor vijf uur in de ochtend
+nl	05:00	morning	in de ochtend				heb jij de alarm voor vijf uur in de ochtend gezet
+nl	05:00	morning	in de ochtend				zet een wekker voor vijf uur in de ochtend
 nl	06:00	morning	in de ochtend				zet een alarm voor zes uur in de ochtend
 nl	06:00	morning	in de ochtend				verwijder wekker voor dinsdag zes uur in de ochtend
 nl	07:00	morning	in de ochtend				verwijder de alarm van zeven uur in de ochtend
@@ -269,7 +269,7 @@ nl	22:00	evening	's avonds				is jan's verjaardagsfeest om tien uur 's avonds
 nl	11:00	morning	's ochtends				herinner me aan de zakelijke vergadering om elf uur 's ochtends
 nl	08:00	morning	's ochtends				maak elke dag een dagelijks herinnering voor mijn werktaken om acht uur 's ochtends
 nl	11:00	morning	's ochtends				herinner me eraan dat ik mijn moeder meeneem naar de kapper op donderdag om elf uur 's ochtends
-nl	09:00	morning	's ochtends	2145			ik heb een afdelingshoofdvergadering op vrijdag om precies negen uur 's ochtends
+nl	09:00	morning	's ochtends				ik heb een afdelingshoofdvergadering op vrijdag om precies negen uur 's ochtends
 nl	22:00	evening	's avonds				herinner me eraan dat ik aanstaande dinsdag om tien uur 's avonds naar hannah moet voor ons wiskundeproject
 nl	18:00	evening	in de avond				herinner me om het vuil zes uur in de avond buiten te zetten
 nl	20:00	evening	in de avond				herinner me om te starten met crock pot om acht uur in de avond
@@ -300,7 +300,7 @@ nl	09:00	morning	in de ochtend				voeg alsjeblieft een afspraak toe op woensdag 
 nl	09:00	morning	's ochtends				stel een wekelijkse vergadering voor vrijdag negen uur 's ochtends in
 nl	09:00	morning	's ochtends				maak een afspraak met tom op dinsdag om negen uur 's ochtends
 nl	09:00	morning	in de ochtend				voeg een afspraak toe aan mijn agenda voor negen uur in de ochtend met tom
-nl	10:00	morning	's ochtends	2145			plan vandaag een brunch om tien uur 's ochtends en nodig tiffany en jessica uit alsjeblieft
+nl	10:00	morning	's ochtends				plan vandaag een brunch om tien uur 's ochtends en nodig tiffany en jessica uit alsjeblieft
 nl	11:00	morning	's ochtends				stuur je een agenda uitnodiging naar james en alice voor een brunch op dinsdag om elf uur 's ochtends
 nl	09:00	morning	's morgens				ik wil graag dat je een bijeenkomst plant met ben jesse en karin morgen om negen uur 's morgens
 nl	08:00	morning	in de ochtend				blokkeer vrijdag om acht uur in de ochtend op mijn kalender alsjeblieft
@@ -344,12 +344,12 @@ nl	08:00	morning	in de ochtend				ik heb een taxi nodig morgen om acht uur in de
 nl	22:00	evening	's avonds				vind een uber chauffeur beschikbaar voor vanavond na tien uur 's avonds
 nl	19:00	evening	's avonds				kun je een trein terug naar huis zoeken om ongeveer zeven uur 's avonds
 nl	08:00	morning	in de ochtend				boek vandaag om acht uur in de ochtend een trein kaartje van hier naar hengelo overijssel
-nl	03:00	morning	in de ochtend	2145			bel uber en bestel een taxi voor drie uur in de ochtend
+nl	03:00	morning	in de ochtend				bel uber en bestel een taxi voor drie uur in de ochtend
 nl	05:30	morning	's ochtends				regel mij een taxi naar het vliegveld voor vrijdag om half zes 's ochtends
 nl	09:00	morning	's ochtends				alsjeblieft reserveer de volgende taxi om negen uur 's ochtends
 nl	09:00	morning	's ochtends				siri reserveer alsjeblieft de volgende taxi om negen uur 's ochtends
 nl	19:00	evening	's avonds				zend een bericht naar maarten en vertel hem dat we vandaag om zeven uur 's avonds afspreken voor het avondeten in het koffiehuis
-nl	07:00	morning	's ochtends	2145			controleer mijn postvak en laat me weten of er vandaag nog post na zeven uur 's ochtends is
+nl	07:00	morning	's ochtends				controleer mijn postvak en laat me weten of er vandaag nog post na zeven uur 's ochtends is
 nl	04:00	night	's nachts				beantwoord de email van mijn werkgevers met de belofte dat ik er om vier uur 's nachts ben
 nl	10:00	morning	's ochtends				zoek alsjeblieft de email die om tien uur 's ochtends is verstuurd
 fr	05:00	morning	du matin				réveille-moi à cinq heures du matin cette semaine
@@ -388,7 +388,7 @@ fr	09:00	morning	du matin				retire l'alarme de neuf heures du matin de mardi
 fr	06:00	morning	du matin				régler l'alarme de seulement lundi matin six heures du matin
 fr	08:00	morning	du matin				régler l'alarme de chaque mardi du mois de mars matin huit heures du matin
 fr	10:00	morning	du matin				programme l'alarme du matin de tous les jours de la semaine pour dix heures du matin durant le mois d' avril
-fr	10:00	morning	du matin	2145			caisse aujourd'hui régler l'alarme de dix heures du matin
+fr	10:00	morning	du matin				caisse aujourd'hui régler l'alarme de dix heures du matin
 fr	06:00	morning	du matin				réveille-moi à six heures du matin
 fr	05:00	morning	du matin				régler l'alarme à cinq heures du matin
 fr	05:00	morning	du matin				réveille-moi à cinq heures du matin
@@ -452,7 +452,7 @@ fr	07:00	morning	du matin				pouvez-vous régler une alarme pour sept heures du 
 fr	17:00	evening	du soir				rappelle-moi à cinq heures du soir
 fr	08:00	morning	du matin				régler l'alarme pour huit heures du matin demain
 fr	08:00	morning	du matin	2145			programme une alarme pour demain lundi à huit heures du matin
-fr	09:00	morning	du matin	2202			régler l'alarme à neuf heures du matin le week-end
+fr	09:00	morning	du matin				régler l'alarme à neuf heures du matin le week-end
 fr	06:00	morning	du matin				retirer mon alarme de six heures du matin
 fr	05:00	morning	du matin				régler une nouvelle alarme à cinq heures du matin
 fr	06:00	morning	du matin				six heures du matin s'il vous plaît
@@ -545,9 +545,9 @@ fr	14:00	evening	du soir				j'ai un réunion à deux du soir aujourd'hui s'il te
 fr	10:00	morning	du matin				qui vient à la réunion demain à dix heures du matin
 fr	10:00	morning	du matin				ajouter ma réunion dans le bureau google demain dix heures du matin
 fr	11:00	morning	du matin				rappelez-moi tous les jours onze heures du matin pour rencontrer le patron
-fr	20:00	evening	du soir	2145			rappelle-moi ce soir d'aller cherchrappelle-moi ce soir d'aller chercher mon pressing à huit heure du soir
+fr	20:00	evening	du soir				rappelle-moi ce soir d'aller cherchrappelle-moi ce soir d'aller chercher mon pressing à huit heure du soir
 fr	08:00	morning	du matin				régler l'alarme pour l'entraînement de football du samedi matin à huit heures du matin
-fr	09:00	morning	du matin	2145			rappelle-moi de payer la facture d'électricité ce weekend à neuf heures du matin
+fr	09:00	morning	du matin				rappelle-moi de payer la facture d'électricité ce weekend à neuf heures du matin
 fr	03:00	morning	du matin				annuler tous mes rendez-vous après trois heures du matin aujourd'hui et informez-moi des détails
 fr	10:00	morning	du matin	2145			la semaine prochaine répétez cet événement à dix heures du matin tous les jours
 fr	04:00	morning	du matin				rappelez-moi la prochaine réunion à quatre heures du matin aujourd'hui
@@ -718,7 +718,7 @@ ru	06:00	morning	утра				удали будильник на шесть ут�
 ru	09:00	morning	утра				очисти мои будильники на девять утра
 ru	06:00	morning	утра				есть ли у меня будильники на шесть утра завтра
 ru	06:00	morning	утра				поставь будильник на шесть утра каждый день
-ru	06:00	morning	утра	2145			заведи будильник на завтрашнее утро на шесть утра
+ru	06:00	morning	утра				заведи будильник на завтрашнее утро на шесть утра
 ru	05:00	morning	утра	2145			установи будильник на шестое июня две тысячи семнадцатого года в пять утра
 ru	19:00	evening	вечера				установи будильник для меня на семь вечера завтра
 ru	08:00	morning	утра				мне нужен будильник на воскресенье в восемь утра не могла бы ты пожалуйста установить его для меня
@@ -767,7 +767,7 @@ ru	07:00	morning	утра				ты можешь поставить будильн
 ru	17:00	evening	вечера				напомни мне в пять часов вечера
 ru	08:00	morning	утра				поставить будильник на восемь утра завтра
 ru	08:00	morning	утра	2145			установи будильник на завтра понедельник на восемь часов утра
-ru	09:00	morning	утра	2202			поставить будильник на девять утра в выходные
+ru	09:00	morning	утра				поставить будильник на девять утра в выходные
 ru	21:00	evening	вечера				установленный будильник на девять вечера в четверг вечером
 ru	20:00	evening	вечера				поставь будильник на восемь вечера
 ru	06:00	morning	утра				удали мой будильник на шесть утра
@@ -864,7 +864,7 @@ ru	18:00	evening	вечера				пожалуйста внеси в мой ка�
 ru	20:00	evening	вечера				запиши в календаре что мы ужинаем с фёдором в восемь вечера девятого августа
 ru	16:00	evening	вечера				поставь в мой календарь что сергей и его жена встречаются с нами в четыре часа вечера завтра
 ru	21:00	evening	вечера				пожалуйста отмени ужин назначенный на эту пятницу на девять вечера
-ru	18:00	evening	вечера	2145			пожалуйста перенеси завтрашнюю встречу на шесть вечера и проинформируй участников
+ru	18:00	evening	вечера				пожалуйста перенеси завтрашнюю встречу на шесть вечера и проинформируй участников
 ru	17:00	evening	вечера				напомни мне о встрече с учителем сегодня в пять вечера
 ru	17:00	evening	вечера				у меня завтра в пять вечера встреча с командой разработчиков не забудь напомнить мне за час до этого
 ru	16:00	evening	вечера				что на повестке дня в четыре вечера встреча с антоном
@@ -875,17 +875,17 @@ ru	11:00	morning	утра				напоминай мне каждый день в 
 ru	20:00	evening	вечера				напомни мне сегодня забрать вещи из химчистки в восемь часов вечера
 ru	08:00	morning	утра				установи будильник на утро субботы футбольная тренировка в восемь утра
 ru	11:00	morning	утра				спроси игоря и ирину могут ли они прийти на завтрашнее собрание в одиннадцать утра
-ru	09:00	morning	утра	2145			напомни мне заплатить за электричество в эти выходные в девять утра
+ru	09:00	morning	утра				напомни мне заплатить за электричество в эти выходные в девять утра
 ru	09:00	morning	утра				установи напоминание на субботу в девять утра для оплаты счёта за электричество
 ru	09:00	morning	утра				сделай заметку чтобы оплатить счёт за электричество и напомни мне в субботу в девять утра
 ru	10:00	morning	утра	2145			на следующей неделе повторяй это событие в десять утра каждый день
 ru	04:00	morning	утра				напомни мне о предстоящей встрече сегодня в четыре утра
-ru	10:00	morning	утра	2145			эй olly поставь пожалуйста уведомление на завтрашнее утро в десять утра встреча
+ru	10:00	morning	утра				эй olly поставь пожалуйста уведомление на завтрашнее утро в десять утра встреча
 ru	10:00	morning	утра				эй велючи напоминания для завтрашней встречи в десять утра
 ru	10:00	morning	утра				напомни мне про мою встречу завтра в десять утра
 ru	10:00	morning	утра				у меня встреча завтра в десять утра напомни мне о ней
 ru	07:00	morning	утра				пожалуйста поставь будильник на завтрашнюю встречу в семь утра
-ru	07:00	morning	утра	2145			поставь пожалуйста будильник к завтрашней встрече на семь утра
+ru	07:00	morning	утра				поставь пожалуйста будильник к завтрашней встрече на семь утра
 ru	07:00	morning	утра				буди меня каждый день в семь утра
 ru	17:00	evening	вечера				я свободен в пять вечера в воскресенье
 ru	22:00	evening	вечера				вечеринка в честь дня рождения андрея в десять часов вечера
@@ -982,7 +982,7 @@ ru	17:00	evening	вечера				olly забронируй билет в ниж�
 ru	22:00	evening	вечера				вызови мне uber на десять вечера сегодня
 ru	11:00	morning	утра				закажи такси на завтра в одиннадцать утра
 ru	08:00	morning	утра				закажи городское такси из дома в аэропорт на восемь утра
-ru	09:00	morning	утра	2145			забронируй билет на поезд в одну сторону на этот вторник в девять утра
+ru	09:00	morning	утра				забронируй билет на поезд в одну сторону на этот вторник в девять утра
 ru	09:00	morning	утра				в какое время мне нужно сесть на поезд до москвы чтобы быть там в девять утра
 ru	19:00	evening	вечера				вызови яндекс такси чтобы забрало меня сегодня в семь часов вечера
 ru	16:00	evening	вечера				в четыре вечера сколько останется времени путешествия до места назначения
@@ -1123,7 +1123,7 @@ it	20:00	evening	di sera				ricordami di prendere le medicine alle otto di sera
 it	07:00	morning	di mattina				imposta una sveglia per il lavoro alle sette di mattina
 it	10:00	morning	del mattino				aggiungi la mia riunione di domani in google office alle dieci del mattino
 it	11:00	morning	del mattino				ricordami tutti i giorni alle undici del mattino la riunione con il capo
-it	09:00	morning	del mattino	2145			ricordami di pagare la bolletta dell'energia elettrica in questo fine settimana alle nove del mattino
+it	09:00	morning	del mattino				ricordami di pagare la bolletta dell'energia elettrica in questo fine settimana alle nove del mattino
 it	10:00	morning	di mattina	2145			la prossima settimana ripeti questo evento alle dieci di mattina tutti i giorni
 it	04:00	morning	di mattina				ricordami della prossima riunione alle quattro di mattina di oggi
 it	07:00	morning	di mattina				imposta una sveglia per la riunione di domani alle sette di mattina per favore
@@ -1139,7 +1139,7 @@ it	08:00	morning	del mattino				imposta un promemoria per allenamento in palestr
 it	11:00	morning	di mattina				vorrei andare in chiesa ogni domenica alle undici di mattina
 it	11:00	morning	di mattina				vorrei avere una notifica per le funzioni religiose di domenica alle undici di mattina
 it	19:00	evening	di sera				ricordami dell' orario della riunione alle sette di sera lunedì prossimo
-it	08:00	morning	di mattina	2145			inserisci allenamento sul mio calendario tutti i giorni di questa settimana alle otto di mattina
+it	08:00	morning	di mattina				inserisci allenamento sul mio calendario tutti i giorni di questa settimana alle otto di mattina
 it	20:00	evening	di sera				voglio fare il bucato alle otto di sera crea un promemoria
 it	09:00	morning	di mattina				mandami un avviso per l' incontro di mercoledì alle nove di mattina
 it	09:00	morning	del mattino				per favore aggiungi un appuntamento mercoledì alle nove del mattino dal dottor giuliani in ufficio
@@ -1266,7 +1266,7 @@ pl	10:00	morning	rano				zablokuj jedną godzinę od dziesiątej rano jutro
 pl	09:00	morning	rano				ustaw przypomnienie na spotkanie jutro o dziewiątej rano
 pl	10:00	morning	rano				dodaj moje spotkanie w biurze google jutro o dziesiątej rano
 pl	11:00	morning	rano				zapytaj jana i joannę czy mogą wziąć udział w jutrzejszym spotkaniu o jedenastej rano
-pl	09:00	morning	rano	2145			przypomnij mi w ten weekend o dziewiątej rano o zapłaceniu rachunku za prąd
+pl	09:00	morning	rano				przypomnij mi w ten weekend o dziewiątej rano o zapłaceniu rachunku za prąd
 pl	10:00	morning	rano	2145			w przyszłym tygodniu powtarzaj to wydarzenie codziennie o dziesiątej rano
 pl	04:00	morning	rano				przypomnij mi o zbliżającym się spotkaniu dzisiaj o czwartej rano
 pl	10:00	morning	rano				hej olly proszę ustaw przypomnienie na spotkanie jutro o dziesiątej rano
@@ -1323,7 +1323,7 @@ pl	02:00	morning	rano				znajdź bar w kolonii otwarty do drugiej rano
 pl	05:00	morning	rano				muszę jechać do damasławka o piątej rano w niedzielę pociągiem
 pl	05:00	morning	rano				zamów mi taksówkę na lotnisko o piątej rano
 pl	08:00	morning	rano				zamów taryfę miejską z domu na lotnisko o ósmej rano
-pl	09:00	morning	rano	2145			zamów mi podróżny bilet kolejowy w jedną stronę z lublina odjeżdżający po dziewiątej rano
+pl	09:00	morning	rano				zamów mi podróżny bilet kolejowy w jedną stronę z lublina odjeżdżający po dziewiątej rano
 pl	08:00	morning	rano				potrzebuje taksówkę do pracy na jutro o ósmej rano
 pl	08:00	morning	rano				zamów mi bilet na pociąg stąd do warszawy o ósmej rano dzisiaj
 pl	19:00	evening	wieczorem				wyślij maila do michała żeby mu powiedzieć że spotkamy się dzisiaj o siódmej wieczorem na kolację w kawiarni
@@ -1421,12 +1421,12 @@ ro	20:00	evening	seara				amintește-mi la opt seara să îmi iau medicamentele
 ro	18:00	evening	seara				te rog reprogramează întâlnirea la șase seara mâine și informează membrii
 ro	10:00	morning	dimineața				adaugă ședința în google office mâine la zece dimineața
 ro	11:00	morning	dimineața				intreaba-i pe alex si andreea daca pot participa la sedinta de mâine la unsprezece dimineața
-ro	09:00	morning	dimineața	2145			amintește-mi să plătesc factura la electricitate în acest weekend la ora nouă dimineața
+ro	09:00	morning	dimineața				amintește-mi să plătesc factura la electricitate în acest weekend la ora nouă dimineața
 ro	09:00	morning	dimineața				notează să plătesc factura de energie electrică și amintește-mi sâmbătă la nouă dimineața
 ro	04:00	morning	dimineața				amintește-mi despre următoarea întâlnire de la patru dimineața de azi
 ro	10:00	morning	dimineața				buna porneste ti memento urile de mâine pentru evenimentul de la zece dimineața
 ro	10:00	morning	dimineața				reamintește mi despre întâlnirea mea mâine la zece dimineața
-ro	07:00	morning	dimineața	2145			te rog setează o alarmă pentru întâlnirea de mâine pentru șapte dimineața
+ro	07:00	morning	dimineața				te rog setează o alarmă pentru întâlnirea de mâine pentru șapte dimineața
 ro	07:00	morning	dimineața				setează te rog o alarmă pentru întâlnirea de mâine de la ora șapte dimineața
 ro	22:00	evening	seara				este petrecerea de zi de nastere a lui alex la zece seara
 ro	11:00	morning	dimineața				te rog să-mi amintești de întâlnirea de afaceri de la unsprezece dimineața
@@ -1437,7 +1437,7 @@ ro	09:00	morning	dimineața				am ședință cu șeful de departament vineri la 
 ro	07:00	morning	dimineața				setează o notificare pentru șapte dimineața pentru întâlnirea cu echipa orașului
 ro	08:00	morning	dimineața				pune în calendar întâlnire cu domnișoara barbu miercuri la opt dimineața
 ro	18:00	evening	seara				poti sa il inviti pe domnul george la o intalnire urmatoare luni la șase seara
-ro	11:00	morning	dimineața	2145			te rog setează un memento pentru slujba de la biserică de duminică la unsprezece dimineața
+ro	11:00	morning	dimineața				te rog setează un memento pentru slujba de la biserică de duminică la unsprezece dimineața
 ro	11:00	morning	dimineața				te rog fă o notă în calendarul meu pentru terapie în fiecare marți la unsprezece dimineața
 ro	20:00	evening	seara				creeaza un reminder pentru rufe la opt seara
 ro	20:00	evening	seara				vreau să spăl rufele la opt seara creează memento
@@ -1701,7 +1701,7 @@ sv	06:00	morning	på morgonen				sätt larm på klockan sex på morgonen imorgon
 sv	06:00	morning	på morgonen				ställ ett alarm och väck mig sex på morgonen imorgon bitti
 sv	05:00	morning	på morgonen				behöver ett alarm söndag fem på morgonen
 sv	05:00	morning	på morgonen				skapa ett alarm fem på morgonen imorgon
-sv	08:00	morning	på morgonen	2145			ta bort alarmet som är satt för imorgon vid åtta på morgonen
+sv	08:00	morning	på morgonen				ta bort alarmet som är satt för imorgon vid åtta på morgonen
 sv	10:00	morning	på morgonen				är där ett alarm för tio på morgonen
 sv	09:00	morning	på morgonen				radera mina larm klockan nio på morgonen
 sv	08:00	morning	på morgonen				jag behöver åka åtta på morgonen imorgon ställ in ett alarm trettio minuter innan det
@@ -1756,12 +1756,12 @@ sv	09:00	morning	på morgonen				sätt larm vid nio på morgonen nästa söndag
 sv	00:00	night	på natten				spela den här låten klockan tolv på natten
 sv	10:00	morning	på morgonen				alarm klockan tio på morgonen
 sv	22:00	evening	på kvällen				kommer jag behöva en jacka efter tio på kvällen i mitt område
-sv	19:00	evening	på kvällen	2145			tror du att jag kan ha på mig sandaler eller borde jag använda sneakers ikväll vid sju på kvällen
+sv	19:00	evening	på kvällen				tror du att jag kan ha på mig sandaler eller borde jag använda sneakers ikväll vid sju på kvällen
 sv	06:00	morning	på morgonen				kolla om alarm är inställt på klockan sex på morgonen
 sv	06:00	morning	på morgonen				bekräfta att jag har ställt in ett alarm för sex på morgonen
 sv	06:00	morning	på morgonen				har jag några alarm satta före klockan sex på morgonen
 sv	06:00	morning	på morgonen				om klockan är sex på morgonen vad är den i tokyo
-sv	10:00	morning	på morgonen	2145			skapa ett alarm för idag vid tio på morgonen
+sv	10:00	morning	på morgonen				skapa ett alarm för idag vid tio på morgonen
 sv	10:00	morning	på morgonen				ring mig tio på morgonen tack
 sv	10:00	morning	på morgonen				öppna alarm och skapa varning tio på morgonen
 sv	22:00	evening	på kvällen				ta bort stand up på fredag tio på kvällen
@@ -1770,15 +1770,15 @@ sv	21:00	evening	på kvällen				lägg till mina påminnelser att se en ny film 
 sv	09:00	morning	på morgonen				ta bort från min kalender möte klockan nio på morgonen
 sv	01:00	night	på natten				påminn mig att gå och lägga mig före ett på natten varje dag
 sv	07:00	morning	på morgonen				lägg till återkommande händelse på lördag klockan sju på morgonen kallad biodags
-sv	21:00	evening	på kvällen	2145			har jag några möten imorgon vid nio på kvällen
-sv	05:00	morning	på morgonen	2145			väck mig på fredag vid fem på morgonen jag behöver ta tåget
+sv	21:00	evening	på kvällen				har jag några möten imorgon vid nio på kvällen
+sv	05:00	morning	på morgonen				väck mig på fredag vid fem på morgonen jag behöver ta tåget
 sv	10:00	morning	på morgonen				lägg till tid hos min tandläkare tio på morgonen nästa måndag
 sv	17:00	evening	på kvällen				påminn mig att hämta linda vid fem på kvällen den sjunde
 sv	10:00	morning	på morgonen				påminn mig imorgon klockan tio på morgonen om mötet
 sv	09:00	morning	på morgonen				jag behöver en påminnelse varje dag klockan nio på morgonen
 sv	10:00	morning	på morgonen				ställ in en notifikation den femte mars att jag har läkartid klockan tio på morgonen
 sv	09:00	morning	på morgonen				påminn mig att ta min medicin klockan nio på morgonen
-sv	18:00	evening	på kvällen	2145			kan jag få veta vad jag behöver göra nästa lördag vid sex på kvällen
+sv	18:00	evening	på kvällen				kan jag få veta vad jag behöver göra nästa lördag vid sex på kvällen
 sv	09:00	morning	på morgonen				jag vill boka ett möte med rasmus på måndag klockan nio på morgonen
 sv	07:00	morning	på morgonen				lägg till min lektion i spinning till kalendern på lördag klockan sju på morgonen
 sv	18:00	evening	på kvällen				påminn mig om att träffa rebecka idag klockan sex på kvällen
@@ -1792,20 +1792,20 @@ sv	22:00	evening	på kvällen				jag vill gå på sannas födelsedag på lördag
 sv	20:00	evening	på kvällen				påminn om att ta min medicin klockan åtta på kvällen
 sv	07:00	morning	på morgonen				sätt alarmet på sju på morgonen för arbetet
 sv	09:00	morning	på morgonen				sätt en påminnelse om möte klockan nio på morgonen imorgon
-sv	18:00	evening	på kvällen	2145			vänligen skriv i min kalender en tidsbokning med doktor marius för denna fredag vid sex på kvällen
+sv	18:00	evening	på kvällen				vänligen skriv i min kalender en tidsbokning med doktor marius för denna fredag vid sex på kvällen
 sv	20:00	evening	på kvällen				påminn mig om att hämta min kemtvätt klockan åtta på kvällen
-sv	08:00	morning	på morgonen	2145			ställ in alarm på lördag morgon fotbollsträning åtta på morgonen
+sv	08:00	morning	på morgonen				ställ in alarm på lördag morgon fotbollsträning åtta på morgonen
 sv	11:00	morning	på morgonen				fråga jonas och stina om dom kan delta i morgondagens möte klockan elva på morgonen
-sv	09:00	morning	på morgonen	2145			påminn mig att betala elräkningen i helgen nio på morgonen
+sv	09:00	morning	på morgonen				påminn mig att betala elräkningen i helgen nio på morgonen
 sv	09:00	morning	på morgonen				ställ in en påminnelse till lördag nio på morgonen mot betalning av elräkning
-sv	09:00	morning	på morgonen	2145			notera betala elräkningen och påminn mig på lördag vid nio på morgonen
+sv	09:00	morning	på morgonen				notera betala elräkningen och påminn mig på lördag vid nio på morgonen
 sv	10:00	morning	på morgonen				den följande veckan upprepa denna händelse tio på morgonen varje dag
 sv	04:00	morning	på morgonen				påminn mig om det kommande mötet vid fyra på morgonen idag
-sv	10:00	morning	på morgonen	2145			hej ola var god sätt en påminnelse för imorgon bitti möte tio på morgonen
+sv	10:00	morning	på morgonen				hej ola var god sätt en påminnelse för imorgon bitti möte tio på morgonen
 sv	10:00	morning	på morgonen				hej sätt på dina påminnelser för morgondagens möte klockan tio på morgonen
 sv	10:00	morning	på morgonen				påminn mig om mitt möte imorgon klockan tio på morgonen
 sv	07:00	morning	på morgonen				vänligen ställ in ett alarm för morgondagens möte klockan sju på morgonen
-sv	07:00	morning	på morgonen	2145			ställ ett alarm inför morgondagens möte sju på morgonen
+sv	07:00	morning	på morgonen				ställ ett alarm inför morgondagens möte sju på morgonen
 sv	22:00	evening	på kvällen				är markus födelsedagsfest klockan tio på kvällen
 sv	11:00	morning	på morgonen				var snäll påminn mig om affärsmötet vid elva på morgonen
 sv	08:00	morning	på morgonen				inkluderar måndagens möte klockan åtta på morgonen henrik svensson
@@ -1819,7 +1819,7 @@ sv	07:00	morning	på morgonen				sätt påminnelse på sju på morgonen för her
 sv	08:00	morning	på morgonen				vänligen lägg till mötet med larsson på onsdag åtta på morgonen till min kalender
 sv	08:00	morning	på morgonen				lägg in i min kalender möte med fröken lajla på onsdag åtta på morgonen
 sv	18:00	evening	på kvällen				kan du boka ett möte med karlsson nästa måndag sex på kvällen
-sv	18:00	evening	på kvällen	2145			kan du bjuda in nilsson för ett möte nästa måndag vid sex på kvällen
+sv	18:00	evening	på kvällen				kan du bjuda in nilsson för ett möte nästa måndag vid sex på kvällen
 sv	08:00	morning	på morgonen				skapa påminnelse om träning på gymmet klockan åtta på morgonen varje fredag
 sv	11:00	morning	på morgonen				vänligen sätt en påminnelse för gudstjänster på söndagar klockan elva på morgonen
 sv	18:00	evening	på kvällen				skapa en påminnelse på fredag klockan sex på kvällen tack
@@ -1833,11 +1833,11 @@ sv	09:00	morning	på morgonen				skicka mig notifikation om möte onsdag nio på
 sv	09:00	morning	på morgonen				jag har ett möte nio på morgonen på onsdag skicka mig en påminnelse
 sv	09:00	morning	på morgonen				vänligen lägg till en tid klockan nio på morgonen på onsdag på doktor göranssons mottagning
 sv	09:00	morning	på morgonen				ställ in ett veckomöte på fredag nio på morgonen
-sv	09:00	morning	på morgonen	2145			ställ in ett möte med tom på tisdag vid nio på morgonen
+sv	09:00	morning	på morgonen				ställ in ett möte med tom på tisdag vid nio på morgonen
 sv	09:00	morning	på morgonen				lägg till ett möte i min kalender klockan nio på morgonen med tom
 sv	10:00	morning	på morgonen				schemalägg brunch vid tio på morgonen och bjud in linn och ebba tack
 sv	09:00	morning	på morgonen				jag vill att du bokar ett möte med klas hansson och katrin larsson imorgon klockan nio på morgonen
-sv	08:00	morning	på morgonen	2145			var god boka fredag vid åtta på morgonen i min kalender
+sv	08:00	morning	på morgonen				var god boka fredag vid åtta på morgonen i min kalender
 sv	10:00	morning	på morgonen	2145			boka ett möte med rakel den första april tio på morgonen
 sv	10:00	morning	på morgonen				var god boka ett möte med sara vid tio på morgonen den första april
 sv	18:00	evening	på kvällen				påminn mig att hämta david vid flygplatsen vid klockan sex på kvällen
@@ -1847,19 +1847,19 @@ sv	07:00	morning	på morgonen				lägg till notifikationspåminnelse och kalende
 sv	09:00	morning	på morgonen				vad är mitt möte klockan nio på morgonen
 sv	09:00	morning	på morgonen				var är mitt möte klockan nio på morgonen
 sv	09:00	morning	på morgonen				vilka kommer till mitt möte vid nio på morgonen
-sv	18:00	evening	på kvällen	2145			sätt en påminnelse om middag klockan sex på kvällen på onsdag på tellus grill
+sv	18:00	evening	på kvällen				sätt en påminnelse om middag klockan sex på kvällen på onsdag på tellus grill
 sv	10:00	morning	på morgonen				lägg till mitt affärsmöte klockan tio på morgonen på kontoret med noah
 sv	19:00	evening	på kvällen				vänligen radera alla möten för idag efter sju på kvällen
 sv	10:00	morning	på morgonen				påminn mig om att ringa mamma varje tisdag klockan tio på morgonen
 sv	07:00	morning	på morgonen				påminn mig varje morgon klockan sju på morgonen att ta mina vitaminer
-sv	09:00	morning	på morgonen	2145			sätt en påminnelse om morgondagens möte vid nio på morgonen
-sv	10:00	morning	på morgonen	2145			påminn mig om tisdag möte med klient vid tio på morgonen
+sv	09:00	morning	på morgonen				sätt en påminnelse om morgondagens möte vid nio på morgonen
+sv	10:00	morning	på morgonen				påminn mig om tisdag möte med klient vid tio på morgonen
 sv	10:00	morning	på morgonen				sätt en påminnelse i min kalender om möte med kund vid tio på morgonen på tisdag
 sv	18:00	evening	på kvällen				ge mig dagens kalenderhändelser efter sex på kvällen
 sv	09:00	morning	på morgonen				radera läkartiden jag lade till i min kalender till den tolfte februari klockan nio på morgonen
 sv	09:00	morning	på morgonen	2145			ta bort läkarbesök i min kalender den tolfte februari nio på morgonen
 sv	10:00	morning	på morgonen				google skapa en kalenderpost för nästa lördag tio på morgonen
-sv	09:00	morning	på morgonen	2145			sätt påminnelse för möte med jonas på onsdag vid nio på morgonen
+sv	09:00	morning	på morgonen				sätt påminnelse för möte med jonas på onsdag vid nio på morgonen
 sv	21:00	evening	på kvällen				spela min favorit station nio på kvällen
 sv	05:00	morning	på morgonen				ring mig en taxi till flygplatsen klockan fem på morgonen
 sv	08:00	morning	på morgonen				schemalägg stads taxi hemifrån till flygplats vid åtta på morgonen
@@ -2023,7 +2023,7 @@ es	07:00	morning	de la mañana				puedes poner una alarma a las siete de la mañ
 es	17:00	evening	de la tarde				recuérdame a las cinco de la tarde
 es	08:00	morning	de la mañana				pon alarma mañana a las ocho de la mañana
 es	08:00	morning	de la mañana	2145			poner una alarma para mañana lunes a las ocho de la mañana
-es	09:00	morning	de la mañana	2202			ponga la alarma para las nueve de la mañana los fines de semana
+es	09:00	morning	de la mañana				ponga la alarma para las nueve de la mañana los fines de semana
 es	21:00	night	de la noche				poner alarma el jueves a las nueve de la noche
 es	20:00	evening	de la tarde				pon una alarma a las ocho de la tarde
 es	06:00	morning	de la mañana				borrar mi alarma a las seis de la mañana
@@ -2136,7 +2136,7 @@ es	14:00	evening	de la tarde				recuérdame todos los días a las dos de la tard
 es	16:00	evening	de la tarde				dime todos los días que tome té verde a las cuatro de la tarde
 es	08:00	morning	de la mañana				poner alarma el sábado por la mañana para el entrenamiento de fútbol a las ocho de la mañana
 es	11:00	morning	de la mañana				pregunta a joan y joana si pueden venir a la reunión de mañana a las once de la mañana
-es	09:00	morning	de la mañana	2145			recuérdame pagar la factura de la luz este fin de semana a las nueve de la mañana
+es	09:00	morning	de la mañana				recuérdame pagar la factura de la luz este fin de semana a las nueve de la mañana
 es	09:00	morning	de la mañana				programa una alarma de recordatorio para el sábado a las nueve de la mañana por el pago de la factura de la luz
 es	09:00	morning	de la mañana				toma nota para pagar la factura de la luz y recuérdame el sábado a las nueve de la mañana
 es	15:00	evening	de la tarde				dame una lista de citas de hoy después de las tres de la tarde
@@ -2188,7 +2188,7 @@ es	14:00	evening	de la tarde				establecer un recordatorio los miércoles a las 
 es	16:00	evening	de la tarde				por favor añade una cita a las cuatro de la tarde todos los martes
 es	18:00	evening	de la tarde				por favor pon un recordatorio para el viernes a las seis de la tarde
 es	08:00	morning	de la mañana				poner ejercicio en mi calendario para las ocho de la mañana todos los días de esta semana
-es	14:00	evening	de la tarde	2145			acuérdame de la reunión de mañana mañana a las dos de la tarde
+es	14:00	evening	de la tarde				acuérdame de la reunión de mañana mañana a las dos de la tarde
 es	16:00	evening	de la tarde				me puedes recordar la reunión de hoy a las cuatro de la tarde
 es	11:00	morning	de la mañana				por favor marca en mi calendario la terapia de cada martes a las once de la mañana
 es	14:00	evening	de la tarde				necesito un recordatorio a los dos de la tarde todos los días para ver cómo está mi madre
@@ -2440,7 +2440,7 @@ pl	02:00	night	w nocy		922416	zipangu	Gadaliśmy do drugiej w nocy.
 pl	04:00	morning	rano		959745	zipangu	Nie budź mnie o czwartej rano. Nie jadę jutro na ryby.
 pl	06:00	morning	rano		1349375	wolfi84	Zwykle wstaję o 6 rano.
 pl	09:00	morning	rano		1353335	Ollie1337	Bank jest otwarty od dziewiątej rano.
-pl	07:00	morning	rano	2145	1474359	Pandista	Bez względu na to, jak długo będziesz siedział w nocy, wstań o siódmej rano.
+pl	07:00	morning	rano		1474359	Pandista	Bez względu na to, jak długo będziesz siedział w nocy, wstań o siódmej rano.
 pl	08:30	morning	rano		1633421	Siganiv	Zajęcia zaczynają się o wpół do dziewiątej rano.
 pl	08:00	morning	rano		1673969	Siganiv	Autobus przyjechał dokładnie o ósmej rano.
 pl	06:00	morning	rano		1840221	latet	Z reguły wstaję o szóstej rano.
@@ -2451,7 +2451,7 @@ pl	18:00	evening	wieczorem		3005000	jeedrek	Chciałbym dokonać rezerwacji na po
 pl	05:00	morning	rano		3365313	nusia2302	Jest dopiero 5 rano a mimo to jest jasno.
 pl	22:00	evening	wieczorem		3375128	Hikaru	O dziesiątej wieczorem już śpię.
 pl	07:00	morning	rano		3443030	Tutim	Obudziłem się o siódmej rano.
-pl	04:00	morning	rano	2145	4311823	konrad509	Tego dnia obudziłem się o czwartej rano.
+pl	04:00	morning	rano		4311823	konrad509	Tego dnia obudziłem się o czwartej rano.
 pl	04:00	morning	rano		4657023	emi	Tom poszedł o czwartej rano.
 pl	06:00	morning	rano		5105328	gin	Budzę go codziennie o 6 rano.
 pl	08:00	morning	rano		5518153	arie	On zawsze wychodzi do pracy o ósmej rano.
@@ -2493,7 +2493,7 @@ nl	04:00	morning	in de ochtend		7547574	MarijnKp	De eerste trein vertrekt om 4:0
 nl	08:30	morning	in de ochtend		7799468	MarijnKp	De school begint om half negen in de ochtend.
 nl	18:00	evening	's avonds		7799482	MarijnKp	Sami sms'te me om zes uur 's avonds.
 nl	22:00	night	's nachts		7814152	MarijnKp	Het is al tien uur 's nachts.
-nl	02:00	morning	in de ochtend	2145	7894832	MarijnKp	Het is twee uur in de ochtend.
+nl	02:00	morning	in de ochtend		7894832	MarijnKp	Het is twee uur in de ochtend.
 nl	20:00	evening	's avonds		7953441	Elsofie	Het is acht uur 's avonds.
 nl	02:30	night	's nachts		8188618	Raizin	Tom ging rond 2:30 's nachts weg.
 nl	02:00	night	's nachts		8204548	Elsofie	We bleven tot twee uur 's nachts voor hem op en gingen toen uiteindelijk naar bed.
@@ -2503,7 +2503,7 @@ nl	03:00	night	's nachts		8723376	Ag12x	Het is nu drie uur 's nachts in Japan.
 nl	06:00	morning	's ochtends		9431622	Nylez	Ik sta bijna elke dag om 6 uur 's ochtends op.
 nl	21:00	evening	's avonds		9483835	Nylez	Wat was u gisteren om negen uur 's avonds aan het doen?
 nl	11:00	morning	's ochtends		9946722	Nylez	Toen ik student was werd ik nooit voor elf uur 's ochtends wakker.
-nl	03:00	morning	's ochtends	2145	10012340	Nylez	Tom reist morgen naar Brazilië, om 3 uur 's ochtends.
+nl	03:00	morning	's ochtends		10012340	Nylez	Tom reist morgen naar Brazilië, om 3 uur 's ochtends.
 nl	09:00	morning	's ochtends		10121331	Nylez	Morgen heb ik les om negen uur 's ochtends.
 nl	10:00	morning	's ochtends		10364465	doemaar14	Het evenement begint om 10 uur 's ochtends.
 nl	05:00	morning	's ochtends		11278110	SunnyMoon	Wie heeft mij vijf uur 's ochtends wakker gemaakt?

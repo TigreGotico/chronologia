@@ -184,7 +184,8 @@ KEEPS = [
     ("en", "twenty to five in the afternoon", (6, 1, 16, 40)),
     ("en", "meet me at eight tomorrow morning", (6, 2, 8, 0)),
     ("en", "in the afternoon at three twenty", (6, 1, 15, 20)),
-    ("en", "1920 in the evening", (1, 1, 18, 0)),
+    # the year 1920
+    ("en", "1920 in the evening", (1, 1, 0, 0)),
     ("en", "three twenty", None),
     ("en", "between two and four in the afternoon", (6, 1, 14, 0)),
     # one number, no pair: "eleven in the evening" stays a clock

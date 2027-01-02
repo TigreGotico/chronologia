@@ -2,3 +2,5 @@
 # cldr-dates-full/main/hy/ca-gregorian.json).
 # dayPeriod "am", which this locale writes with the Latin abbreviation.
 am
+# "առաջ" behind an ablative is "before" (https://en.wiktionary.org/wiki/առաջ).
+կեսօրից առաջ

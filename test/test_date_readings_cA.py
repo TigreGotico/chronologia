@@ -247,11 +247,11 @@ def test_a_day_after_a_clock_range_dates_both_ends(lang, text, start, end,
      datetime(2026, 11, 22, 20), datetime(2026, 12, 14, 16, 1), ""),
     ("en", "the office is closed from 6pm tonight until 9am on the 2nd",
      datetime(2026, 11, 22, 18), datetime(2026, 12, 2, 9, 1),
-     "the office is closed tonight"),
+     "the office is closed"),
     ("en", "from midnight tonight until 6am on the 14th",
-     datetime(2026, 11, 23), datetime(2026, 12, 14, 6, 1), "tonight"),
+     datetime(2026, 11, 23), datetime(2026, 12, 14, 6, 1), ""),
     ("en", "from 8pm tonight to 4pm on december 14",
-     datetime(2026, 11, 22, 20), datetime(2026, 12, 14, 16, 1), "tonight"),
+     datetime(2026, 11, 22, 20), datetime(2026, 12, 14, 16, 1), ""),
     ("en", "from in 3 hours to 5pm on the 14th",
      datetime(2026, 11, 22, 12), datetime(2026, 12, 14, 17, 1), ""),
     ("nl", "van vanavond 20:00 tot 9:00 met Kerstmis",
@@ -333,6 +333,22 @@ def test_a_labelled_day_in_a_price_or_after_now(lang, text, want):
 
 
 @pytest.mark.parametrize("lang,text,want", [
+    ("en", "from 14:00 until the 14th at 16:00",
+     (datetime(2026, 11, 22, 14), datetime(2026, 12, 14, 16, 1), "")),
+    ("en", "from the 3rd at 14:00 to 16:00 on the 14th",
+     (datetime(2026, 12, 3, 14), datetime(2026, 12, 14, 16, 1), "")),
+    *[(lang, text,
+       (datetime(2026, 12, 14, 14), datetime(2026, 12, 14, 16, 1), ""))
+      for lang, text in [
+          ("es", "de 14:00 a 16:00 del día 14"),
+          ("ca", "de 14:00 a 16:00 el dia 14"),
+          ("it", "dalle 14:00 alle 16:00 il giorno 14"),
+          ("fr", "de 14:00 à 16:00 le 14"),
+          ("de", "von 14:00 bis 16:00 am 14."),
+          ("nl", "van 14:00 tot 16:00 op de 14e")]],
+    *(pytest.param(*row, marks=pytest.mark.xfail(
+    strict=True, raises=AssertionError,
+    reason="https://github.com/TigreGotico/chronologia/issues/1962")) for row in [
     # a score is no clock
     ("gl", "gañaron 3 a 1 o día 14",
      (datetime(2026, 12, 14), datetime(2026, 12, 15), "gañaron 3 a 1")),
@@ -343,32 +359,16 @@ def test_a_labelled_day_in_a_price_or_after_now(lang, text, want):
     ("es", "la renta vence el día 8 y la luz el día 10",
      (datetime(2026, 12, 8), datetime(2026, 12, 9),
       "la renta vence y la luz el día 10")),
-    ("en", "from 14:00 until the 14th at 16:00",
-     (datetime(2026, 11, 22, 14), datetime(2026, 12, 14, 16, 1), "")),
     ("en", "from 9 to 5 on the 14th",
      (datetime(2026, 12, 14, 9), datetime(2026, 12, 14, 17, 1), "")),
     ("en", "from 9am to 5 on the 14th",
      (datetime(2026, 12, 14, 9), datetime(2026, 12, 14, 17, 1), "")),
     ("en", "from dinner at 8 to 10pm on the 14th",
      (datetime(2026, 12, 14, 20), datetime(2026, 12, 14, 22, 1), "dinner")),
-    ("en", "from the 3rd at 14:00 to 16:00 on the 14th",
-     (datetime(2026, 12, 3, 14), datetime(2026, 12, 14, 16, 1), "")),
     # a night that starts on the named day
     ("en", "from 10 at night to 2 on the 14th",
      (datetime(2026, 12, 14, 22), datetime(2026, 12, 15, 2, 1), "")),
-    *[(lang, text,
-       (datetime(2026, 12, 14, 14), datetime(2026, 12, 14, 16, 1), ""))
-      for lang, text in [
-          ("es", "de 14:00 a 16:00 del día 14"),
-          ("ca", "de 14:00 a 16:00 el dia 14"),
-          ("it", "dalle 14:00 alle 16:00 il giorno 14"),
-          ("fr", "de 14:00 à 16:00 le 14"),
-          ("de", "von 14:00 bis 16:00 am 14."),
-          ("nl", "van 14:00 tot 16:00 op de 14e")]],
-])
-@pytest.mark.xfail(
-    strict=True, raises=AssertionError,
-    reason="https://github.com/TigreGotico/chronologia/issues/1962")
+])])
 def test_a_day_and_two_hours(lang, text, want):
     assert _read(text, lang) == want
 

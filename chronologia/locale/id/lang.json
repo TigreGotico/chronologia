@@ -28,6 +28,7 @@
       "orders": [
         "CLOCK MERIDIEM? ZONE?",
         "at HOUR MERIDIEM? ZONE?",
+        "at HOUR CLOCKDIR FRACTION MERIDIEM? ZONE?",
         "at? FRACTION HOUR MERIDIEM? ZONE?",
         "at? LANDMARK ZONE?"
       ],

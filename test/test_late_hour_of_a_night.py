@@ -35,8 +35,8 @@ def _minute(start):
     return start, start + timedelta(minutes=1)
 
 
-_NEXT_NIGHT = {"um 23 uhr in der nacht", "vannacht om 23 uur", "klokken 23 i nat",
-               "klockan 23 i natt", "klokken 23 i natt"}
+_NEXT_NIGHT = {"um 23 uhr in der nacht", "klokken 23 i nat",
+               "klokken 23 i natt"}
 
 
 @ANCHORS
@@ -72,6 +72,7 @@ _NEXT_NIGHT = {"um 23 uhr in der nacht", "vannacht om 23 uur", "klokken 23 i nat
     ("fr", "à 23 heures cette nuit", 1, 23, ""),
     ("fr", "vendredi dans la nuit à 22 heures", 5, 22, ""),
     ("fr", "la nuit de vendredi à 23 heures", 5, 23, ""),
+    ("nl", "in de nacht van de 24e om 23 uur", 24, 23, "in"),
     ("fr", "la nuit du 5 juin à 22 heures", 5, 22, ""),
     ("it", "venerdì notte alle 23", 5, 23, ""),
     ("it", "domani notte alle 22", 2, 22, ""),
@@ -163,17 +164,31 @@ def test_a_night_that_is_not_of_the_day_is_refused(lang, text, anchor):
     ("fr", "cette nuit à 23 heures", ("demain congé", "vendredi congé")),
     ("it", "questa notte alle 23", ("domani libero", "venerdì libero")),
     ("de", "in der nacht um 23 uhr", ("morgen frei", "freitag frei")),
-    ("de", "heute nacht um 23 uhr", ("morgen frei", "freitag frei")),
 ])
 def test_a_day_in_the_next_clause_takes_no_night_clock(lang, night, days, day, date, sep):
     text, anchor = night + sep + days[day], datetime(2026, 6, 1, 9)
     tonight = datetime(2026, 6, 1, 23)
-    assert extract_timespan(text, lang, anchor) is None
+    first = extract_timespan(text, lang, anchor)
+    # the nights with a name or a word for "this"; the others stay refused
+    if lang in ("nl", "fr", "it"):
+        assert first.span.start.datetime() == tonight
+    else:
+        assert first is None
     starts = [m.span.start.datetime() for m in extract_timespans(text, lang, anchor)]
     assert starts[-2:] == [tonight, datetime(2026, 6, date)]
     starts = [c.span.start.datetime() for c in extract_candidates(text, lang, anchor)]
     assert tonight in starts and datetime(2026, 6, date, 23) not in starts
 
+
+# the night has a day of its own, and ruling 36 refuses only a night with no name
+@pytest.mark.parametrize("sep", [", ", " "])
+@pytest.mark.parametrize("day,date", [("morgen frei", 2), ("freitag frei", 5)])
+def test_tonight_in_front_of_the_day_of_the_next_clause(day, date, sep):
+    text, anchor = f"heute nacht um 23 uhr{sep}{day}", datetime(2026, 6, 1, 9)
+    tonight = datetime(2026, 6, 1, 23)
+    assert extract_timespan(text, "de", anchor).span.start.datetime() == tonight
+    starts = [m.span.start.datetime() for m in extract_timespans(text, "de", anchor)]
+    assert starts == [tonight, datetime(2026, 6, date)]
 
 @pytest.mark.parametrize("lang,text,start", [
     ("de", "am wochenende nachts um 23 uhr", (6, 6)),
@@ -254,12 +269,18 @@ def test_a_night_beside_an_unclear_day_is_not_tonight(lang, span, night, clock, 
 @pytest.mark.parametrize("lang,text", [
     ("de", "in einer woche in der nacht um 23 uhr"),
     ("de", "nachts um 23 uhr seit einer woche"),
-    ("de", "vor drei tagen nachts um 23 uhr"),
     ("sv", "på natten klockan 23 för tre dagar sedan"),
     ("nb", "i natt klokken 23 for tre dager siden"),
 ])
 def test_a_length_beside_a_late_hour_is_no_event(lang, text):
     assert extract_event(text, lang, datetime(2026, 6, 1, 9)) is None
+
+
+def test_the_night_of_three_days_ago():
+    found = extract_event("vor drei tagen nachts um 23 uhr", "de",
+                          datetime(2026, 6, 1, 9))
+    assert (found.span.start_datetime, found.duration) == (
+        datetime(2026, 5, 29, 23), None)
 
 
 @pytest.mark.parametrize("lang,text", [
@@ -296,7 +317,6 @@ def test_an_article_is_no_number(lang, text):
     ("de", "am 1. in der nacht um 23 uhr"),
     ("nl", "op de eerste in de nacht om 23 uur"),
     ("nb", "den første om natten klokken 23"),
-    ("nl", "in de nacht van de 24e om 23 uur"),
     ("nl", "op de 24e in de nacht om 23 uur"),
     ("nl", "op de vierentwintigste in de nacht om 23 uur"),
     ("nl", "in de nacht op de 24e om 23 uur"),
@@ -362,8 +382,7 @@ def test_another_night_is_not_tonight(lang, clock, more, nights, order):
 @pytest.mark.parametrize("lang,text", [
     ("nb", "her om natten klokken 23"),
     ("fr", "cette nuit-là à 23 heures"),
-    ("de", "am freitagabend in der nacht um 23 uhr"),
-    ("de", "am dienstagmorgen in der nacht um 23 uhr"),
+
     ("de", "in den ferien in der nacht um 23 uhr"),
     ("fr", "pendant les vacances dans la nuit à 23 heures"),
     ("nb", "i påsken om natten klokken 23"),
@@ -373,8 +392,15 @@ def test_another_night_that_is_still_tonight(lang, text):
     assert extract_timespan(text, lang, datetime(2026, 6, 1, 9)) is None
 
 
-# the right hour, but the night phrase has no word that says that it is plain
-@_wrong(2572)
+def test_a_late_hour_in_the_night_of_a_named_part_of_a_day():
+    anchor = datetime(2026, 6, 1, 9)
+    # the day is named (ruling 36)
+    assert _read("de", "am freitagabend in der nacht um 23 uhr", anchor)[0] == (
+        datetime(2026, 6, 5, 23))
+    # a morning never holds 23:00 (ruling 20)
+    assert extract_timespan("am dienstagmorgen in der nacht um 23 uhr", "de", anchor) is None
+
+
 @pytest.mark.parametrize("lang,text,when", [
     ("it", "a natale di notte alle 23", (2026, 12, 25, 23)),
     ("it", "a pasqua di notte alle 23", (2027, 3, 28, 23)),
@@ -398,11 +424,15 @@ def test_a_feast_in_front_of_the_part_of_the_day(lang, text, when):
     ("de", "weck mich nachts um 23 uhr"),
     ("fr", "la nuit à 23 heures"),
     ("it", "svegliami nella notte alle 23"),
-    ("nb", "på natten klokken 23"),
 ])
 def test_a_plain_night_that_is_not_read(lang, text):
     assert _read(lang, text, datetime(2026, 6, 1, 9))[:2] == _minute(
         datetime(2026, 6, 1, 23))
+
+
+def test_a_plain_night_in_norwegian():
+    assert _read("nb", "på natten klokken 23", datetime(2026, 6, 1, 9))[:2] \
+        == _minute(datetime(2026, 6, 1, 23))
 
 
 @pytest.mark.parametrize("lang,text", [
@@ -487,13 +517,22 @@ def test_first_friday_and_last_monday():
         datetime(2026, 6, 5), datetime(2026, 5, 25)]
 
 
+@ANCHORS
+@pytest.mark.parametrize("lang,text,left", [
+    ("de", "jede nacht um 23 uhr", "jede"),
+    ("nl", "elke nacht om 23 uur", "elke"),
+])
+def test_the_late_hour_of_every_night(lang, text, left, anchor):
+    day = 2 if anchor > datetime(2026, 6, 1, 23) else 1
+    assert _read(lang, text, anchor) == (*_minute(datetime(2026, 6, day, 23)), left)
+
+
 def test_a_range_of_every_night():
     assert _read("de", "jede nacht von 23 uhr bis 5 uhr", datetime(2026, 6, 1, 14)) == (
         datetime(2026, 6, 1, 23), datetime(2026, 6, 2, 5, 1), "jede")
 
 
 @ANCHORS
-@_wrong(2470)
 @pytest.mark.parametrize("lang,text", [
     ("ru", "сегодня ночью в 23:00"),
     ("ru", "сегодня ночью в 22:00"),
@@ -505,22 +544,22 @@ def test_a_night_named_from_the_day_before_it(lang, text, anchor):
     assert _read(lang, text, anchor)[:2] == _minute(datetime(2026, 6, 1, hour))
 
 
-@_wrong(2511)
 @pytest.mark.parametrize("lang,text", [
-    ("de", "samstags in der nacht um 23 uhr"),
     ("sv", "på lördagar på natten klockan 23"),
+    ("it", "la vigilia di natale di notte alle 23"),
+    ("sv", "häromdagen på natten klockan 23"),
+    ("de", "samstags in der nacht um 23 uhr"),
     ("nl", "zaterdags in de nacht om 23 uur"),
     ("fr", "tous les vendredis dans la nuit à 23 heures"),
+    *(pytest.param(*row, marks=_wrong(2511)) for row in [
     ("fr", "le lendemain dans la nuit à 23 heures"),
     ("fr", "la veille dans la nuit à 23 heures"),
-    ("it", "la vigilia di natale di notte alle 23"),
     ("de", "an meinem geburtstag in der nacht um 23 uhr"),
     ("de", "am monatsende in der nacht um 23 uhr"),
     ("de", "am wochenanfang in der nacht um 23 uhr"),
     ("de", "neulich in der nacht um 23 uhr"),
     ("de", "demnächst in der nacht um 23 uhr"),
-    ("sv", "häromdagen på natten klockan 23"),
-])
+])])
 def test_a_day_word_that_is_not_read_is_not_tonight(lang, text):
     assert extract_timespan(text, lang, datetime(2026, 6, 1, 9)) is None
 
@@ -606,7 +645,6 @@ def test_the_night_of_a_feast_can_be_the_one_before_it(lang, text, anchor):
     assert extract_event(text, lang, anchor) is None
 
 
-@_wrong(2084)
 @pytest.mark.parametrize("lang,text", [
     ("de", "letzte nacht um 23 uhr"),
     ("nl", "afgelopen nacht om 23 uur"),

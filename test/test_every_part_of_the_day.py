@@ -96,8 +96,6 @@ def test_nine_to_eleven_of_the_night_is_the_evening(text, lang, said, hour):
     ("tous les matins à 7 heures du matin", "fr", 7),
     ("cada mañana a las 7 de la mañana", "es", 7),
 ])
-@pytest.mark.xfail(strict=True, reason="#2333: a clock with its own half of the day "
-                                       "behind the part of the day gives no rule")
 def test_a_clock_with_its_own_half_of_the_day(text, lang, hour):
     assert rule(text, lang) == (f"FREQ=DAILY;BYHOUR={hour}", "")
 
@@ -196,8 +194,6 @@ def test_no_rule(text, lang):
     assert rule(text, lang) is None
 
 
-@pytest.mark.xfail(strict=True, reason="#2337: a night word before a clock puts the "
-                                       "hours 1 to 5 in the afternoon")
 def test_the_small_hours_of_a_catalan_night():
     assert rule("cada nit a les 2", "ca") == ("FREQ=DAILY;BYHOUR=2", "")
 

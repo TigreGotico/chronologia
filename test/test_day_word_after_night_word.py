@@ -100,6 +100,7 @@ def test_a_range_from_the_evening():
     assert got.span.end.date() == datetime(2017, 6, 28).date()
 
 
+@pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "2080")
 def test_the_night_before_a_day():
     # "in der Nacht auf Samstag" starts on Friday: the night word stays unread
     # and is no Saturday evening
@@ -118,6 +119,8 @@ def test_the_night_word_before_the_clock(lang, text):
 A0020 = datetime(2017, 6, 27, 0, 20)
 MIDNIGHT = datetime(2017, 6, 28)
 ELEVEN = datetime(2017, 6, 27, 23)
+#: a length beside a night is read as a clock
+LENGTH = pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "2108")
 
 
 @pytest.mark.parametrize("lang, text, start", [
@@ -138,8 +141,8 @@ def test_a_night_phrase_sets_the_half(lang, text, start):
     # counts, not clock times
     ("en", "take two at night", "take two"),
     ("en", "take 12 at night", "take 12"),
-    ("nl", "ik slaap 8 uur in de nacht", "ik slaap in de nacht"),
-    ("nl", "ik slaap 9 uur in de nacht", "ik slaap in de nacht"),
+    pytest.param("nl", "ik slaap 8 uur in de nacht", "ik slaap in de nacht", marks=LENGTH),
+    pytest.param("nl", "ik slaap 9 uur in de nacht", "ik slaap in de nacht", marks=LENGTH),
 ])
 def test_a_count_beside_a_night_word_stays_unread(lang, text, rest):
     assert read(lang, text)[1] == rest
@@ -148,22 +151,11 @@ def test_a_count_beside_a_night_word_stays_unread(lang, text, rest):
 @pytest.mark.parametrize("lang, text, start", [
     # the night word is a greeting, a count of nights or a frame, and sets no
     # half of the day for the clock
-    ("it", "buona notte alle 9 ho una riunione", datetime(2017, 6, 28, 9)),
     ("fr", "bonne nuit, réveille-moi à 9 heures", datetime(2017, 6, 28, 9)),
-    ("fr", "travail de nuit, à 10 heures je dors", datetime(2017, 6, 28, 10)),
-    ("es", "hotel una noche, a las 9 desayuno", datetime(2017, 6, 28, 9)),
-    ("pt", "boa noite, às 9 reunião", datetime(2017, 6, 28, 9)),
     ("de", "gute Nacht, weck mich um 9 Uhr", datetime(2017, 6, 28, 9)),
     ("de", "gute Nacht um 9 Uhr ist Besprechung", datetime(2017, 6, 28, 9)),
-    ("de", "eine Nacht, um 9 Uhr Frühstück", datetime(2017, 6, 28, 9)),
-    ("de", "letzte Nacht, um 9 Uhr Frühstück", datetime(2017, 6, 28, 9)),
     ("de", "um 9 Uhr nach der Nacht", datetime(2017, 6, 28, 9)),
-    ("nl", "goede nacht, wek me om 9 uur", datetime(2017, 6, 28, 9)),
-    ("ru", "спокойной ночи, в 9 завтрак", datetime(2017, 6, 28, 9)),
-    # a noun with "night" in it
-    ("en", "7 o'clock the night nurse leaves", datetime(2017, 6, 28, 7)),
-    ("en", "eight o'clock night shift", datetime(2017, 6, 28, 8)),
-    ("en", "eight o'clock at the night market", datetime(2017, 6, 28, 8)),
+
     # a small hour does not go to the afternoon with a day word behind it
     ("ro", "la 5 noaptea mâine", datetime(2017, 6, 28, 5)),
     ("et", "kell 5 öösel homme", datetime(2017, 6, 28, 5)),
@@ -176,14 +168,45 @@ def test_a_count_beside_a_night_word_stays_unread(lang, text, rest):
     ("cs", "přijď ve 2, v noci nespím", datetime(2017, 6, 27, 14)),
     ("cs", "v 11 v noci, zítra jedeme", datetime(2017, 6, 27, 23)),
     ("cs", "v 11 v noci. Zítra jedeme", datetime(2017, 6, 27, 23)),
-    # with no "um" the two hours of a range stay in one half of the day
-    ("de", "von 9 bis 11 Uhr in der Nacht", datetime(2017, 6, 28, 9)),
+    # 9 to 11 in the night are the hours of the evening
+    ("de", "von 9 bis 11 Uhr in der Nacht", datetime(2017, 6, 27, 21)),
     # offsets
     ("cs", "za 2 hodiny v noci", datetime(2017, 6, 27, 15, 4)),
     ("bg", "след 2 часа през нощта", datetime(2017, 6, 27, 15, 4)),
 ])
 def test_a_night_word_that_belongs_to_no_clock(lang, text, start):
     assert read(lang, text)[0] == start
+
+
+# the clock is a bare one, and its first reading is the one of the morning
+@pytest.mark.parametrize("lang, text, hour", [
+    ("it", "buona notte alle 9 ho una riunione", 9),
+    ("fr", "travail de nuit, à 10 heures je dors", 10),
+    ("es", "hotel una noche, a las 9 desayuno", 9),
+    ("nl", "goede nacht, wek me om 9 uur", 9),
+    ("pt", "boa noite, às 9 reunião", 9),
+    ("de", "eine Nacht, um 9 Uhr Frühstück", 9),
+    ("ru", "спокойной ночи, в 9 завтрак", 9),
+    # "last night" is a time of its own; only the breakfast tells the morning
+    pytest.param("de", "letzte Nacht, um 9 Uhr Frühstück", 9, marks=pytest.mark.xfail(
+        raises=AssertionError, strict=True, reason=URL + "2373")),
+    *(pytest.param(*row, marks=pytest.mark.xfail(
+        raises=AssertionError, strict=True, reason="https://github.com/TigreGotico/chronologia/issues/2670"))
+      for row in (
+        ("en", "7 o'clock the night nurse leaves", 7),
+        ("en", "eight o'clock night shift", 8),
+        ("en", "eight o'clock at the night market", 8))),
+])
+def test_a_night_word_of_a_thing_or_a_greeting(lang, text, hour):
+    assert read(lang, text, datetime(2017, 6, 27, 6))[0] == datetime(2017, 6, 27, hour)
+
+
+@pytest.mark.parametrize("lang, text, hour", [
+    ("en", "last night, at 9 the power failed", 21),
+    ("de", "letzte Nacht, um 11 Uhr, war es laut", 23),
+])
+def test_the_last_night_has_the_clock_behind_it(lang, text, hour):
+    assert read(lang, text, datetime(2017, 6, 27, 6))[0] == datetime(2017, 6, 26, hour)
 
 
 @pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "2080")

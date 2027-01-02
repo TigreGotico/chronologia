@@ -1,6 +1,6 @@
 text	start	end	remainder	note
 Saat 9'da toplantımız var.	2017-06-27T21:00:00	2017-06-27T21:01:00	toplantımız var	
-Yarın müze saat 10'da açılıyor.	2017-06-28T00:00:00	2017-06-29T00:00:00	müze saat 10'da açılıyor	wrong?
+Yarın müze saat 10'da açılıyor.	2017-06-28T10:00:00	2017-06-28T10:01:00	müze açılıyor	
 Ayın 14'ünde doktora gideceğim.	none			wrong?
 Konser 3 Mart'ta.	none			wrong?
 1998'de buraya taşındı.	1998-01-01T00:00:00	1999-01-01T00:00:00	de buraya taşındı	
@@ -22,7 +22,7 @@ Dünkü toplantıda konuşulan konular hâlâ aklımı kurcalıyor.	2017-06-26T0
 Bu çarşamba günü kuzenimle birlikte yeni açılan sahafı gezmeye gideceğiz.	2017-06-28T00:00:00	2017-06-29T00:00:00	kuzenimle birlikte yeni açılan sahafı gezmeye gideceğiz	
 Dün akşam işten çıkınca yağmura yakalandım ve eve sırılsıklam vardım.	2017-06-26T19:00:00	2017-06-26T21:00:00	işten çıkınca yağmura yakalandım ve eve sırılsıklam vardım	
 Geçen cumartesi annemlerin bahçesinde kahvaltı yaptık ve akşama kadar kiraz topladık.	2017-06-24T00:00:00	2017-06-25T00:00:00	annemlerin bahçesinde kahvaltı yaptık ve akşama kadar kiraz topladık	
-Yarın, yani bu çarşamba, bahçedeki domatesleri toplayıp komşulara dağıtmayı düşünüyorum.	2017-06-28T00:00:00	2017-06-29T00:00:00	yani bu çarşamba, bahçedeki domatesleri toplayıp komşulara dağıtmayı düşünüyorum	
+Yarın, yani bu çarşamba, bahçedeki domatesleri toplayıp komşulara dağıtmayı düşünüyorum.	2017-06-28T00:00:00	2017-06-29T00:00:00	yani bahçedeki domatesleri toplayıp komşulara dağıtmayı düşünüyorum	
 Bahçedeki çay sohbeti bu öğleden sonra saat beşten altıya kadar sürecek.	2017-06-27T17:00:00	2017-06-27T17:01:00	Bahçedeki çay sohbeti bu altıya kadar sürecek	wrong?
 Kütüphanedeki şiir dinletisi bu öğleden sonra saat dörtten altıya kadar sürecek.	2017-06-27T16:00:00	2017-06-27T16:01:00	Kütüphanedeki şiir dinletisi bu altıya kadar sürecek	wrong?
 Kütüphanedeki şiir okuma etkinliği bu öğleden sonra saat beşten yediye kadar sürecek.	2017-06-27T17:00:00	2017-06-27T17:01:00	Kütüphanedeki şiir okuma etkinliği bu yediye kadar sürecek	wrong?
@@ -47,9 +47,9 @@ Pazardan dönerken komşumuz için altı tane taze simit aldım, hâlâ sıcacı
 Pazardan dönerken fırına uğrayıp iki somun ekmek aldım, birini de komşumuza bıraktım.	none			
 Bahçedeki eski ceviz ağacının altına sekiz saksı menekşe dizdik, şimdi oranın rengi bambaşka oldu.	none			
 Bahçedeki eski ceviz ağacının altında on bir tane kırmızı mantar bulduk ve hepsini dikkatle sepete koyduk.	none			
-Bir kış sabahı, köyün üstüne çöken sisin içinden yaşlı çobanın sesi duyuldu.	2017-12-01T06:00:00	2017-12-01T12:00:00	Bir köyün üstüne çöken sisin içinden yaşlı çobanın sesi duyuldu	wrong?
-Bir kış sabahı, annemin mutfaktan gelen tarçın kokusuyla uyandığımı hâlâ dün gibi hatırlıyorum.	2017-12-01T06:00:00	2017-12-01T12:00:00	Bir annemin mutfaktan gelen tarçın kokusuyla uyandığımı hâlâ dün gibi hatırlıyorum	wrong?
-Bir kış sabahı, kar henüz erimemişken, büyükannem bahçedeki serçelere ekmek kırıntıları serpmişti.	2017-12-01T06:00:00	2017-12-01T12:00:00	Bir kar henüz erimemişken, büyükannem bahçedeki serçelere ekmek kırıntıları serpmişti	wrong?
+Bir kış sabahı, köyün üstüne çöken sisin içinden yaşlı çobanın sesi duyuldu.	2017-12-01T00:00:00	2018-03-01T00:00:00	Bir sabahı, köyün üstüne çöken sisin içinden yaşlı çobanın sesi duyuldu	
+Bir kış sabahı, annemin mutfaktan gelen tarçın kokusuyla uyandığımı hâlâ dün gibi hatırlıyorum.	2017-12-01T00:00:00	2018-03-01T00:00:00	Bir sabahı, annemin mutfaktan gelen tarçın kokusuyla uyandığımı hâlâ dün gibi hatırlıyorum	
+Bir kış sabahı, kar henüz erimemişken, büyükannem bahçedeki serçelere ekmek kırıntıları serpmişti.	2017-12-01T00:00:00	2018-03-01T00:00:00	Bir sabahı, kar henüz erimemişken, büyükannem bahçedeki serçelere ekmek kırıntıları serpmişti	
 Adresini şu kâğıda yaz da unutmayayım, olur mu?	2017-06-01T00:00:00	2017-09-01T00:00:00	Adresini şu kâğıda da unutmayayım, olur mu	wrong?
 Bu kurabiye tarifini bir kâğıda yaz da annen de evde denesin.	2017-06-01T00:00:00	2017-09-01T00:00:00	Bu kurabiye tarifini bir kâğıda da annen de evde denesin	wrong?
 Annem çorbayı ocakta unutunca bütün mutfak yanık kokusuyla doldu.	none			

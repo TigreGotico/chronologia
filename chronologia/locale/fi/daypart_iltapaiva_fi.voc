@@ -8,3 +8,5 @@
 # CLDR 47 fi names this period "iltapäivällä" in the format-wide day periods.
 # The same surface is the pm meridiem (clock_meridiem_pm.voc).
 iltapäivällä
+# The essive, which stands behind a weekday: "perjantai-iltana". Essive of "iltapäivä".
+iltapäivänä

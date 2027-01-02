@@ -205,6 +205,21 @@
     "compounds": [
       {
         "heads": {
+          "maandag": "maandag",
+          "dinsdag": "dinsdag",
+          "woensdag": "woensdag",
+          "donderdag": "donderdag",
+          "vrijdag": "vrijdag",
+          "zaterdag": "zaterdag",
+          "zondag": "zondag"
+        },
+        "tails": {
+          "morgen": "ochtend"
+        },
+        "source": "en.wiktionary \"vrijdagmorgen\": \"Friday morning\". \"morgen\" alone is tomorrow, so the tail reads as \"ochtend\"."
+      },
+      {
+        "heads": {
           "overmorgen": "overmorgen",
           "morgen": "morgen",
           "gister": "gisteren",
@@ -214,14 +229,38 @@
           "donderdag": "donderdag",
           "vrijdag": "vrijdag",
           "zaterdag": "zaterdag",
-          "zondag": "zondag"
+          "zondag": "zondag",
+          "gisteren": "gisteren"
         },
-        "tails": [
-          "avond",
-          "middag",
-          "nacht",
-          "ochtend"
-        ]
+        "tails": {
+          "avond": "avond",
+          "middag": "namiddag",
+          "nacht": "nacht",
+          "ochtend": "ochtend",
+          "namiddag": "namiddag"
+        },
+        "source": "Algemeen Nederlands Woordenboek, \"vrijdagmiddag\": \"middag van de vrijdag\"; \"gistermiddag\": \"in de middag van de vorige dag\", official variant \"gisterenmiddag\". \"middag\" alone is noon, so behind a day it reads as \"namiddag\", a word of the band."
+      }
+    ],
+    "after_day": [
+      {
+        "days": [
+          "vandaag",
+          "overmorgen",
+          "morgen",
+          "gisteren",
+          "maandag",
+          "dinsdag",
+          "woensdag",
+          "donderdag",
+          "vrijdag",
+          "zaterdag",
+          "zondag"
+        ],
+        "words": {
+          "middag": "namiddag"
+        },
+        "source": "Algemeen Nederlands Woordenboek, \"vrijdagmiddag\": \"middag van de vrijdag\"; \"gistermiddag\": \"in de middag van de vorige dag\", official variant \"gisterenmiddag\". \"middag\" alone is noon, so behind a day it reads as \"namiddag\", a word of the band."
       }
     ]
   }

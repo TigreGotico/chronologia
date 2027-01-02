@@ -103,8 +103,6 @@ def test_words_beside_until_keep_the_range(lang, text, start, end):
     assert _read(lang, text) == (start, end)
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True,
-    reason="https://github.com/TigreGotico/chronologia/issues/1934")
 @pytest.mark.parametrize("text, day, hours", [
     ("tomorrow we go to the beach at 10", 28, (10,)),
     ("today i need to talk to anna at 5", 27, (5, 17)),
@@ -187,8 +185,6 @@ def test_neighbour_readings(lang, text, start, end):
     assert _read(lang, text) == (start, end)
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True,
-    reason="https://github.com/TigreGotico/chronologia/issues/1950")
 @pytest.mark.parametrize("lang, text, start, end", [
     ("es", "la primera vez el lunes", dt(2017, 7, 3), dt(2017, 7, 4)),
     ("ca", "la primera vegada dilluns", dt(2017, 7, 3), dt(2017, 7, 4)),
@@ -223,8 +219,6 @@ def test_nl_a_day_before_a_range_that_ends_at_midnight():
         dt(2017, 6, 30, 22), dt(2017, 7, 1, 0, 1))
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True,
-    reason="https://github.com/TigreGotico/chronologia/issues/1946")
 @pytest.mark.parametrize("text, start", [
     ("am Freitagabend um 12", dt(2017, 7, 1)),
     ("am Freitagabend um 8", dt(2017, 6, 30, 20)),

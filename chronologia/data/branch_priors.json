@@ -56,7 +56,7 @@
    "correct": 4,
    "factor": 0.7988
   },
-  "nongregorian_date": {
+  "reckoned_date": {
    "rows": 5,
    "correct": 0,
    "factor": 0.6014

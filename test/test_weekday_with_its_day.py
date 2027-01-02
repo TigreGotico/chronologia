@@ -136,21 +136,21 @@ def test_looking_back_the_last_date_that_is_both(text, now, start):
     assert _start(text, now) == (datetime(*start), "")
 
 
-@pytest.mark.xfail(strict=True, reason="TigreGotico/chronologia#2539")
 @pytest.mark.parametrize("lang, text, hour, minute", [
+    ("ru", "в пятницу 13-го в 18:30", 18, 30),
+    ("en", "friday the 13th in march", 0, 0),
+    ("de", "freitag den 13. 18 uhr", 18, 0),
+    *(pytest.param(*row, marks=pytest.mark.xfail(strict=True, reason="TigreGotico/chronologia#2539")) for row in [
     ("sv", "fredag den 13:e", 0, 0),
     ("sv", "fredag den 13:e klockan 18:30", 18, 30),
-    ("ru", "в пятницу 13-го в 18:30", 18, 30),
     ("en", "friday the 13th 6 pm", 18, 0),
     ("en", "friday the 13th in the evening", 18, 0),
-    ("en", "friday the 13th in march", 0, 0),
     ("en", "friday the 13th or monday the 16th", 0, 0),
-    ("de", "freitag den 13. 18 uhr", 18, 0),
     ("de", "von freitag dem 13. bis zum 15.", 0, 0),
     ("en", "friday the 13th for dinner", 0, 0),
     ("en", "friday the 13th please", 0, 0),
     ("en", "cancel my friday the 13th alarm", 0, 0),
-])
+])])
 def test_forms_that_drop_the_number(lang, text, hour, minute):
     start = extract_timespan(text, lang, NOW).span.start_datetime
     assert start == datetime(2026, 3, 13, hour, minute)
@@ -372,7 +372,6 @@ def test_an_ordinal_before_a_clock_can_count_another_thing(lang, text, day):
     assert found.span.start_datetime == datetime(2026, 3, day)
 
 
-@pytest.mark.xfail(strict=True, reason="TigreGotico/chronologia#2569")
 @pytest.mark.parametrize("lang, text", [
     ("es", "desde el lunes a las 9"), ("ca", "des de dilluns a les 9")])
 def test_since_monday_at_nine(lang, text):

@@ -3,8 +3,7 @@ from dataclasses import replace
 
 from engine_helpers import load_zz
 
-from chronologia.extract import ConstructionCompiler
-from chronologia.extract.compiler import parse_order
+from chronologia.extract.compiler import ConstructionCompiler, parse_order
 
 
 def test_parse_order_optional_and_slots():

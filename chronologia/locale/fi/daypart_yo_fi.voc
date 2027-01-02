@@ -8,3 +8,6 @@
 # https://en.wiktionary.org/wiki/y%C3%B6ll%C3%A4
 # CLDR 47 fi names this period "yöllä" in the format-wide day periods.
 yöllä
+# The essive, which stands behind a weekday: "perjantai-iltana".
+# https://en.wiktionary.org/wiki/yönä, essive of "yö".
+yönä
