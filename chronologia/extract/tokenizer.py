@@ -244,9 +244,9 @@ class Tokenizer:
                 token.update(text=raw.translate(_INTRAWORD_ZW),
                              cap=text[start] != low[start])
             elif (literal := self._read_literal(raw)) is not None:
-                # a date or a clock in full-width digits has a capital (#2654)
-                token.update(literal, cap=not literal
-                             and text[start] != low[start])
+                # a date or "9:15" in full-width digits has a capital (#2654)
+                token.update(cap=text[start] != low[start])
+                token.update(literal)
             else:
                 # "2,5 hours" in English, "march5,2025": a grouping mark with no
                 # group of three digits joins two numbers, and neither reads
@@ -265,13 +265,15 @@ class Tokenizer:
         token, or ``None`` for another word."""
         if _IS_FRACTION(raw):
             count, parts = map(int, raw.split("/"))
-            return dict(is_number=True, value=count / parts) if parts else {}
+            if parts:
+                return dict(cap=False, is_number=True, value=count / parts)
+            return {}
         if _IS_DOT_CLOCK(raw):
             if self.modes.dotted_clock_cued:
-                return {}
+                return dict(cap=False)
             if self.modes.dotted_clock:
                 # the ``CLOCK`` slot reads the colon
-                return dict(text=raw.replace(".", ":"))
+                return dict(cap=False, text=raw.replace(".", ":"))
         return {} if _IS_LITERAL(raw) else None
 
     def _read_number(self, text: str, low: str, raw: str, start: int, end: int,
