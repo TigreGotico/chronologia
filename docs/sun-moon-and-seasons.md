@@ -276,7 +276,8 @@ The **basis is `"reconstructed"`**. These are closed-form arithmetic reconstruct
 
 ```python
 try:
-    equinox(2024, "spring")  # not a cardinal-event name
+    # not a cardinal-event name
+    equinox(2024, "spring")
 except ValueError as exc:
     print("rejected:", exc)
 # rejected: unknown event 'spring'; expected one of ['december', 'june', 'march', 'september']
@@ -326,7 +327,8 @@ from chronologia import UnknownDayPartError
 print(daypart_span(tuesday, "morning", region="es") == daypart_span(tuesday, "morning"))  # True
 
 try:
-    daypart_span(tuesday, "tarde")          # no region: "tarde" is not global
+    # no region: "tarde" is not global
+    daypart_span(tuesday, "tarde")
 except UnknownDayPartError as exc:
     print("unknown:", "tarde" in str(exc))
 # unknown: True

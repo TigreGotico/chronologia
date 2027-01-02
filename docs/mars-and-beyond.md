@@ -127,7 +127,6 @@ assert abs(sol1000.width.total_seconds() - 88775.244) < 0.01   # one sol wide
 
 # Sol 0 is Curiosity's landing sol; Spirit counts from Sol 1 instead.
 assert mission_sol("curiosity", 0).start == AstroDate(2012, 8, 6, 5, 17, 57)
-assert mission_sol("spirit", 0) if False else True             # Spirit has no Sol 0
 ```
 
 Asking a mission for a sol it never had is an error, not a guess:
@@ -137,9 +136,11 @@ from chronologia import mission_sol
 import pytest
 
 with pytest.raises(ValueError):
-    mission_sol("spirit", 0)          # MER counts from Sol 1
+    # Spirit counts from Sol 1
+    mission_sol("spirit", 0)
 with pytest.raises(KeyError):
-    mission_sol("sojourner", 5)       # not a registered mission
+    # not a registered mission
+    mission_sol("sojourner", 5)
 ```
 
 ## Relativity, honestly
@@ -169,7 +170,8 @@ import pytest
 print(LTC_STATUS.status)                 # mandated_unpublished
 print(LTC_STATUS.drift_microseconds_per_day)   # 58.7
 with pytest.raises(NotImplementedError):
-    ltc_offset(AstroDate(2030, 1, 1))    # names the pending standard, cites the source
+    # the message names the pending standard and cites the source
+    ltc_offset(AstroDate(2030, 1, 1))
 ```
 
 ## Cosmology: the deepest time
