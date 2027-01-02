@@ -305,7 +305,7 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
                 text: str) -> Optional[Tuple[str, bool]]:
     """G1 to G4, or ``None`` when only the clause can decide."""
     if sentence_ends(event[-1], part[0], tokens, text):
-        goes_on = says_only_time(part, tokens, words) and (
+        goes_on = not event[0].as_written and says_only_time(part, tokens, words) and (
             _same_date(event, part) or _adds_only_new_kinds(event, part))
         return (TOUCH, True) if goes_on else (SENTENCE_END, False)
     if has(event, Kind.CLOCK) and has(part, Kind.CLOCK):
@@ -462,11 +462,14 @@ def _is_governed(event: Event, phrase: Event, tokens, words: Words) -> bool:
         at -= 1
     if postposition_at(tokens, event[-1].match.span[1], words.spec):
         return True     # hu "péntek helyett"
-    # de "von freitag an", bg "след петък": with no noun in front, it governs the day
-    before = event[0].match.span[0] - 1
-    if before >= 0 and phrase[0].kind is Kind.PART \
-            and (not before or tokens[before].break_before) \
-            and tokens[before].text in words.opens | words.for_day:
+    # de "von freitag an", bg "след петък", nl "tot en met vrijdag": with no noun in front,
+    # it governs the day
+    start = end = event[0].match.span[0]
+    while start and (start == end or not tokens[start].break_before):
+        start -= 1
+    in_part = phrase[0].kind is Kind.PART or "MERIDIEM" in phrase[0].match.slots
+    if in_part and " ".join(
+            token.text for token in tokens[start:end]) in words.opens | words.for_day | words.ends:
         return True
     return at >= 0 and (
         tokens[at].text in words.governs

@@ -63,9 +63,13 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
         elif match.construction == "year_ref" and match.span == (0, 1) and len(resolved) == 2 \
                 and any(other.construction == "weekday_ref" for other, _ in resolved):
             continue    # no year of a weekday: "1500 on friday"
-        elif match.construction == "rel_period" and is_repeated(match, tokens, spec) \
+        elif (match.construction == "rel_period" or match.construction == "weekday_ref"
+              and spec.units.get(tokens[match.span[0]].text) == "day") \
+                and is_repeated(match, tokens, spec) \
                 and any(other.construction in _CLOCKS for other, _ in resolved):
-            continue    # fr "à midi chaque jour cette semaine" is not today
+            # fr "à midi chaque jour cette semaine" is not today, and "every day before
+            # friday at 8" not thursday
+            continue
         else:
             days = day_set(match, resolution, spec, anchor)
             if anchor.hour < DAY_BREAK and _is_today_of_a_night(match, resolved, spec):

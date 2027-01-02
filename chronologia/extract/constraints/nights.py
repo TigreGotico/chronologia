@@ -6,7 +6,7 @@ from typing import Optional, Sequence, Tuple
 from chronologia.extract.constraints.gaps import Event, names_period
 from chronologia.extract.constraints.solve import SMALL_HOURS_END
 from chronologia.extract.constraints.values import Fact, Kind
-from chronologia.extract.constraints.words import Words
+from chronologia.extract.constraints.words import Words, is_repeated
 from chronologia.extract.model import Match, Token
 
 #: from this hour a clock is in the evening and not in de "Nacht"
@@ -70,7 +70,8 @@ def _is_plain_night(clock: Match, night: Match, tokens: Sequence[Token],
         lead -= 1
     opens = (at in (0, clock.span[1]) or tokens[at].break_before
              or not words.of.isdisjoint((tokens[at - 1].text, tokens[lead].text))
-             or tokens[lead].text in words.on | words.date_leads - words.day_articles)
+             or tokens[lead].text in words.on | words.date_leads - words.day_articles
+             or is_repeated(night, tokens, words.spec))
     return bool(words.spec.day_or_longer) and opens and all(
         token.text in words.glue | words.operators | words.source
         for token in tokens[night.span[1]:clock.span[0]])
