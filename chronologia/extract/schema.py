@@ -1,16 +1,12 @@
 """Versioned structural checker for the locale grammar (``lang.json`` + ``*.voc``).
 
-The locale grammar is a small, implicit contract: every ``lang.json`` states
-construction *orders* (slot/connector sequences over a fixed slot alphabet),
-conventions, quantifiers, guards, a hook and per-construction flags, and every
-order is only reachable if the vocabulary its slots bind against actually ships
-in that locale.  Nothing enforced that contract -- a typo'd slot name, a
-non-numeric quantifier key or an order referencing a ``.voc`` file that was
-never translated simply produced a silently dead construction.
+A ``lang.json`` states the orders of each construction (slots and connectors),
+conventions, quantifiers, guards, a hook and flags.  An order can match only when
+the locale has the vocabulary of its slots, so a wrong slot name or a missing
+``.voc`` file is a construction that never reads.  The checker refuses such a
+locale when it loads.
 
-This module derives the *actual* schema from two authorities and checks a
-loaded locale against it, LOUDLY (private repo: bad data should break, not
-degrade):
+Two places say what is right:
 
 * the **slot alphabet** is read straight from :mod:`chronologia.extract.matcher`
   (the ``_bind`` dispatch is the only place that decides what a slot name
@@ -46,6 +42,8 @@ from string import Formatter
 from typing import Dict, FrozenSet, List, Tuple
 
 from chronologia.extract.base_grammar import (BASE_GRAMMAR,
+                                              BASE_GRAMMAR_KEYS,
+                                              KNOB_SCHEMA,
                                               MARKER_POSTFIX_ORDERS,
                                               MONTH_PART_POSTFIX_ORDERS,
                                               SEASON_YEAR_FIRST_ORDERS)
@@ -251,135 +249,137 @@ def _order_slots(raw: str, errors: List[str], where: str
     return names
 
 
-def validate_config(cfg: dict, lang: str) -> List[str]:
-    """Structural findings over the parsed ``lang.json`` (no vocabulary needed)."""
-    errors: List[str] = []
-    ctx = f"[{lang}]"
+def _unknown_keys(section, known, where: str) -> List[str]:
+    return [f"{where} key {key!r}" for key in section if key not in known]
 
-    for key in cfg:
-        if key not in TOP_LEVEL_KEYS:
-            errors.append(f"{ctx} unknown top-level key {key!r}")
-    for key in cfg.get("tokenizer", {}):
-        if key not in TOKENIZER_KEYS:
-            errors.append(f"{ctx} unknown tokenizer key {key!r}")
-    for key in cfg.get("conventions", {}):
-        if key not in CONVENTION_KEYS:
-            errors.append(f"{ctx} unknown conventions key {key!r}")
+
+def _check_region_conventions(cfg: dict, ctx: str) -> List[str]:
+    errors = []
     for region, conv in cfg.get("region_conventions", {}).items():
-        for key in conv:
-            if key not in REGION_CONVENTION_KEYS:
-                errors.append(
-                    f"{ctx} unknown region_conventions key {key!r} for {region!r}")
-        if conv.get("hemisphere", "south") not in ("north", "south"):
-            errors.append(
-                f"{ctx} region_conventions {region!r} hemisphere must be 'north' or 'south'")
-        if conv.get("season_year", "start") not in ("start", "end"):
-            errors.append(
-                f"{ctx} region_conventions {region!r} season_year must be 'start' or 'end'")
-    for key in cfg.get("guards", {}):
-        if key not in GUARD_KEYS:
-            errors.append(f"{ctx} unknown guards key {key!r}")
-    for key, value in cfg.get("number_fold", {}).items():
-        if key not in NUMBER_FOLD_KEYS:
-            errors.append(f"{ctx} unknown number_fold key {key!r}")
-        for row in value if key in NUMBER_FOLD_ROWS else ():
-            required, optional = NUMBER_FOLD_ROWS[key]
-            errors.extend(f"{ctx} number_fold {key} row has unknown key {k!r}"
-                          for k in row if k not in required + optional)
-            errors.extend(f"{ctx} number_fold {key} row lacks {k!r}"
-                          for k in required if k not in row)
+        errors += [f"{ctx} unknown region_conventions key {key!r} for {region!r}"
+                   for key in conv if key not in REGION_CONVENTION_KEYS]
+        for key, values in (("hemisphere", ("north", "south")),
+                            ("season_year", ("start", "end"))):
+            if conv.get(key, values[0]) not in values:
+                errors.append(f"{ctx} region_conventions {region!r} {key} must "
+                              f"be {values[0]!r} or {values[1]!r}")
+    return errors
+
+
+def _check_number_fold(cfg: dict, ctx: str) -> List[str]:
+    fold = cfg.get("number_fold", {})
+    errors = _unknown_keys(fold, NUMBER_FOLD_KEYS, f"{ctx} unknown number_fold")
+    for key, (required, optional) in NUMBER_FOLD_ROWS.items():
+        for row in fold.get(key, ()):
+            errors += [f"{ctx} number_fold {key} row has unknown key {k!r}"
+                       for k in row if k not in required + optional]
+            errors += [f"{ctx} number_fold {key} row lacks {k!r}"
+                       for k in required if k not in row]
     if "number_fold" in cfg and ("hook" in cfg or "pre_hook" in cfg):
         errors.append(f"{ctx} 'number_fold' replaces 'hook' and 'pre_hook'")
+    return errors
 
-    bg = cfg.get("base_grammar", {})
-    if not isinstance(bg, dict):
-        errors.append(f"{ctx} 'base_grammar' must be an object")
-    else:
-        from chronologia.extract.base_grammar import (BASE_GRAMMAR,
-                                                          BASE_GRAMMAR_KEYS,
-                                                          KNOB_SCHEMA)
-        for key in bg:
-            if key not in BASE_GRAMMAR_KEYS:
-                errors.append(f"{ctx} unknown base_grammar key {key!r} "
-                              f"(known: {sorted(BASE_GRAMMAR_KEYS)})")
-        for name in bg.get("disable", []):
-            if name not in BASE_GRAMMAR:
-                errors.append(f"{ctx} base_grammar disable names non-base "
-                              f"construction {name!r}")
-        for section in ("override", "extend"):
-            for name in bg.get(section, {}):
+
+def _check_base_grammar(cfg: dict, ctx: str) -> List[str]:
+    grammar = cfg.get("base_grammar", {})
+    if not isinstance(grammar, dict):
+        return [f"{ctx} 'base_grammar' must be an object"]
+    errors = [f"{ctx} unknown base_grammar key {key!r} "
+              f"(known: {sorted(BASE_GRAMMAR_KEYS)})"
+              for key in grammar if key not in BASE_GRAMMAR_KEYS]
+    for section in ("disable", "override", "extend"):
+        errors += [f"{ctx} base_grammar {section} names non-base construction "
+                   f"{name!r}"
+                   for name in grammar.get(section, ()) if name not in BASE_GRAMMAR]
+    for knob, known in KNOB_SCHEMA.items():
+        if knob not in grammar:
+            continue
+        value = grammar[knob]
+        if knob == "marker_position" and isinstance(value, dict):
+            # a position for each construction
+            for name, position in value.items():
                 if name not in BASE_GRAMMAR:
-                    errors.append(f"{ctx} base_grammar {section} names non-base "
-                                  f"construction {name!r}")
-        for knob, val in KNOB_SCHEMA.items():
-            if knob not in bg:
-                continue
-            knobval = bg[knob]
-            if knob == "marker_position" and isinstance(knobval, dict):
-                # per-construction mapping {construction: pre|post|both}
-                for name, pos in knobval.items():
-                    if name not in BASE_GRAMMAR:
-                        errors.append(f"{ctx} base_grammar[{knob!r}] names "
-                                      f"non-base construction {name!r}")
-                    if pos not in val:
-                        errors.append(f"{ctx} base_grammar[{knob!r}][{name!r}]="
-                                      f"{pos!r} unknown (known: {sorted(val)})")
-            elif knobval not in val:
-                errors.append(f"{ctx} base_grammar[{knob!r}]={knobval!r} "
-                              f"unknown (known: {sorted(val)})")
+                    errors.append(f"{ctx} base_grammar[{knob!r}] names "
+                                  f"non-base construction {name!r}")
+                if position not in known:
+                    errors.append(f"{ctx} base_grammar[{knob!r}][{name!r}]="
+                                  f"{position!r} unknown (known: {sorted(known)})")
+        elif value not in known:
+            errors.append(f"{ctx} base_grammar[{knob!r}]={value!r} "
+                          f"unknown (known: {sorted(known)})")
+    return errors
 
+
+def _check_positions(cfg: dict, ctx: str) -> List[str]:
     positions = cfg.get("positions", {})
     if not isinstance(positions, dict):
-        errors.append(f"{ctx} 'positions' must be an object")
+        return [f"{ctx} 'positions' must be an object"]
+    errors = []
+    for role, pos in positions.items():
+        if role not in KNOWN_POSITION_ROLES:
+            errors.append(f"{ctx} positions: unknown marker role {role!r} "
+                          f"(known: {sorted(KNOWN_POSITION_ROLES)})")
+        if pos not in KNOWN_POSITIONS:
+            errors.append(f"{ctx} positions[{role!r}]: unknown position "
+                          f"{pos!r} (known: {sorted(KNOWN_POSITIONS)})")
+    return errors
+
+
+def _check_construction(name: str, body, where: str) -> List[str]:
+    errors = []
+    if name not in KNOWN_CONSTRUCTIONS:
+        errors.append(f"{where}: unknown construction name")
+    if not isinstance(body, dict):
+        return errors + [f"{where}: body must be an object"]
+    orders = body.get("orders")
+    if not isinstance(orders, list) or not orders:
+        errors.append(f"{where}: 'orders' must be a non-empty list")
     else:
-        for role, pos in positions.items():
-            if role not in KNOWN_POSITION_ROLES:
-                errors.append(f"{ctx} positions: unknown marker role {role!r} "
-                              f"(known: {sorted(KNOWN_POSITION_ROLES)})")
-            if pos not in KNOWN_POSITIONS:
-                errors.append(f"{ctx} positions[{role!r}]: unknown position "
-                              f"{pos!r} (known: {sorted(KNOWN_POSITIONS)})")
-
-    for name, body in cfg.get("constructions", {}).items():
-        where = f"{ctx} construction {name!r}"
-        if name not in KNOWN_CONSTRUCTIONS:
-            errors.append(f"{where}: unknown construction name")
-        if not isinstance(body, dict):
-            errors.append(f"{where}: body must be an object")
+        errors += [f"{where}: order {raw!r} is not a string"
+                   for raw in orders if not isinstance(raw, str)]
+    for key, val in body.items():
+        if key == "orders":
             continue
-        orders = body.get("orders")
-        if not isinstance(orders, list) or not orders:
-            errors.append(f"{where}: 'orders' must be a non-empty list")
-        else:
-            for raw in orders:
-                if not isinstance(raw, str):
-                    errors.append(f"{where}: order {raw!r} is not a string")
-                    continue
-        for key, val in body.items():
-            if key == "orders":
-                continue
-            if key not in CONSTRUCTION_FLAG_KEYS:
-                errors.append(f"{where}: unknown flag {key!r}")
-            elif (key in ("lead_orders", "closed_orders", "alone_orders",
-                          "hour_word_orders", "article_free_orders")
-                  and not set(val) <= set(orders or ())):
-                errors.append(f"{where}: a {key} entry is not in 'orders'")
-            elif key == "group" and val not in KNOWN_GROUPS:
-                errors.append(f"{where}: unknown construction group {val!r} "
-                              f"(known: {sorted(KNOWN_GROUPS)})")
+        if key not in CONSTRUCTION_FLAG_KEYS:
+            errors.append(f"{where}: unknown flag {key!r}")
+        elif key.endswith("_orders") and not set(val) <= set(orders or ()):
+            errors.append(f"{where}: a {key} entry is not in 'orders'")
+        elif key == "group" and val not in KNOWN_GROUPS:
+            errors.append(f"{where}: unknown construction group {val!r} "
+                          f"(known: {sorted(KNOWN_GROUPS)})")
+    return errors
 
-    for where, raw in _configured_orders(cfg, ctx):
-        _order_slots(raw, errors, where)
 
+def _check_quantifiers(cfg: dict, ctx: str) -> List[str]:
+    errors = []
     for key, forms in cfg.get("quantifiers", {}).items():
         try:
             float(key)
-        except (TypeError, ValueError):
+        except ValueError:
             errors.append(f"{ctx} quantifier key {key!r} is not a numeric string")
         if not isinstance(forms, list):
             errors.append(f"{ctx} quantifier {key!r} value must be a list")
-
     return errors
+
+
+def validate_config(cfg: dict, lang: str) -> List[str]:
+    """Structural findings over the parsed ``lang.json`` (no vocabulary needed)."""
+    ctx = f"[{lang}]"
+    errors = _unknown_keys(cfg, TOP_LEVEL_KEYS, f"{ctx} unknown top-level")
+    for section, known in (("tokenizer", TOKENIZER_KEYS),
+                           ("conventions", CONVENTION_KEYS),
+                           ("guards", GUARD_KEYS)):
+        errors += _unknown_keys(cfg.get(section, {}), known,
+                                f"{ctx} unknown {section}")
+    errors += _check_region_conventions(cfg, ctx)
+    errors += _check_number_fold(cfg, ctx)
+    errors += _check_base_grammar(cfg, ctx)
+    errors += _check_positions(cfg, ctx)
+    for name, body in cfg.get("constructions", {}).items():
+        errors += _check_construction(name, body, f"{ctx} construction {name!r}")
+    for where, raw in _configured_orders(cfg, ctx):
+        _order_slots(raw, errors, where)
+    return errors + _check_quantifiers(cfg, ctx)
 
 
 #: The keys of ``phrase`` in ``spoken.json``.
@@ -542,7 +542,7 @@ def validate(cfg: dict, lang: str, spec=None) -> None:
     """Validate a locale, raising :class:`LocaleSchemaError` on any finding.
 
     ``spec`` is a loaded :class:`LangSpec`; when given, reachability is checked
-    too.  The loader passes it, so every load is LOUDLY validated.
+    too.  The loader passes it on every load.
     """
     errors = validate_config(cfg, lang)
     if spec is not None:
