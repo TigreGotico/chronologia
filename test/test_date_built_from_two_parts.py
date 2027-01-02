@@ -105,10 +105,10 @@ def test_the_last_day_of_february_is_the_next_one(anchor, expected):
     assert found.remainder == ""
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True, reason=ISSUE)
 @pytest.mark.parametrize("lang,text,anchor,expected", [
-    ("nl", "binnen 3 uur", datetime(2026, 10, 17, 12, 0),
-     datetime(2026, 10, 17, 15, 0)),
+    pytest.param("nl", "binnen 3 uur", datetime(2026, 10, 17, 12, 0),
+                 datetime(2026, 10, 17, 15, 0), marks=pytest.mark.xfail(
+                     raises=AssertionError, strict=True, reason=ISSUE)),
     ("es", "el mes de diciembre", _anchor(2026, 10, 17, 12),
      datetime(2026, 12, 1)),
     ("es", "el mes de enero", _anchor(2026, 10, 17, 12),

@@ -548,10 +548,10 @@ def test_a_night_named_from_the_day_before_it(lang, text, anchor):
     ("sv", "på lördagar på natten klockan 23"),
     ("it", "la vigilia di natale di notte alle 23"),
     ("sv", "häromdagen på natten klockan 23"),
-    *(pytest.param(*row, marks=_wrong(2511)) for row in [
     ("de", "samstags in der nacht um 23 uhr"),
     ("nl", "zaterdags in de nacht om 23 uur"),
     ("fr", "tous les vendredis dans la nuit à 23 heures"),
+    *(pytest.param(*row, marks=_wrong(2511)) for row in [
     ("fr", "le lendemain dans la nuit à 23 heures"),
     ("fr", "la veille dans la nuit à 23 heures"),
     ("de", "an meinem geburtstag in der nacht um 23 uhr"),
