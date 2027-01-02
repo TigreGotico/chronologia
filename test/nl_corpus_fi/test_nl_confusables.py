@@ -79,10 +79,10 @@ _RESOLVED = [
 _LIMITATIONS = [
     pytest.param(
         'kansojen kevät',
-        marks=pytest.mark.xfail(raises=AssertionError, reason='season word in figurative use binds as the season; downstream concern', strict=True)),
+        marks=pytest.mark.xfail(raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2720", strict=True)),
     pytest.param(
         'elämän syksy',
-        marks=pytest.mark.xfail(raises=AssertionError, reason='season word in figurative use binds as the season; downstream concern', strict=True)),
+        marks=pytest.mark.xfail(raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2720", strict=True)),
     'joulu tuli aikaisin',
 ]
 

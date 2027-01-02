@@ -59,10 +59,7 @@ def test_date_with_postposed_weekday(text, s, e):
     assert start_end(text, A) == (s, e)
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True, reason="id: prefixed 'Weekday, D Bulan YYYY' "
-                    "folds only the bare weekday (next Selasa on/after the "
-                    "anchor) and strands the whole dated tail as residue, "
-                    "instead of resolving to the named calendar day")
+@pytest.mark.xfail(raises=AssertionError, strict=True, reason="https://github.com/TigreGotico/chronologia/issues/2733")
 def test_prefixed_weekday_comma_date_should_use_full_date():
     s = span("Selasa, 5 Januari 2021", A)
     assert s.start == AstroDate(2021, 1, 5)

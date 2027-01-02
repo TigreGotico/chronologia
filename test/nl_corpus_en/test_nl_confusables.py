@@ -77,40 +77,40 @@ _RESOLVED = [
 _LIMITATIONS = [
     pytest.param(
         'they march on washington',
-        marks=pytest.mark.xfail(raises=AssertionError, reason='bare month homograph used as a common word binds as the month; homograph disambiguation is a downstream (NLU) concern', strict=True)),
+        marks=pytest.mark.xfail(raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2719", strict=True)),
     pytest.param(
         'an august presence',
-        marks=pytest.mark.xfail(raises=AssertionError, reason='bare month homograph used as a common word binds as the month; homograph disambiguation is a downstream (NLU) concern', strict=True)),
+        marks=pytest.mark.xfail(raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2719", strict=True)),
     pytest.param(
         'march to your own beat',
-        marks=pytest.mark.xfail(raises=AssertionError, reason='bare month homograph used as a common word binds as the month; homograph disambiguation is a downstream (NLU) concern', strict=True)),
+        marks=pytest.mark.xfail(raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2719", strict=True)),
     pytest.param(
         'she met april in the hallway',
-        marks=pytest.mark.xfail(raises=AssertionError, reason='month homograph used as a person/pet name binds as the month; expected limitation, disambiguation is downstream', strict=True)),
+        marks=pytest.mark.xfail(raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2719", strict=True)),
     pytest.param(
         'my dog is called august',
-        marks=pytest.mark.xfail(raises=AssertionError, reason='month homograph used as a person/pet name binds as the month; expected limitation, disambiguation is downstream', strict=True)),
+        marks=pytest.mark.xfail(raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2719", strict=True)),
     pytest.param(
         'will june be there',
-        marks=pytest.mark.xfail(raises=AssertionError, reason='month homograph used as a person/pet name binds as the month; expected limitation, disambiguation is downstream', strict=True)),
+        marks=pytest.mark.xfail(raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2719", strict=True)),
     pytest.param(
         'spring into action',
-        marks=pytest.mark.xfail(raises=AssertionError, reason='season word in figurative use binds as the season; downstream concern', strict=True)),
+        marks=pytest.mark.xfail(raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2720", strict=True)),
     pytest.param(
         'fall for the trick',
-        marks=pytest.mark.xfail(raises=AssertionError, reason='season word in figurative use binds as the season; downstream concern', strict=True)),
+        marks=pytest.mark.xfail(raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2720", strict=True)),
     pytest.param(
         'midnight oil',
-        marks=pytest.mark.xfail(raises=AssertionError, reason='temporal token inside a fixed idiom binds literally; downstream concern', strict=True)),
+        marks=pytest.mark.xfail(raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2725", strict=True)),
     pytest.param(
         'burn the midnight oil',
-        marks=pytest.mark.xfail(raises=AssertionError, reason='temporal token inside a fixed idiom binds literally; downstream concern', strict=True)),
+        marks=pytest.mark.xfail(raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2725", strict=True)),
     pytest.param(
         'sunday best',
-        marks=pytest.mark.xfail(raises=AssertionError, reason='weekday homograph binds as the weekday once bare-weekday parsing lands engine-wide; downstream concern', strict=True)),
+        marks=pytest.mark.xfail(raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2721", strict=True)),
     pytest.param(
         'monday blues',
-        marks=pytest.mark.xfail(raises=AssertionError, reason='weekday homograph binds as the weekday once bare-weekday parsing lands engine-wide; downstream concern', strict=True)),
+        marks=pytest.mark.xfail(raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2721", strict=True)),
 ]
 
 

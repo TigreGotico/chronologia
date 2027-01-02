@@ -81,9 +81,7 @@ def test_thousands_group_is_still_a_number():
     assert parse("1.000") is None
 
 
-@pytest.mark.xfail(raises=AssertionError, reason="a trailing dot makes the run a truncated dotted "
-                          "date ('15.06.'), which the date rules refuse; the "
-                          "sentence-final clock is refused with it",
+@pytest.mark.xfail(raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2730",
                    strict=True)
 def test_sentence_final_dotted_clock():
     assert parse("kello 15.30.") is not None

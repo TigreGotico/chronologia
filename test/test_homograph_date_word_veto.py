@@ -102,8 +102,7 @@ def test_season_of_the_year_keeps_the_year(text):
 
 
 @pytest.mark.xfail(raises=AssertionError, strict=True,
-                   reason="ro copula after a homograph season is no cue: 'e' "
-                          "would also keep 'mai e timp' as May")
+                   reason="https://github.com/TigreGotico/chronologia/issues/1510")
 def test_ro_season_subject_before_copula():
     found = extract_timespan("vara e caldă", "ro", ANCHOR)
     assert found is not None
@@ -111,8 +110,7 @@ def test_ro_season_subject_before_copula():
 
 
 @pytest.mark.xfail(raises=AssertionError, strict=True,
-                   reason="ro 'înainte' far from a date binds as an UNTIL bound "
-                          "and takes the clock time of the recurrence")
+                   reason="https://github.com/TigreGotico/chronologia/issues/1510")
 def test_ro_weekly_clock_keeps_its_hour():
     from chronologia import extract_recurrence
     text = ("Piața se deschide în fiecare sâmbătă la ora zece dimineața, iar "

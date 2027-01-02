@@ -16,7 +16,7 @@ from chronologia import AstroDate, Reason, extract_timespan
 
 PROBES = Path(__file__).parent / "probes"
 
-#: language, text -> issue (or "no issue: <group>") for rows that fail today
+#: language, text -> issue, for each known failure
 KNOWN = {}
 for line in (PROBES / "xfail.txt").read_text(encoding="utf8").splitlines():
     lang, text, reason = line.split("\t")

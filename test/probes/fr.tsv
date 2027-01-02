@@ -9,9 +9,9 @@ Chaque fois que je sens l'odeur de la cannelle et des clémentines, l'esprit de 
 Même en été, je porte un manteau.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:probe_table
 Il porte un pull même en hiver.	2017-06-27T13:04:00+01:00	none	must-not-read	review-hand-probe:probe_table
 Ce soir, le débat sur la réforme des retraites sera diffusé en direct à 19 h CET, alors pensez à vous installer devant l'écran un peu avant.	2017-06-27T13:04:00+01:00	2017-06-27T18:00+00:00	must-read	gold:clkc/probes
-Ce soir, on se retrouve à 21 heures devant le cinéma pour voir le film dont tout le monde parle.	2017-06-27T13:04:00+01:00	2017-06-27T20:00+00:00	must-read	gold:clkc/probes
-Ce soir, on se retrouve à 21 heures chez Julien pour regarder le match ensemble.	2017-06-27T13:04:00+01:00	2017-06-27T20:00+00:00	must-read	gold:clkc/probes
-Ce soir, le grand débat sur la réforme des retraites sera diffusé en direct à 21 h, alors pensez à vous installer.	2017-06-27T13:04:00+01:00	2017-06-27T20:00+00:00	must-read	gold:clkc/probes
+Ce soir, on se retrouve à 21 heures devant le cinéma pour voir le film dont tout le monde parle.	2017-06-27T13:04:00+01:00	2017-06-27T21:00	must-read	gold:clkc/probes
+Ce soir, on se retrouve à 21 heures chez Julien pour regarder le match ensemble.	2017-06-27T13:04:00+01:00	2017-06-27T21:00	must-read	gold:clkc/probes
+Ce soir, le grand débat sur la réforme des retraites sera diffusé en direct à 21 h, alors pensez à vous installer.	2017-06-27T13:04:00+01:00	2017-06-27T21:00	must-read	gold:clkc/probes
 Votre colis sera livré d'ici un jour ouvrable, alors gardez un œil sur votre boîte aux lettres.	2017-06-27T13:04:00+01:00	2017-06-28	must-read	gold:r10_still/business_offset
 Votre colis sera remis au transporteur d'ici un jour ouvré, nous vous enverrons alors le numéro de suivi.	2017-06-27T13:04:00+01:00	2017-06-28	must-read	gold:r10_still/business_offset
 Votre colis sera expédié d'ici un jour ouvré, nous vous enverrons le numéro de suivi par courriel.	2017-06-27T13:04:00+01:00	2017-06-28	must-read	gold:r10_still/business_offset
@@ -27,12 +27,12 @@ Inscris dans le registre que la livraison d'aujourd'hui est arrivée à six heur
 Ma voisine a toujours été passionnée par les orchidées sauvages qu'elle cultive sur son balcon.	2017-06-27T13:04:00+01:00	none	must-not-read	gold:r10_still/common_word
 Notre chorale donnera son concert d'été dans cinq jours, alors il faut absolument répéter le dernier morceau.	2017-06-27T13:04:00+01:00	2017-07-02	must-read	gold:r10_still/offset_only
 Demain soir, ma voisine organise une petite fête dans son jardin pour célébrer l'arrivée de l'été.	2017-06-27T13:04:00+01:00	2017-06-28	must-read	gold:r10_still/tomorrow_part
-Ce soir, on se retrouve devant le cinéma à 19 heures pour voir le nouveau film dont tout le monde parle.	2017-06-27T13:04:00+01:00	2017-06-27T18:00:00+00:00	must-read	gold:r10_still/zone_none
-Ce soir, on se retrouve chez Julien à 21 heures pour regarder le match ensemble.	2017-06-27T13:04:00+01:00	2017-06-27T20:00:00+00:00	must-read	gold:r10_still/zone_none
-Ce soir, on se retrouve devant le cinéma à 21 heures pour voir le film dont tout le monde parle.	2017-06-27T13:04:00+01:00	2017-06-27T20:00:00+00:00	must-read	gold:r10_still/zone_none
-Ce soir, on se retrouve devant le cinéma à 21 heures pour voir le nouveau film dont tout le monde parle.	2017-06-27T13:04:00+01:00	2017-06-27T20:00:00+00:00	must-read	gold:r10_still/zone_none
-Le plombier a enfin sonné à la porte à 11 heures, et depuis, plus une goutte ne s'échappe du robinet de la cuisine.	2017-06-27T13:04:00+01:00	2017-06-28T10:00:00+00:00	must-read	gold:r10_still/zone_none
-Ce soir, le petit restaurant du coin ferme ses portes à 22 heures, alors dépêchons-nous si nous voulons goûter leur fameuse tarte aux pommes.	2017-06-27T13:04:00+01:00	2017-06-27T21:00:00+00:00	must-read	gold:r10_still/zone_none
+Ce soir, on se retrouve devant le cinéma à 19 heures pour voir le nouveau film dont tout le monde parle.	2017-06-27T13:04:00+01:00	2017-06-27T19:00	must-read	gold:r10_still/zone_none
+Ce soir, on se retrouve chez Julien à 21 heures pour regarder le match ensemble.	2017-06-27T13:04:00+01:00	2017-06-27T21:00	must-read	gold:r10_still/zone_none
+Ce soir, on se retrouve devant le cinéma à 21 heures pour voir le film dont tout le monde parle.	2017-06-27T13:04:00+01:00	2017-06-27T21:00	must-read	gold:r10_still/zone_none
+Ce soir, on se retrouve devant le cinéma à 21 heures pour voir le nouveau film dont tout le monde parle.	2017-06-27T13:04:00+01:00	2017-06-27T21:00	must-read	gold:r10_still/zone_none
+Le plombier a enfin sonné à la porte à 11 heures, et depuis, plus une goutte ne s'échappe du robinet de la cuisine.	2017-06-27T13:04:00+01:00	2017-06-28T11:00	must-read	gold:r10_still/zone_none
+Ce soir, le petit restaurant du coin ferme ses portes à 22 heures, alors dépêchons-nous si nous voulons goûter leur fameuse tarte aux pommes.	2017-06-27T13:04:00+01:00	2017-06-27T22:00	must-read	gold:r10_still/zone_none
 Il a dit la même chose, puis en été nous partons.	2017-06-27T13:04:00+01:00	2017-06-01	must-read	review-1648 (reviewer: dev reading is right)
 En plein été, le 15 août, on part.	2017-06-27T13:04:00+01:00	2017-06-01T00:00	must-stay	dev-snapshot:probe_table
 Même l'été 2018 fut chaud.	2017-06-27T13:04:00+01:00	2018-06-01T00:00	must-stay	dev-snapshot:probe_table

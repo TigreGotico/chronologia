@@ -59,11 +59,7 @@ def test_month_scoped_last_day(text, rrule, remainder):
 
 
 @pytest.mark.xfail(raises=AssertionError, strict=True, reason=(
-    "the POSITIVE-count sibling (generic day-unit interval branch, "
-    "_UNIT_FREQ) does not yet scope to a named month -- correct gold is "
-    "FREQ=YEARLY;BYMONTH=6;BYMONTHDAY=3, remainder ''; currently reads "
-    "FREQ=DAILY;INTERVAL=3 with 'of june' stranded, a different and "
-    "disjoint code path from this fix"))
+    "https://github.com/TigreGotico/chronologia/issues/2729"))
 def test_positive_ordinal_day_of_named_month_not_yet_scoped():
     got = extract_recurrence("every 3rd day of june", LANG, anchor=ANCHOR)
     assert got is not None

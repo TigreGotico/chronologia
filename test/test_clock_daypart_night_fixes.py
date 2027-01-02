@@ -96,9 +96,7 @@ def test_en_tonight_still_band():
 
 # -- Defect B: sun-event instants (DEFERRED) --------------------------------
 
-@pytest.mark.xfail(raises=AssertionError, reason="B deferred: extraction layer has no location "
-                          "contract; sun_events() needs lat/lon with no "
-                          "safe default. See PR.", strict=True)
+@pytest.mark.xfail(raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2738", strict=True)
 def test_en_sunset_today_is_instant():
     span, rem = extract_timespan("sunset today", "en", ANCHOR)
     assert span.width.total_seconds() < 3600          # an instant, not a day

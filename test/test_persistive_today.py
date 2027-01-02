@@ -117,13 +117,13 @@ PRESENT_PLAIN = [
     "आज भी बो आवै। काल नीं।",
     pytest.param("आज ई बो सवेरै आवै।", marks=pytest.mark.xfail(
         strict=True, raises=AssertionError,
-        reason="सवेरै is no time cue: a connector word is also date-clock glue")),
+        reason="https://github.com/TigreGotico/chronologia/issues/2740")),
     pytest.param("आज भी बो पै।", marks=pytest.mark.xfail(
         strict=True, raises=AssertionError,
-        reason="पै as a postposition has no mwr source yet")),
+        reason="https://github.com/TigreGotico/chronologia/issues/2740")),
     pytest.param("आज ई मेळो छै।", marks=pytest.mark.xfail(
         strict=True, raises=AssertionError,
-        reason="छै is not attested as the mwr copula, so it is no exclusion")),
+        reason="https://github.com/TigreGotico/chronologia/issues/2740")),
     "बा हवेली आज भी ऊभी है।",
     "आज ई मेह आवैला।",
     "आज ई बो आयो।",

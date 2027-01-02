@@ -39,7 +39,7 @@ def test_offset_and_clock(text, when):
     assert found.span.start.datetime() == when
 
 
-NO_SOURCE = "kab form with no saved source; ask the native reviewer"
+NO_SOURCE = "https://github.com/TigreGotico/chronologia/issues/2739"
 
 READ = [
     # "ɣef ssaɛa N" (at hour N): no source prints the hour noun before the count

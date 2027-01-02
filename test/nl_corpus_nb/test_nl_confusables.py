@@ -67,17 +67,17 @@ _RESOLVED = [
 _LIMITATIONS = [
     pytest.param(
         'juni som navn',
-        marks=pytest.mark.xfail(raises=AssertionError, reason='month homograph used as a person/pet name binds as the month; expected limitation, disambiguation is downstream', strict=True)),
+        marks=pytest.mark.xfail(raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2719", strict=True)),
     pytest.param(
         'august som navn',
-        marks=pytest.mark.xfail(raises=AssertionError, reason='month homograph used as a person/pet name binds as the month; expected limitation, disambiguation is downstream', strict=True)),
+        marks=pytest.mark.xfail(raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2719", strict=True)),
     'folkenes vår',
     pytest.param(
         'livets høst',
-        marks=pytest.mark.xfail(raises=AssertionError, reason='season word in figurative use binds as the season; downstream concern', strict=True)),
+        marks=pytest.mark.xfail(raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2720", strict=True)),
     pytest.param(
         'reise til mars',
-        marks=pytest.mark.xfail(raises=AssertionError, reason='month homograph used as a person/pet name binds as the month; expected limitation, disambiguation is downstream', strict=True)),
+        marks=pytest.mark.xfail(raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2719", strict=True)),
 ]
 
 

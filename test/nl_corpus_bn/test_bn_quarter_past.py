@@ -59,9 +59,7 @@ def test_quarter_past_gold_is_clock_arithmetic():
 
 @pytest.mark.parametrize("text,minutes", [
     pytest.param("সওয়া ঘন্টা", 75, marks=pytest.mark.xfail(strict=True, reason=(
-        "extract_duration has no additive pre-count fraction: bare সওয়া "
-        "ঘন্টা is 1 + 1/4 hours, and ঘন্টা (Samsad spelling) is not a unit "
-        "word"))),
+        "https://github.com/TigreGotico/chronologia/issues/1571"))),
     ("সোয়া দুই ঘণ্টা", 135),
 ])
 def test_quarter_past_duration(text, minutes):

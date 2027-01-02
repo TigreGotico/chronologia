@@ -75,10 +75,7 @@ def test_all_day_needs_a_day_word():
 
 
 @pytest.mark.xfail(strict=True, reason=(
-    "a bare N-টা range endpoint is no clock: the range split cuts "
-    "থেকে/পর্যন্ত off the endpoint slices, and the slice N-টা alone must stay "
-    "a count (ছটা is also 'glow'), so the grammar needs an endpoint-only "
-    "clock order"))
+    "https://github.com/TigreGotico/chronologia/issues/1511"))
 def test_bare_hour_range():
     r = parse("ছটা থেকে আটটা পর্যন্ত")
     assert r is not None

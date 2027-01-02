@@ -85,9 +85,7 @@ def test_no_holiday_vocabulary_ships(text):
 
 
 @pytest.mark.xfail(raises=AssertionError,
-    reason="zuwa closes a range and the range split reads the raw token "
-           "stream before multiword surfaces are merged, so the coming-"
-           "weekday form is claimed by the open range 'up to Monday'",
+    reason="https://github.com/TigreGotico/chronologia/issues/2731",
     strict=True)
 def test_the_coming_weekday_form_is_shadowed_by_the_range_terminator():
     """CLDR's relative-type-1 for a weekday is "Litinin mai zuwa".

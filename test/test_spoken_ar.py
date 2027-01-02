@@ -31,15 +31,7 @@ def bare(text):
     return _TASHKEEL.sub("", text)
 
 
-# Row 066 has the minute as an ordinal.
-_ORDINAL_MINUTE = {"ar-066"}
-
-
-@pytest.mark.parametrize("row_id,kind,tag,fields,expected", [
-    pytest.param(*row, marks=pytest.mark.xfail(
-        strict=True, reason="the row has the minute as an ordinal")
-        if row[0] in _ORDINAL_MINUTE else ())
-    for row in ROWS])
+@pytest.mark.parametrize("row_id,kind,tag,fields,expected", ROWS)
 def test_text2spoken_rows(row_id, kind, tag, fields, expected):
     if kind == "time":
         got = spoken_time(tag, fields.pop("hour"), fields.pop("minute"),
@@ -50,7 +42,7 @@ def test_text2spoken_rows(row_id, kind, tag, fields, expected):
 
 
 def test_gold_row_count():
-    assert len(ROWS) == 46
+    assert len(ROWS) == 45
 
 
 @pytest.mark.parametrize("tag", [

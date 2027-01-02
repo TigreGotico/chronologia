@@ -17,7 +17,7 @@ issue	lang	text	anchor	expected	source	held	second	check	dev
 	en	dinner tomorrow night, 8 pm sharp	2027-02-10T14:00	2027-02-11T20:00/2027-02-11T20:01	by hand	0		agree	right
 	en	dinner tomorrow evening, 8 pm at luigi's	2027-02-10T14:00	2027-02-11T20:00/2027-02-11T20:01	by hand	0		agree	right
 	en	dinner friday evening, 8 o'clock luigi's	2027-02-10T14:00	2027-02-12T20:00/2027-02-12T20:01	by hand	0		agree	right
-	en	dentist friday - 9 am	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand; known: the range reader takes the dash	0		agree	wrong
+	en	dentist friday - 9 am	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand; known: https://github.com/TigreGotico/chronologia/issues/2673	0		agree	wrong
 	en	dentist friday 9 am - bring insurance card	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand	0		agree	right
 	en	dentist (friday 9 am)	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand	0		agree	right
 	en	dentist friday (9 am)	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand	0		agree	right
@@ -32,14 +32,14 @@ issue	lang	text	anchor	expected	source	held	second	check	dev
 	en	remind me to call bob tomorrow, at 9 am if possible	2027-02-10T14:00	2027-02-11T09:00/2027-02-11T09:01	by hand	0		agree	right
 	en	lunch with mum on sunday the 14th, 1 pm her place	2027-02-10T14:00	2027-02-14T13:00/2027-02-14T13:01	by hand	0		agree	right
 	en	the plumber is coming tomorrow, 8 am so set an alarm	2027-02-10T14:00	2027-02-11T08:00/2027-02-11T08:01	by hand	0		agree	right
-	en	we leave on saturday, very early, at 5 am	2027-02-10T14:00	2027-02-13T05:00/2027-02-13T05:01	by hand; known: two clauses, or no fact for the clock	0		agree	wrong
+	en	we leave on saturday, very early, at 5 am	2027-02-10T14:00	2027-02-13T05:00/2027-02-13T05:01	by hand; known: https://github.com/TigreGotico/chronologia/issues/2676	0		agree	wrong
 	en	we leave on saturday, probably at 5 am	2027-02-10T14:00	2027-02-13T05:00/2027-02-13T05:01	by hand	0		agree	right
-	en	we leave on saturday - at 5 am - for the airport	2027-02-10T14:00	2027-02-13T05:00/2027-02-13T05:01	by hand; known: the range reader takes the dash	0		agree	wrong
-	en	tomorrow is the exam, it starts at 9 am	2027-02-10T14:00	2027-02-11T09:00/2027-02-11T09:01	by hand; known: two clauses, or no fact for the clock	0		agree	wrong
-	en	friday is the party, doors open at 8 pm	2027-02-10T14:00	2027-02-12T20:00/2027-02-12T20:01	by hand; known: two clauses, or no fact for the clock	0		agree	wrong
+	en	we leave on saturday - at 5 am - for the airport	2027-02-10T14:00	2027-02-13T05:00/2027-02-13T05:01	by hand; known: https://github.com/TigreGotico/chronologia/issues/2673	0		agree	wrong
+	en	tomorrow is the exam, it starts at 9 am	2027-02-10T14:00	2027-02-11T09:00/2027-02-11T09:01	by hand; known: https://github.com/TigreGotico/chronologia/issues/2676	0		agree	wrong
+	en	friday is the party, doors open at 8 pm	2027-02-10T14:00	2027-02-12T20:00/2027-02-12T20:01	by hand; known: https://github.com/TigreGotico/chronologia/issues/2676	0		agree	wrong
 	en	the party is on friday, doors open at 8 pm	2027-02-10T14:00	2027-02-12T20:00/2027-02-12T20:01	by hand	0		agree	right
 	en	the party is on friday, starting at 8 pm	2027-02-10T14:00	2027-02-12T20:00/2027-02-12T20:01	by hand	0		agree	right
-	en	dentist on friday - at 9 with dr smith	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand; known: the range reader takes the dash	0		agree	wrong
+	en	dentist on friday - at 9 with dr smith	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand; known: https://github.com/TigreGotico/chronologia/issues/2673	0		agree	wrong
 	en	dentist on friday – 9 am with dr smith	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand	0		agree	right
 	en	dentist on friday — at 9 am with dr smith	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand	0		agree	right
 	en	dentist on friday: 9 am with dr smith	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand	0		agree	right
@@ -54,9 +54,9 @@ issue	lang	text	anchor	expected	source	held	second	check	dev
 	en	friday, 9 am: dentist	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand	0		agree	right
 	en	friday: 9 am dentist	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand	0		agree	right
 	en	february 19: 10 am meeting in room 5	2027-02-10T14:00	2027-02-19T10:00/2027-02-19T10:01	by hand	0		agree	right
-	en	february 19 - 10 am - room 5	2027-02-10T14:00	2027-02-19T10:00/2027-02-19T10:01	by hand; known: the range reader takes the dash	0		agree	wrong
-	en	tomorrow - 6 am flight	2027-02-10T14:00	2027-02-11T06:00/2027-02-11T06:01	by hand; known: the range reader takes the dash	0		agree	wrong
-	en	exam tomorrow at 9 - in the evening we celebrate	2027-02-10T14:00	2027-02-11T09:00/2027-02-11T09:01	by hand; known: the range reader takes the dash	0		agree	wrong
+	en	february 19 - 10 am - room 5	2027-02-10T14:00	2027-02-19T10:00/2027-02-19T10:01	by hand; known: https://github.com/TigreGotico/chronologia/issues/2673	0		agree	wrong
+	en	tomorrow - 6 am flight	2027-02-10T14:00	2027-02-11T06:00/2027-02-11T06:01	by hand; known: https://github.com/TigreGotico/chronologia/issues/2673	0		agree	wrong
+	en	exam tomorrow at 9 - in the evening we celebrate	2027-02-10T14:00	2027-02-11T09:00/2027-02-11T09:01	by hand; known: https://github.com/TigreGotico/chronologia/issues/2673	0		agree	wrong
 	en	exam tomorrow at 9; in the evening we celebrate	2027-02-10T14:00	2027-02-11T09:00/2027-02-11T09:01	by hand	0		agree	wrong
 	en	we meet on friday, 8 people come	2027-02-10T14:00	2027-02-12T00:00/2027-02-13T00:00	by hand	0		agree	right
 	en	we meet on friday - 8 people come	2027-02-10T14:00	2027-02-12T00:00/2027-02-13T00:00	by hand	0		agree	right
@@ -72,7 +72,7 @@ issue	lang	text	anchor	expected	source	held	second	check	dev
 	en	the exam is tomorrow, at 9 i call you	2027-02-10T14:00	2027-02-11T09:00/2027-02-11T09:01	by hand	0		agree	right
 	en	dentist on friday, noon at the clinic	2027-02-10T14:00	2027-02-12T12:00/2027-02-12T12:01	by hand	0		agree	right
 	en	dentist on friday, 9 in the morning at the clinic	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand	0		agree	right
-	en	i am free on friday, the 8 pm show is sold out	2027-02-10T14:00	2027-02-12T00:00/2027-02-13T00:00	by hand; known: two clauses, or no fact for the clock	0		agree	wrong
+	en	i am free on friday, the 8 pm show is sold out	2027-02-10T14:00	2027-02-12T00:00/2027-02-13T00:00	by hand; known: https://github.com/TigreGotico/chronologia/issues/2676	0		agree	wrong
 	de	ruf Mama am Freitag, um 9 Uhr an	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand	0		agree	right
 	de	Zahnarzt am Freitag, um 9 Uhr bei Dr. Schmidt	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand	0		agree	right
 	de	Zahnarzt am Freitag, 9 Uhr Praxis Schmidt	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand	0		agree	right
@@ -80,11 +80,11 @@ issue	lang	text	anchor	expected	source	held	second	check	dev
 	de	Party am Samstag, um 20 Uhr geht es los	2027-02-10T14:00	2027-02-13T20:00/2027-02-13T20:01	by hand	0		agree	right
 	de	Party Samstag, 20 Uhr, bei Tom	2027-02-10T14:00	2027-02-13T20:00/2027-02-13T20:01	by hand	0		agree	right
 	de	Flug morgen, 6 Uhr Gate 12	2027-02-10T14:00	2027-02-11T06:00/2027-02-11T06:01	by hand	0		agree	right
-	de	Besprechung am 19. Februar, 10 Uhr Raum 5	2027-02-10T14:00	2027-02-19T10:00/2027-02-19T10:01	by hand; known: two clauses, or no fact for the clock	0		agree	wrong
+	de	Besprechung am 19. Februar, 10 Uhr Raum 5	2027-02-10T14:00	2027-02-19T10:00/2027-02-19T10:01	by hand; known: https://github.com/TigreGotico/chronologia/issues/2688	0		agree	wrong
 	de	Besprechung am 19. Februar, um 10 Uhr in Raum 5	2027-02-10T14:00	2027-02-19T10:00/2027-02-19T10:01	by hand	0		agree	right
 	de	Besprechung am 19. Februar, um 10 Uhr	2027-02-10T14:00	2027-02-19T10:00/2027-02-19T10:01	by hand	0		agree	right
-	de	Besprechung am 19., um 10 Uhr	2027-02-10T14:00	2027-02-19T10:00/2027-02-19T10:01	by hand; known: two clauses, or no fact for the clock	0		agree	wrong
-	de	Besprechung am 19., 10 Uhr	2027-02-10T14:00	2027-02-19T10:00/2027-02-19T10:01	by hand; known: two clauses, or no fact for the clock	0		agree	wrong
+	de	Besprechung am 19., um 10 Uhr	2027-02-10T14:00	2027-02-19T10:00/2027-02-19T10:01	by hand; known: https://github.com/TigreGotico/chronologia/issues/2553	0		agree	wrong
+	de	Besprechung am 19., 10 Uhr	2027-02-10T14:00	2027-02-19T10:00/2027-02-19T10:01	by hand; known: https://github.com/TigreGotico/chronologia/issues/2553	0		agree	wrong
 	de	Besprechung am Montag, dem 15., um 10 Uhr	2027-02-10T14:00	2027-02-15T10:00/2027-02-15T10:01	by hand	0		agree	right
 	de	Besprechung am Montag, den 15., um 10 Uhr	2027-02-10T14:00	2027-02-15T10:00/2027-02-15T10:01	by hand	0		agree	right
 	de	Besprechung am Montag, den 15. um 10 Uhr	2027-02-10T14:00	2027-02-15T10:00/2027-02-15T10:01	by hand	0		agree	right
@@ -101,9 +101,9 @@ issue	lang	text	anchor	expected	source	held	second	check	dev
 	de	erinnere mich am Freitag, um 9 Uhr daran	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand	0		agree	right
 	de	Prüfung morgen um 9, am Abend feiern wir	2027-02-10T14:00	2027-02-11T09:00/2027-02-11T09:01	by hand	0		agree	wrong
 	de	wir fahren am Samstag, wahrscheinlich um 5 Uhr	2027-02-10T14:00	2027-02-13T05:00/2027-02-13T05:01	by hand	0		agree	right
-	de	morgen ist die Prüfung, sie beginnt um 9 Uhr	2027-02-10T14:00	2027-02-11T09:00/2027-02-11T09:01	by hand; known: two clauses, or no fact for the clock	0		agree	wrong
+	de	morgen ist die Prüfung, sie beginnt um 9 Uhr	2027-02-10T14:00	2027-02-11T09:00/2027-02-11T09:01	by hand; known: https://github.com/TigreGotico/chronologia/issues/2676	0		agree	wrong
 	de	die Party ist am Freitag, los geht's um 20 Uhr	2027-02-10T14:00	2027-02-12T20:00/2027-02-12T20:01	by hand	0		agree	right
-	de	Zahnarzt am Freitag - um 9 Uhr bei Dr. Schmidt	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand; known: the range reader takes the dash	0		agree	wrong
+	de	Zahnarzt am Freitag - um 9 Uhr bei Dr. Schmidt	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand; known: https://github.com/TigreGotico/chronologia/issues/2673	0		agree	wrong
 	de	Zahnarzt am Freitag – 9 Uhr bei Dr. Schmidt	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand	0		agree	right
 	de	Zahnarzt am Freitag: 9 Uhr bei Dr. Schmidt	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand	0		agree	right
 	de	Zahnarzt am Freitag: um 9 bei Dr. Schmidt	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand	0		agree	right
@@ -114,8 +114,8 @@ issue	lang	text	anchor	expected	source	held	second	check	dev
 	de	Freitag, 9 Uhr: Zahnarzt	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand	0		agree	right
 	de	Freitag, der 12., um 9 Uhr beim Zahnarzt	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand	0		agree	right
 	de	Besprechung am Montag (15.) um 10 Uhr	2027-02-10T14:00	2027-02-15T10:00/2027-02-15T10:01	by hand	0		agree	right
-	de	Besprechung am Montag, dem 15. - um 10 Uhr in Raum 5	2027-02-10T14:00	2027-02-15T10:00/2027-02-15T10:01	by hand; known: the range reader takes the dash	0		agree	wrong
-	de	am 19.: 10 Uhr Besprechung	2027-02-10T14:00	2027-02-19T10:00/2027-02-19T10:01	by hand; known: a day number in front of a colon	0		agree	wrong
+	de	Besprechung am Montag, dem 15. - um 10 Uhr in Raum 5	2027-02-10T14:00	2027-02-15T10:00/2027-02-15T10:01	by hand; known: https://github.com/TigreGotico/chronologia/issues/2673	0		agree	wrong
+	de	am 19.: 10 Uhr Besprechung	2027-02-10T14:00	2027-02-19T10:00/2027-02-19T10:01	by hand; known: https://github.com/TigreGotico/chronologia/issues/2553	0		agree	wrong
 	de	wir treffen uns am Freitag, 8 Leute kommen	2027-02-10T14:00	2027-02-12T00:00/2027-02-13T00:00	by hand	0		agree	right
 	de	morgen Abend, um 8 bei Luigi	2027-02-10T14:00	2027-02-11T20:00/2027-02-11T20:01	by hand	0		agree	right
 	pt	liga à mãe na sexta, às 9 por causa do carro	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand	0		agree	right
@@ -132,8 +132,8 @@ issue	lang	text	anchor	expected	source	held	second	check	dev
 	pt	lembra-me amanhã, às 9h de ligar ao Bob	2027-02-10T14:00	2027-02-11T09:00/2027-02-11T09:01	by hand	0		agree	right
 	pt	lembra-me na sexta, às 9 da manhã de ligar ao Bob	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand	0		agree	right
 	pt	exame amanhã às 9, à noite celebramos	2027-02-10T14:00	2027-02-11T09:00/2027-02-11T09:01	by hand	0		agree	wrong
-	pt	amanhã é o exame, começa às 9 da manhã	2027-02-10T14:00	2027-02-11T09:00/2027-02-11T09:01	by hand; known: two clauses, or no fact for the clock	0		agree	wrong
-	pt	dentista na sexta - às 9h com a doutora Ana	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand; known: the range reader takes the dash	0		agree	wrong
+	pt	amanhã é o exame, começa às 9 da manhã	2027-02-10T14:00	2027-02-11T09:00/2027-02-11T09:01	by hand; known: https://github.com/TigreGotico/chronologia/issues/2676	0		agree	wrong
+	pt	dentista na sexta - às 9h com a doutora Ana	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand; known: https://github.com/TigreGotico/chronologia/issues/2673	0		agree	wrong
 	pt	dentista na sexta – 9h com a doutora Ana	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand	0		agree	right
 	pt	dentista na sexta: às 9h com a doutora Ana	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand	0		agree	right
 	pt	dentista na sexta (às 9h) com a doutora Ana	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand	0		agree	right
@@ -143,7 +143,7 @@ issue	lang	text	anchor	expected	source	held	second	check	dev
 	pt	sexta, 9h: dentista	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand	0		agree	right
 	pt	dia 19: 10h reunião	2027-02-10T14:00	2027-02-19T10:00/2027-02-19T10:01	by hand	0		agree	right
 	pt	encontramo-nos na sexta, 8 pessoas vêm	2027-02-10T14:00	2027-02-12T00:00/2027-02-13T00:00	by hand	0		agree	right
-	pt	exame amanhã às 9 - à noite celebramos	2027-02-10T14:00	2027-02-11T09:00/2027-02-11T09:01	by hand; known: the range reader takes the dash	0		agree	wrong
+	pt	exame amanhã às 9 - à noite celebramos	2027-02-10T14:00	2027-02-11T09:00/2027-02-11T09:01	by hand; known: https://github.com/TigreGotico/chronologia/issues/2673	0		agree	wrong
 	pt	amanhã à noite, às 8 no Luigi	2027-02-10T14:00	2027-02-11T20:00/2027-02-11T20:01	by hand	0		agree	right
 	ru	позвони маме в пятницу, в 9 утра насчёт машины	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand	0		agree	right
 	ru	стоматолог в пятницу, в 9 утра у доктора иванова	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand	0		agree	right
@@ -156,9 +156,9 @@ issue	lang	text	anchor	expected	source	held	second	check	dev
 	ru	напомни в пятницу, в 9 утра что надо заправиться	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand	0		agree	right
 	ru	экзамен завтра в 9, вечером празднуем	2027-02-10T14:00	2027-02-11T09:00/2027-02-11T09:01	by hand	0		agree	right
 	ru	вечеринка в пятницу, начало в 8 вечера	2027-02-10T14:00	2027-02-12T20:00/2027-02-12T20:01	by hand	0		agree	right
-	ru	завтра экзамен, он начинается в 9 утра	2027-02-10T14:00	2027-02-11T09:00/2027-02-11T09:01	by hand; known: two clauses, or no fact for the clock	0		agree	wrong
+	ru	завтра экзамен, он начинается в 9 утра	2027-02-10T14:00	2027-02-11T09:00/2027-02-11T09:01	by hand; known: https://github.com/TigreGotico/chronologia/issues/2676	0		agree	wrong
 	ru	ужин завтра вечером, в 8 у луиджи	2027-02-10T14:00	2027-02-11T20:00/2027-02-11T20:01	by hand	0		agree	right
-	ru	стоматолог в пятницу - в 9 утра у доктора иванова	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand; known: the range reader takes the dash	0		agree	wrong
+	ru	стоматолог в пятницу - в 9 утра у доктора иванова	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand; known: https://github.com/TigreGotico/chronologia/issues/2673	0		agree	wrong
 	ru	стоматолог в пятницу — в 9 утра у доктора иванова	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand	0		agree	right
 	ru	стоматолог в пятницу: в 9 утра у доктора иванова	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand	0		agree	right
 	ru	стоматолог в пятницу (в 9 утра) у доктора иванова	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand	0		agree	right
@@ -168,5 +168,5 @@ issue	lang	text	anchor	expected	source	held	second	check	dev
 	ru	пятница, 9:00: стоматолог	2027-02-10T14:00	2027-02-12T09:00/2027-02-12T09:01	by hand	0		agree	right
 	ru	19 февраля: 10:00 совещание	2027-02-10T14:00	2027-02-19T10:00/2027-02-19T10:01	by hand	0		agree	right
 	ru	встречаемся в пятницу, 8 человек придут	2027-02-10T14:00	2027-02-12T00:00/2027-02-13T00:00	by hand	0		agree	right
-	ru	экзамен завтра в 9 - вечером празднуем	2027-02-10T14:00	2027-02-11T09:00/2027-02-11T09:01	by hand; known: the range reader takes the dash	0		agree	wrong
+	ru	экзамен завтра в 9 - вечером празднуем	2027-02-10T14:00	2027-02-11T09:00/2027-02-11T09:01	by hand; known: https://github.com/TigreGotico/chronologia/issues/2673	0		agree	wrong
 	ru	завтра вечером, в 8 у луиджи	2027-02-10T14:00	2027-02-11T20:00/2027-02-11T20:01	by hand	0		agree	right
