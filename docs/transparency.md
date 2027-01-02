@@ -14,7 +14,7 @@ The library is written by AI and directed and reviewed by a human maintainer. Th
 
 ## The method
 
-**Cite or refuse**. Every algorithm is transcribed from a named source, and every holiday rule cites a law, a gazette or an official listing. Every gold test value is derived by hand or taken from an independent source, never from the code under test. Where no citable source exists, such as the contested leap pattern of the Javanese calendar, the feature is refused and the reason is documented.
+**Cite or refuse**. Every algorithm is transcribed from a named source, and every holiday rule cites a law, a gazette or an official listing. The citations of an algorithm stand in the docstring of its module, and those of a data file in the header of the file. Every gold test value is derived by hand or taken from an independent source, never from the code under test. Where no citable source exists, such as the contested leap pattern of the Javanese calendar, the feature is refused and the reason is documented.
 
 **Natural-language test-driven development**. Each language has a corpus package `test/nl_corpus_<code>/` of real phrases with hand-derived expected spans. `test/test_language_parity.py` requires at least 100 cases per corpus. It also requires a semantic-parity block that asserts the same spans as the English corpus.
 

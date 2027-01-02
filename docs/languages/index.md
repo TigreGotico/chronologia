@@ -16,7 +16,7 @@ Every locale has a page. The vocabulary files carry their sources in comment hea
 
 ## How to read a page
 
-Each page opens with a short example you can run, then follows one shape.
+Each page opens with a short example you can run, then follows one shape. The links at the foot lead through the pages in the order of the English names.
 
 **What ships** walks the constructions in the order a reader meets them: weekdays and months, the date line, relative offsets, the clock, day parts, numerals and markers. It names the source for each group, precisely enough to fetch it again. Where two independent sources agree, the page says so, because that agreement tells you how far to trust a surface.
 
