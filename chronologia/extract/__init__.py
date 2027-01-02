@@ -21,24 +21,12 @@ and the n-series edges (durations, multi-mention, recurrence) in
 """
 from __future__ import annotations
 
-# engine core, re-exported so ``chronologia.extract`` is the single public edge
-from chronologia.extract.compiler import ConstructionCompiler
 from chronologia.extract.explain import ExplainTrace, explain
 from chronologia.extract.loader import load_lang_spec
-from chronologia.extract.matcher import ConstructionMatcher
-from chronologia.extract.model import (Conventions, Direction, LangSpec,
-                                           Match, Resolution, SlotElement,
-                                           SlotOrder, Token, TokenizerModes)
-from chronologia.extract.normaliser import TemporalNormaliser
-from chronologia.extract.resolver import Resolver
-from chronologia.extract.tokenizer import Tokenizer
-
-# single-span implementation
-from chronologia.extract.timespan import (  # noqa: F401
+from chronologia.extract.model import Reason
+from chronologia.extract.timespan import (
     Candidate, DateSpanResult, DateTimeEngine,
     extract_candidates, extract_timespan)
-
-from chronologia.extract.model import Reason
 
 # N-series edges (durations, multi-mention, recurrence) live in their own
 # module; imported here so ``chronologia.extract`` is the single public edge.
@@ -48,11 +36,7 @@ from chronologia.extract.nseries import (
     extract_recurrence, extract_timespans)
 
 __all__ = [
-    "Conventions", "Direction", "LangSpec", "Match", "Resolution",
-    "SlotElement", "SlotOrder", "Token", "TokenizerModes",
-    "Tokenizer", "TemporalNormaliser", "ConstructionCompiler",
-    "ConstructionMatcher", "Resolver", "load_lang_spec",
-    "ExplainTrace", "explain",
+    "DateTimeEngine", "load_lang_spec", "ExplainTrace", "explain",
     "extract_timespan", "extract_candidates", "Candidate",
     "extract_duration", "extract_timespans", "extract_recurrence",
     "TimeMention", "DateSpanResult", "DurationResult",
