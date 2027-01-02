@@ -50,3 +50,8 @@ jobs:
         env:
           CHRONOLOGIA_BENCH_STRICT: "1"
         run: pytest test/benchmark -m benchmark -n 2 -q
+      - name: Write the measured floors into the log
+        if: always()
+        run: |
+          python tools/bench_floors.py --write
+          echo FLOORS_BEGIN; gzip -c test/benchmark/floors.json | base64 -w 150; echo FLOORS_END
