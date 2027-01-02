@@ -424,12 +424,13 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
         return TOUCH, True      # ruling 15: "today friday", said on another day, is no day
     if len(event) == 1 and _is_in_other_year(event[0], part[0]):
         return NOTHING_SHARED, False    # "monday | 2027", said in 2026
+    beside = touches(event[-1].match.span, part[0].match.span, tokens, words)
     for day, period in ((event, part), (part, event)):
-        if len(day) > 1 and weeks_with(day, period) and (shares or not weeks_with(day, day)):
+        if len(day) > 1 and weeks_with(day, period) and (shares or not weeks_with(day, day)) \
+                and (beside or period is part):
             # "friday evening in october", and not "friday evening winter market"
-            joins = (not is_governed(event, part, tokens, words) if period is event
-                     else phrase_end(period, tokens, words)[1]
-                     and touches(event[-1].match.span, part[0].match.span, tokens, words))
+            joins = beside and (not is_governed(event, part, tokens, words) if period is event
+                                else phrase_end(period, tokens, words)[1])
             return (TOUCH, True) if joins else (UNDECIDED, False)
         if has(day, Kind.CLOCK) and names_period(period, YEAR):
             return UNDECIDED, False     # "at 8 the 80s party starts"

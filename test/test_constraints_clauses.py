@@ -135,3 +135,20 @@ def test_the_other_sense_of_a_topic_word_keeps_the_day(lang, text, start):
 ])
 def test_the_day_of_a_told_clause_is_not_of_the_reminder(lang, text):
     assert start_of(text, lang) == datetime(2026, 6, 10, 14)
+
+
+@pytest.mark.parametrize("lang, text, first", [
+    ("en", "last month i was sick and on friday at 10 am i have a checkup", datetime(2026, 5, 1)),
+    ("en", "last month i was sick, on friday at 10 am i have a checkup", datetime(2026, 5, 1)),
+    ("en", "my holiday is in august and the dentist is on friday at 10 am", datetime(2026, 8, 1)),
+])
+def test_a_period_in_front_leaves_the_day_of_another_clause(lang, text, first):
+    friday = datetime(2026, 6, 12, 10)
+    assert start_of(text, lang) == friday
+    got = spans(text, lang)
+    assert [span[0] for span in got] == [first, friday]
+
+
+def test_a_period_beside_its_weekday_stays_one_phrase():
+    for text in ("friday at 8 pm in october", "in october on friday at 8 pm"):
+        assert spans(text, "en") == [(datetime(2026, 10, 1), datetime(2026, 11, 1))]
