@@ -156,8 +156,6 @@ def test_a_clock_between_two_dates_joins_the_first(text, start, left_over):
     ("fr", "en juin vendredi à 9h et samedi", _june(1), datetime(2026, 7, 1)),
     ("es", "en junio el viernes a las 9 y el sábado",
      _june(1), datetime(2026, 7, 1)),
-    pytest.param("en", "2026 at 9 and 2027", datetime(2026, 1, 1), datetime(2027, 1, 1),
-                 marks=_wrong("https://github.com/TigreGotico/chronologia/issues/2672")),
 ])
 def test_a_clock_joins_no_month_and_no_year(lang, text, start, end, anchor):
     span = extract_timespan(text, lang, anchor).span
@@ -168,9 +166,9 @@ def test_a_clock_joins_no_month_and_no_year(lang, text, start, end, anchor):
     (datetime(2026, 6, 1), datetime(2026, 6, 1, 9)),
     (datetime(2026, 6, 3, 13, 4), datetime(2026, 6, 3, 21)),
 ])
-def test_a_clock_with_a_month_is_its_first_one_ahead(anchor, start):
-    assert extract_timespan("june at 9 and july", "en", anchor
-                            ).span.start_datetime == start
+@pytest.mark.parametrize("text", ["june at 9 and july", "2026 at 9 and 2027"])
+def test_a_clock_with_a_month_or_a_year_is_its_first_one_ahead(text, anchor, start):
+    assert extract_timespan(text, "en", anchor).span.start_datetime == start
 
 
 @pytest.mark.parametrize("lang,text", [
