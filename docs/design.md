@@ -180,4 +180,4 @@ The day number, the value types and the scope boundaries exist to keep that prom
 Every entry converts through the day number, and every shipped number traces to a cited source. [Public names](reference.md) lists everything else that the package exports. To list every dict that the package exports, registries included, run `python -c "import chronologia as c; print(sorted(n for n in dir(c) if n.isupper() and not n.startswith('_') and isinstance(getattr(c, n), dict)))"`.
 
 ---
-[← Command line](command-line.md) · [Home](index.md) · [Benchmarking chronologia against other date parsers →](benchmarks.md)
+[← Public names](reference.md) · [Home](index.md) · [Benchmarking chronologia against other date parsers →](benchmarks.md)

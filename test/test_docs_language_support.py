@@ -10,6 +10,7 @@ import pytest  # noqa: E402
 
 import language_support  # noqa: E402
 import plot_benchmarks  # noqa: E402
+import public_names  # noqa: E402
 
 
 def test_index_matches_the_generated_table():
@@ -18,6 +19,12 @@ def test_index_matches_the_generated_table():
     assert language_support.rendered_index() == current, (
         "docs/languages/index.md differs from the generated table; "
         "run python tools/language_support.py write")
+
+
+def test_reference_page_lists_the_exported_names():
+    with open(public_names.PAGE, encoding="utf-8") as f:
+        assert public_names.rendered_page() == f.read(), (
+            "docs/reference.md differs from the exports; run python tools/public_names.py write")
 
 
 def test_each_tested_feature_has_a_row_that_must_pass(request):
