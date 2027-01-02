@@ -42,8 +42,8 @@ class Reading(NamedTuple):
 
 def read_event(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
                anchor: datetime, text: str, as_written: bool = False) -> Optional[Reading]:
-    """The :func:`main_event` of a text.  One whose facts contradict each other is
-    no time, and the next sentence is read: "15:00 in the morning" (ruling 20).
+    """The :func:`main_event` of a text.  One whose facts contradict each other gives no
+    time, "15:00 in the morning" (ruling 20), and the next sentence is read.
 
     ``as_written`` is for an end of a range and the hours of a rule: the other end or the
     rule sets the day and the half of the day, so "8" is 08:00 and "morning" is today's.
