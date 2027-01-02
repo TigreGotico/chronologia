@@ -123,6 +123,7 @@ TUESDAY = datetime(2017, 6, 27, 13, 4)
 @pytest.mark.parametrize("lang, text, start", [
     # the hour word between the clock and its part of the day
     ("hr", "danas u dva sata poslijepodne", datetime(2017, 6, 27, 14)),
+    ("hr", "u dva sata poslijepodne dolazi majstor", datetime(2017, 6, 27, 14)),
     ("nb", "i dag klokka sju i kveld for å planlegge sommerturen", datetime(2017, 6, 27, 19)),
     ("nn", "flyttar vi til i dag, kvart på tre om ettermiddagen", datetime(2017, 6, 27, 14, 45)),
     ("cs", "do systému jsem zapsal dnešní příchod na půl deváté ráno", datetime(2017, 6, 27, 8, 30)),
@@ -144,6 +145,8 @@ TUESDAY = datetime(2017, 6, 27, 13, 4)
     ("en", "call me at 4 about the concert tonight", datetime(2017, 6, 27, 16)),
     ("en", "wake me at 2, tonight", datetime(2017, 6, 28, 2)),
     ("en", "noon meeting tomorrow at 1", datetime(2017, 6, 28, 13)),
+    # "for" opens what the alarm is for, and "am" says nothing about an evening
+    ("en", "alarm for 5 for 8 am flight", datetime(2017, 6, 28, 5)),
 ])
 def test_the_clock_beside_other_words(lang, text, start):
     assert extract_timespan(text, lang, TUESDAY).span.start == start
