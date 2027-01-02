@@ -1051,7 +1051,8 @@ def merge_digit_ordinal(tokens: Tuple[Token, ...],
         nxt = tokens[i + 1] if i + 1 < n else None
         if (t.is_number and nxt is not None and not nxt.is_number
                 and nxt.text in suffixes):
-            out.append(replace(t, raw=t.raw + nxt.raw, ordinal=True))
+            out.append(replace(t, raw=t.raw + nxt.raw, ordinal=True,
+                               char_end=nxt.char_end))
             i += 2
             continue
         out.append(t)
@@ -1525,7 +1526,8 @@ def number_fold(lang: str, cfg: Mapping) -> Tuple[Fold, Optional[Fold]]:
             # numtag reads the whole word "তিনটে" as one number, so the tail
             # split from it is inside the mention and stays a word only when
             # claimed
-            if t.text in tails and t.char_start != t.mention.char_span[0]:
+            if (t.text in tails and i
+                    and tokens[i - 1].char_end == t.char_start):
                 claimed.add(i)
             elif nxt is not None and nxt.mention is None and (
                     t.text in minutes and nxt.text in directions

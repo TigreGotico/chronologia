@@ -6,7 +6,7 @@ genitive.  "be penkių trys" ("without five, three") counts down to three:
 02:55.  Both are pinned adversarially: the wrong reading is asserted absent,
 not merely the right one asserted present.
 """
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 import pytest
 
@@ -30,16 +30,22 @@ def _next_time(h, mi):
     ("pusė dvylikos", 11, 30),
     ("pusė vienos", 12, 30),
     ("pusė dviejų", 1, 30),
-    # the ordinal names the same coming hour: "pusę vienuoliktos (10.30)",
-    # "pusę trečios (14.30)", "pusė aštuntos (7.30)", Stumbrienė et al.,
-    # Sėkmės! 1 knyga, 2021, p. 70
-    ("pusė vienuoliktos", 10, 30),
-    ("pusė trečios", 2, 30),
-    ("pusė aštuntos", 7, 30),
-    ("pusė pirmos", 12, 30),
 ])
 def test_half_names_the_coming_hour(text, h, mi):
     assert start(text) == moved(_next_time(h, mi), ANCHOR)
+
+
+@pytest.mark.parametrize("text,day,h,mi", [
+    ("pusė trečios", 27, 14, 30),
+    ("pusė aštuntos", 27, 19, 30),
+    ("pusė vienuoliktos", 27, 22, 30),
+    ("pusė pirmos", 28, 0, 30),
+])
+def test_half_takes_the_ordinal_hour_too(text, day, h, mi):
+    """The ordinal names the same coming hour: "pusę vienuoliktos (10.30)",
+    "pusę trečios (14.30)", Stumbrienė et al., Sėkmės! 1 knyga, 2021, p. 70.
+    The anchor is 13:04 on the 27th."""
+    assert start(text) == ad(datetime(2017, 6, day, h, mi))
 
 
 @pytest.mark.parametrize("text,wrong_hour", [
