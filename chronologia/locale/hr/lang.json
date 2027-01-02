@@ -43,6 +43,7 @@
     "at? FRACTION HOUR MERIDIEM? ZONE?",
     "at? FRACTION CLOCKDIR HOUR MERIDIEM? ZONE?",
     "at? MINUTE CLOCKDIR HOUR MERIDIEM? ZONE?",
+    "at? HOUR and FRACTION MERIDIEM? ZONE?",
     "at? HOUR and MINUTE MERIDIEM? ZONE?"
    ],
    "prefer_future": true

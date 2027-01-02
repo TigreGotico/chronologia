@@ -61,6 +61,9 @@ def read_event(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
     event = events[0] if as_written else _with_later_period(
         main_event(events, tokens, words), events, tokens, words)
     reading = _read_one(event, events, facts, spec, tokens, anchor, text, as_written)
+    if reading is None and len(event) > 1 and all(fact.kind is Kind.DAY for fact in event):
+        # "today is monday", said on a Tuesday
+        reading = _solved(event[:1], spec, tokens, anchor)
     other = _in_past_period(events, tokens, words, anchor, spec)
     if reading is None or other is None:
         return reading

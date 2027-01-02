@@ -170,7 +170,8 @@ def ends_unread_range(match: Match, tokens: Sequence[Token], words: Words,
     часов вечера"."""
     start, connector = match.span[0], words.spec.connectors.get
     opens = {word for phrase in connector("from", ()) for word in phrase.split()}
-    end = next((at for at in (start, start - 1) if at > 0 and tokens[at].text in words.clock_ends), 0)
+    end = next((at for at in (start, start - 1)
+                if at > 0 and tokens[at].text in words.clock_ends), 0)
     day_ends = connector("day_range_to", frozenset())
     read = {at for other in others for at in range(*other.span)}
     for at in range(end - 1, 0, -1):
@@ -189,7 +190,9 @@ def ends_unread_range(match: Match, tokens: Sequence[Token], words: Words,
                 hour is not None and tokens[at].value >= hour
                 or any(" ".join(token.text for token in tokens[first:at])
                        in connector("day_article", ()) for first in range(at - 1)))
-            starts = tokens[at].is_number or is_noon
+            # pt "de um | alarme para acordar às sete" has an article
+            starts = is_noon and tokens[at - 1].text in connector("from", ()) or tokens[at].is_number and (
+                at + 1 == end or tokens[at].text not in words.articles)
             return (at - 1, match.span[1]) if starts and not is_day else None
     return None
 
@@ -230,8 +233,7 @@ def _leaves_minutes(match: Match, spec: LangSpec, tokens: Sequence[Token],
     # de "um zwei | dreißig p. m.", and not "um acht | 20 leute"
     half = match.slots.keys() == {"HOUR"} and match.slots["HOUR"].index == end - 1 \
         and minutes_at(end) and tokens[end].is_number and 10 <= tokens[end].value < 60 \
-        and (end + 1 == len(tokens) or len(tokens[end + 1].text) == 1
-             or tokens[end + 1].text in words_of(spec).glue)
+        and [len(token.text) for token in tokens[end + 1:end + 3]] == [1, 1]
     return (half or minutes_at(start - 1) and start > 1 and tokens[start - 2].text in spec.clock_dirs
             and bare
             or end < len(tokens) and end not in read and not tokens[end].break_before

@@ -46,7 +46,7 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
                     and not (others and is_other_count(
                         match, spec, tokens, text, others, as_written)):
                 facts += clock_facts(match, resolution, spec, tokens, anchor, text, others)
-                if match.span[0] and tokens[match.span[0] - 1].text in {
+                if anchor.hour >= DAY_BREAK and match.span[0] and tokens[match.span[0] - 1].text in {
                         *spec.tonight_words, *spec.clockless_dayparts}:
                     # hr "večeras | u 10 sljedeći tjedan putujem"
                     today = DaySet((on_date(AstroDate.from_datetime(anchor)),))
@@ -107,8 +107,9 @@ def _with_word_of_month(match: Match, resolution: Resolution, tokens: Sequence[T
     if at >= 0 and match.slots.keys() == {"MONTH"} and not tokens[at + 1].break_before \
             and spec.units.get(tokens[at].text) == "month" \
             and tokens[at + 1].text in spec.connectors.get("of", ()):
-        return replace(match, span=(at, match.span[1])), replace(
-            resolution, consumed=(at, at + 1, *resolution.consumed))
+        at -= at > 0 and tokens[at - 1].text in spec.connectors.get("article", ())
+        return replace(match, span=(at, match.span[1])), replace(resolution, consumed=(
+            *range(at, match.span[0]), *resolution.consumed))
     return match, resolution
 
 

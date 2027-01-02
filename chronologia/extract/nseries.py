@@ -1307,6 +1307,8 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
             span, hi = ranged
         out.append(((lo, hi), span, sure(lo, hi)))
 
+    out = _with_counted_weeks(out, tokens, text, engine)
+
     # A list of ordinals sharing one trailing scope ("the 2nd, 4th and 6th of July") names one date per
     # ordinal. The matcher binds only the last, so re-resolve each earlier bare ordinal against the same scope.
     out.extend(_distribute_shared_scope(scored, tokens, engine, anchor))
@@ -1767,6 +1769,21 @@ def _range_to_clock(own, ends, following, tokens, raw, text, engine, anchor):
     # the days of "9 to 5 pm next week" are read in the week, which is no end
     ends_at = tokens[hi - 1].char_end, tokens[clock.span[1] - 1].char_end
     return (got[0], hi) if got and got[2][0] == start and got[2][1] in ends_at else None
+
+
+def _with_counted_weeks(out, tokens, text, engine):
+    """The mentions, with each clock and its length as one: "every day at 7 | for the next
+    two weeks"."""
+    joined = []
+    for (lo, hi), span, sure in out:
+        if joined and span.end - span.start > timedelta(days=1):
+            (first, last), clock, clock_sure = joined[-1]
+            whole, end = _with_length(clock, tokens, last, hi, text, engine)
+            if end > lo:
+                joined[-1] = (first, max(end, hi)), whole, min(clock_sure, sure)
+                continue
+        joined.append(((lo, hi), span, sure))
+    return joined
 
 
 def _with_length(span, tokens, hi, stop, text, engine):

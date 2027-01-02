@@ -1560,7 +1560,7 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
                             scale_mode, memo)
         behind = next((j for j in range(i + k, end)
                        if tokens[j].text in spec.weekdays), end)
-        if got is None and behind < end and date_end == tokens[i - 1].char_end:
+        if got is None and behind < end < len(tokens) and date_end == tokens[i - 1].char_end:
             # gl "sábado desde as 2:00 ata as 5:30 | o mércores e desde as 4:00"
             got = _range_on_day(text, tokens[at:behind], engine, anchor, start,
                                 scale_mode, memo)
@@ -4044,7 +4044,8 @@ def _in_period_of_end(text, left_tok, left, right_tok, right, endpoint, borrowed
         return start[:4] + left[4:], right
     if start[0].start.toordinal() > right[0].start.toordinal():
         end = endpoint(right_tok[:at])
-        words = render_remainder(text, list(right_tok[at:]))
+        # the week of the start, or a word that no day takes
+        words = "" if start[0] == left[0] else render_remainder(text, list(right_tok[at:]))
         return end and (left, (end[0], f"{end[1]} {words}".strip(), *end[2:]))
     return None
 
