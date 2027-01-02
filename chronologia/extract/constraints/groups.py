@@ -398,6 +398,11 @@ def _times_a_thing(event: Event, phrase: Event, unread: Sequence[str], tokens,
     am | meeting on | wednesday", es "tres de la tarde | reunión | mañana"."""
     leads = words.on | words.date_leads
     thing, *behind = unread or ("",)
+    if names_period(phrase, WEEK) and not has(event, Kind.DAY):
+        # pt "às dez da manhã | a semana toda | no mês de abril"
+        said = set(unread) - words.glue - words.articles - leads
+        units = said & words.spec.units.keys()
+        return bool(units) and said <= units | words.whole
     return ({fact.kind for fact in event} == {Kind.CLOCK}
             and {fact.kind for fact in phrase} == {Kind.DAY} and not names_period(phrase)
             and tokens[event[0].match.span[0]].text not in words.spec.connectors.get("at", ())

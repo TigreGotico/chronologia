@@ -116,7 +116,7 @@ def _read_one(event: Event, events: Sequence[Event], facts: Sequence[Fact], spec
             event, halved[0], tokens, words):
         # "alarm for 7 and dinner at 8 pm": the other half would have been said
         event = [replace(fact, as_written=True) for fact in event]
-    reading = _solved(_on_first_day(event, anchor), spec, tokens, anchor, running)
+    reading = _solved(_on_first_day(event), spec, tokens, anchor, running)
     if weeks_with(event, running) and reading and not any(
             period.resolution.value.contains(reading.resolution.value.start)
             for period in running):
@@ -192,12 +192,16 @@ def with_clock_parts(event: Sequence[Fact], tokens: Sequence[Token],
 
 def _running_periods(event: Event, anchor: datetime, spec: LangSpec) -> List[Fact]:
     """The present month or year beside a weekday, "friday this month" is the next one, and
-    today beside a count of hours: "today in 5 hours", said at 22:00."""
+    today beside a count of hours: "today in 5 hours", said at 22:00.  So is the one that
+    runs beside a clock: "june at 3"."""
     now = AstroDate.from_datetime(anchor.replace(tzinfo=None))
     beside = [fact for fact in event if fact.match.construction == "named_day"] \
         if any(is_instant(fact.match, spec) for fact in event) else weeks_with(event, event)
-    return [fact for fact in beside
+    days = [fact for fact in event if fact.kind is Kind.DAY]
+    timed = len(days) == 1 and names_period(days, WEEK) and has(event, Kind.CLOCK)
+    return [fact for fact in (days if timed else beside)
             if (fact.match.construction in ("rel_period", "year_ref", "named_day")
+                or timed and fact.match.construction == "calendar_date"
                 or "REL_MARKER" in fact.match.slots)    # "this summer", not "in summer"
             and fact.resolution.value.contains(now)]
 
@@ -210,10 +214,9 @@ def _month_of_a_weekday(event: Event, tokens: Sequence[Token], spec: LangSpec,
     return weeks_with(event, event) if as_written or not repeated else []
 
 
-def _on_first_day(event: Sequence[Fact], anchor: datetime) -> List[Fact]:
+def _on_first_day(event: Sequence[Fact]) -> List[Fact]:
     """The event, with its one month, year or weekend as the first day when a clock stands
-    beside it: pt "junho às três".  In the month that runs the day is today or tomorrow.
-    With a part of the day the period stays: "march evening"."""
+    beside it: pt "julho às três".  With a part of the day the period stays: "march evening"."""
     days = [fact for fact in event if fact.kind is Kind.DAY]
     if len(days) != 1 or not has(event, Kind.CLOCK):
         return event
@@ -221,12 +224,8 @@ def _on_first_day(event: Sequence[Fact], anchor: datetime) -> List[Fact]:
     if not (named.startswith("weekend")
             or names_period(days, WEEK) and named in ("calendar_date", "year_ref")):
         return event
-    period, now = days[0].resolution.value, AstroDate.from_datetime(anchor.replace(tzinfo=None))
-    spans = (on_date(period.start),)
-    if period.contains(now) and not named.startswith("weekend"):
-        spans = tuple(day for day in (on_date(now), on_date(now, 1))
-                      if period.contains(day.start))
-    return [replace(fact, days=DaySet(spans)) if fact is days[0] else fact for fact in event]
+    first = DaySet((on_date(days[0].resolution.value.start),))
+    return [replace(fact, days=first) if fact is days[0] else fact for fact in event]
 
 
 def _counts_back(event: Event, anchor: datetime) -> bool:
