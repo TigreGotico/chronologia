@@ -302,7 +302,7 @@ A time zone tells you what a clock reads. It does **not** tell you whether that 
 
 English cuts the post-noon day in two, *afternoon* then *evening*, with the seam at 18:00. Spanish runs a single *tarde* straight across both, all the way to 20:00. Neither is "right". They are conventions.
 
-`chronologia` keeps these boundaries as region-tagged data. The data comes from the Unicode CLDR day-period rules, the machine-readable authority for this locale variation. `daypart_span` applies a named part to a real date. It returns the same half-open `DateSpan` as every other layer:
+`chronologia` keeps these boundaries as language-tagged data. The data comes from the Unicode CLDR day-period rules, the machine-readable authority for this locale variation. `daypart_span` applies a named part to a real date. It returns the same half-open `DateSpan` as every other layer:
 
 ```python
 from datetime import date
@@ -315,7 +315,7 @@ pm = daypart_span(tuesday, "afternoon")
 print(pm.start.isoformat(), pm.end.isoformat())  # 2027-06-08T12:00:00 2027-06-08T18:00:00
 
 # Spanish: one "tarde" covers what English splits into afternoon + evening.
-tarde = daypart_span(tuesday, "tarde", region="es")
+tarde = daypart_span(tuesday, "tarde", lang="es")
 print(tarde.start.isoformat(), tarde.end.isoformat())  # 2027-06-08T12:00:00 2027-06-08T20:00:00
 ```
 
@@ -323,15 +323,15 @@ print(tarde.start.isoformat(), tarde.end.isoformat())  # 2027-06-08T12:00:00 202
 
 `img/plot_time.py` makes this figure from the spans of `daypart_span`.
 
-Ask for a part a region does not redefine and you get the global default. Spanish overrides *tarde*, not *morning*. So `morning` in region `"es"` is the default morning. Ask for a region-only name with no region and it is honestly unknown:
+Ask for a part a language does not redefine and you get the global default. Spanish overrides *tarde*, not *morning*. So `morning` in `"es"` is the default morning. Ask for a name that only one language has, with no language, and it is honestly unknown:
 
 ```python
 from chronologia import UnknownDayPartError
 
-print(daypart_span(tuesday, "morning", region="es") == daypart_span(tuesday, "morning"))  # True
+print(daypart_span(tuesday, "morning", lang="es") == daypart_span(tuesday, "morning"))  # True
 
 try:
-    # no region: "tarde" is not global
+    # no language: "tarde" is not global
     daypart_span(tuesday, "tarde")
 except UnknownDayPartError as exc:
     print("unknown:", "tarde" in str(exc))
@@ -476,8 +476,8 @@ The higher-latitude estimation rules (middle-of-the-night, one-seventh, angle-ba
 | `astronomical_season_span(year, season, hemisphere)` | the equinox-to-solstice span of a season (the astronomical alternative to the meteorological three-month blocks), north or south |
 | `solar_term(year, index_or_name)` | one of the 24 Chinese solar terms (jieqi) via mean-longitude crossing (Meeus ch.25, `SOLAR_TERM_ACCURACY` 30 min), does not upgrade the tabulated Chinese calendar |
 | `SOLAR_TERM_NAMES`, `EQUINOX_ACCURACY`, `SOLAR_TERM_ACCURACY`, `VALID_YEAR_RANGE` | the term names, the two stated bounds, and the 1000..3000 validity window |
-| `daypart_span(date_or_span, name, region=None, zone=None)` | the span a named day-part (morning, tarde, night) occupies on a date. Midnight-crossers reach into the next civil day. A `tzinfo` `zone` makes the endpoints aware, resolving DST gap/fold to the post-transition instant |
-| `DAY_PARTS`, `DayPart` | the region-tagged day-part registry (CLDR day-period boundaries) |
+| `daypart_span(date_or_span, name, lang=None, zone=None)` | the span a named day-part (morning, tarde, night) occupies on a date. Midnight-crossers reach into the next civil day. A `tzinfo` `zone` makes the endpoints aware, resolving DST gap/fold to the post-transition instant |
+| `DAY_PARTS`, `DayPart` | the language-tagged day-part registry (CLDR day-period boundaries) |
 | `DateSpan.intersect` / `.union` / `.gap` | half-open interval algebra over spans (overlap, merge of adjacent spans, the hole between) |
 
 ---

@@ -1,7 +1,8 @@
 """Normaliser stage: lemma map, pure Token->Token."""
 from engine_helpers import load_zz
 
-from chronologia.extract import TemporalNormaliser, Token
+from chronologia.extract.model import Token
+from chronologia.extract.normaliser import TemporalNormaliser
 
 
 def _norm(text, is_number=False, value=None):

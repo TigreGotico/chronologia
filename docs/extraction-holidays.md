@@ -52,10 +52,9 @@ print(extract_timespan("weihnachten", "de", today)[0].start)  # 2017-12-25T00:00
 
 ```python
 from chronologia import explain
-from chronologia.extract import load_lang_spec
 from datetime import datetime
 
-trace = explain("next christmas", load_lang_spec("en"), datetime(2017, 6, 27))
+trace = explain("next christmas", "en", datetime(2017, 6, 27))
 won = trace.winners[0]
 print(won.match.construction)          # holiday_ref
 print(won.match.calendar)              # christmas <PT:Natal>

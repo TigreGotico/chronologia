@@ -12,14 +12,12 @@ from datetime import datetime
 import pytest
 
 from chronologia.extract import explain, extract_timespan
-from chronologia.extract.loader import load_lang_spec
 
-SPEC = load_lang_spec("en")
 ANCHOR = datetime(2027, 1, 1)
 
 
 def _winner(text):
-    trace = explain(text, SPEC, ANCHOR)
+    trace = explain(text, "en", ANCHOR)
     won = [w for w in trace.winners if w.resolution is not None]
     assert won, f"{text!r}: expected a resolved winner in the trace"
     return trace, won

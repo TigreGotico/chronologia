@@ -34,7 +34,7 @@ Guide: [extraction.md](extraction.md)
 | `DurationMention` | One length of time inside a longer text. |
 | `DurationResult` | Return of `extract_duration`: a length of time and the leftover text. |
 | `Event` | A calendar event: what, when, how long, how often. |
-| `explain` | Trace of the parse of `text`, which must be a `str` as it is for every public extractor; anything else raises `TypeError`. An `anchor` with a time zone counts as its wall clock. |
+| `explain` | Trace of the parse that `extract_timespan` makes of `text`. |
 | `extract_candidates` | Every plausible parse the matcher considered, ranked by confidence. |
 | `extract_duration` | Extract a `datetime.timedelta` length from `text`. |
 | `extract_durations` | Every length of time in `text`, in reading order. |
@@ -384,7 +384,7 @@ Guide: [mars-and-beyond.md](mars-and-beyond.md)
 | `spoken_time` | `chronologia.spoken` | The spoken form of a clock time. |
 | `spoken_date_time` | `chronologia.spoken` | The spoken form of a date with a clock time: "Friday at nine o'clock". |
 | `spoken_year` | `chronologia.spoken` | The spoken form of a year from 1 to 9999. |
-| `spoken_duration` | `chronologia.spoken` | A length of time: "two minutes forty-three seconds", or "2:43" with `speech=False`. |
+| `spoken_duration` | `chronologia.spoken` | A length of time: "two minutes forty-three seconds". |
 | `writes` | `chronologia.spoken` | True when chronologia has a date, a time and a year writer for the tag. |
 | `revision` | `chronologia.spoken` | The version string of the writer data. |
 | `UnsupportedForm` | `chronologia.spoken` | The language has no reading for this form, field, style or case. |

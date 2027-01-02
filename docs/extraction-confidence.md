@@ -28,15 +28,13 @@ The list starts with the reading that `extract_timespan` gives. Use the confiden
 
 ## Seeing why a parse landed
 
-`explain` opens a debug window over the same pipeline: the tokens, every construction that matched, and which one won. It takes a compiled language spec rather than a language code.
+`explain` opens a debug window over the same pipeline: the tokens, every construction that matched, and which one won.
 
 ```python
 from chronologia import explain
-from chronologia.extract import load_lang_spec
 from datetime import datetime
 
-trace = explain("the 3rd week of june 1969", load_lang_spec("en"),
-                datetime(2017, 6, 27))
+trace = explain("the 3rd week of june 1969", "en", datetime(2017, 6, 27))
 print(len(trace.tokens), "tokens,", len(trace.winners), "winning construction")  # 6 tokens, 1 winning construction
 ```
 

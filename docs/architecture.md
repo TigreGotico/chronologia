@@ -164,9 +164,8 @@ The result is the minute-wide span at half past nine on the fifth of June, and t
 
 ```python
 from chronologia import explain
-from chronologia.extract import load_lang_spec
 
-trace = explain(sentence, load_lang_spec("en"), datetime(2024, 1, 1))
+trace = explain(sentence, "en", datetime(2024, 1, 1))
 print(len(trace.winners), "winner(s)")   # 2 winner(s)
 for w in trace.winners:
     print(w.match.construction, sorted(w.match.slots.keys()))
@@ -187,7 +186,7 @@ Precedence is **not** the first tie-breaker. Span length is. Two candidates only
 | 2 | `scoped_ordinal`, `month_fuzzy`, `half_period`, `month_day_ref`, `decade_ref` |
 | 3 | `season_ref` |
 | 4 | `iso_date` |
-| 5 | `reckoned_date`, `nongregorian_date` |
+| 5 | `reckoned_date` |
 | 6 | `calendar_date`, `subdivision_time`, `year_ref` |
 | 7 | `clock_time` |
 | 8 | `weekday_ref`, `cycle_ref`, `daypart_ref`, `named_day_after`, `named_day_before`, `weekday_offset` |
@@ -206,9 +205,8 @@ You can watch a real precedence decision, here `military_time` beats `year_ref` 
 
 ```python
 from chronologia import explain
-from chronologia.extract import load_lang_spec
 
-report = explain("1500 hours", load_lang_spec("en"), datetime(2024, 1, 1)).report().splitlines()
+report = explain("1500 hours", "en", datetime(2024, 1, 1)).report().splitlines()
 print(report[2].strip())  # MATCH military_time span=(0, 2) slots={'MILTIME': '1500'} -> 2024-01-01 15:00 – 15:01
 print(report[3].strip())  # lost  year_ref span=(0, 1): overlaps military_time span=(0, 2) which is longer
 ```

@@ -33,7 +33,7 @@ NOT_ITS_DAY = "does not agree with the day or the clock beside it"
 #: constructions that write a day with its month
 _WRITTEN_DATES = frozenset({
     "calendar_date", "iso_date", "numeric_date", "numeric_day_month",
-    "spoken_numeric_date", "reckoned_date", "nongregorian_date"})
+    "spoken_numeric_date", "reckoned_date"})
 
 
 def _month(date) -> int:

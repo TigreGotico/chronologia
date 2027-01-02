@@ -10,8 +10,8 @@ import pytest
 from engine_helpers import ANCHOR, load_zz, zz_engine
 
 from chronologia.astrodate import AstroDate
-from chronologia.extract import Resolver
 from chronologia.extract.model import Match
+from chronologia.extract.resolver import Resolver
 from chronologia.resolution import DateTimeResolution
 
 
