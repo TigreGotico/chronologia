@@ -3,7 +3,7 @@
 The change that repairs a reading makes the run red, and moves the row to a test of its own.
 """
 import csv
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -112,6 +112,15 @@ def test_the_starts_of_the_list(lang, now, text, starts):
     found = extract_timespans(text, lang, now)
     assert len(found) == len(starts)
     assert all(same(mention.span.start.datetime(), start) for mention, start in zip(found, starts))
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=f"{URL}2762")
+def test_in_a_broadcast_is_no_clock():
+    """Albanian "në" is "in" and "at". 21:00 CET is 20:00 UTC."""
+    text = "Drejtori i ri do t'u flasë qytetarëve në një transmetim të drejtpërdrejtë që nis " \
+           "në orën 21:00 CET, prandaj mos e humbisni."
+    found = extract_timespan(text, "sq", TUESDAY)
+    assert found.span.start_datetime == datetime(2017, 6, 27, 20, tzinfo=timezone.utc)
 
 
 @pytest.mark.parametrize("lang, text", [
