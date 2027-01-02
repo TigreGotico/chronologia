@@ -209,7 +209,7 @@ def ends_unread_range(match: Match, tokens: Sequence[Token], words: Words,
     for at in range(end - 1, 0, -1):
         is_noon = tokens[at].text in words.spec.clock_landmarks
         # pt "na noite de nove para dez | às 23h" has its end
-        if tokens[at].break_before or at in read and not is_noon \
+        if tokens[at].break_before or at in read \
                 or tokens[at].text in day_ends and (
                     tokens[at].text not in words.glue
                     or tokens[at - 1].is_number and tokens[at + 1].is_number):
@@ -287,7 +287,7 @@ def _is_bare_count(match: Match, spec: LangSpec, tokens: Sequence[Token], text: 
                or hour is not None and any(spec.units.get(token.text) == "hour"
                                            for token in tokens[hour.index + 1:end]))
     marks = {word for name in _CLOCK_MARKS for word in spec.connectors.get(name, ())}
-    if counted and end < len(tokens) \
+    if counted and 0 < start and end < len(tokens) \
             and tokens[start - 1].text in spec.connectors.get("of", ()) \
             and tokens[end].text in spec.connectors.get("before", ()):
         return True     # fr "un avertissement de deux heures | avant la réunion"
@@ -297,7 +297,7 @@ def _is_bare_count(match: Match, spec: LangSpec, tokens: Sequence[Token], text: 
               and other.slots.keys() & {"HOUR", "CLOCK"} and not (marks - of_length).isdisjoint(
                   token.text for token in tokens[max(other.span[0] - 1, 0):other.span[1]])]
     if counted and _names_times_up_to(marked, end, others, tokens, spec) \
-            and match.slots.keys() <= {"HOUR", "CLOCK"} \
+            and match.slots.keys() <= {"HOUR", "CLOCK"} and start > 0 \
             and tokens[start - 1].text in of_length and (marks - of_length).isdisjoint(
                 token.text for token in tokens[start:end - 1]) \
             and not (end < len(tokens) and tokens[end].text in words_of(spec).clock_ends):
@@ -337,12 +337,17 @@ def _is_article_one(match: Match, tokens: Sequence[Token], others: Sequence[Matc
     """Whether a spelled "one" counts the thing behind it, apart from every other time: ca
     "ahir vam arribar a un acord", "yesterday we looked at one house"."""
     end, hour = match.span[1], match.slots.get("HOUR")
-    words = words_of(spec)
-    return (match.slots.keys() == {"HOUR"} and hour.value == 1 and hour.index == end - 1
-            and bool(hour.spelled) and bool(others)
-            and tokens[max(hour.index - 1, 0)].text not in words.day_articles - words.on
+    if match.slots.keys() != {"HOUR"} or hour.value != 1 or hour.index != end - 1:
+        return False
+    words, lead = words_of(spec), tokens[max(hour.index - 1, 0)].text
+    places = words.of_part | words.goals | spec.connectors.get("during", frozenset())
+    return (bool(hour.spelled) and bool(others)
+            # "we leave at one | sharp", and not ca "arribar a un | acord", ru "в одном | магазине"
+            and (hour.index == match.span[0] or lead in places)
+            and lead not in words.day_articles - words.on
             and end < len(tokens) and not tokens[end].break_before
-            and tokens[end].text not in words.glue | words.tails | words.ends | words.joins
+            and tokens[end].text not in (words.glue | words.tails | words.ends | words.joins
+                                         | words.clause | words.topics)
             # es "a la una o | a las dos"
             and not any(other.construction == match.construction and other.span[0] > end
                         and touches((0, end + 1), other.span, tokens, words) for other in others)

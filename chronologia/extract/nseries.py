@@ -67,6 +67,7 @@ from chronologia.extract.vetoes import (_bare_part_of_day_veto,
                                         _exclusion_vetoes, _greeting_veto,
                                         ends_clock_range,
                                         _indefinite_daypart_phrase,
+                                        _length_behind_clock_veto,
                                         _minute_noun_veto, _month_noun_veto,
                                         _refused,
                                         _refused_reason_veto,
@@ -1219,6 +1220,7 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
                 or _greeting_veto(tokens, match, spec)
                 or _counted_units_veto(match, spec)
                 or _month_noun_veto(tokens, match, spec)
+                or _length_behind_clock_veto(tokens, match, spec)
                 or _minute_noun_veto(tokens, match, spec)
                 or _relday_daypart_homograph_veto(tokens, match, spec)
                 or _bare_part_of_day_veto(

@@ -34,7 +34,9 @@ def holds_clock(clock: Match, night: Match, near: Sequence[Fact],
     """Whether a late clock surely belongs to the ``night``: of one day beside it, as in
     "Freitag Nacht" and "in der Nacht am Freitag", or a night with no other name, in a text
     with no unread number and no unread word for a day or longer."""
-    days = {fact.match.span: fact for fact in near if fact.match not in (clock, night)}
+    # de "jede Nacht um 23 Uhr bis Dezember" is not in december
+    days = {} if is_repeated(night, tokens, words.spec) else {
+        fact.match.span: fact for fact in near if fact.match not in (clock, night)}
     if len(days) > 1 or not days and not _is_plain_night(clock, night, tokens, words):
         return False
     for (first, end), day in days.items():

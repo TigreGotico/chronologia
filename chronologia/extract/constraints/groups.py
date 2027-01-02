@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import List, Optional, Sequence, Tuple
 
-from chronologia.extract.constraints.clocks import is_noon
+from chronologia.extract.constraints.clocks import ends_unread_range, is_noon
 from chronologia.extract.constraints.days import counts_days, is_instant
 from chronologia.extract.constraints.gaps import (MONTH, WEEK, YEAR, Event, Gap, beside_reminder,
                                                   dates_a_noun, distinct, end_before,
@@ -11,7 +11,7 @@ from chronologia.extract.constraints.gaps import (MONTH, WEEK, YEAR, Event, Gap,
                                                   names_past, names_period, names_topic,
                                                   one_day_each, opens_clause,
                                                   phrase_end, says_only_time, sentence_ends,
-                                                  stands_behind_a_place,
+                                                  stands_behind_a_place, tells_content,
                                                   times_the_clock, weeks_with)
 from chronologia.extract.constraints.parts import is_night
 from chronologia.extract.constraints.solve import (SMALL_HOURS_END, is_single_day,
@@ -94,6 +94,8 @@ def _without_far_noon(events: List[Event], tokens, words: Words) -> List[Event]:
         pair = (*one, *other)
         if (is_listed(one, other) and has(pair, Kind.DAY) and any(map(is_noon, pair))
                 and touches(one[-1].match.span, other[0].match.span, tokens, words)
+                # fr "de midi | à 14h demain"
+                and not ends_unread_range(other[0].match, tokens, words, ())
                 and not any(is_listed(*beside) for beside in (
                     events[at - 1:at + 1], events[at + 1:at + 3]) if len(beside) == 2)):
             # sv "klockan 20 på fredag | middag", es "el domingo al mediodía | dos p. m."
@@ -422,12 +424,13 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
         return TOUCH, True      # ruling 15: "today friday", said on another day, is no day
     if len(event) == 1 and _is_in_other_year(event[0], part[0]):
         return NOTHING_SHARED, False    # "monday | 2027", said in 2026
+    beside = touches(event[-1].match.span, part[0].match.span, tokens, words)
     for day, period in ((event, part), (part, event)):
-        if len(day) > 1 and weeks_with(day, period) and (shares or not weeks_with(day, day)):
+        if len(day) > 1 and weeks_with(day, period) and (shares or not weeks_with(day, day)) \
+                and (beside or period is part):
             # "friday evening in october", and not "friday evening winter market"
-            joins = (not is_governed(event, part, tokens, words) if period is event
-                     else phrase_end(period, tokens, words)[1]
-                     and touches(event[-1].match.span, part[0].match.span, tokens, words))
+            joins = beside and (not is_governed(event, part, tokens, words) if period is event
+                                else phrase_end(period, tokens, words)[1])
             return (TOUCH, True) if joins else (UNDECIDED, False)
         if has(day, Kind.CLOCK) and names_period(period, YEAR):
             return UNDECIDED, False     # "at 8 the 80s party starts"
@@ -442,9 +445,8 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
             and not all(fact.kind is Kind.DAY for fact in (*event, *part)):
         return NOTHING_SHARED, False
     closes = phrase_end(part, tokens, words)[1]
-    if has(event, Kind.CLOCK) and event[-1].kind is Kind.DAY and not closes \
-            and _says_this(part, tokens, words):
-        return NOTHING_SHARED, False    # sv "klockan 9 i morgon | i natt jobbar jag"
+    if not closes and _is_this_part_apart(event, part, tokens, words):
+        return NOTHING_SHARED, False
     between = {token.text
                for token in tokens[event[-1].match.span[1]:part[0].match.span[0]]}
     # "tomorrow next monday" is no one day
@@ -467,6 +469,15 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
     return None if shares else (NOTHING_SHARED, False)
 
 
+def _is_this_part_apart(event: Event, part: Event, tokens, words: Words) -> bool:
+    """sv "klockan 9 i morgon | i natt jobbar jag", "tomorrow at 9 | this evening i cook"."""
+    return (has(event, Kind.CLOCK) and _says_this(part, tokens, words)
+            and (event[-1].kind is Kind.DAY or any(
+                fact.kind is Kind.DAY
+                and not fact.resolution.value.contains(part[0].resolution.value.start)
+                for fact in event)))
+
+
 def _times_a_thing(event: Event, phrase: Event, unread: Sequence[str], tokens,
                    words: Words) -> bool:
     """Whether a clock with no "at" stands before the one word that the day is for: "a nine
@@ -476,7 +487,7 @@ def _times_a_thing(event: Event, phrase: Event, unread: Sequence[str], tokens,
     return ({fact.kind for fact in event} == {Kind.CLOCK}
             and {fact.kind for fact in phrase} == {Kind.DAY} and not names_period(phrase)
             and tokens[event[0].match.span[0]].text not in words.spec.connectors.get("at", ())
-            and thing and thing not in small | words.ends and small >= set(behind))
+            and thing and thing not in small | words.ends | words.topics and small >= set(behind))
 
 
 def _through_whole_weeks(event: Event, phrase: Event, unread: Sequence[str],
@@ -575,17 +586,20 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
             and not _names_today_twice(event, phrase) \
             or not _in_named_time(event, phrase, topic):
         return UNDECIDED, False
-    joins = _in_one_clause(event, phrase, gap, frame, topic, words)
+    of_thing = _is_of_the_topic(event, phrase, between, topic, words) \
+        or has(event, Kind.CLOCK) and not has(phrase, Kind.PART) \
+        and tells_content(event[-1].match.span[1], phrase[0].match.span[0], tokens, words)
+    joins = _in_one_clause(event, phrase, gap, frame, of_thing)
     return (FILLS_KIND if joins else UNDECIDED), joins
 
 
-def _in_one_clause(event: Event, phrase: Event, gap: Gap, frame: bool, topic: bool,
-                   words: Words) -> bool:
-    """Whether the punctuation between two phrases leaves them in one clause."""
+def _in_one_clause(event: Event, phrase: Event, gap: Gap, frame: bool,
+                   of_thing: bool) -> bool:
+    """Whether the punctuation between two phrases leaves them in one clause.  The time
+    ``of_thing`` belongs to a thing, and not to the event."""
     one_clause = not gap.breaks_between and (
         gap.at_end or frame or not gap.breaks_at_end)
-    if one_clause and not (topic and _is_of_the_topic(event, phrase, gap, words)) \
-            and not names_period(event + phrase):
+    if one_clause and not of_thing and not names_period(event + phrase):
         return True
     # "we have guests tomorrow, wake me at 7"
     return (gap.breaks_at_end and not gap.breaks_between
@@ -677,13 +691,20 @@ def _has_day_in_front(event: Event, tokens, words: Words) -> bool:
     return False
 
 
-def _is_of_the_topic(event: Event, phrase: Event, gap: Gap, words: Words) -> bool:
-    """Whether the time behind "about" is that of the thing.  Behind a clock, a part of
-    the day is not when something to do stands there: pt "lembra-me às 9 de ligar à mãe
-    esta noite", but "remind me at 9 about the party tonight"."""
+def _is_of_the_topic(event: Event, phrase: Event, between: Sequence[Token], topic: bool,
+                     words: Words) -> bool:
+    """Whether the time behind "about" is that of the thing.  Behind a clock, a day is in
+    every sentence: "email the team at 4 pm about the trip on friday", fr "à 7h45 pour le
+    rapport de vendredi".  A part of the day is not when something to do stands there: pt
+    "lembra-me às 9 de ligar à mãe esta noite", but "remind me at 9 about the party
+    tonight"."""
+    said = {token.text for token in between}
+    if has(event, Kind.CLOCK) and not has(phrase, Kind.PART):
+        return topic or not words.about.isdisjoint(said) \
+            or any(token.text in words.of for token in between[-1:])
     if has(event, Kind.CLOCK):
-        return words.deeds.isdisjoint(gap.words)
-    return any(fact.kind is not Kind.CLOCK for fact in phrase)
+        return topic and words.deeds.isdisjoint(said)
+    return topic and any(fact.kind is not Kind.CLOCK for fact in phrase)
 
 
 def _is_another_weekday(event: Event, part: Event) -> bool:
