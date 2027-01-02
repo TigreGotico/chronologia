@@ -13,13 +13,11 @@ ordinary strong adjectives -- agreeing in case, gender and number with the
 noun they count, exactly as any attributive modifier would: "tveir dagar"
 (masculine), "tvaer vikur" (feminine), "tvo ar" (neuter), "fyrir tveimur
 arum" (dative).  Five and above never inflect at all.  :data:`NUMERAL_FORMS`
-is that agreement table and :func:`numeral_surface` applies it; there is no
-last-digit switch and no paucal.
+is that agreement table; there is no last-digit switch and no paucal.
 
 A compound 21..99 is ``TENS og UNIT`` ("tuttugu og einn"), 101..999
 ``hundrad og ...`` -- the tens and the hundred never inflect, and only the
-final element does, so :func:`inflecting_element` reads the agreement off
-the last digit while a teen (11..19, a single invariant word) has none.
+final element does; a teen (11..19) is a single invariant word.
 
 Sources.  Cardinals 0..999 and ordinals 1st..99th: en.wiktionary.org,
 "Appendix:Icelandic numerals" (the language's own numeral table), corroborated
@@ -103,144 +101,6 @@ _HUNDRED = {"hundrað", "hundruð"}
 _SCALE = {"þúsund": 1000}
 #: the coordinator that joins a compound numeral ("tuttugu og einn").
 _AND = "og"
-
-
-# ---------------------------------------------------------------------------
-# Unit nouns.  The noun's own case is imposed by the construction ("fyrir" +
-# dative for an offset back, "eftir" + accusative for one forward); its number
-# is singular for a count of one and plural otherwise.  Every form below is
-# the indefinite column of the en.wiktionary.org declension table on the
-# headword named beside it.
-# ---------------------------------------------------------------------------
-def _noun(gender, sg, pl) -> Dict[str, str]:
-    forms = {case: sg[i] for i, case in enumerate(CASES)}
-    forms.update({case + "_pl": pl[i] for i, case in enumerate(CASES)})
-    forms["gender"] = gender
-    return forms
-
-
-UNIT_FORMS: Dict[str, Dict[str, str]] = {
-    # sekunda (feminine)
-    "second": _noun(FEMININE,
-                    ("sekúnda", "sekúndu", "sekúndu", "sekúndu"),
-                    ("sekúndur", "sekúndur", "sekúndum", "sekúndna")),
-    # minuta (feminine)
-    "minute": _noun(FEMININE,
-                    ("mínúta", "mínútu", "mínútu", "mínútu"),
-                    ("mínútur", "mínútur", "mínútum", "mínútna")),
-    # klukkustund (feminine)
-    "hour": _noun(FEMININE,
-                  ("klukkustund", "klukkustund", "klukkustund", "klukkustundar"),
-                  ("klukkustundir", "klukkustundir", "klukkustundum",
-                   "klukkustunda")),
-    # dagur (masculine), with the u-umlaut dative plural "dogum"
-    "day": _noun(MASCULINE,
-                 ("dagur", "dag", "degi", "dags"),
-                 ("dagar", "daga", "dögum", "daga")),
-    # vika (feminine)
-    "week": _noun(FEMININE,
-                  ("vika", "viku", "viku", "viku"),
-                  ("vikur", "vikur", "vikum", "vikna")),
-    # manudur (masculine), genitive singular on the broken stem "manadar"
-    "month": _noun(MASCULINE,
-                   ("mánuður", "mánuð", "mánuði", "mánaðar"),
-                   ("mánuðir", "mánuði", "mánuðum", "mánaða")),
-    # ar (neuter), nominative and accusative alike in both numbers
-    "year": _noun(NEUTER,
-                  ("ár", "ár", "ári", "árs"),
-                  ("ár", "ár", "árum", "ára")),
-    # aratugur (masculine)
-    "decade": _noun(MASCULINE,
-                    ("áratugur", "áratug", "áratug", "áratugar"),
-                    ("áratugir", "áratugi", "áratugum", "áratuga")),
-    # old (feminine), whose plural stem loses the u-umlaut: "aldir", "aldar"
-    "century": _noun(FEMININE,
-                     ("öld", "öld", "öld", "aldar"),
-                     ("aldir", "aldir", "öldum", "alda")),
-    # arthusund (neuter)
-    "millennium": _noun(NEUTER,
-                        ("árþúsund", "árþúsund", "árþúsundi", "árþúsunds"),
-                        ("árþúsund", "árþúsund", "árþúsundum", "árþúsunda")),
-}
-
-
-def inflecting_element(n: int) -> Optional[int]:
-    """The final element of ``n`` when it inflects, else ``None``.
-
-    Only 1..4 inflect, and only as the LAST element of a compound, so 21 and
-    104 inflect on their one while 11..19 -- each a single invariant word --
-    inflect not at all.
-    """
-    n = abs(int(n))
-    if 11 <= n % 100 <= 19:
-        return None
-    last = n % 10
-    return last if 1 <= last <= 4 else None
-
-
-def numeral_surface(n: int, gender: str = NEUTER,
-                    case: str = NOMINATIVE) -> str:
-    """The spelled surface of ``n`` agreeing in ``gender`` and ``case``.
-
-    Agreement reaches only the final 1..4 of the numeral; everything else is
-    invariant, so the gender and case arguments are inert for 5..10, the
-    teens, the tens and the hundreds.
-
-    Defined over exactly the shapes the numeral table attests: 0..99, the
-    round hundreds ("tvö hundruð"), and 101..199 ("hundrað og einn").  A
-    numeral that would need two coordinators ("tvö hundruð og fjörutíu og
-    sjö") is refused rather than composed, because no source consulted shows
-    one.
-    """
-    if gender not in GENDERS:
-        raise ValueError(f"unknown gender {gender!r}")
-    if case not in CASES:
-        raise ValueError(f"unknown case {case!r}")
-    n = int(n)
-    if n == 100:
-        return "hundrað"
-    if 100 < n < 200:
-        return f"hundrað {_AND} {numeral_surface(n - 100, gender, case)}"
-    if 200 <= n <= 900 and n % 100 == 0:
-        return numeral_surface(n // 100, NEUTER) + " hundruð"
-    if not 0 <= n <= 99:
-        raise ValueError(f"no attested Icelandic surface for {n}")
-    if n >= 20:
-        tens, rest = divmod(n, 10)
-        head = TENS[tens * 10]
-        if rest == 0:
-            return head
-        return f"{head} {_AND} {numeral_surface(rest, gender, case)}"
-    if n in NUMERAL_FORMS:
-        return NUMERAL_FORMS[n][(case, gender)]
-    return _INVARIANT[n]
-
-
-def unit_surface(n: int, kind: str, case: str = NOMINATIVE) -> str:
-    """The surface of unit ``kind`` counted by ``n``, in ``case``.
-
-    A count of one takes the singular, anything else the plural.  A compound
-    ending in one ("tuttugu og einn dagur") is refused: no source consulted
-    attests whether the noun stays singular there, and guessing it would put
-    an unattested surface into a test's gold.
-    """
-    if case not in CASES:
-        raise ValueError(f"unknown case {case!r}")
-    forms = UNIT_FORMS[kind]
-    n = abs(int(n))
-    if n == 1:
-        return forms[case]
-    if inflecting_element(n) == 1:
-        raise ValueError(
-            f"the number of a noun counted by {n} is not attested; only a "
-            f"bare 1 takes the singular here")
-    return forms[case + "_pl"]
-
-
-def counted_phrase(n: int, kind: str, case: str = NOMINATIVE) -> str:
-    """``n`` spelled out and agreeing with unit ``kind`` in ``case``."""
-    gender = UNIT_FORMS[kind]["gender"]
-    return f"{numeral_surface(n, gender, case)} {unit_surface(n, kind, case)}"
 
 
 # ---------------------------------------------------------------------------

@@ -24,12 +24,6 @@ Three passes compose into :data:`fold_lv`, in this order:
   names -- it must precede the cardinal fold so the compound claims its
   cardinal tens before a bare-number reading can take it;
 * the **cardinal** pass, which joins only a well-formed composed numeral.
-
-The counted noun's form is a fact of the numeral, not of the noun.  Latvian
-states that twice over, in two independent systems, and this module keeps
-them apart: :func:`governed_form` is the case a preposition-marked duration
-imposes, and :func:`counting_registers` is the register split of a bare
-count.
 """
 from __future__ import annotations
 
@@ -156,106 +150,6 @@ _TOWARD_HOUR: Dict[str, int] = {
     "divi": 2, "trīs": 3, "četri": 4, "pieci": 5, "seši": 6, "septiņi": 7,
     "astoņi": 8, "deviņi": 9, "desmit": 10, "vienpadsmit": 11,
     "divpadsmit": 12}
-
-
-# ---------------------------------------------------------------------------
-# Numeral government, system one: the case a duration marker imposes.
-#
-# "pirms" (ago) and "pēc" (in) put their whole phrase in the dative, and the
-# unit noun's NUMBER follows the CLDR plural rule for Latvian: the singular
-# when the numeral ends in 1 and is not 11, the plural otherwise -- "pirms
-# gada" / "pirms 21 gada" against "pirms 11 gadiem" / "pirms 20 gadiem".  The
-# singular slot surfaces as the genitive singular and the plural as the
-# dative plural, which is the pair CLDR 47 ``dateFields.json`` for ``lv``
-# spells out for every unit and en.wiktionary.org's declension tables confirm
-# cell by cell.  Note this is the DATIVE plural (gadiem, dienām), not the
-# genitive plural (gadu, dienu): the two are distinct in every Latvian
-# declension.
-# ---------------------------------------------------------------------------
-GENITIVE_SINGULAR = "gen_sg"
-DATIVE_PLURAL = "dat_pl"
-
-
-def governed_form(n: int) -> str:
-    """The form of the noun ``n`` counts after "pirms"/"pēc"."""
-    n = abs(int(n))
-    if n % 10 == 1 and n % 100 != 11:
-        return GENITIVE_SINGULAR
-    return DATIVE_PLURAL
-
-
-# ---------------------------------------------------------------------------
-# Numeral government, system two: the register split of a bare count.
-#
-# After 11-19 and the round tens, a Latvian bare count has TWO live surfaces:
-# a formal one putting the noun in the genitive plural ("vienpadsmit gadu")
-# and a colloquial one leaving it in the case the sentence otherwise wants,
-# which for a bare count is the nominative ("vienpadsmit gadi").  The split is
-# real and corroborated, but no source gives a mechanical trigger for which
-# register a given text is written in -- so this module states which surfaces
-# are ADMISSIBLE and never claims to know which one a writer chose.  Both are
-# in the vocabulary; nothing infers the register from the input.
-# ---------------------------------------------------------------------------
-NOMINATIVE = "nom"
-GENITIVE_PLURAL = "gen_pl"
-
-
-def counting_registers(n: int) -> Tuple[str, ...]:
-    """The noun forms a bare count of ``n`` may surface in.
-
-    One form outside the split's range, two inside it -- and never a choice
-    between them, because the choice is the writer's register, not a fact
-    about ``n``.
-    """
-    n = abs(int(n))
-    if 11 <= n % 100 <= 19 or n % 10 == 0:
-        return (NOMINATIVE, GENITIVE_PLURAL)
-    return (NOMINATIVE,)
-
-
-#: unit noun surfaces per form.  Declension tables: en.wiktionary.org for
-#: diena, nedēļa, mēnesis, gads, stunda, minūte, gadsimts, desmitgade.
-UNIT_FORMS: Dict[str, Dict[str, str]] = {
-    "day": {"nom": "dienas", "gen_pl": "dienu", "gen_sg": "dienas",
-            "dat_pl": "dienām", "nom_sg": "diena", "acc_sg": "dienu",
-            "loc_sg": "dienā"},
-    "week": {"nom": "nedēļas", "gen_pl": "nedēļu", "gen_sg": "nedēļas",
-             "dat_pl": "nedēļām", "nom_sg": "nedēļa", "acc_sg": "nedēļu",
-             "loc_sg": "nedēļā"},
-    "month": {"nom": "mēneši", "gen_pl": "mēnešu", "gen_sg": "mēneša",
-              "dat_pl": "mēnešiem", "nom_sg": "mēnesis", "acc_sg": "mēnesi",
-              "loc_sg": "mēnesī"},
-    "year": {"nom": "gadi", "gen_pl": "gadu", "gen_sg": "gada",
-             "dat_pl": "gadiem", "nom_sg": "gads", "acc_sg": "gadu",
-             "loc_sg": "gadā"},
-    "hour": {"nom": "stundas", "gen_pl": "stundu", "gen_sg": "stundas",
-             "dat_pl": "stundām", "nom_sg": "stunda", "acc_sg": "stundu",
-             "loc_sg": "stundā"},
-    "minute": {"nom": "minūtes", "gen_pl": "minūšu", "gen_sg": "minūtes",
-               "dat_pl": "minūtēm", "nom_sg": "minūte", "acc_sg": "minūti",
-               "loc_sg": "minūtē"},
-    "century": {"nom": "gadsimti", "gen_pl": "gadsimtu",
-                "gen_sg": "gadsimta", "dat_pl": "gadsimtiem",
-                "nom_sg": "gadsimts", "acc_sg": "gadsimtu",
-                "loc_sg": "gadsimtā"},
-    "decade": {"nom": "desmitgades", "gen_pl": "desmitgažu",
-               "gen_sg": "desmitgades", "dat_pl": "desmitgadēm",
-               "nom_sg": "desmitgade", "acc_sg": "desmitgadi",
-               "loc_sg": "desmitgadē"},
-}
-
-
-def unit_surface(n: int, kind: str, form: str) -> str:
-    """The surface of unit ``kind`` in ``form``, for a count of ``n``.
-
-    ``n`` selects the singular for the one form that has one: the genitive
-    singular a marker imposes on a numeral ending in 1.  Every other form is
-    plural and independent of ``n``.
-    """
-    forms = UNIT_FORMS[kind]
-    if form == NOMINATIVE and governed_form(n) == GENITIVE_SINGULAR:
-        return forms["nom_sg"]
-    return forms[form]
 
 
 # ---------------------------------------------------------------------------
