@@ -38,7 +38,8 @@ def test_word_framed_range(text, s, e):
 def test_a_trap_bare_month_plus_time_is_single_span():
     # "juny a les tres" folds month+clock into ONE minute-wide span, not a range
     ss, ee = start_end("juny a les tres")
-    assert ss == AstroDate(2017, 6, 1, 3, 0) and ee == AstroDate(2017, 6, 1, 3, 1)
+    # June runs: the first three o'clock in it that is not past (ruling 17)
+    assert ss == AstroDate(2017, 6, 27, 15, 0) and ee == AstroDate(2017, 6, 27, 15, 1)
 
 
 def test_a_trap_non_temporal_place_is_nomatch():

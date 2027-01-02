@@ -37,7 +37,8 @@ def test_word_framed_range(text, s, e):
 # path runs (a minute-wide clock span), while a non-temporal endpoint is nomatch.
 def test_a_trap_bare_month_plus_time_is_single_span():
     ss, ee = start_end("junho às três")
-    assert ss == AstroDate(2017, 6, 1, 3, 0) and ee == AstroDate(2017, 6, 1, 3, 1)
+    # June runs: the first three o'clock in it that is not past (ruling 17)
+    assert ss == AstroDate(2017, 6, 27, 15, 0) and ee == AstroDate(2017, 6, 27, 15, 1)
 
 
 def test_a_trap_clock_sentence_is_single_span():
