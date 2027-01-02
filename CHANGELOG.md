@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.94.44a4](https://github.com/TigreGotico/chronologia/tree/0.94.44a4) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.44a3...0.94.44a4)
+
+**Merged pull requests:**
+
+- refactor: shorten the base grammar, the compiler and the confidence score [\#2660](https://github.com/TigreGotico/chronologia/pull/2660) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.44a3](https://github.com/TigreGotico/chronologia/tree/0.94.44a3) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.44a2...0.94.44a3)
+
+**Merged pull requests:**
+
+- docs: one home for each fact, examples that show their real output, and figures [\#2663](https://github.com/TigreGotico/chronologia/pull/2663) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.44a2](https://github.com/TigreGotico/chronologia/tree/0.94.44a2) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.44a1...0.94.44a2)
+
+**Merged pull requests:**
+
+- refactor: remove the noun-form helpers that only tests call [\#2657](https://github.com/TigreGotico/chronologia/pull/2657) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.44a1](https://github.com/TigreGotico/chronologia/tree/0.94.44a1) (2027-01-01)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.43a1...0.94.44a1)
@@ -515,10 +539,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.86.0a1...0.86.1a1)
 
-**Merged pull requests:**
-
-- fix: the hours of a rule do not end it: "every day from ten in the evening to seven in the morning" [\#2270](https://github.com/TigreGotico/chronologia/pull/2270) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.86.0a1](https://github.com/TigreGotico/chronologia/tree/0.86.0a1) (2026-12-28)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.85.0a1...0.86.0a1)
@@ -623,10 +643,6 @@
 ## [0.84.58a1](https://github.com/TigreGotico/chronologia/tree/0.84.58a1) (2026-12-28)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.57a1...0.84.58a1)
-
-**Merged pull requests:**
-
-- fix: an event has its own length and the hours of its rule [\#2272](https://github.com/TigreGotico/chronologia/pull/2272) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.57a1](https://github.com/TigreGotico/chronologia/tree/0.84.57a1) (2026-12-28)
 
@@ -746,17 +762,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.40a1...0.84.41a1)
 
-**Merged pull requests:**
-
-- fix: extract\_timespans gives "tomorrow I have a meeting at 6 pm" as one mention [\#2278](https://github.com/TigreGotico/chronologia/pull/2278) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.84.40a1](https://github.com/TigreGotico/chronologia/tree/0.84.40a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.39a1...0.84.40a1)
-
-**Merged pull requests:**
-
-- fix: a dose behind a clock is no minute: "um 10 Uhr zwei Tabletten nehmen" [\#2283](https://github.com/TigreGotico/chronologia/pull/2283) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.39a1](https://github.com/TigreGotico/chronologia/tree/0.84.39a1) (2026-12-27)
 
@@ -774,25 +782,13 @@
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.36a1...0.84.37a1)
 
-**Merged pull requests:**
-
-- fix: extract\_timespans reads "do not forget the meeting tomorrow at 9 am" [\#2280](https://github.com/TigreGotico/chronologia/pull/2280) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.84.36a1](https://github.com/TigreGotico/chronologia/tree/0.84.36a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.35a1...0.84.36a1)
 
-**Merged pull requests:**
-
-- fix: read the part of the day behind the clock of a rule: "every friday at 11 at night" [\#2279](https://github.com/TigreGotico/chronologia/pull/2279) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.84.35a1](https://github.com/TigreGotico/chronologia/tree/0.84.35a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.34a1...0.84.35a1)
-
-**Merged pull requests:**
-
-- fix\(en, sv, da, nb, nn, de\): "until and including friday" and "till och med fredag" are bounds [\#2276](https://github.com/TigreGotico/chronologia/pull/2276) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.34a1](https://github.com/TigreGotico/chronologia/tree/0.84.34a1) (2026-12-27)
 

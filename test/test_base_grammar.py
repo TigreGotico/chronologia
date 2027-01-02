@@ -23,9 +23,67 @@ from chronologia.extract import load_lang_spec
 from chronologia.extract.base_grammar import (BASE_GRAMMAR,
                                                  MARKER_POSTFIX_ORDERS,
                                                  SEASON_YEAR_FIRST_ORDERS,
-                                                 TotalityError,
-                                                 assert_additive_superset,
-                                                 assert_totality, merge_orders)
+                                                 merge_orders)
+
+class TotalityError(AssertionError):
+    pass
+
+
+def _order_covers(effective: str, dev: str) -> bool:
+    """Does effective order ``effective`` match everything ``dev`` matched?
+
+    True when ``dev``'s element sequence can be obtained from ``effective`` by
+    dropping zero or more of ``effective``'s OPTIONAL elements -- i.e. the base
+    order is ``dev`` plus (only) extra optional elements, so it accepts every
+    surface ``dev`` accepted.  A leading ``article?`` on a base order covering
+    an article-less locale's ``ORD SCOPE_UNIT`` is the canonical case.
+    """
+    if effective == dev:
+        return True
+    eff = effective.split()
+    want = dev.split()
+    i = 0
+    for tok in eff:
+        if i < len(want) and tok.rstrip("?") == want[i].rstrip("?"):
+            i += 1
+        elif tok.endswith("?"):
+            continue                # skip an optional element not in dev
+        else:
+            return False            # a required element dev lacks -> no cover
+    return i == len(want)
+
+
+def _uncovered(dev_orders, effective_orders):
+    """The ``dev_orders`` that no effective order covers."""
+    return [dev for dev in dev_orders
+            if not any(_order_covers(eff, dev) for eff in effective_orders)]
+
+
+def assert_totality(specs) -> None:
+    """Raise :class:`TotalityError` unless every locale has every base
+    construction (via inheritance, an ``override``, or an inline block) or
+    explicitly ``disable``s it.
+
+    ``specs`` maps ``lang -> {"cfg": cfg, "orders": {name: [raw]}}`` where
+    ``orders`` are the locale's EFFECTIVE (post-merge) orders and ``cfg`` its
+    parsed ``lang.json``.  No silent absence: a construction missing without an
+    explicit ``disable`` is a load-time error.
+    """
+    gaps = []
+    for lang in sorted(specs):
+        entry = specs[lang]
+        disable = set(entry["cfg"].get("base_grammar", {}).get("disable", ()))
+        present = {name for name, orders in entry["orders"].items() if orders}
+        for name in BASE_GRAMMAR:
+            if name in disable:
+                continue            # explicit opt-out: allowed
+            if name not in present:
+                gaps.append(f"{lang}: missing base construction {name!r} "
+                            f"(and did not disable it)")
+    if gaps:
+        raise TotalityError(
+            "base-grammar totality check failed:\n  " + "\n  ".join(gaps))
+
 
 _LOCALE_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)),
                            "chronologia", "locale")
@@ -237,7 +295,7 @@ def test_additive_superset_season_ref(lang):
     if not dev:
         return                          # gained season_ref for free; nothing to lose
     effective = _effective_orders(lang, "season_ref")
-    missing = assert_additive_superset(lang, dev, effective)
+    missing = _uncovered(dev, effective)
     assert not missing, (
         f"{lang}: base-grammar merge DROPPED season_ref orders "
         f"(not additive): {missing}\n  effective={effective}")
@@ -357,7 +415,7 @@ def test_additive_superset_rel_period(lang):
     if not dev:
         return                          # gained rel_period for free; nothing to lose
     effective = _effective_orders(lang, "rel_period")
-    missing = assert_additive_superset(lang, dev, effective)
+    missing = _uncovered(dev, effective)
     assert not missing, (
         f"{lang}: base-grammar merge DROPPED rel_period orders "
         f"(not additive): {missing}\n  effective={effective}")
@@ -393,7 +451,7 @@ def test_additive_superset_weekday_ref(lang):
     """
     dev = DEV_WEEKDAY_REF.get(lang, [])
     effective = _effective_orders(lang, "weekday_ref")
-    missing = assert_additive_superset(lang, dev, effective)
+    missing = _uncovered(dev, effective)
     assert not missing, (
         f"{lang}: base-grammar merge DROPPED weekday_ref orders "
         f"(not additive): {missing}\n  effective={effective}")
@@ -464,7 +522,7 @@ def test_additive_superset_half_period(lang):
     if not dev:
         return                          # gained half_period for free; nothing to lose
     effective = _effective_orders(lang, "half_period")
-    missing = assert_additive_superset(lang, dev, effective)
+    missing = _uncovered(dev, effective)
     assert not missing, (
         f"{lang}: base-grammar merge DROPPED half_period orders "
         f"(not additive): {missing}\n  effective={effective}")
@@ -481,7 +539,7 @@ def test_additive_superset_scoped_ordinal(lang):
     if not dev:
         return                          # gained scoped_ordinal for free; nothing to lose
     effective = _effective_orders(lang, "scoped_ordinal")
-    missing = assert_additive_superset(lang, dev, effective)
+    missing = _uncovered(dev, effective)
     assert not missing, (
         f"{lang}: base-grammar merge DROPPED scoped_ordinal orders "
         f"(not additive): {missing}\n  effective={effective}")
@@ -529,7 +587,7 @@ def test_additive_superset_daypart_ref(lang):
     if not dev:
         return                          # gained daypart_ref for free; nothing to lose
     effective = _effective_orders(lang, "daypart_ref")
-    missing = assert_additive_superset(lang, dev, effective)
+    missing = _uncovered(dev, effective)
     assert not missing, (
         f"{lang}: base-grammar merge DROPPED daypart_ref orders "
         f"(not additive): {missing}\n  effective={effective}")

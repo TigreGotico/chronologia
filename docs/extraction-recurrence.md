@@ -10,6 +10,24 @@ see: docs/recurrence.md, docs/extraction.md
 
 This page answers: how does a phrase that repeats become a rule, and which phrases give no rule?
 
+```python
+from datetime import datetime
+from chronologia import AstroDate, extract_recurrence, occurrences
+
+anchor = datetime(2027, 6, 7, 9, 0)  # a Monday
+
+rule, remainder = extract_recurrence("every other monday at 9", "en", anchor)
+print(rule.to_string())   # FREQ=WEEKLY;INTERVAL=2;BYDAY=MO;BYHOUR=9
+
+for span in occurrences(rule, AstroDate(2027, 6, 7), count=3):
+    print(span.start_datetime)
+# 2027-06-07 09:00:00
+# 2027-06-21 09:00:00
+# 2027-07-05 09:00:00
+```
+
+`to_string` gives the RFC 5545 `RRULE` text. `occurrences` expands the rule from a start date. A movable feast ("every easter") has no `RRULE` text. It gives a [`HolidayRecurrence`](recurrence.md#movable-feasts-holidayrecurrence), and its `occurrences` method gives the dates.
+
 ## How often? `extract_recurrence`
 
 A recurring phrase ("every friday", "the first monday of every month") maps onto the RFC 5545 [`Recurrence`](recurrence.md) of the library. This is the *same* rule object that you expand into concrete dates with `occurrences`. `extract_recurrence` returns that rule and the leftover text.
@@ -243,4 +261,4 @@ assert rec.until is not None       # UNTIL the resolved June date
 ```
 
 ---
-[← Durations, several mentions and character offsets](extraction-durations.md) · [Home](index.md) · [When the library returns nothing →](extraction-refusals.md)
+[← Every date in a text](extraction-mentions.md) · [Home](index.md) · [When the library returns nothing →](extraction-refusals.md)

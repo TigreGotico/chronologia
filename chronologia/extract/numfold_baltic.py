@@ -24,10 +24,6 @@ Three passes compose into :data:`fold_lt`, in this order:
 * the **ordinal** pass, for the lone ordinal an ``ORD`` slot reads;
 * the **cardinal** pass, which joins only a well-formed composed
   numeral into one token.
-
-The counted noun's own form is a fact of the numeral, not of the noun:
-:func:`governed_case` states that rule and :data:`UNIT_FORMS` carries the
-surfaces it selects among.
 """
 from __future__ import annotations
 
@@ -132,72 +128,6 @@ for _v, _stem in _ORD_STEMS.items():
 
 #: the tens element of a compound day, which stays a bare cardinal
 _DAY_TENS_LT = {"dvidešimt": 20, "trisdešimt": 30}
-
-
-# ---------------------------------------------------------------------------
-# Numeral government.  The form of the counted noun keys off the numeral's
-# LAST digit, not its magnitude: a numeral ending in 1 (but not 11) takes the
-# singular, one ending in 2..9 (but not 12..19) the plural, and one ending in
-# 0 or falling in 11..19 the genitive plural -- "31 litas", "25 litai",
-# "110 litų", "111 litų".  The singular and plural agree in CASE with the
-# numeral itself (so they surface as accusatives after "prieš"); the genitive
-# plural is fixed regardless of the numeral's own case.
-# Sources: Wikipedia, "Lithuanian grammar" (numerals, worked examples);
-# infkf.github.io/litsheets/numerals.html; LearnLT, cardinal numerals.
-# ---------------------------------------------------------------------------
-SINGULAR = "sg"
-PLURAL = "pl"
-GENITIVE_PLURAL = "gen_pl"
-
-
-def governed_case(n: int) -> str:
-    """The form the noun counted by ``n`` takes: ``sg``/``pl``/``gen_pl``."""
-    n = abs(int(n))
-    if 11 <= n % 100 <= 19 or n % 10 == 0:
-        return GENITIVE_PLURAL
-    if n % 10 == 1:
-        return SINGULAR
-    return PLURAL
-
-
-#: unit noun surfaces per governed form, in the nominative and the accusative
-#: (the case "prieš" imposes).  Same declension tables the ``unit_*.voc``
-#: files cite: en.wiktionary.org for diena, savaitė, mėnuo, metai, valanda,
-#: minutė, amžius, dešimtmetis.
-UNIT_FORMS: Dict[str, Dict[str, str]] = {
-    "day": {"sg": "diena", "pl": "dienos", "gen_pl": "dienų",
-            "acc_sg": "dieną", "acc_pl": "dienas"},
-    "week": {"sg": "savaitė", "pl": "savaitės", "gen_pl": "savaičių",
-             "acc_sg": "savaitę", "acc_pl": "savaites"},
-    "month": {"sg": "mėnuo", "pl": "mėnesiai", "gen_pl": "mėnesių",
-              "acc_sg": "mėnesį", "acc_pl": "mėnesius"},
-    # "metai" is a plurale tantum: it has no singular, so the singular slot of
-    # the government rule is filled by the plural form ("vieni metai").
-    "year": {"sg": "metai", "pl": "metai", "gen_pl": "metų",
-             "acc_sg": "metus", "acc_pl": "metus"},
-    "hour": {"sg": "valanda", "pl": "valandos", "gen_pl": "valandų",
-             "acc_sg": "valandą", "acc_pl": "valandas"},
-    "minute": {"sg": "minutė", "pl": "minutės", "gen_pl": "minučių",
-               "acc_sg": "minutę", "acc_pl": "minutes"},
-    "century": {"sg": "amžius", "pl": "amžiai", "gen_pl": "amžių",
-                "acc_sg": "amžių", "acc_pl": "amžius"},
-    "decade": {"sg": "dešimtmetis", "pl": "dešimtmečiai",
-               "gen_pl": "dešimtmečių", "acc_sg": "dešimtmetį",
-               "acc_pl": "dešimtmečius"},
-}
-
-
-def unit_surface(n: int, kind: str, accusative: bool = False) -> str:
-    """The surface of unit ``kind`` as governed by the numeral ``n``.
-
-    ``accusative`` selects the form required after "prieš"; the genitive
-    plural is case-invariant, so it is returned either way.
-    """
-    case = governed_case(n)
-    forms = UNIT_FORMS[kind]
-    if case == GENITIVE_PLURAL or not accusative:
-        return forms[case]
-    return forms["acc_sg" if case == SINGULAR else "acc_pl"]
 
 
 # ---------------------------------------------------------------------------

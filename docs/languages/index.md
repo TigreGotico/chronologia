@@ -8,7 +8,7 @@ verify: .venv/bin/python -m pytest -q test/test_docs_language_support.py
 see: docs/index.md, docs/extraction.md
 -->
 
-This page lists the locales, one page for each, and gives the support of each language and leader tag, feature by feature. Open the page for your language to see where its words come from, what it refuses and what a native speaker could still settle.
+This page lists the locales, one page for each, and gives the support of each language, feature by feature. Open the page for your language to see where its words come from, what it refuses and what a native speaker could still settle.
 
 chronologia never guesses a linguistic surface. A construction ships in a locale only where an attested source supports it. Where the sources conflict, or nothing attests the phrase, the locale ships nothing and the phrase returns nothing. That rule makes a wrong answer rare. It also explains why an ordinary phrase in your language can come back empty.
 
@@ -16,7 +16,7 @@ Every locale has a page. The vocabulary files carry their sources in comment hea
 
 ## How to read a page
 
-Each page opens with a short example you can run, then follows one shape.
+Each page opens with a short example you can run, then follows one shape. The links at the foot lead through the pages in the order of the English names.
 
 **What ships** walks the constructions in the order a reader meets them: weekdays and months, the date line, relative offsets, the clock, day parts, numerals and markers. It names the source for each group, precisely enough to fetch it again. Where two independent sources agree, the page says so, because that agreement tells you how far to trust a surface.
 
@@ -27,6 +27,8 @@ Each page opens with a short example you can run, then follows one shape.
 **Open questions** are the items that a native speaker would settle. No page resolves them by analogy.
 
 **Checked examples** run as doctests, so the output on the page is the output of the code.
+
+**Saying dates and times as words** shows what `chronologia.spoken` writes in the language, and the forms that it refuses. A language with a writer has this section. The sections of German and Dutch lead to [Speaking dates, times, years and lengths of time](../spoken.md), which also has Bosnian and Luxembourgish, two languages with a writer and no page here.
 
 **Known limits** closes the page. Each line is a bug that has an open issue and a strict `xfail` test. An example names its reader, language and anchor date, and the page's verify command runs it again. A limit leaves the page when its issue closes.
 
@@ -56,7 +58,7 @@ The test suite runs every row of these files, and a row that fails stops the cha
 
 The Ready column compares chronologia with ovos-date-parser 0.29 on the outside date benchmark. A tag is ready only when chronologia is correct at least as often as ovos-date-parser on every bench class for that tag. One lower class makes the tag "no", also when the total rate of chronologia is higher. A tag with no bench rows shows "not measured". The flag comes from `docs/benchmarks/odp_vs_chronologia.json`, and [benchmarks.md](../benchmarks.md#against-ovos-date-parser) gives the numbers. A consumer can use that file to select chronologia in place of ovos-date-parser for a tag.
 
-A regional tag reads the data of its base language, named in the Data column. The leader page of each language lists the forms that differ by region. The languages that have a language leader come first, in leader order. The other languages follow by name.
+A regional tag reads the data of its base language, named in the Data column. The page of each language lists the forms that differ by region. The languages that have a [language leader](../language-coverage.md) come first. The other languages follow by name.
 
 To write the table again, run this command:
 

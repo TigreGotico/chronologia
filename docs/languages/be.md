@@ -96,7 +96,7 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
     >>> from chronologia import extract_timespan
     >>> from chronologia.extract.numlayer import reads
     >>> reads("be")
-    False
+    True
     >>> span, rest = extract_timespan('палова на пятую', "be", datetime(2017, 6, 27, 0, 5))
     >>> span.start_datetime.isoformat(), rest
     ('2017-06-27T04:30:00', '')

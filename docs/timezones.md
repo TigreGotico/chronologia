@@ -62,6 +62,10 @@ gap = resolve_wall_clock(2024, 3, 10, 2, 30, ny)   # spring-forward morning
 print(type(gap).__name__, gap.discontinuity.kind.name)   # NeverExisted SKIP
 ```
 
+![Two nights in New York. On 10 March 2024 the clock goes from 02:00 to 03:00, so no instant has a reading between them. On 3 November 2024 it goes from 02:00 back to 01:00, so each reading from 01:00 to 01:59 has two instants, one hour apart.](img/clock_change.png)
+
+`img/plot_time.py` makes this figure from the answers of `resolve_wall_clock`, one for each quarter of an hour.
+
 **Seam 2, instant → wall-clock rendering**. You have a real moment and want to show it on a local clock. That is `astimezone`, and it can never be ambiguous: one instant has exactly one reading per zone.
 
 ```python
@@ -433,7 +437,7 @@ print(lmt.total_seconds())  # -75.0
 print(standard.total_seconds())  # 0.0
 ```
 
-Read these values as a *faithful surfacing of `tzdb`*, cited to it, not an independent historical claim. IANA warns that its pre-1970 data is not reliable, so `zone_history_start` reports what `zoneinfo` actually returns and no more. For deep history the honest floor remains longitude-based [`local_mean_time`](#pre-zone-history-lmtzone-and-local-mean-time).
+Read these values as a *faithful surfacing of `tzdb`*, cited to it, not an independent historical claim. IANA warns that its pre-1970 data is not reliable, so `zone_history_start` reports what `zoneinfo` actually returns and no more. For deep history the best answer that remains is longitude-based [`local_mean_time`](#pre-zone-history-lmtzone-and-local-mean-time).
 
 ## Reference
 

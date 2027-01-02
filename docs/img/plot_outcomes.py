@@ -51,7 +51,7 @@ def draw(fig, theme, data):
     ax.set_xlabel("rows read correctly (%)")
     for y, value in enumerate(values):
         ax.text(value + 1, y, f"{value:.1f}", va="center", fontsize=8, color=theme["text"])
-    ax.set_title("Benchmark rows read correctly, by leader locale (rows in brackets)")
+    ax.set_title("Benchmark rows read correctly, by language (rows in brackets)")
 
 
 def false_date_rows():
@@ -69,7 +69,7 @@ def draw_false_dates(fig, theme, data):
     ax.set_xlabel("no-date rows that got a date (count)")
     for y, value in enumerate(values):
         ax.text(value + 0.2, y, str(value), va="center", fontsize=8, color=theme["text"])
-    ax.set_title("False dates on no-date rows, by leader locale")
+    ax.set_title("False dates on no-date rows, by language")
 
 
 if __name__ == "__main__":
