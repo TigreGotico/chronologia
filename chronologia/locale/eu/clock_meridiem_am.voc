@@ -3,6 +3,3 @@
 # "Orduak nola esan", section 5c, p. 184) and "goizeko 11,30etan"
 # (decision 6, p. 185).
 goizeko
-# CLDR 47 eu, dayPeriods abbreviated: "AM" and "PM"
-# (https://github.com/unicode-org/cldr-json/tree/47.0.0/cldr-json/cldr-dates-full/main/eu).
-am

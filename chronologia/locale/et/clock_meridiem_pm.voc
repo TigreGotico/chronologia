@@ -3,6 +3,3 @@ pärastlõunal
 # "pärastlõunal" (CLDR 47 et) in two words: "lõuna" is "noon"
 # (https://en.wiktionary.org/wiki/lõuna).
 pärast lõunat
-# CLDR 47 et, dayPeriods abbreviated: "AM" and "PM"
-# (https://github.com/unicode-org/cldr-json/tree/47.0.0/cldr-json/cldr-dates-full/main/et).
-pm

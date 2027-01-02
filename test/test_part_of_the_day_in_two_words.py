@@ -208,3 +208,17 @@ def test_finnish_this_part_of_the_day_is_today(text, start, hour):
     """CLDR 47 dayPeriods: fi morning1 05:00, afternoon1 12:00, evening1 18:00."""
     span_start, _, rest = read("fi", text, datetime(2027, 9, 15, hour))
     assert (span_start, rest) == (datetime(2027, 9, 15, start), "")
+
+
+@pytest.mark.parametrize("lang, text, hour", [
+    ("it", "domani alle 9 in punto di sera", 21),
+    ("it", "domani alle 9 in punto", 9),
+    ("es", "mañana a las 9 en punto de la noche", 21),
+    ("es", "mañana a las 9 en punto", 9),
+    ("pt", "amanhã às 9 em ponto da noite", 21),
+    ("pt", "amanhã às 9 horas em ponto", 9),
+])
+def test_the_exact_hour_is_part_of_the_clock(lang, text, hour):
+    start, end, rest = read(lang, text)
+    assert (start, rest) == (datetime(2027, 9, 16, hour), "")
+    assert end == datetime(2027, 9, 16, hour, 1)
