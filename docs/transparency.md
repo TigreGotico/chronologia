@@ -18,7 +18,7 @@ The library is written by AI and directed and reviewed by a human maintainer. Th
 
 **Natural-language test-driven development**. Each language has a corpus package `test/nl_corpus_<code>/` of real phrases with hand-derived expected spans. `test/test_language_parity.py` requires at least 100 cases per corpus. It also requires a semantic-parity block that asserts the same spans as the English corpus.
 
-**Structural checks**. A test walks the data and fails on a gap. Every holiday rule needs a gold value. Every code block in `README.md` and `docs/` runs in `test/test_docs_examples.py`.
+**Structural checks**. A test walks the data and fails on a gap. Every holiday rule needs a gold value. Every example in `README.md` and `docs/` runs in `test/test_docs_examples.py`, which compares each printed value with the page.
 
 ## Holiday gold provenance
 
