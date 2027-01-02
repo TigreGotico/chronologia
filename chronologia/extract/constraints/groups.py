@@ -7,7 +7,7 @@ from chronologia.extract.constraints.clocks import ends_unread_range, is_noon
 from chronologia.extract.constraints.days import counts_days, is_instant
 from chronologia.extract.constraints.gaps import (MONTH, WEEK, YEAR, Event, Gap, beside_reminder,
                                                   dates_a_noun, distinct, end_before,
-                                                  gap_between, has, is_frame, labels,
+                                                  gap_between, has, is_frame, is_reminder, labels,
                                                   names_past, names_period, names_topic,
                                                   one_day_each, opens_clause,
                                                   phrase_end, says_only_time, sentence_ends,
@@ -588,7 +588,7 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
             and not _names_today_twice(event, phrase) \
             or not _in_named_time(event, phrase, topic):
         return UNDECIDED, False
-    of_thing = _is_of_the_topic(event, phrase, between, topic, words) \
+    of_thing = _is_of_the_topic(event, phrase, tokens, topic, words) \
         or has(event, Kind.CLOCK) and not has(phrase, Kind.PART) \
         and tells_content(event[-1].match.span[1], phrase[0].match.span[0], tokens, words)
     joins = _in_one_clause(event, phrase, gap, frame, of_thing)
@@ -693,17 +693,19 @@ def _has_day_in_front(event: Event, tokens, words: Words) -> bool:
     return False
 
 
-def _is_of_the_topic(event: Event, phrase: Event, between: Sequence[Token], topic: bool,
-                     words: Words) -> bool:
+def _is_of_the_topic(event: Event, phrase: Event, tokens, topic: bool, words: Words) -> bool:
     """Whether the time behind "about" is that of the thing.  Behind a clock, a day is in
-    every sentence: "email the team at 4 pm about the trip on friday", fr "à 7h45 pour le
-    rapport de vendredi".  A part of the day is not when something to do stands there: pt
-    "lembra-me às 9 de ligar à mãe esta noite", but "remind me at 9 about the party
-    tonight"."""
-    said = {token.text for token in between}
+    every sentence: "email the team at 4 pm about the trip on friday".  A day behind "of" is
+    only in a reminder: fr "rappelle-moi à 7h45 le rapport de vendredi", and not es "nos vemos
+    a las 19:00 en la reunión del viernes".  A part of the day is not when something to do
+    stands there: pt "lembra-me às 9 de ligar à mãe esta noite", but "remind me at 9 about
+    the party tonight"."""
+    start, end = event[-1].match.span[1], phrase[0].match.span[0]
+    said = {token.text for token in tokens[start:end]}
     if has(event, Kind.CLOCK) and not has(phrase, Kind.PART):
-        return topic or not words.about.isdisjoint(said) \
-            or any(token.text in words.of for token in between[-1:])
+        return topic or not words.about.isdisjoint(said) or (
+            start < end and tokens[end - 1].text in words.of
+            and is_reminder(start, tokens, words))
     if has(event, Kind.CLOCK):
         return topic and words.deeds.isdisjoint(said)
     return topic and any(fact.kind is not Kind.CLOCK for fact in phrase)

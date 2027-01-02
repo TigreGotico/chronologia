@@ -235,19 +235,22 @@ def names_topic(start: int, end: int, tokens, words: Words) -> bool:
     """Whether the words between two positions open the topic of a reminder: "remind me
     tonight about the exam".  The reminder word can close the sentence: de "kannst du mich
     morgen an die Prüfung erinnern"."""
-    first, last = sentence_at(start, tokens)
-    return (any(token.text in words.topics for token in tokens[start:end])
-            and any(token.text in words.reminders for token in tokens[first:last]))
+    return any(token.text in words.topics for token in tokens[start:end]) \
+        and is_reminder(start, tokens, words)
+
+
+def is_reminder(at: int, tokens, words: Words) -> bool:
+    """Whether the sentence around ``at`` has a reminder word."""
+    return any(token.text in words.reminders for token in tokens[slice(*sentence_at(at, tokens))])
 
 
 def tells_content(start: int, end: int, tokens, words: Words) -> bool:
     """Whether the words between the clock of a reminder and a day say what to remember:
     "remind me at one | i have an exam | tomorrow".  One word more, "please", does not, and
     neither does en "to": "remind me at 5 to call mom tomorrow"."""
-    first, last = sentence_at(start, tokens)
     said = [token.text for token in tokens[start:end] if token.text not in words.glue]
     return len(said) > 1 and words.to_do.isdisjoint(token.text for token in tokens[start:end]) \
-        and any(token.text in words.reminders for token in tokens[first:last])
+        and is_reminder(start, tokens, words)
 
 
 def names_past(fact: Fact, words: Words) -> bool:

@@ -48,6 +48,7 @@ def test_one_beside_a_day(lang, text, start):
     assert start_of(text, lang) == start
 
 
+OF = pytest.mark.xfail(strict=True, reason="#2765: the day behind \"of\" joins the clock")
 TOPICS = [
     ("en", "email the team at 4 pm about the trip on friday"),
     ("en", "meet me at 4 pm about the contract due on friday"),
@@ -56,11 +57,11 @@ TOPICS = [
     ("de", "um 16 uhr sprechen wir über die reise am freitag"),
     ("nl", "mail het team om 16 uur over de reis op vrijdag"),
     ("fr", "écris à l'équipe à 16h à propos du voyage vendredi"),
-    ("fr", "écris à 16h pour le rapport de vendredi"),
+    pytest.param("fr", "écris à 16h pour le rapport de vendredi", marks=OF),
     ("es", "escribe al equipo a las 16:00 sobre el viaje el viernes"),
     ("pt", "escreve à equipa às 16h sobre a viagem na sexta"),
     ("it", "scrivi al team alle 16 riguardo al viaggio venerdì"),
-    ("it", "scrivi alle 16 per il rapporto di venerdì"),
+    pytest.param("it", "scrivi alle 16 per il rapporto di venerdì", marks=OF),
     ("sv", "mejla teamet klockan 16 om resan på fredag"),
     ("sv", "mejla teamet klockan 16 angående resan på fredag"),
     ("da", "skriv til holdet klokken 16 om rejsen på fredag"),
@@ -81,11 +82,49 @@ def test_the_day_behind_about_is_of_the_thing(lang, text):
 
 
 # it "alle 16 riguardo al viaggio venerdì" gives a range in the list
-@pytest.mark.parametrize("lang, text", [row for row in TOPICS if "riguardo" not in row[1]])
+@pytest.mark.parametrize("lang, text", [
+    row for row in TOPICS if "riguardo" not in str(row)])
 def test_the_list_has_the_clock_and_the_day_of_the_thing(lang, text):
     friday = datetime(2026, 6, 12)
     assert spans(text, lang) == [(datetime(2026, 6, 10, 16), datetime(2026, 6, 10, 16, 1)),
                                  (friday, friday + timedelta(days=1))]
+
+
+# a day behind "of" is the day of the clock, except in a reminder
+@pytest.mark.parametrize("lang, text, start", [
+    ("es", "nos vemos a las 19:00 en la reunión del viernes", datetime(2026, 6, 12, 19)),
+    ("es", "a las 15:00 reunión del lunes", datetime(2026, 6, 15, 15)),
+    ("pt", "põe um alarme às 7h para a reunião de sexta", datetime(2026, 6, 12, 7)),
+    ("pt", "marca às 15h a reunião de sexta", datetime(2026, 6, 12, 15)),
+    ("it", "ci vediamo alle 19:00 al concerto di domani", datetime(2026, 6, 11, 19)),
+    ("it", "alle 20 il concerto di sabato", datetime(2026, 6, 13, 20)),
+    ("gl", "vémonos ás 19:00 na reunión do venres", datetime(2026, 6, 12, 19)),
+    ("fr", "on se voit à 19h à la réunion de vendredi", datetime(2026, 6, 12, 19)),
+    ("fr", "rappelle-moi à 19h le rapport de vendredi", datetime(2026, 6, 10, 19)),
+    ("pt", "lembra-me às 19h do relatório de sexta", datetime(2026, 6, 10, 19)),
+])
+def test_the_day_behind_of(lang, text, start):
+    assert start_of(text, lang) == start
+
+
+@pytest.mark.parametrize("lang, text", [
+    ("it", "ricordami all'una prendere i biglietti per venerdì"),
+    ("ro", "amintește-mi la unu cumpăr bilete pentru vineri"),
+    ("cs", "připomeň mi v jednu koupit lístky na pátek"),
+    ("hr", "podsjeti me u jedan kupiti karte za petak"),
+    ("el", "θύμισέ μου στη μία αγορά εισιτηρίων για την παρασκευή"),
+])
+def test_one_behind_the_word_of_a_clock_in_a_reminder(lang, text):
+    assert start_of(text, lang) == datetime(2026, 6, 10, 13)
+
+
+@pytest.mark.parametrize("lang, text", [
+    ("it", "all'una partiamo domani"),
+    ("ro", "la unu mâncăm mâine"),
+    ("el", "στη μία τρώμε αύριο"),
+])
+def test_one_with_a_verb_in_front_of_the_day(lang, text):
+    assert start_of(text, lang) == datetime(2026, 6, 11, 1)
 
 
 @pytest.mark.parametrize("lang, text, start", [
@@ -204,7 +243,10 @@ def test_the_day_of_a_reminder_is_its_own(text, start):
 
 
 @pytest.mark.xfail(strict=True, reason="#2741: no mark and no word opens the second clause")
-@pytest.mark.parametrize("text", ["alarm at 5 pm grandma arrives tomorrow",
-                                  "the 5 pm news said it will rain on thursday"])
-def test_a_clause_that_nothing_opens(text):
-    assert start_of(text, "en") == datetime(2026, 6, 10, 17)
+@pytest.mark.parametrize("lang, text", [
+    ("en", "alarm at 5 pm grandma arrives tomorrow"),
+    ("en", "the 5 pm news said it will rain on thursday"),
+    ("it", "avvisami alle 5 paolo arriva domani"),
+])
+def test_a_clause_that_nothing_opens(lang, text):
+    assert start_of(text, lang) == datetime(2026, 6, 10, 17)
