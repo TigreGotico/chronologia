@@ -272,11 +272,11 @@ def test_an_event_takes_the_day_and_both_clocks(lang, text, summary):
     assert event.summary == summary
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True,
-    reason="https://github.com/TigreGotico/chronologia/issues/1777")
 @pytest.mark.parametrize("lang, text", [
     ("pt", "segunda da uma às três da tarde"),
-    ("it", "lunedì dall'una alle tre del pomeriggio"),
+    pytest.param("it", "lunedì dall'una alle tre del pomeriggio", marks=pytest.mark.xfail(
+        raises=AssertionError, strict=True,
+        reason="https://github.com/TigreGotico/chronologia/issues/1777")),
 ])
 def test_monday_from_one_to_three(lang, text):
     assert _read(lang, text) == (dt(2017, 7, 3, 13), dt(2017, 7, 3, 15, 1), "")
@@ -679,6 +679,32 @@ def test_a_day_before_an_evening_range_in_oclock(text, start, end):
 def test_where_the_words_of_a_day_and_its_range_end(lang, text, start, end,
                                                     remainder):
     assert _read(lang, text) == (start, end, remainder)
+
+
+@pytest.mark.parametrize("lang, text", [
+    ("en", "friday from 10 pm to 2 am"),
+    ("en", "friday from 22:00 to 02:00"),
+    ("da", "fredag fra klokken 22 til 2"),
+    ("de", "freitag von 22 bis 2 uhr"),
+    ("nl", "vrijdag van 22 tot 2 uur"),
+    ("pt", "sexta-feira das 22h às 2h"),
+    ("es", "el viernes de las 22 a las 2"),
+    ("fr", "vendredi de 22h à 2h"),
+    *(pytest.param(*row, marks=pytest.mark.xfail(
+        raises=AssertionError, strict=True, reason="TODO-text-53"))
+      for row in (
+        ("en", "friday from 22 to 2"),
+        ("da", "fredag fra 22 til 2"),
+        ("de", "freitag von 22 bis 2"),
+        ("nl", "vrijdag van 22 tot 2"),
+        ("pt", "sexta das 22 às 2"),
+        ("fr", "vendredi de 22 à 2"),
+        ("sv", "fredag från 22 till 2"),
+        ("nb", "fredag fra 22 til 2"),
+        ("it", "venerdì dalle 22 alle 2"))),
+])
+def test_a_range_over_the_midnight_behind_its_day(lang, text):
+    assert _read(lang, text) == (dt(2017, 6, 30, 22), dt(2017, 7, 1, 2, 1), "")
 
 
 @pytest.mark.parametrize("lang, text, start, end, remainder", [

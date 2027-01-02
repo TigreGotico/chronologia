@@ -61,6 +61,7 @@ def test_the_words_around_stay(text, day, hour, rest):
     ("sposta la riunione delle 9:30 del 5 giugno alle 10", 9, 30),
     ("sposta la riunione delle 9 e mezza del 5 giugno alle 10", 9, 30),
     ("il treno delle ore 9 il 5 giugno alle 10", 9, 0),
+    ("la riunione delle ore 9 è il 5 giugno alle 10", 9, 0),
 ])
 def test_an_hour_before_the_date_keeps_it(text, hour, minute):
     found = extract_timespan(text, "it", ANCHOR)
@@ -158,7 +159,6 @@ def test_two_appointments_stay_two(text, day, anchor):
     ("visite dall'una alle 3 e concerto il 5 giugno alle 21", 5),
     # a move from an hour, a day that comes back, and "dopo"
     ("sposta l'appuntamento dalle 9 al 5 giugno alle 10", 5),
-    ("la riunione delle ore 9 è il 5 giugno alle 10", 5),
     ("dopo il 5 giugno alle 9", 5),
     ("il 3/6 lavoro, il 5 giugno alle 9 dentista", 5),
 ])
@@ -201,9 +201,13 @@ def test_a_length_after_the_hour():
         datetime(2026, 6, 5, 9), datetime(2026, 6, 5, 11))
 
 
+def test_an_hour_with_a_month_is_its_first_one():
+    found = extract_timespan("a giugno alle 9", "it", ANCHOR)
+    assert (found.span.start_datetime, found.span.end_datetime) == (
+        datetime(2026, 6, 1, 9), datetime(2026, 6, 1, 9, 1))
+
+
 @pytest.mark.parametrize("text,first,last", [
-    # a month with no day keeps its whole span
-    ("a giugno alle 9", datetime(2026, 6, 1), datetime(2026, 7, 1)),
     ("la seconda settimana di giugno alle 9",
      datetime(2026, 6, 8), datetime(2026, 6, 15)),
     # an ordinal, a count of people and a number above 24 are no hour

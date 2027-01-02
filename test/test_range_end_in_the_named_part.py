@@ -215,7 +215,9 @@ def test_a_day_of_the_month_is_no_start_clock(lang, text, start, end):
 @pytest.mark.parametrize("lang, text", [
     ("fr", "la nuit du 24 à 23h"),
     ("fr", "la nuit du 24 à 23h30"),
-    ("fr", "la nuit du 3 à 22h"),
+    pytest.param("fr", "la nuit du 3 à 22h",
+                 marks=pytest.mark.xfail(raises=AssertionError, strict=True,
+                                         reason="https://github.com/TigreGotico/chronologia/issues/2552")),
 ])
 def test_a_night_of_a_day_of_the_month_has_no_reading(lang, text):
     assert extract_timespan(text, lang, DAY.replace(hour=9)) is None

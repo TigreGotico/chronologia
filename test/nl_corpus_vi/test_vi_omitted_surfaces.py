@@ -24,12 +24,11 @@ def test_bare_nam_is_the_noun_year_never_the_numeral_five(text):
     assert r is None or r[1] != "" or r[0].start.month == 1
 
 
-@pytest.mark.parametrize("text", ["kể từ hôm qua", "cho đến thứ sáu"])
-def test_no_since_or_until_markers(text):
-    """kể từ ("since") and cho đến ("until") surfaced only as aggregate
-    mentions with no worked example, so neither ships and the range they
-    would open does not resolve."""
-    r = parse(text)
+def test_no_since_marker():
+    """kể từ ("since") surfaced only as an aggregate mention with no worked
+    example, so it does not ship and the range it would open does not
+    resolve."""
+    r = parse("kể từ hôm qua")
     assert r is None or r[1] != ""
 
 

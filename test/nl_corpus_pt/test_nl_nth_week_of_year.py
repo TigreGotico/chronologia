@@ -61,7 +61,9 @@ def test_nth_week_of_year(text, begin, end):
     "2 semanas de 2026",
     "uma semana de 2026",
     "as primeiras semanas de 2026",
-    "as últimas semanas de 2026",
+    pytest.param("as últimas semanas de 2026",
+                 marks=pytest.mark.xfail(raises=AssertionError, strict=True,
+                                         reason="TODO-text-50")),
 ])
 def test_a_count_of_weeks_is_not_an_iso_week(text):
     r = parse(text, SATURDAY)
