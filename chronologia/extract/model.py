@@ -546,6 +546,8 @@ class LangSpec:
     # The article of an hour above one, alone or joined to its preposition
     # (gl "as", "ás")
     hour_articles: FrozenSet[str] = field(default_factory=frozenset)
+    #: forms of "one" that never name the hour: ru "в одном | магазине"
+    article_ones: FrozenSet[str] = field(default_factory=frozenset)
     # The endings of an ordinal that is the hour behind "after" (pl "po piątej",
     # and not "po piętnastym", the fifteenth)
     hour_ordinal_endings: FrozenSet[str] = field(default_factory=frozenset)

@@ -105,6 +105,7 @@ _EXACT = {
     "clause_clock_led": (("clock_led", _SET),),
     "clause_clock_article": (("clock_articles", _SET),),
     "clause_hour_article": (("hour_articles", _SET),),
+    "clause_article_one": (("article_ones", _SET),),
     "clause_hour_ordinal_ending": (("hour_ordinal_endings", _SET),),
     "clause_day_number_tail": (("day_number_tails", _SET),),
     "clause_day_number_article": (("day_number_articles", _SET),),

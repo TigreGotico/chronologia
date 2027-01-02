@@ -7,7 +7,7 @@ from chronologia.extract.constraints.clocks import ends_unread_range, is_noon
 from chronologia.extract.constraints.days import counts_days, is_instant
 from chronologia.extract.constraints.gaps import (MONTH, WEEK, YEAR, Event, Gap, beside_reminder,
                                                   dates_a_noun, distinct, end_before,
-                                                  gap_between, has, is_frame, labels,
+                                                  gap_between, has, is_frame, is_reminder, labels,
                                                   names_past, names_period, names_topic,
                                                   one_day_each, opens_clause,
                                                   phrase_end, says_only_time, sentence_ends,
@@ -29,6 +29,9 @@ NOTHING_SHARED = "G4"   # two events
 NEW_CLAUSE = "G5"       # two events
 FILLS_KIND = "G6"       # one event
 UNDECIDED = "G7"        # two events
+
+#: an event with the rule that parts it from the one in front
+Parted = Tuple[Optional[str], Event]
 
 
 def split_events(facts: Sequence[Fact], tokens: Sequence[Token], words: Words,
@@ -59,31 +62,32 @@ def split_events(facts: Sequence[Fact], tokens: Sequence[Token], words: Words,
             events, lambda event, part: decide(event, part, tokens, words, text))
         left = iter(decided)
         rules = [rule if rule in (TOUCH, FILLS_KIND) else next(left) for rule in rules]
-    events = _with_day_behind_place(_without_far_noon(events, tokens, words), tokens, words)
-    return _with_day_before(events, rules, tokens, words), rules
+    parting = [None, *(rule for rule in rules if rule not in (TOUCH, FILLS_KIND))]
+    parted = _without_far_noon(list(zip(parting, events)), tokens, words)
+    return _with_day_before(_with_day_behind_place(parted, tokens, words), tokens, words), rules
 
 
-def _with_day_behind_place(events: List[Event], tokens, words: Words) -> List[Event]:
+def _with_day_behind_place(parted: List[Parted], tokens, words: Words) -> List[Parted]:
     """The events, where a clock and its place have the day that two clocks share: "at 8 in
     the cinema | tuesday evening at 9 in the bar"."""
-    dated = list(events)
-    for at, (one, other) in enumerate(zip(events, events[1:])):
+    dated = list(parted)
+    for at, ((rule, one), (_, other)) in enumerate(zip(parted, parted[1:])):
         day = tuple(fact for fact in other if fact.kind is not Kind.CLOCK)
         between = tokens[one[-1].match.span[1]:other[0].match.span[0] + 1]
         if {fact.kind for fact in one} == {Kind.CLOCK} and has(other, Kind.CLOCK) \
                 and has(day, Kind.DAY) and day[0] is other[0] \
                 and not any(token.break_before for token in between) \
                 and stands_behind_a_place(one, day, tokens, words) and _share_time(one, day):
-            dated[at] = (*one, *day)
+            dated[at] = (rule, (*one, *day))
     return dated
 
 
-def _without_far_noon(events: List[Event], tokens, words: Words) -> List[Event]:
+def _without_far_noon(parted: List[Parted], tokens, words: Words) -> List[Parted]:
     """The events, with no clock on a day where "noon" or "midnight" touches one that it
     does not hold: nl "morgen om drie uur in de middag".  In a list of clocks each one
     counts, "friday 8 am, noon and 6 pm"; with no day, the first.  In sv "middag
     | klockan sex på onsdag" the day has its clock, and the noon is a meal."""
-    linked = words.glue | words.joins
+    linked, events = words.glue | words.joins, [event for _, event in parted]
 
     def is_listed(one, other):
         return has(one, Kind.CLOCK) and has(other, Kind.CLOCK) and all(
@@ -103,8 +107,8 @@ def _without_far_noon(events: List[Event], tokens, words: Words) -> List[Event]:
                          or not is_noon(fact) and fact.times[0].hour > 12)
             if not has(one, Kind.DAY) and any(map(is_noon, one)):
                 left = other
-            return [*events[:at], left, *events[at + 2:]]
-    return events
+            return [*parted[:at], (parted[at][0], left), *parted[at + 2:]]
+    return parted
 
 
 def _without_other_count(events: List[Event], tokens, words: Words) -> List[Event]:
@@ -162,17 +166,15 @@ def _without_today(events: List[Event], tokens, words: Words) -> List[Event]:
     return kept
 
 
-def _with_day_before(events: List[Event], rules: Sequence[str], tokens,
-                     words: Words) -> List[Event]:
-    dated, matches = events[:1], 0
-    for event, following in zip(events, events[1:]):
-        matches += len({id(fact.match) for fact in event})
+def _with_day_before(parted: List[Parted], tokens, words: Words) -> List[Event]:
+    dated = [parted[0][1]]
+    for (_, event), (rule, following) in zip(parted, parted[1:]):
         gap = tokens[event[-1].match.span[1]:following[0].match.span[0] + 1]
         parts = [fact.match for fact in dated[-1] if fact.kind is Kind.PART]
         # "tonight" is a day only for its own hours
         days = [fact for fact in dated[-1] if fact.kind is Kind.DAY
                 and all(fact.match is not part for part in parts)]
-        if rules[matches - 1] == NOTHING_SHARED and not has(following, Kind.DAY) \
+        if rule == NOTHING_SHARED and not has(following, Kind.DAY) \
                 and not any(is_instant(fact.match, words.spec) for fact in days) \
                 and not any(token.break_before for token in gap) \
                 and words.clause.isdisjoint(token.text for token in gap):
@@ -586,7 +588,7 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
             and not _names_today_twice(event, phrase) \
             or not _in_named_time(event, phrase, topic):
         return UNDECIDED, False
-    of_thing = _is_of_the_topic(event, phrase, between, topic, words) \
+    of_thing = _is_of_the_topic(event, phrase, tokens, topic, words) \
         or has(event, Kind.CLOCK) and not has(phrase, Kind.PART) \
         and tells_content(event[-1].match.span[1], phrase[0].match.span[0], tokens, words)
     joins = _in_one_clause(event, phrase, gap, frame, of_thing)
@@ -691,17 +693,19 @@ def _has_day_in_front(event: Event, tokens, words: Words) -> bool:
     return False
 
 
-def _is_of_the_topic(event: Event, phrase: Event, between: Sequence[Token], topic: bool,
-                     words: Words) -> bool:
+def _is_of_the_topic(event: Event, phrase: Event, tokens, topic: bool, words: Words) -> bool:
     """Whether the time behind "about" is that of the thing.  Behind a clock, a day is in
-    every sentence: "email the team at 4 pm about the trip on friday", fr "à 7h45 pour le
-    rapport de vendredi".  A part of the day is not when something to do stands there: pt
-    "lembra-me às 9 de ligar à mãe esta noite", but "remind me at 9 about the party
-    tonight"."""
-    said = {token.text for token in between}
+    every sentence: "email the team at 4 pm about the trip on friday".  A day behind "of" is
+    only in a reminder: fr "rappelle-moi à 7h45 le rapport de vendredi", and not es "nos vemos
+    a las 19:00 en la reunión del viernes".  A part of the day is not when something to do
+    stands there: pt "lembra-me às 9 de ligar à mãe esta noite", but "remind me at 9 about
+    the party tonight"."""
+    start, end = event[-1].match.span[1], phrase[0].match.span[0]
+    said = {token.text for token in tokens[start:end]}
     if has(event, Kind.CLOCK) and not has(phrase, Kind.PART):
-        return topic or not words.about.isdisjoint(said) \
-            or any(token.text in words.of for token in between[-1:])
+        return topic or not words.about.isdisjoint(said) or (
+            start < end and tokens[end - 1].text in words.of
+            and is_reminder(start, tokens, words))
     if has(event, Kind.CLOCK):
         return topic and words.deeds.isdisjoint(said)
     return topic and any(fact.kind is not Kind.CLOCK for fact in phrase)
