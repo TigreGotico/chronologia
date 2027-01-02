@@ -104,3 +104,12 @@ def test_today_with_the_weekday_of_another_day_has_no_time(lang, text):
 def test_twelve_with_its_noon_word_has_the_day_behind_it():
     text = "czy możesz ustawić modlitwę o dwunastej w południu w każdy piątek"
     assert extract_timespan(text, "pl", NOW).span.start_datetime == datetime(2027, 9, 17, 12)
+
+
+@pytest.mark.parametrize("text, start", [
+    ("दोपहर से 2 दिन पहले", datetime(2027, 9, 13, 12)),     # two days before noon
+    ("दोपहर से 2 दिन बाद", datetime(2027, 9, 17, 12)),      # two days after noon
+])
+def test_a_from_behind_its_word_opens_no_other_time(text, start):
+    result = extract_timespan(text, "hi", NOW)
+    assert (result.span.start_datetime, result.remainder) == (start, "")

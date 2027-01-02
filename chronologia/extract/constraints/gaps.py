@@ -116,6 +116,10 @@ def gap_between(event: Event, phrase: Event, tokens, words: Words) -> Gap:
     if lead in words.limits and opening - 1 > end \
             and tokens[opening - 2].text not in words.particles:
         lead = tokens[opening - 2].text     # "not before 11 am"
+    spec = words.spec
+    if opening == end + 1 and spec.positions.get("from") == "post" \
+            and lead in spec.connectors.get("from", ()):
+        lead = ""       # hi "दोपहर से | 2 दिन पहले": the word belongs to the event
     return Gap(frozenset(token.text for token in tokens[end:start]), lead, opening == end,
                end in breaks, opening in breaks, bool(breaks - {end, opening}))
 
