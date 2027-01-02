@@ -418,3 +418,38 @@ issue	lang	now	text	start	end
 2682	pt	2017-06-27T13:04	do dia 20, quarta, até hoje	2017-06-20	2017-06-28
 2718	de	2026-06-10T09:00	stelle alle alarme am morgen nach freitag aus	2026-06-13T05:00	2026-06-13T10:00
 2675	en	2026-06-01T09:00	every day before friday	2026-06-01T00:00	2026-06-02T00:00
+2743	bg	2017-06-27T13:04	рано сутрин	2017-06-28T04:00	
+2744	fr	2026-06-10T09:00	définir un rappel pour deux heures aprés-midi à propos de ma réunion	2026-06-10T14:00	2026-06-10T14:01
+2745	nl	2026-06-10T09:00	zet de wekker van de hele week tien uur in de ochtend in de maand april	2027-04-01T10:00	2027-04-01T10:01
+2746	es	2026-06-10T09:00	por favor envíe un correo al señor richard diciendo que me reuniré con él el primero de febrero veinte y diecisiete a las cinco p metro en esta oficina	2017-02-01T17:00	2017-02-01T17:01
+2747	en	2026-06-10T09:00	remind me about tomorrow's meeting tonight	2026-06-10T21:00	
+2747	en	2026-06-10T09:00	olly remind me about tomorrow's meeting tonight	2026-06-10T21:00	
+2747	es	2026-06-10T09:00	recuérda me la reunión de mañana esta noche	2026-06-10T20:00	
+2747	es	2026-06-10T09:00	siri recuerda me la reunión de mañana esta noche	2026-06-10T20:00	
+2747	fr	2026-06-10T09:00	rappelle moi la réunion de demain ce soir	2026-06-10T18:00	
+2747	fr	2026-06-10T09:00	olly rappelle-moi la réunion de demain ce soir	2026-06-10T18:00	
+2747	pt	2026-06-10T09:00	lembrar me sobre a reunião de amanhã esta noite	2026-06-10T19:00	
+2748	fr	2026-06-10T09:00	je ne suis pas disponible de quatre à six heures du soir demain marquer mon calendrier	2026-06-11T16:00	2026-06-11T18:01
+2748	pt	2026-06-10T09:00	não estou disponível das quatro às seis da noite de amanhã marca o meu calendário	2026-06-11T16:00	2026-06-11T18:01
+2748	pt	2026-06-10T09:00	quais reuniões eu tenho das oito às dez hoje	2026-06-10T20:00	2026-06-10T22:01
+2748	it	2026-06-10T09:00	salva l'evento dalle diciassette alle diciotto per il diciotto marzo	2027-03-18T17:00	2027-03-18T18:01
+2748	nl	2026-06-10T09:00	welke evenementen staan er in mijn agenda van twee tot vier uur in de middag vandaag	2026-06-10T14:00	2026-06-10T16:01
+2748	pl	2026-06-10T09:00	zapisz wydarzenie od piątej do szóstej po południu osiemnastego marca	2027-03-18T17:00	2027-03-18T18:01
+2748	ru	2026-06-10T09:00	сохрани событие с пяти до шести часов вечера восемнадцатого марта	2027-03-18T17:00	2027-03-18T18:01
+2749	de	2026-06-10T09:00	setze eine besprechung mit der buchhaltung um zwei dreißig p. m. am freitag an	2026-06-12T14:30	2026-06-12T14:31
+2749	de	2026-06-10T09:00	mittagstreffen um zwölf uhr dreißig zweiten januar lisa	2027-01-02T12:30	2027-01-02T12:31
+2750	fr	2026-06-10T09:00	quinze heures réunion demain me rappeler quatre heures avant cette réunion	2026-06-11T15:00	2026-06-11T15:01
+2751	fr	2026-06-10T09:00	rappelle moi à deux p. m. mardi pour les quinze heure réunion avec le patron	2026-06-16T14:00	2026-06-16T14:01
+2752	ru	2026-06-10T09:00	в каких местах я был в первые пятнадцать дней этого месяца	2026-06-01	2026-06-16
+2753	ru	2026-06-10T09:00	поставить будильник на двенадцать следующих недель на восемь утра	2026-06-11T08:00	2026-06-11T08:01
+2754	ru	2026-06-10T09:00	было ли рождество одна тысяча девятьсот семьдесят второго выходным днём	1972-01-07	1972-01-08
+2758	bg	2017-06-27T13:04	Тази година смятаме да посрещнем Нова година на хижа в Рила, далеч от шума на града.	2018-01-01	2018-01-02
+2759	hu	2017-06-27T13:04	Húsvét vasárnapja után három nappal végre elkezdjük felújítani a nagymama régi konyháját.	2018-04-04	2018-04-05
+2760	nl	2026-06-10T09:00	als mijn pakketje laat zien dat het bezorgd wordt morgen kan je een alarm instellen voor een uur later dankjewel	2026-06-11	2026-06-12
+2761	en	2026-06-10T09:00	set alarm of every tuesday of march month morning eight am	2027-03-02T08:00	2027-03-02T08:01
+2761	it	2026-06-10T09:00	imposta sveglia ogni martedì del mese di marzo alle otto di mattina	2027-03-02T08:00	2027-03-02T08:01
+2741	en	2026-06-10T09:00	set the alarm for one please tomorrow is a holiday	2026-06-10T13:00	2026-06-10T13:01
+2683	nl	2026-06-10T09:00	is er een zeventien uur trein op woensdag naar rotterdam	2026-06-10T17:00	2026-06-10T17:01
+2699	es	2026-06-10T09:00	solo recuérdame que tengo que estar en la biblioteca semana desde hoy a las cinco	2026-06-17T05:00	2026-06-17T05:01
+2703	fr	2026-06-10T09:00	quel est mon emploi du temps de neuf heures à onze heures demain	2026-06-11T09:00	2026-06-11T11:01
+2720	fr	2026-06-10T09:00	ai je besoin d'une veste d'hiver ce matin	2026-06-10T04:00	2026-06-10T12:00
