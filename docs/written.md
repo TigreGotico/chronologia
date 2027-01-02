@@ -180,4 +180,4 @@ The clock of a locale is the clock of its short time format. Kabyle has the 12-h
 The data is under the Unicode License V3, in `LICENSE-CLDR`. The sentences of `test/real_clocks.tsv` have their own licences, which the first lines of the file name: CC BY 4.0 for MASSIVE and SLURP, and CC BY 2.0 FR for Tatoeba.
 
 ---
-[← Speaking dates, times and years](spoken.md) · [Home](index.md) · [How the extraction pipeline works →](architecture.md)
+[← The writer data](spoken-data.md) · [Home](index.md) · [How the extraction pipeline works →](architecture.md)

@@ -1,0 +1,46 @@
+{
+ "English": [
+  {
+   "name": "morning",
+   "start": 6.0,
+   "end": 12.0
+  },
+  {
+   "name": "afternoon",
+   "start": 12.0,
+   "end": 18.0
+  },
+  {
+   "name": "evening",
+   "start": 18.0,
+   "end": 21.0
+  },
+  {
+   "name": "night",
+   "start": 21.0,
+   "end": 30.0
+  }
+ ],
+ "Spanish": [
+  {
+   "name": "madrugada",
+   "start": 0.0,
+   "end": 6.0
+  },
+  {
+   "name": "manana",
+   "start": 6.0,
+   "end": 12.0
+  },
+  {
+   "name": "tarde",
+   "start": 12.0,
+   "end": 20.0
+  },
+  {
+   "name": "noche",
+   "start": 20.0,
+   "end": 24.0
+  }
+ ]
+}

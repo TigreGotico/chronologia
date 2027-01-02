@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Spelled-number folding pre-pass for Albanian, plus its noun government.
+"""Spelled-number folding pre-pass for Albanian.
 
 The tokenizer only recognises *digit* runs as numbers, and Albanian speech
 spells them.  This pass folds a run of spelled number-words into a single
@@ -24,12 +24,6 @@ maps each to the marker/unit pair the ``rel_period`` order reads instead of
 deriving any of them from the others.  ``vjet`` is also the plural of ``vit``
 ("dy vjet më parë" == two years ago), so the adverb reading fires only where
 no count precedes it.
-
-And the counted noun's form is not free: it is selected by the word that
-governs it.  :func:`governed_form` states that selection -- ablative after
-``pas``, indefinite after ``më parë``/``para``, bare indefinite after
-``këtë``/``çdo``, definite accusative only inside the fused ``e kaluar`` /
-``e ardhshëm`` frame -- and :func:`unit_surface` spells it per unit.
 """
 from __future__ import annotations
 
@@ -126,106 +120,6 @@ _YEAR_ADVERBS: Dict[str, Tuple[str, str]] = {
     "sivjet": ("këtë", "vit"),
     "mot": ("e ardhshëm", "vit"),
 }
-
-
-# ---------------------------------------------------------------------------
-# Noun government: which form of the counted noun a construction takes.
-#
-# CLDR 47 ``dateFields.json`` for ``sq`` spells one form per construction and
-# they disagree with each other, so a single "the word for day" would be wrong
-# three times out of four:
-#
-#     pas {0} dite / pas {0} ditësh     ablative, singular or -sh plural
-#     {0} ditë / {0} ditë më parë       indefinite
-#     këtë javë, çdo ditë               bare indefinite
-#     javën e kaluar, muajin e ardhshëm definite accusative
-#
-# The ablative and definite-accusative cells are confirmed against
-# en.wiktionary.org's declension tables for ditë, javë, muaj, vit, orë,
-# minutë, sekondë and shekull.
-# ---------------------------------------------------------------------------
-INDEFINITE = "indef"
-INDEFINITE_PLURAL = "indef_pl"
-ABLATIVE_SINGULAR = "abl_sg"
-ABLATIVE_PLURAL = "abl_pl"
-DEFINITE_ACCUSATIVE = "def_acc"
-
-#: markers that put their counted noun in the ablative ("in/after X")
-ABLATIVE_MARKERS = frozenset({"pas"})
-#: markers that leave it indefinite, pluralised by the count ("X ago")
-INDEFINITE_MARKERS = frozenset({"më parë", "para"})
-#: determiners taking a bare indefinite noun ("this X", "every X")
-BARE_MARKERS = frozenset({"këtë", "çdo"})
-#: the fused last/next frame, the one construction taking a definite noun
-DEFINITE_MARKERS = frozenset({"e kaluar", "e ardhshëm", "e ardhshme"})
-
-
-def governed_form(marker: str, n: int = 1) -> str:
-    """The form the noun takes under ``marker``, counted ``n`` times.
-
-    ``n`` matters only where the marker's construction distinguishes number:
-    the ablative and the indefinite both split singular from plural, the bare
-    and definite frames take no count at all.
-    """
-    if marker in ABLATIVE_MARKERS:
-        return ABLATIVE_SINGULAR if abs(int(n)) == 1 else ABLATIVE_PLURAL
-    if marker in INDEFINITE_MARKERS:
-        return INDEFINITE if abs(int(n)) == 1 else INDEFINITE_PLURAL
-    if marker in BARE_MARKERS:
-        return INDEFINITE
-    if marker in DEFINITE_MARKERS:
-        return DEFINITE_ACCUSATIVE
-    raise KeyError(marker)
-
-
-#: unit noun surfaces per governed form.  ``vit``/``vjet`` is suppletive: the
-#: singular stem is ``vit`` and the plural stem ``vjet``, which is why the
-#: indefinite plural and the ablative plural change stem while day/week/month
-#: keep theirs.
-UNIT_FORMS: Dict[str, Dict[str, str]] = {
-    "day": {INDEFINITE: "ditë", INDEFINITE_PLURAL: "ditë",
-            ABLATIVE_SINGULAR: "dite", ABLATIVE_PLURAL: "ditësh",
-            DEFINITE_ACCUSATIVE: "ditën"},
-    "week": {INDEFINITE: "javë", INDEFINITE_PLURAL: "javë",
-             ABLATIVE_SINGULAR: "jave", ABLATIVE_PLURAL: "javësh",
-             DEFINITE_ACCUSATIVE: "javën"},
-    "month": {INDEFINITE: "muaj", INDEFINITE_PLURAL: "muaj",
-              ABLATIVE_SINGULAR: "muaji", ABLATIVE_PLURAL: "muajsh",
-              DEFINITE_ACCUSATIVE: "muajin"},
-    "year": {INDEFINITE: "vit", INDEFINITE_PLURAL: "vjet",
-             ABLATIVE_SINGULAR: "viti", ABLATIVE_PLURAL: "vjetësh",
-             DEFINITE_ACCUSATIVE: "vitin"},
-    "hour": {INDEFINITE: "orë", INDEFINITE_PLURAL: "orë",
-             ABLATIVE_SINGULAR: "ore", ABLATIVE_PLURAL: "orësh",
-             DEFINITE_ACCUSATIVE: "orën"},
-    "minute": {INDEFINITE: "minutë", INDEFINITE_PLURAL: "minuta",
-               ABLATIVE_SINGULAR: "minute", ABLATIVE_PLURAL: "minutash",
-               DEFINITE_ACCUSATIVE: "minutën"},
-    "second": {INDEFINITE: "sekondë", INDEFINITE_PLURAL: "sekonda",
-               ABLATIVE_SINGULAR: "sekonde", ABLATIVE_PLURAL: "sekondash",
-               DEFINITE_ACCUSATIVE: "sekondën"},
-    "century": {INDEFINITE: "shekull", INDEFINITE_PLURAL: "shekuj",
-                ABLATIVE_SINGULAR: "shekulli", ABLATIVE_PLURAL: "shekujsh",
-                DEFINITE_ACCUSATIVE: "shekullin"},
-}
-
-
-def unit_surface(kind: str, marker: str, n: int = 1) -> str:
-    """The surface of unit ``kind`` counted ``n`` times under ``marker``."""
-    return UNIT_FORMS[kind][governed_form(marker, n)]
-
-
-#: the gendered three: ``tri`` counts a feminine noun, ``tre`` a masculine
-#: one.  Week, day, hour, minute and second are feminine; month, year and
-#: century are masculine (en.wiktionary.org gender marks).
-FEMININE_UNITS = frozenset({"day", "week", "hour", "minute", "second"})
-
-
-def three(kind: str) -> str:
-    """The form of "three" that agrees with unit ``kind``."""
-    if kind not in UNIT_FORMS:
-        raise KeyError(kind)
-    return "tri" if kind in FEMININE_UNITS else "tre"
 
 
 # ---------------------------------------------------------------------------

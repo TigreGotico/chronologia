@@ -120,11 +120,11 @@ TimeSpanResult = DateSpanResult
 
 
 class DateTimeEngine:
-    """Convenience facade wiring the stages for one language.
+    """The stages of the extractor for one language, for work on the library itself;
+    a program calls ``extract_timespan``.
 
-    Not a public API surface -- a test/introspection helper that runs the
-    full pipeline (tokenize -> normalise -> match -> resolve) and returns
-    every resolved construction in text order.
+    Runs the full pipeline (tokenize -> normalise -> match -> resolve) and
+    returns every resolved construction in text order.
     """
 
     def __init__(self, spec: LangSpec,

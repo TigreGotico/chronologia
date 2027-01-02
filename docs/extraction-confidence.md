@@ -11,11 +11,20 @@ see: docs/extraction.md, docs/transparency.md, docs/rulings.md
 This page answers: how sure is the library of a reading, and which other readings did it see?
 
 ```python
-from datetime import datetime, timedelta
-from chronologia import extract_timespan
+from datetime import datetime
+from chronologia import extract_candidates
 
-anchor = datetime(2017, 6, 27, 13, 4)   # a Tuesday afternoon; the examples below reuse it
+anchor = datetime(2027, 6, 7, 9, 0)  # a Monday
+
+for candidate in extract_candidates("next tuesday at 5", "en", anchor):
+    print(candidate.span.start_datetime, round(candidate.confidence, 2))
+# 2027-06-08 05:00:00 0.74
+# 2027-06-08 00:00:00 0.37
+# 2027-06-07 17:00:00 0.24
+# 2027-06-08 00:00:00 0.18
 ```
+
+The list starts with the reading that `extract_timespan` gives. Use the confidence to rank the readings of one phrase, not to compare two phrases.
 
 ## Seeing why a parse landed
 
@@ -46,9 +55,11 @@ from datetime import datetime
 
 for c in extract_candidates("june 2027", "en", datetime(2017, 6, 27)):
     print(c.construction, round(c.confidence, 3), repr(c.remainder))
-# calendar_date ''      -> the whole phrase read as a month+year, ranked first
-# year_ref      'june'  -> a weaker reading: just "2027", "june" stranded, ranked lower
+# calendar_date 0.684 ''
+# year_ref 0.457 'june'
 ```
+
+The first reading is the whole phrase, a month and a year. The second reads only "2027" and leaves "june", so it ranks lower.
 
 The score answers "how sure are we of this reading", not "how much of the sentence did it explain". A phrase read the same way scores the same however much ordinary conversation surrounds it:
 
@@ -93,6 +104,8 @@ The span runs from the first character the candidate consumed to the last one. W
 `extract_timespan` returns `(span, remainder)` and no position. Its answer can differ from `extract_candidates(...)[0]`. A length after a clock extends the answer, so the span in `char_span` of the first candidate covers less than the answer does:
 
 ```python
+from chronologia import extract_timespan
+
 text = "Besprechung um 15:15 für 45 Minuten"
 span, remainder = extract_timespan(text, "de", datetime(2017, 6, 27, 13, 4))
 print(span.start_datetime, span.end_datetime, repr(remainder))
@@ -138,7 +151,7 @@ The second is a counted noun after a clock preposition (ruling 22). The third is
 
 It is also **not a judgement about the sentence**. The parser cannot tell a look-alike from a real date, for example "christmas came early" or "fall for the trick". It reads the look-alike as confidently as the real thing, because the reading is the same. Telling the two apart needs the sentence's meaning, which belongs to the consumer (see [look-alike words](extraction-refusals.md#known-limitations-homographs-and-confusables)).
 
-The engine holds itself to two tested rules (`test/test_confidence.py`). Take a sample of the gold corpus of every language. A fully claimed gold phrase scores above each partial reading of the same text. A phrase scores the same alone and in a long sentence.
+The engine holds itself to two tested rules (`test/test_confidence.py`). Take a sample of the test corpus of every language. A phrase that is read in full scores above each partial reading of the same text. A phrase scores the same alone and in a long sentence.
 
 ## Reasons and confidence
 

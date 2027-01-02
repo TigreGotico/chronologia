@@ -144,7 +144,7 @@ except AmbiguousPeriodError:
 
 british = lookup("bronze age", region="GB")
 late_bronze = subdivide(british, "late")   # chart-defined subdivision wins
-print("Late British Bronze Age:", late_bronze.start.year, "..", late_bronze.end.year)
+print("Late British Bronze Age:", late_bronze.start.year, "..", late_bronze.end.year)  # Late British Bronze Age: -1149 .. -799
 
 # 3. Significant figures: the WIDTH is the precision claim. Pass strings,
 #    because "66" and "66.043" carry different meanings the moment you type them.
@@ -188,7 +188,7 @@ print("Civil 1 Ramadan 1449:", ramadan.isoformat()[:10])  # Civil 1 Ramadan 1449
 # Prayer times as a NAMED convention, the angle school is explicit, not hidden:
 pt = prayer_times(AstroDate(2028, 1, 28), 21.4225, 39.8262,
                   convention="umm_al_qura_makkah", zone=ZoneInfo("Asia/Riyadh"))
-print("Fajr / Maghrib in Makkah:", pt.fajr.strftime("%H:%M"), "/", pt.maghrib.strftime("%H:%M"))
+print("Fajr / Maghrib in Makkah:", pt.fajr.strftime("%H:%M"), "/", pt.maghrib.strftime("%H:%M"))  # Fajr / Maghrib in Makkah: 05:40 / 18:06
 
 # Chinese zodiac and New Year for the festival:
 print("2027 is the year of the", year_cycle_label(AstroDate(2027, 6, 1), "chinese_zodiac"))  # 2027 is the year of the goat
@@ -226,7 +226,7 @@ eq = equinox(2027, "march")
 print("equinox 2027:", eq.start.isoformat()[:19], "+/-", int(eq.width.total_seconds() / 2), "s")  # equinox 2027: 2027-03-20T20:23:54 +/- 60 s
 
 # A Chinese solar term (the same solar geometry, named the East-Asian way):
-print("start of spring (lichun):", solar_term(2027, "lichun").start.isoformat()[:16])
+print("start of spring (lichun):", solar_term(2027, "lichun").start.isoformat()[:16])  # start of spring (lichun): 2027-02-04T01:16
 
 # "Full moon tonight" is really a day-wide window, and it says so:
 full = next_phase(AstroDate(2027, 6, 1), "full")
@@ -294,7 +294,7 @@ print("wall clock preserved:", tomorrow.strftime("%Y-%m-%d %H:%M"))  # wall cloc
 utc_event = AstroDate(2027, 1, 1, 0, 0, 0)
 gps_event = utc_to_gps(utc_event)
 print("UTC 00:00:00 == GPS", gps_event.strftime("%H:%M:%S"))  # UTC 00:00:00 == GPS 00:00:18
-print("TAI-UTC offset:", utc_tai_offset(utc_event), "s")
+print("TAI-UTC offset:", utc_tai_offset(utc_event), "s")  # TAI-UTC offset: 37 s
 assert gps_to_utc(gps_event) == utc_event                       # round-trips exactly
 
 # 4. ISO-week / fiscal logic: which civil date is ISO week 1, Monday of 2027?
@@ -333,7 +333,7 @@ assert june.contains(AstroDate(2027, 6, 15))
 # And it can tell a vague utterance from a precise one by the span's WIDTH,
 # which a single collapsed instant would have thrown away:
 precise, _ = extract_timespan("9am on the 15th of june 2027", "en", anchor)
-print("'june 2027' is", june.width // precise.width, "times vaguer than '9am on the 15th'")
+print("'june 2027' is", june.width // precise.width, "times vaguer than '9am on the 15th'")  # 'june 2027' is 43200 times vaguer than '9am on the 15th'
 ```
 
 The span is the whole contribution: "June 2027" stays a month wide. The assistant can test containment with no guess. The difference between a vague utterance and a precise one survives as the span's width instead of being flattened to a timestamp. The library reads the date *and* keeps it honest.
@@ -353,4 +353,4 @@ The archivist reaches for that honesty to keep uncertain provenance uncertain. T
 The engineer to branch on a fold instead of shipping a wrong instant. The voice assistant to answer a vague question vaguely. Different reasons, same engine, one that would rather tell you what is knowable than guess.
 
 ---
-[← Write a date as words](task-spoken.md) · [Home](index.md) · [Overview →](overview.md)
+[← Getting started](getting-started.md) · [Home](index.md) · [Reading dates written by humans →](extraction.md)
