@@ -40,6 +40,13 @@ class Reading(NamedTuple):
     left_out: Tuple[LeftOut, ...] = ()      # the other times of the text
 
 
+class DayInFront(NamedTuple):
+    """The day of a clock in a list, for the clocks behind it."""
+    days: Event
+    start: AstroDate    # the time of that clock
+    end: int            # the position behind its words
+
+
 def read_event(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
                anchor: datetime, text: str, as_written: bool = False) -> Optional[Reading]:
     """The :func:`main_event` of a text.  One whose facts contradict each other gives no
@@ -122,14 +129,75 @@ def read_events(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
     words = words_of(spec)
     tokens = without_short_stops(tokens, facts, spec, text)
     events, _ = split_events(facts, tokens, words, text)
-    found, seen = [], set()
+    found, seen, front = [], set(), None
     for event in events:
         # a later event can have the day of the one before it: "tomorrow morning or evening"
         own = {id(fact.match): fact.match for fact in event if id(fact.match) not in seen}
         seen |= own.keys()
-        found.append((list(own.values()),
-                      _read_one(event, events, facts, spec, tokens, anchor, text)))
+        shared = front is not None and _is_on_day_of(front, event, tokens, words, anchor)
+        if shared:
+            event = (*front.days, *event)
+        reading = _read_one(event, events, facts, spec, tokens, anchor, text)
+        later = _second_half(event) if shared and reading else None
+        if later and _wall_start(reading) <= front.start < _wall_start(reading) + timedelta(hours=12):
+            reading = _read_one(later, events, facts, spec, tokens, anchor, text)
+        if has(event, Kind.DAY):
+            days = _days_to_share(event, tokens, words)
+            front = DayInFront(days, _wall_start(reading), event[-1].match.span[1]) \
+                if days and reading and has(event, Kind.CLOCK) else None
+        found.append((list(own.values()), reading))
     return found
+
+
+def _wall_start(reading: Reading) -> AstroDate:
+    return reading.resolution.value.start.replace(tzinfo=None)
+
+
+def _days_to_share(event: Event, tokens: Sequence[Token], words: Words) -> Event:
+    """The day of ``event`` that the clocks behind it share, ruling 42.  "Tonight" is a day
+    only for its own hours."""
+    parts = [fact.match for fact in event if fact.kind is Kind.PART]
+    days = tuple(fact for fact in event if fact.kind is Kind.DAY
+                 and not any(fact.match is part for part in parts))
+    no_day = names_period(days) or dates_a_noun(event, tokens, words) \
+        or any(is_instant(fact.match, words.spec) for fact in days)
+    return () if no_day else days
+
+
+def _is_on_day_of(front: DayInFront, event: Event, tokens: Sequence[Token], words: Words,
+                  anchor: datetime) -> bool:
+    """Whether ``event`` is a clock with no day on the day in front of it: "on friday the
+    lawyer at 2 pm and the accountant at 4:30 pm" (ruling 42)."""
+    clock = next((fact for fact in event if fact.kind is Kind.CLOCK), None)
+    if clock is None or has(event, Kind.DAY):
+        return False
+    # "friday at 9 pm and at 2 am" is open
+    if len(clock.times) == 1 and clock.times[0].hour < SMALL_HOURS_END \
+            and front.start.hour >= 12:
+        return False
+    start = event[0].match.span[0]
+    between = range(front.end, start)
+    said = [tokens[at].text for at in between]
+    # "the exam is friday at 10, remind me at 8"
+    if not words.reminders.isdisjoint(said):
+        return False
+    commands = [at for at in between if tokens[at].text in words.spec.commands]
+    is_past = front.start < AstroDate.from_datetime(
+        anchor.replace(tzinfo=None))
+    # "we met yesterday at 7, call me at 5", "dentist friday at 9. Call mum at 5"
+    return not (commands and is_past) and not any(
+        # "Please call mum"
+        tokens[at].sentence_break_before or tokens[at - 1].sentence_break_before
+        for at in commands)
+
+
+def _second_half(event: Event) -> Optional[Event]:
+    """The event with the second half of the day for an hour that leaves it open."""
+    clock = next(fact for fact in event if fact.kind is Kind.CLOCK)
+    if len(clock.times) == 1 or has(event, Kind.PART):
+        return None
+    return tuple(replace(fact, times=fact.times[1:]) if fact is clock else fact
+                 for fact in event)
 
 
 def _read_one(event: Event, events: Sequence[Event], facts: Sequence[Fact], spec: LangSpec,

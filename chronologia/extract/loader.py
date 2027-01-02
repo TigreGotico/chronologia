@@ -122,6 +122,7 @@ _EXACT = {
     "clause_place_phrase": (("place_phrases", _SET),),
     "clause_relative_phrase": (("relative_phrases", _SET),),
     "clause_request": (("requests", _SET),),
+    "clause_command": (("commands", _SET),),
     "clause_determiner": (("determiners", _SET),),
     "clause_postposition": (("postpositions", _SET),),
     "clause_request_topic": (("request_topics", _SET),),

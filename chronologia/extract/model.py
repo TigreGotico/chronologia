@@ -604,6 +604,8 @@ class LangSpec:
     # A verb and its person that open a request whose "to" marks a verb and no
     # range: "remind me at 8 to call mum tonight".
     requests: FrozenSet[str] = field(default_factory=frozenset)
+    # Imperatives that open a request: "call", "write", "wake"
+    commands: FrozenSet[str] = field(default_factory=frozenset)
     # Articles and possessives that stand before the noun of such a phrase: "at
     # my place".
     determiners: FrozenSet[str] = field(default_factory=frozenset)

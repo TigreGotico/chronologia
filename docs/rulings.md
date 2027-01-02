@@ -250,5 +250,16 @@ An hour without a ruling is open, and an open hour keeps its reading: `test/cloc
 
 **41. A count before a multi-word working-day noun gives no rule**. "cada 3 días laborables", "a cada 3 dias úteis" and "every other working day" step over the weekend, and no RFC 5545 rule part expresses that step, so `extract_recurrence` returns None. An ordinal with no period names no rule either: "every first business day" and "cada primer día laborable" return None. The one-word class noun keeps the interval reading it had before the multi-word nouns existed: "every other weekday" is `FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,TU,WE,TH,FR`, and "every first weekday" is `FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR`.
 
+**42. In a list, a clock with no day is on the day of the clock in front of it**. `extract_timespans` reads "on friday the lawyer at 2 pm and the accountant at 4:30 pm" as Friday 14:00 and Friday 16:30. `extract_timespan` gives the first one.
+
+An hour that leaves its half of the day open goes forward in the list. When it is not later than the clock in front, and its second half is, it is in the second half: "friday at 9 and at 3" is 09:00 and 15:00, and "tomorrow at 8 breakfast, lunch at 1 and dinner at 7" is 08:00, 13:00 and 19:00. An hour with its half ("at noon", "at 3 am", "15:00") stays as said.
+
+These clocks do not take the day:
+
+- A clock behind a word for a reminder: in "the exam is friday at 10, remind me at 8" the reminder is today.
+- A clock in a sentence that opens with a request (`clause_command.voc`): in "dentist on friday at 9. Call mum at 5" the call is today. Another sentence takes the day: "we meet tomorrow at 10. Lunch is at 12:30".
+- A clock behind a request word and a past day: "we met yesterday at 7, call me at 5".
+- A clock behind "tonight", which is a day only for its own hours.
+
 ---
 [← EDTF: how archives write dates they're not sure about](edtf.md) · [Home](index.md) · [Calendars →](calendars.md)
