@@ -58,7 +58,7 @@ Albanian is the locale whose sources are thinnest overall. Outside the weekday a
 
 **The Wiktionary `ditë` declension table** has an ablative row that does not match the ablative forms CLDR's own patterns give. The CLDR-derived forms are what ship. That table is not relied on.
 
-**Gender for the `tre` / `tri` split.** Albanian marks gender on "three". `javë` is feminine and `muaj` and `vit` masculine, inferred from the endings CLDR's definite-accusative and ablative forms show. The genders of `ditë` and `orë` were not independently cross-checked.
+**Gender for the `tre` / `tri` split.** Albanian marks gender on "three". `ditë`, `javë`, `orë`, `minutë` and `sekondë` are feminine, and `muaj`, `vit` and `shekull` are masculine. The gender marks are those of Wiktionary, and each `unit_*.voc` file names its page.
 
 ## What refuses
 
