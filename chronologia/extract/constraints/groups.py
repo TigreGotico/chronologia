@@ -346,8 +346,9 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
     shares = _share_time(event, part)
     if dates_a_noun(event, tokens, words) and (has(part, Kind.DAY) or names_period(event)):
         return NEW_CLAUSE, False    # "the notes from last week | on friday at 9"
-    if weeks_with(event, part) and _opens_months(part, tokens, words):
-        return UNDECIDED, False     # fr "chaque lundi | de juin à août"
+    if (weeks_with(event, part) or names_period(event)) and _opens_months(
+            part, tokens, words):
+        return UNDECIDED, False     # fr "chaque lundi | de juin à août", "l'année dernière | …"
     for day, period in ((event, part), (part, event)):
         if len(day) > 1 and weeks_with(day, period) and (shares or not weeks_with(day, day)):
             # "friday evening in october", and not "friday evening winter market"
@@ -481,7 +482,8 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
         return UNDECIDED, False
 
     # "on friday, at 9 we meet"; not "at 8 we watch the morning show"
-    closes = day_ends or clock_beside or tokens[closing].text in words.tails | words.joins \
+    closes = day_ends or clock_beside or tokens[closing].text in (
+        words.tails | words.joins | words.ends) \
         or frame and gap.at_end
     # a clock can bring a part of the day of its own: de "Freitag Nacht, morgens um 2"
     kinds = {fact.kind for fact in phrase}
