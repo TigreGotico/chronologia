@@ -153,6 +153,39 @@ def test_the_day_of_a_request(lang, text, day, hour, read):
 
 @READERS
 @pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("lang,text", [
+    ("it", "imposta la sveglia alle dieci di mattina per il mese di aprile"),
+    ("pt", "programar o alarme às dez da manhã no mês de abril"),
+    ("en", "set an alarm at ten am for the month of april"),
+])
+def test_a_clock_with_a_month_is_its_first_one(lang, text, hour, read):
+    check(read, text, lang, hour, clock(datetime(2027, 4, 1, 10)))
+
+
+@READERS
+@pytest.mark.parametrize("hour,day", [(9, 10), (14, 11), (22, 11)])
+@pytest.mark.parametrize("lang,text", [
+    ("it", "imposta la sveglia alle dieci di mattina per il mese di giugno"),
+    ("en", "set an alarm at ten am for the month of june"),
+])
+def test_a_clock_with_the_month_that_runs_is_not_past(lang, text, hour, day, read):
+    check(read, text, lang, hour, clock(june(day, 10)))
+
+
+@pytest.mark.parametrize("hour", HOURS)
+@pytest.mark.parametrize("lang,text", [
+    ("it", "in che giorni lavorerò di notte nel mese di marzo"),
+    ("pt", "que dias irei trabalhar à noite no mês de março"),
+    ("en", "which days do i work at night in march"),
+])
+def test_a_part_of_the_day_with_a_month_is_the_month(lang, text, hour):
+    march = datetime(2027, 3, 1), datetime(2027, 4, 1)
+    check(extract_timespan, text, lang, hour, march)
+    assert _mentions(text, lang, hour) == [march]
+
+
+@READERS
+@pytest.mark.parametrize("hour", HOURS)
 @pytest.mark.parametrize("lang,text,start,end", [
     # the night that ended this morning
     ("fr", "joue la playlist que nous écoutions la nuit dernière", june(10), june(10, 4)),
