@@ -178,13 +178,20 @@ def test_a_clock_counted_back_from_one_is_said_as_twelve(facts):
     # ruling 23: a digit clock is open but for a leading zero and the hour 12
     ("en", "wake me up at 6:30", False), ("en", "at 03:30", True), ("en", "at 12:30", True),
     ("pt", "às 8h30", True), ("pt", "às 8h", True), ("en", "at 8 utc", True),
-    ("pt", "às 9:30 am", True), ("pt", "às 9:30 pm", False), ("de", "um 9:30 am Bahnhof", False),
+    # "am" is a word of de, and it stands behind a written clock in real use
+    ("de", "um 9:30 am", True),
 ])
 def test_a_clock_that_stands_as_written(facts, lang, text, as_written):
     _, found = facts(text, lang)
     clock, = (f for f in found if f.kind is Kind.CLOCK)
     assert clock.as_written is as_written
     assert len(clock.times) == 2
+
+
+@pytest.mark.parametrize("text, hour", [("às 9:30 am", 9), ("às 9:30 pm", 21)])
+def test_am_and_pm_close_a_digit_clock(facts, text, hour):
+    _, found = facts(text, "pt")
+    assert [fact.times for fact in found if fact.kind is Kind.CLOCK] == [(time(hour, 30),)]
 
 
 def test_a_part_of_the_day_that_no_match_reads_is_a_fact(facts):

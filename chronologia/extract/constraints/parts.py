@@ -123,8 +123,10 @@ def is_night(spec: LangSpec, word: str) -> bool:
 
 def is_this_behind(tokens: Sequence[Token], at: int, spec: LangSpec) -> bool:
     """Whether ``tokens[at]`` is a "this" that stands behind its part of the day: vi "chiều
-    | nay".  Not "friday evening | this is", nor da "fredag aften | i 2027"."""
-    return (at < len(tokens) and tokens[at].text in spec.connectors.get("thisdeixis", ())
+    | nay", "a soft evening | tonight".  Not "friday evening | this is", nor da "fredag
+    aften | i 2027"."""
+    return (at < len(tokens) and tokens[at].text in {
+                *spec.connectors.get("thisdeixis", ()), *spec.daypart_today_words}
             and tokens[at].text not in spec.rel_markers
             and not any(tokens[at].text in spec.connectors.get(key, ())
                         for key in ("on", "in", "at", "of")))

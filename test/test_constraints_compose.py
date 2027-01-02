@@ -543,11 +543,11 @@ def test_the_ordinals_of_a_thing_with_or_are_no_hour(read):
 @pytest.mark.parametrize("lang, text, start, remainder", [
     # noon and three share no time: no clock, and the day stays
     ("sv", "imorgon middag klockan tre", "2017-06-28 00:00", "middag klockan tre"),
-    ("pl", "w niedzielę w południe o drugiej po południu", "2017-07-02 00:00",
-     "w południe o drugiej po południu"),
-    ("es", "este domingo al mediodía dos p. m.", "2017-07-02 00:00", "al mediodía dos p. m"),
-    ("fr", "ce dimanche midi deux heures après midi", "2017-07-02 00:00",
-     "midi deux heures après midi"),
+    # a clock that is in the afternoon by its own words stays
+    ("pl", "w niedzielę w południe o drugiej po południu", "2017-07-02 14:00", "w południe"),
+    ("es", "este domingo al mediodía dos p. m.", "2017-07-02 14:00", "al mediodía"),
+    ("fr", "ce dimanche midi deux heures après midi", "2017-07-02 14:00", "midi"),
+    ("en", "friday noon at 6 pm", "2017-06-30 18:00", "noon"),
     ("de", "Freitagmittag um 2", "2017-06-30 00:00", "mittag um 2"),
     ("de", "morgen Mittag um 9 Uhr", "2017-06-28 00:00", "Mittag um 9 Uhr"),
     ("en", "tomorrow at noon at 3", "2017-06-28 00:00", "at noon at 3"),

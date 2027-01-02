@@ -17,6 +17,7 @@ NOW = datetime(2026, 6, 10, 22)
     ("vi", "3 giờ chiều mai", datetime(2026, 6, 11, 15), datetime(2026, 6, 11, 15, 1)),
     ("hr", "večeras", datetime(2026, 6, 10, 18), datetime(2026, 6, 10, 21)),
     ("sr", "вечерас", datetime(2026, 6, 10, 18), datetime(2026, 6, 10, 21)),
+    ("en", "is it a soft evening tonight", datetime(2026, 6, 10, 18), datetime(2026, 6, 10, 21)),
     ("en", "friday evening this is nice", datetime(2026, 6, 12, 18), datetime(2026, 6, 12, 21)),
 ])
 def test_this_part_of_today(lang, text, start, end):

@@ -91,3 +91,16 @@ def test_a_part_of_the_day_without_the_hour(lang, text, start):
     """Said at 21:30: 15:00 today is over, and no afternoon has a ten."""
     assert extract_timespan(text, lang, datetime(2027, 9, 15, 21, 30)
                             ).span.start_datetime == start
+
+
+@pytest.mark.parametrize("lang, text", [
+    ("en", "today friday"), ("pt", "hoje sábado"), ("es", "que fecha es hoy lunes"),
+    ("ru", "сегодня понедельник не так ли"), ("pt", "amanhã sexta vamos ao cinema")])
+def test_today_with_the_weekday_of_another_day_has_no_time(lang, text):
+    """Ruling 15, as for "amanhã, segunda-feira"."""
+    assert extract_timespan(text, lang, NOW) is None
+
+
+def test_twelve_with_its_noon_word_has_the_day_behind_it():
+    text = "czy możesz ustawić modlitwę o dwunastej w południu w każdy piątek"
+    assert extract_timespan(text, "pl", NOW).span.start_datetime == datetime(2027, 9, 17, 12)

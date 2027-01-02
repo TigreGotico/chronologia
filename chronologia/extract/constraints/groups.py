@@ -96,10 +96,9 @@ def _without_far_noon(events: List[Event], tokens, words: Words) -> List[Event]:
                 and touches(one[-1].match.span, other[0].match.span, tokens, words)
                 and not any(is_listed(*beside) for beside in (
                     events[at - 1:at + 1], events[at + 1:at + 3]) if len(beside) == 2)):
-            # sv "klockan 20 på fredag | middag": a clock of 24 hours is exact
+            # sv "klockan 20 på fredag | middag", es "el domingo al mediodía | dos p. m."
             left = tuple(fact for fact in pair if fact.kind is not Kind.CLOCK
-                         or not is_noon(fact) and fact.times[0].hour > 12
-                         and "MERIDIEM" not in fact.match.slots)
+                         or not is_noon(fact) and fact.times[0].hour > 12)
             if not has(one, Kind.DAY) and any(map(is_noon, one)):
                 left = other
             return [*events[:at], left, *events[at + 2:]]
@@ -367,10 +366,18 @@ def _is_some_night(event: Event, part: Event, tokens, words: Words) -> bool:
             and noun not in words.glue | words.on | {""})
 
 
+def _names_the_day_before_it(weekday: Fact, day: Fact, tokens) -> bool:
+    """Whether a weekday stands directly behind "today" or "tomorrow"."""
+    start = weekday.match.span[0]
+    return (day.match.construction == "named_day" and day.match.span[1] == start
+            and weekday.match.construction == "weekday_ref" and weekday.is_weekday()
+            and "REL_MARKER" not in weekday.match.slots and not tokens[start].break_before)
+
+
 def _is_in_other_year(weekday: Fact, year: Fact) -> bool:
     """Whether the coming day of a weekday is not in the year behind it."""
     return (weekday.match.construction == "weekday_ref" and weekday.is_weekday()
-            and year.match.construction == "year_ref"
+            and year.kind is Kind.DAY and year.match.construction == "year_ref"
             and not year.resolution.value.contains(weekday.resolution.value.start))
 
 
@@ -407,6 +414,8 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
     if (weeks_with(event, part) or names_period(event)) and _opens_months(
             part, tokens, words):
         return UNDECIDED, False     # fr "chaque lundi | de juin à août", "l'année dernière | …"
+    if len(event) == 1 and _names_the_day_before_it(part[0], event[0], tokens):
+        return TOUCH, True      # ruling 15: "today friday", said on another day, is no day
     if len(event) == 1 and _is_in_other_year(event[0], part[0]):
         return NOTHING_SHARED, False    # "monday | 2027", said in 2026
     for day, period in ((event, part), (part, event)):
