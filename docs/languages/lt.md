@@ -32,7 +32,7 @@ To read a phrase, call `extract_timespan` with the phrase, the locale code and a
 
 **The date line** is `YEAR m. MONTH DAY d.`, as in `1990 m. kovo 1 d.`, where `m.` abbreviates `metai` (year) and `d.` abbreviates `diena` (day). Both abbreviations are Wiktionary-attested in exactly that calendar-date sense. `metai` is a plurale tantum, which is why the year vocabulary carries `metai`, `metų` and `metais` rather than a singular.
 
-**The day of the month** reads either way. The written form is a bare digit (`liepos 5 d.`), and the spelled form is a feminine ordinal agreeing with an elided `diena` (`liepos penktoji`). Both resolve to the same date.
+**The day of the month** reads either way. The written form is a bare digit (`liepos 5 d.`), and the spelled form is a feminine ordinal agreeing with an elided `diena` (`liepos penktoji`). Both resolve to the same date. The day stands after the month, so an ordinal before the month is no day (the guard `ordinal_day_follows_month`): `trečią gegužės susitikimą` is the third meeting of May, and it reads as the whole month.
 
 **Relative offsets** use `prieš` with the accusative for the past (`prieš valandą`, an hour ago) and `po` with the genitive for the future (`po trijų dienų`, in three days). Both are Wiktionary entries with the temporal sense given directly. Unit files therefore carry the genitive singular alongside the three government cases, because `po` governs it.
 
