@@ -4,7 +4,7 @@ from __future__ import annotations
 from dataclasses import replace
 from datetime import datetime, timedelta
 from types import MappingProxyType
-from typing import List, Mapping, Optional, Tuple
+from typing import List, Mapping, Optional, Sequence, Tuple
 
 from chronologia.astrodate import AstroDate, DateSpan
 from chronologia.extract.constraints.days import on_date
@@ -121,6 +121,15 @@ def is_night(spec: LangSpec, word: str) -> bool:
             or _night_word(spec, word) and evening_or_night_word(spec, word))
 
 
+def is_this_behind(tokens: Sequence[Token], at: int, spec: LangSpec) -> bool:
+    """Whether ``tokens[at]`` is a "this" that stands behind its part of the day: vi "chiều
+    | nay".  Not "friday evening | this is", nor da "fredag aften | i 2027"."""
+    return (at < len(tokens) and tokens[at].text in spec.connectors.get("thisdeixis", ())
+            and tokens[at].text not in spec.rel_markers
+            and not any(tokens[at].text in spec.connectors.get(key, ())
+                        for key in ("on", "in", "at", "of")))
+
+
 def part_facts(match: Match, resolution: Resolution, spec: LangSpec,
                 anchor: datetime, of_today: bool = False) -> List[Fact]:
     """The part of the day, and the day when its words name one: "tonight"."""
@@ -133,6 +142,7 @@ def part_facts(match: Match, resolution: Resolution, spec: LangSpec,
             hour: _twelve_hour_clock(spec, word, hour, of_day=True) for hour in _MORNING}})
     facts = [Fact(Kind.PART, match, resolution, part=part)]
     if (of_today or match.slots.keys() & {"REL_MARKER", "DPDEIX"}
+            or match.slots["DAYPART"].raw.lower() in spec.clockless_dayparts
             or word in spec.daypart_today_words | spec.daypart_yesterday_words
             | spec.tonight_words):
         named = on_date(resolution.value.start, -follows)
