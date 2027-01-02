@@ -46,3 +46,92 @@ def test_one_behind_a_clock_word_is_a_clock(lang, text):
 ])
 def test_one_beside_a_day(lang, text, start):
     assert start_of(text, lang) == start
+
+
+TOPICS = [
+    ("en", "email the team at 4 pm about the trip on friday"),
+    ("en", "meet me at 4 pm about the contract due on friday"),
+    ("en", "team call at 4 pm regarding the release on friday"),
+    ("de", "maile dem team um 16 uhr wegen der reise am freitag"),
+    ("de", "um 16 uhr sprechen wir über die reise am freitag"),
+    ("nl", "mail het team om 16 uur over de reis op vrijdag"),
+    ("fr", "écris à l'équipe à 16h à propos du voyage vendredi"),
+    ("fr", "écris à 16h pour le rapport de vendredi"),
+    ("es", "escribe al equipo a las 16:00 sobre el viaje el viernes"),
+    ("pt", "escreve à equipa às 16h sobre a viagem na sexta"),
+    ("it", "scrivi al team alle 16 riguardo al viaggio venerdì"),
+    ("it", "scrivi alle 16 per il rapporto di venerdì"),
+    ("sv", "mejla teamet klockan 16 om resan på fredag"),
+    ("sv", "mejla teamet klockan 16 angående resan på fredag"),
+    ("da", "skriv til holdet klokken 16 om rejsen på fredag"),
+    ("nb", "skriv til teamet klokken 16 om turen på fredag"),
+    ("pl", "napisz do zespołu o 16 w sprawie wyjazdu w piątek"),
+    ("pl", "o 16 rozmawiamy o podróży w piątek"),
+    ("cs", "napiš týmu v 16 hodin o cestě v pátek"),
+    ("ru", "напиши команде в 16:00 о поездке в пятницу"),
+    ("ca", "escriu a l'equip a les 16h sobre el viatge divendres"),
+    ("gl", "escribe ao equipo ás 16:00 sobre a viaxe o venres"),
+    ("ro", "scrie echipei la 16 despre excursia de vineri"),
+]
+
+
+@pytest.mark.parametrize("lang, text", TOPICS)
+def test_the_day_behind_about_is_of_the_thing(lang, text):
+    assert start_of(text, lang) == datetime(2026, 6, 10, 16)
+
+
+# it "alle 16 riguardo al viaggio venerdì" gives a range in the list
+@pytest.mark.parametrize("lang, text", [row for row in TOPICS if "riguardo" not in row[1]])
+def test_the_list_has_the_clock_and_the_day_of_the_thing(lang, text):
+    friday = datetime(2026, 6, 12)
+    assert spans(text, lang) == [(datetime(2026, 6, 10, 16), datetime(2026, 6, 10, 16, 1)),
+                                 (friday, friday + timedelta(days=1))]
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    ("en", "on friday we talk about the trip at 4 pm", datetime(2026, 6, 12, 16)),
+    ("en", "on friday at 4 pm we talk about the trip", datetime(2026, 6, 12, 16)),
+    ("en", "talk about the budget at 4 on friday", datetime(2026, 6, 12, 4)),
+    ("de", "am freitag um 16 uhr sprechen wir über die reise", datetime(2026, 6, 12, 16)),
+    ("nl", "vrijdag om vijf over acht", datetime(2026, 6, 12, 8, 5)),
+    ("nl", "vijf over acht op vrijdag", datetime(2026, 6, 12, 8, 5)),
+    ("nl", "bel me om 10 uur over twee dagen", datetime(2026, 6, 12, 10)),
+    ("nl", "over twee dagen om 9 uur", datetime(2026, 6, 12, 9)),
+    ("nl", "vrijdag praten we over de reis om 16 uur", datetime(2026, 6, 12, 16)),
+    ("da", "møde klokken 16 om 2 dage", datetime(2026, 6, 12, 16)),
+    ("da", "ring til mig klokken 10 om formiddagen på fredag", datetime(2026, 6, 12, 10)),
+    ("nb", "ring meg klokka 10 om formiddagen på fredag", datetime(2026, 6, 12, 10)),
+    ("nn", "ring meg klokka 10 om formiddagen på fredag", datetime(2026, 6, 12, 10)),
+    ("sv", "ring mig klockan 10 om två dagar", datetime(2026, 6, 12, 10)),
+    ("sv", "möte på fredag klockan 9 om morgonen", datetime(2026, 6, 12, 9)),
+    ("pl", "spotkanie o ósmej w piątek", datetime(2026, 6, 12, 8)),
+    ("pl", "w piątek rozmawiamy o podróży o 16", datetime(2026, 6, 12, 16)),
+    ("cs", "schůzka v pátek o půl deváté", datetime(2026, 6, 12, 8, 30)),
+    ("es", "sobre las 8 el viernes", datetime(2026, 6, 12, 8)),
+    ("ca", "divendres sobre les 8", datetime(2026, 6, 12, 8)),
+    ("ca", "el tren de les 10 que surt divendres", datetime(2026, 6, 12, 10)),
+    ("gl", "o venres sobre as 8", datetime(2026, 6, 12, 8)),
+    ("sr", "у 10 треба да дођеш у петак", datetime(2026, 6, 12, 10)),
+])
+def test_the_other_sense_of_a_topic_word_keeps_the_day(lang, text, start):
+    assert start_of(text, lang) == start
+
+
+@pytest.mark.parametrize("lang, text", [
+    ("sv", "påminn mig klockan två att provet är på fredag"),
+    ("nb", "minn meg klokken to på at prøven er på fredag"),
+    ("pl", "przypomnij mi o drugiej że egzamin jest w piątek"),
+    ("cs", "připomeň mi ve dvě že zkouška je v pátek"),
+    ("ru", "напомни мне в два что экзамен в пятницу"),
+    ("uk", "нагадай мені о другій що іспит у п'ятницю"),
+    ("hr", "podsjeti me u dva da je ispit u petak"),
+    ("sr", "подсети ме у два да је испит у петак"),
+    ("sl", "opomni me ob dveh da je izpit v petek"),
+    ("bg", "напомни ми в два че изпитът е в петък"),
+    ("fi", "muistuta minua kello kaksi että koe on perjantaina"),
+    ("el", "θύμισέ μου στις δύο ότι η εξέταση είναι την παρασκευή"),
+    ("ca", "recorda'm a les dues que l'examen és divendres"),
+    ("gl", "lémbrame ás dúas que o exame é o venres"),
+])
+def test_the_day_of_a_told_clause_is_not_of_the_reminder(lang, text):
+    assert start_of(text, lang) == datetime(2026, 6, 10, 14)

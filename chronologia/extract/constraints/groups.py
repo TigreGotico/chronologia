@@ -575,17 +575,18 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
             and not _names_today_twice(event, phrase) \
             or not _in_named_time(event, phrase, topic):
         return UNDECIDED, False
-    joins = _in_one_clause(event, phrase, gap, frame, topic, words)
+    of_thing = _is_of_the_topic(event, phrase, between, topic, words)
+    joins = _in_one_clause(event, phrase, gap, frame, of_thing)
     return (FILLS_KIND if joins else UNDECIDED), joins
 
 
-def _in_one_clause(event: Event, phrase: Event, gap: Gap, frame: bool, topic: bool,
-                   words: Words) -> bool:
-    """Whether the punctuation between two phrases leaves them in one clause."""
+def _in_one_clause(event: Event, phrase: Event, gap: Gap, frame: bool,
+                   of_thing: bool) -> bool:
+    """Whether the punctuation between two phrases leaves them in one clause.  The time
+    ``of_thing`` belongs to a thing, and not to the event."""
     one_clause = not gap.breaks_between and (
         gap.at_end or frame or not gap.breaks_at_end)
-    if one_clause and not (topic and _is_of_the_topic(event, phrase, gap, words)) \
-            and not names_period(event + phrase):
+    if one_clause and not of_thing and not names_period(event + phrase):
         return True
     # "we have guests tomorrow, wake me at 7"
     return (gap.breaks_at_end and not gap.breaks_between
@@ -677,13 +678,20 @@ def _has_day_in_front(event: Event, tokens, words: Words) -> bool:
     return False
 
 
-def _is_of_the_topic(event: Event, phrase: Event, gap: Gap, words: Words) -> bool:
-    """Whether the time behind "about" is that of the thing.  Behind a clock, a part of
-    the day is not when something to do stands there: pt "lembra-me às 9 de ligar à mãe
-    esta noite", but "remind me at 9 about the party tonight"."""
+def _is_of_the_topic(event: Event, phrase: Event, between: Sequence[Token], topic: bool,
+                     words: Words) -> bool:
+    """Whether the time behind "about" is that of the thing.  Behind a clock, a day is in
+    every sentence: "email the team at 4 pm about the trip on friday", fr "à 7h45 pour le
+    rapport de vendredi".  A part of the day is not when something to do stands there: pt
+    "lembra-me às 9 de ligar à mãe esta noite", but "remind me at 9 about the party
+    tonight"."""
+    said = {token.text for token in between}
+    if has(event, Kind.CLOCK) and not has(phrase, Kind.PART):
+        return topic or not words.about.isdisjoint(said) \
+            or any(token.text in words.of for token in between[-1:])
     if has(event, Kind.CLOCK):
-        return words.deeds.isdisjoint(gap.words)
-    return any(fact.kind is not Kind.CLOCK for fact in phrase)
+        return topic and words.deeds.isdisjoint(said)
+    return topic and any(fact.kind is not Kind.CLOCK for fact in phrase)
 
 
 def _is_another_weekday(event: Event, part: Event) -> bool:
