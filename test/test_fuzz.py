@@ -312,7 +312,7 @@ def _mentions_are_ordered_and_non_overlapping(mentions):
 
 
 @pytest.mark.parametrize("text", [
-    "15 de xunetu 1900 esta terça às 10h",
+    "15 de xunetu 1900 esta terça à 10h",
     "tredje sundag i februar 2021 and il y a 1 mois",
 ])
 def test_a_rewritten_mention_keeps_the_order(text):

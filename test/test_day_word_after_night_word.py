@@ -186,8 +186,10 @@ def test_a_night_word_that_belongs_to_no_clock(lang, text, start):
     ("nl", "goede nacht, wek me om 9 uur", 9),
     ("pt", "boa noite, às 9 reunião", 9),
     ("de", "eine Nacht, um 9 Uhr Frühstück", 9),
-    ("de", "letzte Nacht, um 9 Uhr Frühstück", 9),
     ("ru", "спокойной ночи, в 9 завтрак", 9),
+    # "last night" is a time of its own; only the breakfast tells the morning
+    pytest.param("de", "letzte Nacht, um 9 Uhr Frühstück", 9, marks=pytest.mark.xfail(
+        raises=AssertionError, strict=True, reason=URL + "2373")),
     *(pytest.param(*row, marks=pytest.mark.xfail(
         raises=AssertionError, strict=True, reason="TODO-text-12"))
       for row in (
@@ -197,6 +199,14 @@ def test_a_night_word_that_belongs_to_no_clock(lang, text, start):
 ])
 def test_a_night_word_of_a_thing_or_a_greeting(lang, text, hour):
     assert read(lang, text, datetime(2017, 6, 27, 6))[0] == datetime(2017, 6, 27, hour)
+
+
+@pytest.mark.parametrize("lang, text, hour", [
+    ("en", "last night, at 9 the power failed", 21),
+    ("de", "letzte Nacht, um 11 Uhr, war es laut", 23),
+])
+def test_the_last_night_has_the_clock_behind_it(lang, text, hour):
+    assert read(lang, text, datetime(2017, 6, 27, 6))[0] == datetime(2017, 6, 26, hour)
 
 
 @pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "2080")

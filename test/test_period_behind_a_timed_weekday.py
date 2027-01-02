@@ -774,15 +774,10 @@ def test_the_end_hour_is_no_length_of_the_event(text, start, end, hour):
 
 @pytest.mark.parametrize("text,lang,day,hour", [
     ("at 8 in the cinema tuesday evening next week, at 9 in the bar", "en", 16, 20),
-    pytest.param("at 8 in the cinema tuesday evening next week at 9 in the bar",
-                 "en", 16, 20,
-                 marks=pytest.mark.xfail(raises=AssertionError, strict=True,
-                                         reason="https://github.com/TigreGotico/chronologia/issues/2523")),
+    ("at 8 in the cinema tuesday evening next week at 9 in the bar", "en", 16, 20),
     ("at 8 in the cinema friday evening this week; at 9 in the bar", "en", 12, 20),
-    pytest.param("um 8 uhr im kino dienstag abend nächste woche dann um 9 uhr bei anna",
-                 "de", 16, 20,
-                 marks=pytest.mark.xfail(raises=AssertionError, strict=True,
-                                         reason="https://github.com/TigreGotico/chronologia/issues/2523")),
+    ("um 8 uhr im kino dienstag abend nächste woche dann um 9 uhr bei anna",
+     "de", 16, 20),
     ("à 9 heures avec anna mardi soir la semaine prochaine, à 8 heures avec bob",
      "fr", 16, 21),
     ("às 8 no cinema terça à noite na próxima semana e às 9 com a ana", "pt",
