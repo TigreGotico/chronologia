@@ -1,5 +1,5 @@
 """The clock of a sentence does not take its hour from the word of another thing."""
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -192,7 +192,7 @@ def test_the_clock_beside_other_words(lang, text, start):
 ])
 def test_the_day_stands_alone(lang, text, day):
     span = extract_timespan(text, lang, TUESDAY).span
-    assert (span.start, span.end) == (datetime(2017, 6, day), datetime(2017, 6, day + 1))
+    assert (span.start, span.end - span.start) == (datetime(2017, 6, day), timedelta(days=1))
 
 
 @pytest.mark.parametrize("lang, text, start, end", [

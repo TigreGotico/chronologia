@@ -102,6 +102,7 @@ def test_the_list_has_the_clock_and_the_day_of_the_thing(lang, text):
     ("fr", "on se voit à 19h à la réunion de vendredi", datetime(2026, 6, 12, 19)),
     ("fr", "rappelle-moi à 19h le rapport de vendredi", datetime(2026, 6, 10, 19)),
     ("pt", "lembra-me às 19h do relatório de sexta", datetime(2026, 6, 10, 19)),
+    ("pt", "lembra-me às 10h da festa de sexta à noite", datetime(2026, 6, 10, 10)),
 ])
 def test_the_day_behind_of(lang, text, start):
     assert start_of(text, lang) == start

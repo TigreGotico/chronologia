@@ -718,12 +718,13 @@ def _is_of_the_topic(event: Event, phrase: Event, tokens, topic: bool, words: Wo
     the party tonight"."""
     start, end = event[-1].match.span[1], phrase[0].match.span[0]
     said = {token.text for token in tokens[start:end]}
+    remembers = has(event, Kind.CLOCK) and has(phrase, Kind.DAY) and start < end \
+        and tokens[end - 1].text in words.of and is_reminder(start, tokens, words)
     if has(event, Kind.CLOCK) and not has(phrase, Kind.PART):
-        return topic or not words.about.isdisjoint(said) or (
-            start < end and tokens[end - 1].text in words.of
-            and is_reminder(start, tokens, words))
+        return topic or remembers or not words.about.isdisjoint(said)
     if has(event, Kind.CLOCK):
-        return topic and words.deeds.isdisjoint(said)
+        # ro "la 9 de concertul de | vineri seara"
+        return remembers or topic and words.deeds.isdisjoint(said)
     return topic and any(fact.kind is not Kind.CLOCK for fact in phrase)
 
 
