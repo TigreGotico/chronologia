@@ -10,7 +10,7 @@ Səfər üç gün çəkir.	none
 Bağlama 5 gündən sonra gələcək.	none			wrong?
 Sabah axşam sənə zəng edəcəyəm.	2017-06-28T00:00:00	2017-06-29T00:00:00	axşam sənə zəng edəcəyəm	wrong?
 Qonşularla görüşü bu gün axşam saat onu rüb keçəyə təyin etdim.	2017-06-27T22:00:00	2017-06-27T22:01:00	Qonşularla görüşü rüb keçəyə təyin etdim	wrong?
-Diş həkimi ilə görüşü bu gün günortadan sonra saat dördün yarısına təyin etdim.	2017-06-27T15:30:00	2017-06-27T15:31:00	Diş həkimi ilə görüşü günortadan sonra təyin etdim	
+Diş həkimi ilə görüşü bu gün günortadan sonra saat dördün yarısına təyin etdim.	2017-06-27T15:30:00	2017-06-27T15:31:00	Diş həkimi ilə görüşü təyin etdim	
 Anamla görüşmək üçün bu gün axşam saat səkkizin yarısına kafedə masa sifariş etdim.	2017-06-27T19:30:00	2017-06-27T19:31:00	Anamla görüşmək üçün kafedə masa sifariş etdim	
 Anbarın siqnalizasiya yoxlamasını bu gün gecə saat dördə on beş dəqiqə işləmişə qeyd etdim.	2017-06-27T04:00:00	2017-06-27T04:01:00	Anbarın siqnalizasiya yoxlamasını on beş dəqiqə işləmişə qeyd etdim	wrong?
 Axşam dostlarla birlikdə sahildə gəzməyə çıxacağıq.	none			wrong?
@@ -24,8 +24,8 @@ Bu gələn bazar günü nənəmgilə gedib bağda bir yerdə çay içəcəyik.	2
 Bu bazar günü nənəmgilə gedib bağda bir yerdə çay içməyi planlaşdırırıq.	2017-07-02T00:00:00	2017-07-03T00:00:00	günü nənəmgilə gedib bağda bir yerdə çay içməyi planlaşdırırıq	
 Elə bu bazar günü nənəmgilə gedib bağda bir yerdə çay içməyi planlaşdırırıq.	2017-07-02T00:00:00	2017-07-03T00:00:00	Elə günü nənəmgilə gedib bağda bir yerdə çay içməyi planlaşdırırıq	
 Kitabxanadakı şeir axşamı bu gün günorta saat üçdən altıya qədər davam edəcək.	2017-06-27T00:00:00	2017-06-28T00:00:00	Kitabxanadakı şeir axşamı günorta saat üçdən altıya qədər davam edəcək	wrong?
-Hovuz bu günortadan sonra saat ikidən üçə qədər təmizlik işlərinə görə bağlı qalacaq.	2017-06-27T14:00:00	2017-06-27T14:01:00	Hovuz bu günortadan sonra üçə qədər təmizlik işlərinə görə bağlı qalacaq	wrong?
-Kitabxanada şeir gecəsi bu gün günortadan sonra saat dörddən altıya qədər davam edəcək.	2017-06-27T16:00:00	2017-06-27T16:01:00	Kitabxanada şeir gecəsi günortadan sonra altıya qədər davam edəcək	
+Hovuz bu günortadan sonra saat ikidən üçə qədər təmizlik işlərinə görə bağlı qalacaq.	2017-06-27T14:00:00	2017-06-27T14:01:00	Hovuz bu üçə qədər təmizlik işlərinə görə bağlı qalacaq	wrong?
+Kitabxanada şeir gecəsi bu gün günortadan sonra saat dörddən altıya qədər davam edəcək.	2017-06-27T16:00:00	2017-06-27T16:01:00	Kitabxanada şeir gecəsi altıya qədər davam edəcək	wrong?
 Kəndimizdə toy şənlikləri qədim adətə görə düz on gün davam edir.	none			
 Bu çayı dəmləmək cəmi beş dəqiqə çəkir, ona görə də tələsməyə ehtiyac yoxdur.	none			
 Bu çayın tam dəmlənməsi təxminən on dəqiqə çəkir, ona görə də bir az səbirli olmalısan.	none			

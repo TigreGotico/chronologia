@@ -1,3 +1,6 @@
 # Unicode CLDR 47, locale cy, gregorian calendar, dayPeriod
 # "pm" (yh, short for "yr hwyr").
 yh
+# CLDR 47 cy, dayPeriod afternoon1.
+y prynhawn
+yn y prynhawn

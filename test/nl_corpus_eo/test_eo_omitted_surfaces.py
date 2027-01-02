@@ -7,7 +7,8 @@ no morning/afternoon/evening/night band boundaries in the supplemental
 dayPeriodRuleSet (eo falls back to the root am/pm-only default).  The four
 colloquial daypart words (matene/posttagmeze/vespere/nokte) exist in the
 lexicon, but inventing band boundaries for them has no CLDR authority, so
-neither the daypart words nor a meridiem am/pm marker are shipped.
+the daypart words are not shipped.  posttagmeze and antaŭtagmeze are clock
+markers, which set a half of the day and no band.
 
 Year-inclusive absolute dates: the exact construction for "the first of
 January 2024" (does the year take its own connector, "en"/"de la jaro", or

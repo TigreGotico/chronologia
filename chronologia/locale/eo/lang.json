@@ -20,13 +20,14 @@
   },
   "clock_time": {
    "orders": [
-    "CLOCK ZONE?",
-    "at? article HOUR oclock? CLOCKDIR article? FRACTION ZONE?",
+    "CLOCK MERIDIEM? ZONE?",
+    "MERIDIEM at? article HOUR oclock? ZONE?",
+    "at? article HOUR oclock? CLOCKDIR article? FRACTION MERIDIEM? ZONE?",
     "FRACTION CLOCKDIR at? article HOUR ZONE?",
     "at? article HOUR oclock? CLOCKDIR article? MINUTE minute_word? ZONE?",
     "MINUTE minute_word? CLOCKDIR at? article HOUR ZONE?",
     "at? article HOUR MINUTE minute_word? ZONE?",
-    "at? article HOUR oclock? ZONE?",
+    "at? article HOUR oclock? MERIDIEM? ZONE?",
     "at? LANDMARK ZONE?"
    ],
    "prefer_future": true

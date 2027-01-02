@@ -56,7 +56,7 @@ To read a phrase, call `extract_timespan` with the phrase, the locale code and a
 
 A test pins each refusal.
 
-**Day-part bands.** `filgħodu`, `filgħaxija`, `bil-lejl` and `wara nofsinhar` name no span. CLDR ships no day-period rule set for Maltese at all (only the borrowed AM and PM labels) so there are no boundaries to transcribe and none were invented from a dictionary gloss. `filgħodu` and `filgħaxija` do ship, but as clock markers that fix a spoken hour in one half of the day: `fis-sebgħa filgħodu` is 07:00.
+**Day-part bands.** `filgħodu`, `filgħaxija`, `bil-lejl` and `wara nofsinhar` name no span. CLDR ships no day-period rule set for Maltese at all (only the borrowed AM and PM labels) so there are no boundaries to transcribe and none were invented from a dictionary gloss. `filgħodu`, `filgħaxija` and `wara nofsinhar` (also `waranofsinhar`) do ship, but as clock markers that fix a spoken hour in one half of the day: `fis-sebgħa filgħodu` is 07:00.
 
 **The day before yesterday.** CLDR carries no relative-type--2 field for Maltese and no other source names a word for it, so no surface ships. The day *after* tomorrow is sourced and does ship (`pitgħada`, with its attested variant `bitgħada`) which is what makes the asymmetry deliberate rather than an oversight.
 

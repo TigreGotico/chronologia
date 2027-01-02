@@ -2,3 +2,6 @@
 # cldr-dates-full/main/is/ca-gregorian.json).
 # dayPeriod "pm" (eftir hádegi, after noon).
 e.h.
+# "in the afternoon" (https://en.wiktionary.org/wiki/eftir_hádegi); CLDR 47 is, dayPeriod
+# pm, has its short form "e.h.".
+eftir hádegi
