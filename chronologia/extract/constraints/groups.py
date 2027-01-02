@@ -85,7 +85,9 @@ def _with_day_behind_place(parted: List[Parted], tokens, words: Words) -> List[P
     the cinema | tuesday evening at 9 in the bar"."""
     dated = list(parted)
     for at, ((rule, one), (_, other)) in enumerate(zip(parted, parted[1:])):
-        day = tuple(fact for fact in other if fact.kind is not Kind.CLOCK)
+        # "tuesday | at 24:00": the midnight belongs to its clock
+        clocks = [fact.match for fact in other if fact.kind is Kind.CLOCK]
+        day = tuple(fact for fact in other if all(fact.match is not clock for clock in clocks))
         between = tokens[one[-1].match.span[1]:other[0].match.span[0] + 1]
         if {fact.kind for fact in one} == {Kind.CLOCK} and has(other, Kind.CLOCK) \
                 and has(day, Kind.DAY) and day[0] is other[0] \
@@ -407,7 +409,7 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
     """The decision by the facts of both sides and the words beside them; ``None`` when only
     the clause can decide."""
     if sentence_ends(event[-1], part[0], tokens, text):
-        goes_on = not event[0].as_written and says_only_time(part, tokens, words) and (
+        goes_on = not event[0].is_bound and says_only_time(part, tokens, words) and (
             _same_date(event, part) or _adds_only_new_kinds(event, part))
         return (TOUCH, True) if goes_on else (SENTENCE_END, False)
     if has(event, Kind.CLOCK) and has(part, Kind.CLOCK):
@@ -417,7 +419,7 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
     if has(event, Kind.CLOCK) and has(part, Kind.DAY) \
             and _opens_next_range(event, part, tokens, words):
         return UNDECIDED, False
-    if event[-1].as_written and event[-1].kind is Kind.DAY and _range_opens_at(
+    if event[-1].is_bound and event[-1].kind is Kind.DAY and _range_opens_at(
             event[-1].match.span[1], tokens, words):
         return UNDECIDED, False     # es "de lunes [a viernes | de las 9] a las 18"
     if has(event, Kind.CLOCK) and has(part, Kind.PART) and postposition_at(
@@ -540,7 +542,7 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
     if event[-1].kind is Kind.DAY and unbroken \
             and gap.words <= words.glue | words.spec.meridiems.keys():
         return TOUCH, True      # ru "со вчерашнего | вечера | в шесть вечера"
-    if event[0].as_written and event[0].kind is Kind.DAY and not gap.at_end \
+    if event[0].is_bound and event[0].kind is Kind.DAY and not gap.at_end \
             and words.glue.issuperset(t.text for t in tokens[:event[0].match.span[0]]):
         return UNDECIDED, False     # "until friday | we eat in the evening at 8"
     if _repeats_day_number(event, phrase) and words.clause.isdisjoint(gap.words):

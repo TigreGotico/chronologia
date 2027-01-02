@@ -174,6 +174,8 @@ class Fact:
     times: Tuple[time, ...] = ()
     #: whether the clock keeps the hour as said with no part of the day beside it
     as_written: bool = False
+    #: of an end of a range or of the hours of a rule
+    is_bound: bool = False
     part: Optional[PartOfDay] = None
 
     def is_weekday(self) -> bool:
