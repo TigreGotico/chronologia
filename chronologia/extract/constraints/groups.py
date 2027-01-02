@@ -58,8 +58,23 @@ def split_events(facts: Sequence[Fact], tokens: Sequence[Token], words: Words,
             events, lambda event, part: decide(event, part, tokens, words, text))
         left = iter(decided)
         rules = [rule if rule in (TOUCH, FILLS_KIND) else next(left) for rule in rules]
-    events = _without_far_noon(events, tokens, words)
+    events = _with_day_behind_place(_without_far_noon(events, tokens, words), tokens, words)
     return _with_day_before(events, rules, tokens, words), rules
+
+
+def _with_day_behind_place(events: List[Event], tokens, words: Words) -> List[Event]:
+    """The events, where a clock and its place have the day that two clocks share: "at 8 in
+    the cinema | tuesday evening at 9 in the bar"."""
+    dated = list(events)
+    for at, (one, other) in enumerate(zip(events, events[1:])):
+        day = tuple(fact for fact in other if fact.kind is not Kind.CLOCK)
+        between = tokens[one[-1].match.span[1]:other[0].match.span[0] + 1]
+        if {fact.kind for fact in one} == {Kind.CLOCK} and has(other, Kind.CLOCK) \
+                and has(day, Kind.DAY) and day[0] is other[0] \
+                and not any(token.break_before for token in between) \
+                and stands_behind_a_place(one, day, tokens, words) and _share_time(one, day):
+            dated[at] = (*one, *day)
+    return dated
 
 
 def _without_far_noon(events: List[Event], tokens, words: Words) -> List[Event]:
