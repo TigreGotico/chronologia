@@ -3519,8 +3519,9 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
             if t.is_number:
                 break
     # a 24-hour bare hour counts only when both bounds are hours alone
-    # ("das 14 às 16"); "tra i candidati ... alle 22" pairs no range
-    glue = (set(spec.meridiems) | set(spec.connectors.get("at", ()))
+    # ("das 14 às 16", "da mezzogiorno alle 15"); "tra i candidati ... alle 22" pairs no
+    # range
+    glue = (set(spec.meridiems) | set(spec.clock_landmarks) | set(spec.connectors.get("at", ()))
             | set(spec.connectors.get("article", ()))
             | set(spec.connectors.get("oclock", ())))
     hours_only = all(t.is_number or t.text in glue

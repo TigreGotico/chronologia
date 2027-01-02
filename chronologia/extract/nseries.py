@@ -1778,9 +1778,9 @@ def _with_counted_weeks(out, tokens, text, engine):
     for (lo, hi), span, sure in out:
         if joined and span.end - span.start > timedelta(days=1):
             (first, last), clock, clock_sure = joined[-1]
-            whole, end = _with_length(clock, tokens, last, hi, text, engine)
-            if end > lo:
-                joined[-1] = (first, max(end, hi)), whole, min(clock_sure, sure)
+            whole, _ = _with_length(clock, tokens, last, hi, text, engine)
+            if whole != clock:
+                joined[-1] = (first, hi), whole, min(clock_sure, sure)
                 continue
         joined.append(((lo, hi), span, sure))
     return joined

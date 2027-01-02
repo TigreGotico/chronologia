@@ -395,13 +395,13 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
 def _times_a_thing(event: Event, phrase: Event, unread: Sequence[str], tokens,
                    words: Words) -> bool:
     """Whether a clock with no "at" stands before the one word that the day is for: "a nine
-    am | meeting on | wednesday", de "der siebzehn uhr zug am mittwoch"."""
+    am | meeting on | wednesday", es "tres de la tarde | reunión | mañana"."""
     leads = words.on | words.date_leads
+    thing, *behind = unread or ("",)
     return ({fact.kind for fact in event} == {Kind.CLOCK}
             and {fact.kind for fact in phrase} == {Kind.DAY} and not names_period(phrase)
             and tokens[event[0].match.span[0]].text not in words.spec.connectors.get("at", ())
-            and len(unread) > 1 and unread[-1] in leads and unread[0] not in leads | words.glue
-            and words.glue | leads >= set(unread[1:]))
+            and thing and thing not in leads | words.glue and words.glue | leads >= set(behind))
 
 
 def _is_joined(phrase: Event, gap: Gap, unread: Sequence[str], words: Words) -> bool:
