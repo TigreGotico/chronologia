@@ -1091,10 +1091,16 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
         return None
     n = len(tokens)
     days = set(spec.named_days) - set(spec.meridiems)
+    articles = spec.connectors.get("article", ())
     bands = {}      # a frame's band does not depend on the lead
     by_words = {}   # and the same words read the same at each place
     for i in range(n):
-        if not _match_conn_at(tokens, i, leads):
+        k = _match_conn_at(tokens, i, leads)
+        if not k:
+            continue
+        # es "las doce | de la noche a cuatro de la tarde": the "of" of a clock
+        if i and next((t.text for t in tokens[i + k:] if t.text not in articles), "") in words \
+                and _cardinals_folded(tokens[i - 1:i], spec, text)[0].is_number:
             continue
         frames = [(i - k, i) for k in (5, 4, 3, 2, 1) if i >= k]
         frames += [(j, j + k) for j in range(i + 2, n) for k in (4, 3, 2, 1)
@@ -3581,6 +3587,10 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
                               bare, lone)
     if not lefts:
         return None
+    # de "von 9 bis 11 Uhr in der Nacht": the part of the day is that of both hours
+    if borrow is None and any(t.text in spec.dayparts for t in right_tok) and any(
+            right[0].start.hour > 12 for right in rights[:2]):
+        lefts.sort(key=lambda left: left[0].start.hour < 12)
     lent = _in_half_of_end(
         left_tok, right_tok, lefts[0][0], rights[0][0],
         lambda sub: _variant_endpoint(text, sub, engine, anchor), spec)
@@ -4200,7 +4210,9 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
                 left = None
     if left is None or right is None:
         return None
-    if following and left[0].end - left[0].start <= timedelta(days=1) \
+    # pt "do dia 3 até à terceira terça-feira do mês": a bare day is that of the same month
+    bare_start = monthly is not None and monthly(left_tok) is not None
+    if following and not bare_start and left[0].end - left[0].start <= timedelta(days=1) \
             and _names_the_month(right_tok, spec) and not _names_the_month(left_tok, spec):
         # "from july 3 to the end of the month" (ruling 1)
         first = left[0].start

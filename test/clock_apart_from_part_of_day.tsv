@@ -169,7 +169,7 @@ de	09:00	-	um 9 uhr beginnt der kurs am morgen
 de	07:00	next	um 7 stehe ich auf und abends lese ich
 de	07:00	next	um 7 stehe ich auf weil ich heute abend arbeite
 de	08:00	next	um 8 frühstück danach arbeit am nachmittag
-de	10:00	1	verschiebe das treffen um 10 auf heute nachmittag	#2237
+de	10:00	1	verschiebe das treffen um 10 auf heute nachmittag
 fr	07:00	next	réveille-moi à 7 heures pour le voyage ce soir
 fr	09:00	next	rappelle-moi à 9 heures le concert de ce soir
 fr	09:00	next	rappelle-moi à 9 heures d'acheter les billets pour ce soir
@@ -194,8 +194,8 @@ es	09:00	next	a las 9 compro el vino para mañana por la noche
 es	02:00	-	a las 2 volvemos a casa esta noche
 es	08:00	-	a las 8 estaba en la oficina esta mañana
 es	09:00	next	recuérdame a las 9 la fiesta del viernes por la noche
-es	10:00	next	mueve la reunión de las 10 a esta tarde	https://github.com/TigreGotico/chronologia/issues/2237
-es	09:00	next	mueve la reunión de las 9 a esta noche	https://github.com/TigreGotico/chronologia/issues/2237
+es	10:00	next	mueve la reunión de las 10 a esta tarde
+es	09:00	next	mueve la reunión de las 9 a esta noche
 es	07:00	next	me levanto a las 7 y trabajo por la noche
 pt	07:00	next	acorda-me às 7 para a viagem desta noite
 pt	09:00	next	lembra-me às 9 do concerto de hoje à noite
@@ -232,8 +232,8 @@ nl	09:00	next	om 9 uur koop ik wijn voor morgenavond
 nl	02:00	-	om 2 uur gaan we naar huis vannacht
 nl	08:00	-	om 8 uur was ik op kantoor vanmorgen
 nl	09:00	next	herinner me om 9 uur aan het feest van vrijdagavond
-nl	10:00	next	verplaats de vergadering van 10 uur naar vanmiddag	https://github.com/TigreGotico/chronologia/issues/2237
-nl	09:00	next	verplaats de vergadering van 9 uur naar vanavond	https://github.com/TigreGotico/chronologia/issues/2237
+nl	10:00	next	verplaats de vergadering van 10 uur naar vanmiddag
+nl	09:00	next	verplaats de vergadering van 9 uur naar vanavond
 da	09:00	next	husk mig klokken 9 på koncerten i aften
 da	08:00	next	fortæl mig klokken 8 om det regner i eftermiddag
 da	09:00	next	klokken 9 køber jeg vin til i aften
@@ -250,7 +250,7 @@ nb	10:00	next	flytt møtet klokka 10 til i ettermiddag
 nb	07:00	next	jeg står opp klokka 7 og jobber om kvelden
 pl	09:00	next	przypomnij mi o 9 o koncercie dziś wieczorem
 pl	08:00	next	powiedz mi o 8 czy będzie padać dziś po południu
-pl	10:00	1	przenieś spotkanie o 10 na dzisiejsze popołudnie	https://github.com/TigreGotico/chronologia/issues/2237
+pl	10:00	1	przenieś spotkanie o 10 na dzisiejsze popołudnie
 pl	08:00	-	o 8 byłem w biurze dziś rano
 pl	07:00	next	wstaję o 7 i pracuję wieczorem
 ru	09:00	next	напомни мне в 9 о концерте сегодня вечером
@@ -265,7 +265,7 @@ cs	09:00	next	připomeň mi v 9 koncert dnes večer	TODO-text-12
 cs	08:00	next	řekni mi v 8 jestli bude pršet dnes odpoledne
 cs	08:00	-	v 8 jsem byl v kanceláři dnes ráno
 cs	07:00	next	vstávám v 7 a pracuji večer
-cs	10:00	1	přesuň schůzku v 10 na dnes odpoledne	https://github.com/TigreGotico/chronologia/issues/2237
+cs	10:00	1	přesuň schůzku v 10 na dnes odpoledne
 sk	08:00	next	povedz mi o 8 či bude pršať dnes popoludní
 sk	08:00	-	o 8 som bol v kancelárii dnes ráno
 sk	07:00	next	vstávam o 7 a pracujem večer
@@ -277,7 +277,7 @@ ca	09:00	next	recorda'm a les 9 el concert d'aquesta nit
 ca	08:00	next	digues-me a les 8 si plou aquesta tarda
 ca	08:00	-	a les 8 era a l'oficina aquest matí
 ca	07:00	next	em llevo a les 7 i treballo al vespre
-ca	10:00	next	mou la reunió de les 10 a aquesta tarda	https://github.com/TigreGotico/chronologia/issues/2237
+ca	10:00	next	mou la reunió de les 10 a aquesta tarda
 gl	08:00	next	dime ás 8 se chove esta tarde
 gl	08:00	-	ás 8 estaba na oficina esta mañá
 hu	09:00	next	emlékeztess 9-kor a koncertre ma este
