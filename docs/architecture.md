@@ -309,14 +309,14 @@ for left in trace.left_out:
 | in another sentence | a sentence ends between the two times: "monday. we eat at 8" leaves out "at 8" |
 | in another clause | a clause begins between them: "dentist at 3, tonight we party" leaves out "tonight" |
 | another clock | the text has two clocks: "the meeting is on friday at 9 and the party on saturday at 8" leaves out "saturday" and "at 8" |
-| on another day or at another hour | the two times share no moment |
-| no rule joins it to the time | other words stand between the two times, and no rule reads them |
+| on another day or at another hour | the two times share no moment: "friday saturday at 8" leaves out "saturday" and "at 8" |
+| no rule joins it to the time | other words stand between the two times, and no rule reads them: "until friday we eat at 8" leaves out "at 8" |
 | the written date is on another weekday | the weekday and the date disagree: "friday in a week, october 30" leaves out "friday" |
 | does not agree with the day or the clock beside it | another time word disagrees: the same text leaves out "in a week" |
-| the reading is a period, which has no one hour | a clock stands beside a period, such as a month, that names no one day |
+| the reading is a period, which has no one hour | a clock stands beside a period, such as a month, that names no one day: "at 8 next month" leaves out "at 8" |
 | says nothing about the hour beside it | a word for a part of the day gives that hour no reading |
 | a count or a length, and no hour | the number counts hours: Dutch "morgen een vergadering van 2 uur om 9 uur" leaves out "2 uur" |
-| the number of another thing | the number belongs to a word that is no date or clock |
+| the number of another thing | the number belongs to a word that is no date or clock: Italian "tra il dieci e il tredici maggio" leaves out "il dieci e il tredici" |
 | no year of the weekday beside it | a number that can be a year stands beside a weekday: "1500 on friday" leaves out "1500" |
 | says how often, and the clock gives the time | a repeat stands beside a clock: French "à midi chaque jour cette semaine" leaves out the match "jour cette" |
 | the end of a range that starts at the clock in front | a clock ends a range: French "réunion de midi à 14h demain" leaves out "à 14h" |
