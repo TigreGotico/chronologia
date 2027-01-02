@@ -75,7 +75,7 @@ def _wrong_outputs(code, text_block, namespace, filename):
                 printed = _words(output.texts.pop(node, ""))
                 if printed != beside[node]:
                     yield node.end_lineno, beside[node], printed
-            elif isinstance(node, ast.Expr) and ast.unparse(node).startswith("print("):
+            elif isinstance(node, ast.Expr) and not isinstance(node.value, ast.Constant):
                 must_print = True
         printed = [line for text in output.texts.values() for line in _words(text)]
         under, line = [], statement.end_lineno + 1
@@ -106,6 +106,7 @@ def test_python_blocks_print_what_the_page_shows(page):
 @pytest.mark.parametrize("code, text_block", [
     ("print(1)   # 2", None),
     ("1 + 1   # 2", None),
+    ("1 + 1\n# 3", None),
     ("if False:\n    print(1)   # 1", None),
     ("if False:\n    print(1)\n# 1", None),
     ("for n in 1, 2:\n    print(n)\n# 1\n# 2\n# 3", None),
