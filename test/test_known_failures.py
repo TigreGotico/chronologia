@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from chronologia import extract_timespan, extract_timespans
+from chronologia import extract_recurrence, extract_timespan, extract_timespans
 
 URL = "https://github.com/TigreGotico/chronologia/issues/"
 with open(Path(__file__).with_name("known_failures.tsv"), encoding="utf-8", newline="") as f:
@@ -77,6 +77,12 @@ TUESDAY, JUNE = datetime(2017, 6, 27, 13, 4), datetime(2026, 6, 10, 9)
     ]])
 def test_the_list_has_one_time(lang, now, text, start):
     assert [found.span.start.datetime() for found in extract_timespans(text, lang, now)] == [start]
+
+
+def test_every_day_before_friday_is_a_rule():
+    """``extract_timespan`` reads one wrong day here (#2675), and the rule is right."""
+    found = extract_recurrence("every day before friday", "en", datetime(2026, 6, 1, 9))
+    assert str(found.recurrence) == "FREQ=DAILY;UNTIL=20260605T000000"
 
 
 def test_each_row_names_an_issue():
