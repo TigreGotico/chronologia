@@ -86,7 +86,7 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
     >>> from chronologia import extract_timespan
     >>> from chronologia.extract.numlayer import reads
     >>> reads("mk")
-    False
+    True
     >>> span, rest = extract_timespan('минатата година', "mk", datetime(2017, 6, 27, 0, 5))
     >>> span.start_datetime.isoformat(), rest
     ('2016-01-01T00:00:00', '')

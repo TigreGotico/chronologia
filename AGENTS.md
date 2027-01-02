@@ -48,7 +48,7 @@ Numbers: numtag reads the numbers of the languages in `NUMTAG_LANGS` in `chronol
 
 Ambiguous phrases follow [docs/rulings.md](docs/rulings.md). A change to a ruling changes that page. `test/ruling17_pins.txt`, `test/ruling23_pins.txt` and `test/ruling1_pins.txt` list the tests whose expected value a ruling changed. `test/test_ruling1_pins.py` checks that every test in `test/ruling1_pins.txt` still exists.
 
-Every python block in `README.md` and `docs/*.md` must run. `test/test_docs_examples.py` runs them ([CONTRIBUTING.md](CONTRIBUTING.md)). Mark an illustrative block with `# doctest: skip`.
+Every example in `README.md` and `docs/` must run and print the value that the page shows. `test/test_docs_examples.py` checks it ([CONTRIBUTING.md](CONTRIBUTING.md)). Mark an illustrative block with `# doctest: skip`.
 
 A phrase that names a date the calendar rejects ("29 February 2017", "every 31st of April") returns `None`. Pass `impossible="raise"` to get an `ImpossibleDateError` instead ([docs/extraction-refusals.md](docs/extraction-refusals.md#impossible-dates-and-out-of-range-ordinals)). `test/test_impossible_date_error.py` covers it.
 
