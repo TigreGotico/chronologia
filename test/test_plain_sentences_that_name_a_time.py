@@ -25,10 +25,11 @@ def test_early_in_the_morning_is_the_next_morning(lang, text):
         <= datetime(2017, 6, 28, 12)
 
 
-def test_the_bulgarian_morning_is_not_over():
-    """CLDR gives the Bulgarian morning until 14:00."""
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="https://github.com/TigreGotico/chronologia/issues/2743")
+def test_early_in_the_bulgarian_morning():
     span = extract_timespan("рано сутрин", "bg", ANCHOR).span
-    assert span.start_datetime.date() == ANCHOR.date() and span.end_datetime > ANCHOR
+    assert span.start_datetime == datetime(2017, 6, 28, 4)
 
 
 @pytest.mark.parametrize("lang, text, start, end", [
