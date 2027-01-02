@@ -29,6 +29,15 @@ def test_the_of_of_a_clock(text, start, end):
     assert _hours(extract_timespan(text, "es", NOW).span) == (start, end)
 
 
+@pytest.mark.parametrize("lang, text, first, last", [
+    ("fr", "la réunion se tiendra cet après-midi de une heure à cinq heures", 13, 17),
+    ("ro", "atelierul este în această după-amiază, de la ora patru până la ora șase", 16, 18),
+])
+def test_an_of_before_an_hour_opens_a_range(lang, text, first, last):
+    assert _hours(extract_timespan(text, lang, NOW).span) == (
+        datetime(2026, 6, 10, first), datetime(2026, 6, 10, last, 1))
+
+
 @pytest.mark.parametrize("text", ["wo war ich die ersten fünfzehn tage diesen monat",
                                   "die ersten 15 tage dieses monats"])
 def test_a_count_of_days_leaves_the_month(text):

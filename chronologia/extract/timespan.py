@@ -1073,27 +1073,21 @@ def _from_band(folded, read, bounds, band, spec):
     return DateSpan(start, end.end)
 
 
-def _of_opens_range(text, tokens, lead, start, parts, engine, anchor):
-    """Whether the "of" at ``lead``, before ``start``, can be the "from" of a range: not es
-    "del | aeropuerto tengo una reunión a las tres", and not "las doce de la noche a cuatro",
-    whose night starts at another hour than the clock."""
+def _of_ends_clock(text, tokens, lead, start, parts, engine, anchor):
+    """Whether the "of" at ``lead``, before ``start``, joins a clock to its part of the day:
+    "las doce de la noche a cuatro".  In "las doce de la tarde a cuatro" noon is also the
+    start of the afternoon, so the "of" can open the range."""
     spec = engine.spec
-    head = next((at for at in range(start, len(tokens))
-                 if tokens[at].text not in spec.connectors.get("article", ())), None)
-    if head is None:
+    articles = spec.connectors.get("article", ())
+    head = next((i for i in range(start, len(tokens)) if tokens[i].text not in articles), None)
+    if not lead or head is None or tokens[head].text not in parts \
+            or not _cardinals_folded(tokens[lead - 1:lead], spec, text)[0].is_number:
         return False
-    word = tokens[head].text
-    if word not in parts:
-        return (word[0].isdigit() or word in spec.weekdays or word in spec.named_days
-                or word in spec.clock_landmarks
-                or _cardinals_folded(tokens[head:head + 1], spec, text)[0].is_number)
-    if not _cardinals_folded(tokens[lead - 1:lead], spec, text)[0].is_number:
-        return True
     if not _match_conn_at(tokens, head + 1, _conn_surfaces(spec, "to", _RANGE_TO)):
-        return False    # "a las doce del mediodía, tengo una reunión a las tres"
+        return True     # "a las doce del mediodía, tengo una reunión a las tres"
     clock, part = (_range_endpoint(text, tokens[at:head + 1], engine, anchor)
                    for at in (lead - 1, start))
-    return clock is not None and part is not None and clock[0].start == part[0].start
+    return clock is None or part is None or clock[0].start != part[0].start
 
 
 def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
@@ -1126,8 +1120,8 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
         k = _match_conn_at(tokens, i, leads)
         if not k:
             continue
-        if i and tokens[i].text in spec.connectors.get("of", ()) \
-                and not _of_opens_range(text, tokens, i, i + k, words, engine, anchor):
+        is_of = tokens[i].text in spec.connectors.get("of", ())
+        if is_of and _of_ends_clock(text, tokens, i, i + k, words, engine, anchor):
             continue
         frames = [(i - k, i) for k in (5, 4, 3, 2, 1) if i >= k]
         frames += [(j, j + k) for j in range(i + 2, n) for k in (4, 3, 2, 1)
@@ -1200,7 +1194,8 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
                                             scale_mode, band)
                         if read is not None and not read[1][1]:
                             got, stop = read, end
-            if got is None:
+            # es "del | aeropuerto tengo una reunión a las tres de la tarde" is no range
+            if got is None or is_of and got[1][1]:
                 continue
             if after:
                 dated = _range_before_day(text, tokens, i, hi, engine, anchor,
