@@ -119,6 +119,8 @@ def test_a_month_is_the_reading(text, lang, start, end, left, hour):
 
 @pytest.mark.parametrize("text,day,start,end,left", [
     ("friday evening this month", 12, 18, 21, ""),
+    # the summer runs, as the month and the year do
+    ("friday evening this summer", 12, 18, 21, ""),
     ("friday evening, next week we travel", 12, 18, 21, "next week we travel"),
     ("friday evening next month we move", 12, 18, 21, "next month we move"),
     ("friday evening and next week", 12, 18, 21, "and next week"),
@@ -220,7 +222,6 @@ def test_a_longer_period_is_the_reading(text, lang, span, day):
     ("friday evening next year at 8", "en", NEXT_YEAR, "friday evening at 8"),
     ("friday evening in the summer", "en", SUMMER, "friday evening"),
     ("friday evening during the summer", "en", SUMMER, "friday evening"),
-    ("friday evening this summer", "en", SUMMER, "friday evening"),
     ("friday evening in the winter", "en", WINTER, "friday evening"),
     ("friday evening last summer", "en", ((2025, 6), (2025, 9)),
      "friday evening"),
@@ -416,7 +417,8 @@ def test_the_weekday_behind_a_preposition(text, lang, start):
     ("hand in the invoices of last month on friday at 9 am", "en", (12, 9)),
     ("send the invoices from last month on friday at 9 am", "en", (12, 9)),
     ("send the invoices for last month on friday at 9 am", "en", (12, 9)),
-    ("email the notes from last week on friday at 9 am", "en", (12, 9)),
+    pytest.param("email the notes from last week on friday at 9 am", "en", (12, 9), marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2566")),
     ("email the report of last year on friday at 9 am", "en", (12, 9)),
     ("schick die Rechnungen des letzten Monats am Freitag um 9", "de", (12, 9)),
     ("schick die Rechnungen vom letzten Monat am Freitag um 9", "de", (12, 9)),

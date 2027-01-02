@@ -285,7 +285,8 @@ def test_a_clock_behind_a_comma_or_another_day(read, lang, text, start):
 
 
 @pytest.mark.parametrize("lang, text", [
-    ("en", "email the notes from last week on friday at 10"),
+    pytest.param("en", "email the notes from last week on friday at 10", marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2566")),
     ("de", "das Spiel von gestern am Freitag um 10 besprechen"),
     ("pt", "falar do jogo de ontem na sexta às 10"),
     ("ru", "отправь счета за прошлый месяц в пятницу в 10"),

@@ -70,7 +70,8 @@ def test_a_day_word_keeps_the_case_refusal(wrong):
 def test_a_year_above_9999_in_a_range_does_not_raise_1759():
     text = "vint dos mil fins a l'onze de les i mitja any dos mil deu"
     span = extract_timespan(text, "ca", datetime(2026, 12, 5, 10, 30)).span
-    assert (str(span.start), str(span.end)) == ("2026-12-05T11:00:00", "2026-12-05T11:01:00")
+    # "any dos mil deu" is the year 2010
+    assert (str(span.start), str(span.end)) == ("2010-01-01T00:00:00", "2011-01-01T00:00:00")
 
 
 # The range is not read: its end is centuries before the monthly day it starts on.

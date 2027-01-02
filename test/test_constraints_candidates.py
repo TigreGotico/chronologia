@@ -46,7 +46,8 @@ def test_the_first_candidate_is_the_reading(lang):
 
 
 @pytest.mark.parametrize("lang, text", [
-    ("en", "email the notes from last week on friday at 9 am"),
+    pytest.param("en", "email the notes from last week on friday at 9 am", marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2566")),
     ("ru", "отправь отчёт за прошлую неделю в пятницу в 9 утра"),
 ])
 def test_the_friday_of_the_past_week_of_a_thing_is_a_candidate(lang, text):

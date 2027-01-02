@@ -41,6 +41,8 @@
     "HOUR oclock MERIDIEM? ZONE?",
     "at HOUR CLOCKDIR FRACTION article? MERIDIEM? ZONE?",
     "HOUR CLOCKDIR FRACTION article? MERIDIEM? ZONE?",
+    "at HOUR CLOCKTO MINUTE MERIDIEM? ZONE?",
+    "HOUR CLOCKTO MINUTE MERIDIEM? ZONE?",
     "at? LANDMARK ZONE?",
     "at HOUR and MINUTE MERIDIEM ZONE?",
     "HOUR and MINUTE MERIDIEM ZONE?",
@@ -110,6 +112,7 @@
  },
  "conventions": {
   "week_start": "monday",
+  "toward_hour_12h": true,
   "dmy": true,
   "hemisphere": "north",
   "prefer_future": true

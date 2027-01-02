@@ -8,9 +8,8 @@ from datetime import datetime, time, timedelta
 from typing import List, Optional, Sequence, Tuple
 
 from chronologia.astrodate import AstroDate, DateSpan
-from chronologia.extract.constraints.days import on_date
 from chronologia.extract.constraints.parts import is_form_of_part, part_facts, part_of_day
-from chronologia.extract.constraints.values import DaySet, Fact, Kind, PartOfDay
+from chronologia.extract.constraints.values import Fact, Kind, PartOfDay
 from chronologia.extract.constraints.words import Words, touches, words_of
 from chronologia.extract.model import LangSpec, Match, Resolution, Token
 from chronologia.extract.resolver import Resolver, ends_named_day
@@ -74,16 +73,10 @@ def clock_facts(match: Match, resolution: Resolution, spec: LangSpec,
         return [clock, Fact(Kind.PART, own, Resolution(resolution.value, (beside.index,)),
                             part=part_of_day(spec, beside.text, resolution.value, 0))]
     facts = [clock]
-    own_day = word in spec.daypart_today_words | spec.daypart_yesterday_words
-    offset = int(ends_named_day(spec, match, resolution)
-                 or own_day and word in spec.night_meridiems and said.hour < 6)
-    if offset:
+    if ends_named_day(spec, match, resolution):
         # the clock is on the date after the day that the words name
         facts.append(Fact(Kind.PART, match, resolution, part=PartOfDay(
             word, resolution.value, 0, {said.hour: (said.hour, 1)})))
-    if own_day:
-        facts.append(Fact(Kind.DAY, match, resolution,
-                          days=DaySet((on_date(start, -offset),))))
     return facts
 
 
@@ -185,10 +178,13 @@ def ends_unread_range(match: Match, tokens: Sequence[Token], words: Words,
                 or tokens[at - 1].is_number and tokens[at + 1].is_number):
             return False
         if tokens[at - 1].text in opens:
-            # fr "le soir du 22 | à 20h": a later hour in front is a day of the month
+            # fr "le soir du 22 | à 20h": a later hour in front is a day of the month, as
+            # is the number of ro "pe data de 2 | la ora 21"
             hour = _written_hour(match)
-            is_day = tokens[at - 1].text in words.glue and tokens[at].is_number \
-                and hour is not None and tokens[at].value >= hour
+            is_day = tokens[at - 1].text in words.glue and tokens[at].is_number and (
+                hour is not None and tokens[at].value >= hour
+                or any(" ".join(token.text for token in tokens[first:at])
+                       in connector("day_article", ()) for first in range(at - 1)))
             return not is_day and (
                 tokens[at].is_number or tokens[at].text in words.spec.clock_landmarks)
     return False
@@ -236,6 +232,13 @@ def _leaves_minutes(match: Match, spec: LangSpec, tokens: Sequence[Token],
             and not any(token.break_before for token in tokens[end:end + 2])
             and tokens[end].text in spec.clock_dirs
             and tokens[end + 1].text in spec.clock_fractions
+            # kab "ɣef tmanya qell | ṛebɛa": an hour and a word that no match reads
+            or start > 2 and bare and tokens[start].is_number and tokens[start - 2].is_number
+            and read.isdisjoint((start - 1, start - 2))
+            and (tokens[start - 3].text in words_of(spec).on
+                 or spec.units.get(tokens[start - 3].text) == "hour")
+            and not any(tokens[start - 1].text in words for words in spec.connectors.values())
+            and not any(token.break_before for token in tokens[start - 1:start + 1])
             # he "quarter to six" is 0.25 and 6
             or minutes_at(start - 1) and not (tokens[start - 1].is_number
                                               and tokens[start - 1].value >= 1))
@@ -357,7 +360,8 @@ def _is_word_apart(match: Match, meridiem: Token, spec: LangSpec,
     """Whether the part of the day in a clock match can belong to a day or to
     another clause: "at 2 tonight", "at 2 in the night of friday", "at 9, in the
     evening we celebrate"."""
-    if meridiem.text not in spec.dayparts:
+    # one with no extent is the am or pm that the range reader tries: sv "12 kväll"
+    if meridiem.text not in spec.dayparts or meridiem.char_start is None:
         return False
     first, end = match.span
     if (match.construction == THIS_PART or meridiem.text in spec.daypart_today_words

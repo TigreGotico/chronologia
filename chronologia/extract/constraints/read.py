@@ -112,7 +112,13 @@ def _read_one(event: Event, events: Sequence[Event], facts: Sequence[Fact], spec
             event, halved[0], tokens, words):
         # "alarm for 7 and dinner at 8 pm": the other half would have been said
         event = [replace(fact, as_written=True) for fact in event]
-    return _solved(_on_first_day(event), spec, tokens, anchor, running)
+    reading = _solved(_on_first_day(event), spec, tokens, anchor, running)
+    if weeks_with(event, running) and reading and not any(
+            period.resolution.value.contains(reading.resolution.value.start)
+            for period in running):
+        # "friday in this month at 9", said after the last one of the month
+        return _solved([*event, *running], spec, tokens, anchor)
+    return reading
 
 
 def _solved(event: Sequence[Fact], spec: LangSpec, tokens: Sequence[Token],
@@ -185,7 +191,8 @@ def _running_periods(event: Event, anchor: datetime, spec: LangSpec) -> List[Fac
     beside = [fact for fact in event if fact.match.construction == "named_day"] \
         if any(is_instant(fact.match, spec) for fact in event) else weeks_with(event, event)
     return [fact for fact in beside
-            if fact.match.construction in ("rel_period", "year_ref", "named_day")
+            if (fact.match.construction in ("rel_period", "year_ref", "named_day")
+                or "REL_MARKER" in fact.match.slots)    # "this summer", not "in summer"
             and fact.resolution.value.contains(now)]
 
 
