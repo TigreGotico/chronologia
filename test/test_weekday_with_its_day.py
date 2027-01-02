@@ -372,7 +372,6 @@ def test_an_ordinal_before_a_clock_can_count_another_thing(lang, text, day):
     assert found.span.start_datetime == datetime(2026, 3, day)
 
 
-@pytest.mark.xfail(strict=True, reason="TigreGotico/chronologia#2569")
 @pytest.mark.parametrize("lang, text", [
     ("es", "desde el lunes a las 9"), ("ca", "des de dilluns a les 9")])
 def test_since_monday_at_nine(lang, text):

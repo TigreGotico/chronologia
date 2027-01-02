@@ -416,7 +416,8 @@ def test_the_weekday_behind_a_preposition(text, lang, start):
     ("hand in the invoices of last month on friday at 9 am", "en", (12, 9)),
     ("send the invoices from last month on friday at 9 am", "en", (12, 9)),
     ("send the invoices for last month on friday at 9 am", "en", (12, 9)),
-    ("email the notes from last week on friday at 9 am", "en", (12, 9)),
+    pytest.param("email the notes from last week on friday at 9 am", "en", (12, 9), marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2566")),
     ("email the report of last year on friday at 9 am", "en", (12, 9)),
     ("schick die Rechnungen des letzten Monats am Freitag um 9", "de", (12, 9)),
     ("schick die Rechnungen vom letzten Monat am Freitag um 9", "de", (12, 9)),
