@@ -12,7 +12,7 @@ stem, the joiner და ("and") and the remainder, all fused into ONE orthograph
 word: ოცდაათი is "twenty-and-ten" == 30, ორმოცდაშვიდი "forty-and-seven" == 47,
 ოთხმოცდაცხრამეტი "eighty-and-nineteen" == 99.  A tens/ones decomposition of the
 kind the Germanic and Slavic folds use is therefore wrong for every value from
-21 to 99, and :func:`surface` and :func:`read_word` both go through the score
+21 to 99, and :func:`surface` goes through the score
 base instead.  The remainder is itself drawn from the 1..19 series, whose teens
 (თერთმეტი 11 .. ცხრამეტი 19) are their own formation, not vigesimal compounds.
 
@@ -202,13 +202,6 @@ def read_run(text: str) -> Optional[int]:
         group += value
         seen = True
     return total + group if seen else None
-
-
-def read_word(word: str) -> Optional[int]:
-    """The value of a single Georgian numeral word, or ``None``."""
-    if word in SCALE:
-        return SCALE[word]
-    return CARDINALS.get(word)
 
 
 def _numeric(tok: Token, value: int, end: Token = None) -> Token:

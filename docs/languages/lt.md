@@ -12,7 +12,7 @@ This page records where each construction of the Lithuanian (`lt`) locale comes 
 
 The rule that shapes this locale is that the numeral's **last digit** decides the form of a counted noun, not its size. A numeral ending in 1 (but not 11) takes the singular. One ending in 2 through 9, but not 12 through 19, takes the nominative plural. One ending in 0, and the whole teen range, takes the genitive plural.
 
-So `21 diena`, `25 dienos`, `20 dienų`, `111 dienų`. This is not the Slavic pattern. The Slavic tables cannot be borrowed for it: `chronologia/extract/numfold_baltic.py` carries its own last-digit-keyed government with three noun cases per unit, plus the accusative that `prieš` imposes.
+So `21 diena`, `25 dienos`, `20 dienų`, `111 dienų`. This is not the Slavic pattern. The `unit_*.voc` files hold the three forms of each unit, plus the accusative that `prieš` imposes.
 
 The spoken half hour names the coming hour. `pusė trijų` is 02:30, and the hour that follows `pusė` stands in the genitive.
 

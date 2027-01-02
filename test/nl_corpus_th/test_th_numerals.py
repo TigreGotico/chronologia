@@ -9,7 +9,18 @@ into 10 and 20.
 """
 import pytest
 
-from chronologia.extract.numfold_thai import read_run, surface
+from numtag import spell
+
+from chronologia.extract.numfold_thai import read, segment
+
+
+def read_run(text):
+    words = segment(text)
+    if words is None:
+        return None
+    value, used = read(words)
+    return value if used == len(words) else None
+
 
 CASES = [
     ("ศูนย์", 0), ("หนึ่ง", 1), ("สอง", 2), ("สาม", 3), ("สี่", 4),
@@ -31,17 +42,9 @@ def test_a_spelled_numeral_reads_as_its_value(text, value):
     assert read_run(text) == value
 
 
-@pytest.mark.parametrize("text,value", CASES)
-def test_the_generator_and_the_reader_agree(text, value):
-    """The surface a value generates must be the surface that reads back to
-    it, so the two can never drift apart on the irregular positions."""
-    assert surface(value) == text
-    assert read_run(surface(value)) == value
-
-
 @pytest.mark.parametrize("n", list(range(0, 200)) + [543, 1997, 2025, 2568])
-def test_every_value_round_trips(n):
-    assert read_run(surface(n)) == n
+def test_the_words_that_numtag_writes_read_back(n):
+    assert read_run(spell(str(n), "th", first=True)[0].text) == n
 
 
 @pytest.mark.parametrize("text", ["หนึ่งสิบ", "สองสิบ"])
@@ -52,9 +55,8 @@ def test_an_unattested_tens_spelling_is_not_a_numeral(text):
 
 
 @pytest.mark.parametrize("text,value", [("ซาวเอ็ด", 21), ("ซาว", 20)])
-def test_the_dialectal_twenty_is_read_but_never_generated(text, value):
+def test_the_dialectal_twenty_is_read(text, value):
     assert read_run(text) == value
-    assert "ซาว" not in surface(value)
 
 
 def test_thai_digits_are_read_by_the_shared_tokenizer():
@@ -71,8 +73,7 @@ def test_thai_digits_are_read_by_the_shared_tokenizer():
 
 @pytest.mark.parametrize("text,value", [("หนึ่งร้อยหนึ่ง", 101),
                                         ("ยี่สิบหนึ่ง", 21)])
-def test_the_military_final_one_is_read_but_never_generated(text, value):
+def test_the_military_final_one_is_read(text, value):
     """หนึ่ง in the units place after a higher place is a marked variant of
-    เอ็ด; it reads, and the generator keeps to เอ็ด."""
+    เอ็ด; it reads."""
     assert read_run(text) == value
-    assert surface(value).endswith("เอ็ด")
