@@ -142,11 +142,7 @@ def test_daypart_never_raises_on_junk():
 # -- honest deferral: dawn / dusk -----------------------------------------
 
 @pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "dawn/dusk are astronomical solar events, location-dependent: without "
-    "coordinates the library cannot place them on a real clock. Deferred rather "
-    "than faked with an invented civil-twilight hour. The solar machinery "
-    "(chronologia.solar / prayer_times) resolves them once a location is "
-    "supplied."))
+    "https://github.com/TigreGotico/chronologia/issues/2738"))
 def test_dawn_is_a_located_solar_event_not_a_nominal_band():
     found = extract_timespan("at dawn", "en-us", anchor=ANCHOR)
     assert found is not None, "no reading for 'at dawn'"

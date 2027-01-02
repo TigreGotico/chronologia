@@ -97,8 +97,7 @@ def test_day_after_month_reads():
 
 
 @pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="a clock in a named city's time (रै टैम सूं) "
-                          "reads in the anchor zone")
+                   reason="https://github.com/TigreGotico/chronologia/issues/2735")
 def test_city_time_frame_refuses():
     assert extract_timespan("मीटिंग टोक्यो रै टैम सूं दिनूगै आठ वज्या होसी",
                             "mwr", ANCHOR) is None

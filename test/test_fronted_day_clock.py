@@ -102,7 +102,7 @@ def test_a_clock_in_a_subordinate_clause_keeps_the_day_alone(lang, text, expecte
 
 
 @pytest.mark.xfail(raises=AssertionError, strict=True,
-                   reason="a report with no subordinator word needs a verb list")
+                   reason="https://github.com/TigreGotico/chronologia/issues/2621")
 def test_a_report_with_no_subordinator_keeps_the_day_alone():
     got = extract_timespan("Monday he said he leaves at 3 pm.", "en", ANCHOR)
     assert got.span.start.datetime() == D(2017, 7, 3)

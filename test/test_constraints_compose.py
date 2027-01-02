@@ -302,7 +302,7 @@ def test_a_past_day_with_its_own_clock(read):
     assert read("the meeting of last friday at 9", "en", WEDNESDAY)[0] == "2027-02-05 09:00"
 
 
-@pytest.mark.xfail(strict=True, reason="one match holds the period and the weekday")
+@pytest.mark.xfail(strict=True, reason="https://github.com/TigreGotico/chronologia/issues/2566")
 @pytest.mark.parametrize("lang, text", [
     ("de", "schick den Bericht von letzter Woche am Montag um 10 Uhr"),
     ("pt", "envia o relatório da semana passada na segunda às 10"),

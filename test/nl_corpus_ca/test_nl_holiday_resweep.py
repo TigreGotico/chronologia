@@ -164,8 +164,7 @@ def test_movable_holiday_fresh_years(text, year, gold):
 # ---------------------------------------------------------------------------
 
 @pytest.mark.xfail(raises=AssertionError,
-    reason="'festa del treball' (Fiesta del Trabajo, 1 May) carries no "
-           "Catalan alias in es.tab -- bare lookup returns no span",
+    reason="https://github.com/TigreGotico/chronologia/issues/2727",
     strict=True,
 )
 @pytest.mark.parametrize("year", [2019, 2024, 2029, 2035])
@@ -177,8 +176,7 @@ def test_festa_del_treball_unresolved(year):
 
 
 @pytest.mark.xfail(raises=AssertionError,
-    reason="'sant joan' (San Juan, 24 Jun, ES-CT) is a decree-only regional "
-           "entry with no Catalan label -- bare lookup returns no span",
+    reason="https://github.com/TigreGotico/chronologia/issues/2727",
     strict=True,
 )
 @pytest.mark.parametrize("year", [2019, 2024, 2029, 2035])

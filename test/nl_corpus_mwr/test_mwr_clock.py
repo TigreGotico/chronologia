@@ -56,7 +56,6 @@ def test_reads_fraction_count_clock(text, hour, fraction):
 
 # Bahal 1964, §5.2.2: "ढाई~अढाई" is 2 1/2.  numtag reads the one word as 2.5,
 # and no fraction word stands before an hour.
-@pytest.mark.xfail(strict=True, reason="a one-word fraction count before "
-                   "वज्या reads no clock time")
+@pytest.mark.xfail(strict=True, reason="https://github.com/TigreGotico/chronologia/issues/2734")
 def test_one_word_fraction_clock():
     assert start("अढाई वज्या") == ANCHOR.replace(hour=14, minute=30)

@@ -126,10 +126,7 @@ def test_multi_to_sentence_keeps_the_outer_range():
     assert (r.span.end.year, r.span.end.month, r.span.end.day) == (2026, 6, 27)
 
 
-@pytest.mark.xfail(raises=AssertionError, reason="the tokenizer splits '2nd' into '2' + 'nd', so the "
-                          "idiom's ordinal is not the connector's left "
-                          "neighbour and neither the range guard nor the "
-                          "weekday reading sees it",
+@pytest.mark.xfail(raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2728",
                    strict=True)
 def test_digit_ordinal_spelling_of_the_idiom():
     assert _ymd("the 2nd-to-last friday at 5pm") == (2026, 6, 5)
