@@ -8,7 +8,7 @@ from datetime import datetime, time, timedelta
 from typing import List, Optional, Sequence, Tuple
 
 from chronologia.astrodate import AstroDate, DateSpan
-from chronologia.extract.constraints.parts import (is_form_of_part, is_this_behind,
+from chronologia.extract.constraints.parts import (is_this_behind,
                                                  part_facts, part_of_day)
 from chronologia.extract.constraints.values import Fact, Kind, PartOfDay
 from chronologia.extract.constraints.words import Words, touches, words_of
@@ -169,12 +169,21 @@ def is_other_count(match: Match, spec: LangSpec, tokens: Sequence[Token],
             # "nights | 8 to 10" are two hours, and no 9:52
             or "CLOCKDIR" in match.slots and start > 0
             and tokens[start - 1].text in spec.connectors.get("recur_part_of_day", ())
-            or "MERIDIEM" not in match.slots and _leaves_part(
-                match, spec, tokens, others)
+            or _is_length_ahead(match, spec, tokens)
             or start > 1 and tokens[start].text[0].isdigit()
             and tokens[start - 1].text in spec.connectors.get("of", ())
             and tokens[start - 2].text in spec.connectors.get("length_noun", ())
             or not as_written and _is_bare_count(match, spec, tokens, text or "", others))
+
+
+def _is_length_ahead(match: Match, spec: LangSpec, tokens: Sequence[Token]) -> bool:
+    """Whether the hours are a length from now: pt "em uma hora e meia"."""
+    start, hour = match.span[0], match.slots.get("HOUR")
+    lead = tokens[start - 1].text
+    return ("FRACTION" in match.slots and hour is not None and start > 0
+            and spec.units.get(tokens[hour.index + 1].text) == "hour"
+            and spec.directions.get(lead, 0) > 0
+            and lead not in spec.connectors.get("at", ()))
 
 
 def ends_unread_range(match: Match, tokens: Sequence[Token], words: Words,
@@ -204,28 +213,14 @@ def ends_unread_range(match: Match, tokens: Sequence[Token], words: Words,
                 or any(" ".join(token.text for token in tokens[first:at])
                        in connector("day_article", ()) for first in range(at - 1)))
             # pt "de um | alarme para acordar às sete" has an article
+            if tokens[at].is_number and tokens[at - 1].text in connector("of", ()) \
+                    and words.spec.units.get(tokens[at + 1].text) in ("hour", "minute"):
+                return None     # pt "uma reunião de 2 horas | às 9"
             starts = is_noon and tokens[at - 1].text in connector("from", ()) \
                 or tokens[at].is_number and (
                     at + 1 == end or tokens[at].text not in words.articles)
             return (at - 1, match.span[1]) if starts and not is_day else None
     return None
-
-
-def _leaves_part(match: Match, spec: LangSpec, tokens: Sequence[Token],
-                 others: Sequence[Match]) -> bool:
-    """Whether an unread word behind the clock holds a part of the day, which would say its
-    half: hr "u 8 sati | u večer"."""
-    at, glue = match.span[1], words_of(spec).glue
-    while at < len(tokens) and tokens[at].text in glue and not tokens[at].break_before:
-        at += 1
-    if any(word in spec.meridiems or word in spec.connectors.get("night_phrase", ())
-           for word in (*(token.text for token in tokens[at:at + 1]),
-                        " ".join(token.text for token in tokens[at - 1:at + 1]),
-                        " ".join(token.text for token in tokens[at:at + 2]))):
-        return False    # bg "в 6 | през нощта", which says no half
-    return (at < len(tokens) and not tokens[at].break_before
-            and not any(other.span[0] <= at < other.span[1] for other in others)
-            and is_form_of_part(tokens[at].text, spec))
 
 
 def _leaves_minutes(match: Match, spec: LangSpec, tokens: Sequence[Token],
@@ -350,10 +345,6 @@ def _reads_as_written(match: Match, spec: LangSpec, tokens: Sequence[Token],
     if (clock is None or text is None or clock.char_start is None
             or not _DIGIT_CLOCK.fullmatch(clock.raw)):
         return True
-    # pt "às 9:30 am", where the locale has no such word; de "am" is "on the"
-    if any(token.text == "am" for token in tokens[match.span[1]:match.span[1] + 1]) \
-            and not any("am" in words for words in spec.connectors.values()):
-        return True
     # "8h30" and a spelled clock reach this place as "8:30"
     said_form = unicodedata.normalize("NFKC", text[clock.char_start:clock.char_end])
     return said_form.lower() != clock.raw
@@ -373,7 +364,8 @@ def _unread_part(match: Match, spec: LangSpec, tokens: Sequence[Token],
         if step < 0 < i and tokens[i].text in spec.connectors.get("recur_part_of_day", ()) \
                 and tokens[i - 1].text in spec.weekdays:
             # "monday evenings at 8"
-            return replace(tokens[i], text=tokens[i].text.removesuffix("s"))
+            return replace(tokens[i], text=next(
+                part for part in spec.dayparts if tokens[i].text.startswith(part)))
         if (not 0 <= i < len(tokens) or i in read
                 or tokens[i].text not in spec.meridiems
                 or tokens[i].text in spec.noon_meridiems):

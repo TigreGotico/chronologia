@@ -84,7 +84,9 @@ def _read_words(spec: LangSpec) -> Words:
         return frozenset().union(*(spec.connectors.get(key, ()) for key in keys))
 
     glue = of(*_GLUE)
-    opens = frozenset(word for phrase in of("from", "by") for word in phrase.split())
+    # pl "od godziny": the unit opens nothing in "spotkanie na 2 godziny | o 9"
+    opens = frozenset(word for phrase in of("from", "by") for word in phrase.split()
+                      if word not in spec.units)
     return Words(
         spec=spec,
         glue=glue,

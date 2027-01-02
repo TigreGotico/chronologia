@@ -3,7 +3,7 @@ from datetime import datetime
 
 import pytest
 
-from chronologia import extract_timespan
+from chronologia import extract_timespan, extract_timespans
 
 NOW = datetime(2027, 9, 15, 9)     # a Wednesday
 
@@ -34,6 +34,21 @@ NOW = datetime(2027, 9, 15, 9)     # a Wednesday
     ("tr", "yarın öğle yemeği saat 1'de", datetime(2027, 9, 16, 13)),
     ("en", "tomorrow noon and a meeting at 1", datetime(2027, 9, 16, 12)),
     ("nl", "morgen om drie uur in de middag", datetime(2027, 9, 16, 15)),
+    # a length is no start of a range and no clock
+    ("pt", "amanhã uma reunião de 2 horas às 9", datetime(2027, 9, 16, 9)),
+    ("es", "mañana una reunión de dos horas a las 9", datetime(2027, 9, 16, 9)),
+    ("ca", "demà una reunió de 2 hores a les 9", datetime(2027, 9, 16, 9)),
+    ("gl", "mañá unha reunión de 2 horas ás 9", datetime(2027, 9, 16, 9)),
+    ("ro", "mâine o ședință de 2 ore la 9", datetime(2027, 9, 16, 9)),
+    ("pl", "jutro spotkanie na 2 godziny o 9", datetime(2027, 9, 16, 9)),
+    # "this evening" is another time than the noon of the alarm
+    ("en", "cancel the alarm at 12 noon this evening", datetime(2027, 9, 15, 12)),
+    ("es", "cancela la alarma del mediodía esta noche", datetime(2027, 9, 15, 12)),
+    ("it", "cancella la sveglia di mezzogiorno stasera", datetime(2027, 9, 15, 12)),
+    ("nl", "annuleer het alarm van 12 uur 's middags vanavond", datetime(2027, 9, 15, 12)),
+    ("en", "10 pm this morning", datetime(2027, 9, 15, 22)),
+    # a monday of 2027 is over or to come, and the year says which days
+    ("en", "monday in 2027", datetime(2027, 9, 20)),
 ])
 def test_the_clock_is_its_own(lang, text, start):
     assert extract_timespan(text, lang, NOW).span.start_datetime == start
@@ -43,3 +58,26 @@ def test_three_at_noon_is_no_clock():
     span = extract_timespan("friday at 3 at noon", "en", NOW).span
     assert (span.start_datetime, span.end_datetime) == (
         datetime(2027, 9, 17), datetime(2027, 9, 18))
+
+
+@pytest.mark.parametrize("lang, text", [
+    ("en", "which day is it on monday 2027"), ("de", "montag 2027"),
+    ("ru", "понедельник 2027")])
+def test_a_weekday_and_a_later_year_are_two_dates(lang, text):
+    first, year = extract_timespans(text, lang, datetime(2026, 10, 17, 9))
+    assert first.span.start_datetime == datetime(2026, 10, 19)
+    assert year.span.start_datetime == datetime(2027, 1, 1)
+
+
+@pytest.mark.parametrize("text", [
+    "lembra-me em uma hora e meia da festa de sexta",
+    "daqui a uma hora e meia da festa de sexta"])
+def test_a_length_is_no_clock_of_friday(text):
+    span = extract_timespan(text, "pt", NOW).span
+    assert (span.start_datetime, span.end_datetime) == (
+        datetime(2027, 9, 17), datetime(2027, 9, 18))
+
+
+def test_a_repeated_word_is_read_once():
+    assert extract_timespan("this evening " * 60, "en", NOW).span.start_datetime == \
+        datetime(2027, 9, 15, 18)

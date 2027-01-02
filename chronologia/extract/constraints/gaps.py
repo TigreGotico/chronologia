@@ -139,8 +139,15 @@ def times_the_clock(event: Event, phrase: Event, gap: Gap, tokens, words: Words)
     # "remind me at 9 to lock up after the party tonight"; "before" is a bound
     after = words.limits if deed and words.spec.requests and _is_hour_of(
         phrase, event) else frozenset()
-    return (deed or named == end + 1) and gap.lead not in words.source \
+    return (deed or named == end + 1 and _holds_hour_of(phrase, event)) and gap.lead not in words.source \
         and _of_another_thing(words).isdisjoint(gap.words - words.to_do - after)
+
+
+def _holds_hour_of(phrase: Event, event: Event) -> bool:
+    """Whether a part of the day has the hour of a clock: not "at 3 | party tonight"."""
+    hours = next(fact.part.hours for fact in phrase if fact.kind is Kind.PART)
+    return bool(hours.get(next(
+        fact.times for fact in event if fact.kind is Kind.CLOCK)[0].hour))
 
 
 def _is_hour_of(phrase: Event, event: Event) -> bool:

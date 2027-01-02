@@ -141,7 +141,7 @@ def _shared_band(parts: List[PartOfDay]) -> List[DateSpan]:
     if not parts:
         return []
     bands = []
-    for part in parts:
+    for part in {(part.word, part.offset): part for part in parts}.values():
         start = part.answer.start.replace(year=2000, month=1, day=1 + part.offset)
         bands.append(DateSpan(start, start + (part.answer.end - part.answer.start),
                               part.answer.basis))
