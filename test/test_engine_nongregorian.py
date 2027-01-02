@@ -1,4 +1,4 @@
-"""Engine-level ``nongregorian_date`` resolution against the fixed anchor
+"""Engine-level ``reckoned_date`` resolution against the fixed anchor
 datetime(2017, 6, 27, 13, 4).
 
 Two surfaces are exercised: the synthetic ``zz`` locale (z-nonsense

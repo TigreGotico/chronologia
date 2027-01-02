@@ -117,7 +117,7 @@ for m in matches:
 
 **6. Resolver** (`resolver.py`). `Match` + `anchor` → `Resolution`. This is where *all* the date math lives, once, engine-side. Each construction has a `_resolve_<name>` method.
 
-The sign of a "N units ago" offset is read from the marker's declared `Direction`. So a language cannot get ago/hence backwards because it never writes the sign. An impossible date never raises , `resolve` returns `None` and the construction simply did not fire. A caller can opt in to learn that a refusal was an impossible date: see "Impossible dates and out-of-range ordinals" below.
+The sign of a "N units ago" offset is read from the direction that the marker declares. So a language cannot get ago/hence backwards because it never writes the sign. An impossible date never raises , `resolve` returns `None` and the construction simply did not fire. A caller can opt in to learn that a refusal was an impossible date: see "Impossible dates and out-of-range ordinals" below.
 
 ### One phrase, end to end
 
@@ -164,9 +164,8 @@ The result is the minute-wide span at half past nine on the fifth of June, and t
 
 ```python
 from chronologia import explain
-from chronologia.extract import load_lang_spec
 
-trace = explain(sentence, load_lang_spec("en"), datetime(2024, 1, 1))
+trace = explain(sentence, "en", datetime(2024, 1, 1))
 print(len(trace.winners), "winner(s)")   # 2 winner(s)
 for w in trace.winners:
     print(w.match.construction, sorted(w.match.slots.keys()))
@@ -174,7 +173,7 @@ for w in trace.winners:
 # clock_time ['CLOCKDIR', 'FRACTION', 'HOUR']
 ```
 
-The trace mirrors the matcher blocks above token for token. It does *not* show how the constraint core joins the date and the clock. The core works above the grammar (see below). `explain` remains the right tool to understand *why a candidate lost*.
+The trace mirrors the matcher blocks above token for token, and it shows why a candidate lost. The constraint core then joins the winners. [`left_out`](#a-time-that-the-reading-leaves-out) lists each time of the text that the core does not use, with the reason.
 
 ### Precedence: the verbatim order
 
@@ -187,7 +186,7 @@ Precedence is **not** the first tie-breaker. Span length is. Two candidates only
 | 2 | `scoped_ordinal`, `month_fuzzy`, `half_period`, `month_day_ref`, `decade_ref` |
 | 3 | `season_ref` |
 | 4 | `iso_date` |
-| 5 | `reckoned_date`, `nongregorian_date` |
+| 5 | `reckoned_date` |
 | 6 | `calendar_date`, `subdivision_time`, `year_ref` |
 | 7 | `clock_time` |
 | 8 | `weekday_ref`, `cycle_ref`, `daypart_ref`, `named_day_after`, `named_day_before`, `weekday_offset` |
@@ -206,9 +205,8 @@ You can watch a real precedence decision, here `military_time` beats `year_ref` 
 
 ```python
 from chronologia import explain
-from chronologia.extract import load_lang_spec
 
-report = explain("1500 hours", load_lang_spec("en"), datetime(2024, 1, 1)).report().splitlines()
+report = explain("1500 hours", "en", datetime(2024, 1, 1)).report().splitlines()
 print(report[2].strip())  # MATCH military_time span=(0, 2) slots={'MILTIME': '1500'} -> 2024-01-01 15:00 – 15:01
 print(report[3].strip())  # lost  year_ref span=(0, 1): overlaps military_time span=(0, 2) which is longer
 ```
@@ -238,7 +236,7 @@ These live above the grammar on purpose: a construction's job is to bind a conti
 
 ### The constraint core: facts, groups, solve, choose
 
-"Friday evening at 8" holds three matches: a day, a part of the day and a clock. No order of passes reads them one after the other. Each match says which times it allows, and the reading is the time that all of them allow.
+"Friday evening at 8" holds three matches: a day, a part of the day and a clock. Each match says which times it allows, and the reading is the time that all of them allow.
 
 ```mermaid
 flowchart LR
@@ -250,11 +248,11 @@ flowchart LR
 ```
 
 1. **Facts** (`facts.py`). Each match becomes a fact of one kind: a set of days, the readings of a clock, or a part of the day with the hours that it allows. "Friday" allows each Friday. "8" allows 08:00 and 20:00. "Evening" allows the clock 8 as 20:00 only. "Tonight" gives two facts, a day and a part of the day.
-2. **Groups** (`groups.py`). "Dinner friday at 8, call mum on sunday" names two events, and no fact of one may limit the other. This is the only module that decides which facts belong together. It reads the words and the punctuation between two facts. Its rules `G1` to `G7` apply in order, and the first that applies decides: the end of a sentence parts two events, and two facts that touch and share a time are one event.
+2. **Groups** (`groups.py`). "Dinner friday at 8, call mum on sunday" names two events, and no fact of one may limit the other. The function `split_events` reads the words and the punctuation between two facts, in four passes: a weekday and the date behind it, the facts that touch, and twice the phrases of one clause. A code from `G1` to `G7` names the reason for each join and each boundary. The numbers are names and give no order.
 3. **Solve** (`solve.py`). It intersects the facts of one event and gives every time that obeys them, past ones included. It is set arithmetic, with no words and no text. Facts that share no time have no solution: "15:00 in the morning" is no reading. A written date wins over a weekday that does not fit it.
 4. **Choose** (`choose.py`). It sorts the solutions by [the rulings](rulings.md): a time that is ahead before one that has passed, the hour as said on a named day, the nearest day first. Every preference has its place in one sort key, so a ruling changes in one place.
 
-`read.py` runs the four steps for a text and returns the main event. A fact that the chosen event does not use stays in the remainder.
+A fact that the chosen event does not use stays in the remainder.
 
 ```python
 from datetime import datetime
@@ -269,7 +267,59 @@ for text in ("friday evening at 8", "friday at 8", "dinner friday at 8, call mum
 # 2017-06-30 08:00:00 | dinner call mum on sunday
 ```
 
-The core holds no word of any language. The words that join or part two facts come from the `.voc` files of the locale, through `words.py`. So a fix for one sentence is one of three things: a fact that says the wrong times, a general rule of the groups, or a missing word in a `.voc` file.
+Five rules about one kind of word stand outside `groups.py`:
+
+| Function | What it does |
+|---|---|
+| `_holidays_of_years` in `facts.py` | makes one date of a holiday and its year, before there are facts |
+| `noon_as_part` in `clocks.py` | makes "noon" a part of the day beside a clock that is at most an hour away: German "Freitagmittag um 1" is 13:00 |
+| `holds_clock` in `nights.py` | refuses an event where a clock from 21:00 stands beside a night that can be another night ([ruling 36](rulings.md)) |
+| `_with_later_period` in `read.py` | gives a clock with no day the week or the month behind it: "i work at 7 am all next week" |
+| `_running_periods` in `read.py` | sets aside the present month or year beside a weekday, so that "friday this month" is the next friday |
+
+The core holds no word of any language. The words that join or part two facts come from the `.voc` files of the locale, through `words.py`. [Adding a language](adding-a-language.md#clock-landmarks-and-dayparts) lists the files. So a fix for one sentence is one of three things: a fact that says the wrong times, a general rule of the groups, or a missing word in a `.voc` file.
+
+### Who calls the core
+
+`read.py` runs the four steps. It has three uses:
+
+| Use | Called by | What it returns |
+|---|---|---|
+| `read_event` | `extract_timespan`, `explain` | the time of one event. `main_event` in `groups.py` says which one: in most texts the first event that names a day or a clock |
+| `read_events` | `extract_timespans` | each event of the text with its time. An event whose facts contradict each other has no time, and each of its matches is a mention |
+| `read_event` with `as_written` | the ends of a range, the hours of a repeat | the same, with each hour as it is written. The other end or the repeat sets the day, so "8" is 08:00 and does not move to the next 8 o'clock |
+
+Two kinds of phrase do not come from the core. The range code of `timespan.py` finds the two ends of a range, reads each end with the core, and puts the ends together. The recurrence code of `nseries.py` finds the rule of a repeat ("every friday") and reads the times in it with the core.
+
+### A time that the reading leaves out
+
+A text can name a time that the reading does not use. `trace.left_out` lists each one with its match and the reason, and `report()` prints a line for it:
+
+```python
+from chronologia import explain
+
+trace = explain("dentist at 3, tonight we party", "en", anchor)
+for left in trace.left_out:
+    print(" ".join(token.text for token in trace.tokens[slice(*left.match.span)]), "|", left.reason)
+# tonight | in another clause
+```
+
+| Reason | When it applies |
+|---|---|
+| in another sentence | a sentence ends between the two times: "monday. we eat at 8" leaves out "at 8" |
+| in another clause | a clause begins between them: "dentist at 3, tonight we party" leaves out "tonight" |
+| another clock | the text has two clocks: "the meeting is on friday at 9 and the party on saturday at 8" leaves out "saturday" and "at 8" |
+| on another day or at another hour | the two times share no moment |
+| no rule joins it to the time | other words stand between the two times, and no rule reads them |
+| the written date is on another weekday | the weekday and the date disagree: "friday in a week, october 30" leaves out "friday" |
+| does not agree with the day or the clock beside it | another time word disagrees: the same text leaves out "in a week" |
+| the reading is a period, which has no one hour | a clock stands beside a period, such as a month, that names no one day |
+| says nothing about the hour beside it | a word for a part of the day gives that hour no reading |
+| a count or a length, and no hour | the number counts hours: Dutch "morgen een vergadering van 2 uur om 9 uur" leaves out "2 uur" |
+| the number of another thing | the number belongs to a word that is no date or clock |
+| no year of the weekday beside it | a number that can be a year stands beside a weekday: "1500 on friday" leaves out "1500" |
+| says how often, and the clock gives the time | a repeat stands beside a clock: French "à midi chaque jour cette semaine" leaves out the match "jour cette" |
+| the end of a range that starts at the clock in front | a clock ends a range: French "réunion de midi à 14h demain" leaves out "à 14h" |
 
 ### Adding a capability vs. adding a language
 

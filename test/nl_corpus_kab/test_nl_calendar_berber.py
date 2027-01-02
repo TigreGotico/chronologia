@@ -7,7 +7,7 @@ the ``berber`` calendar can bind here is a bare 4-digit year read against
 ``calendar_year_range`` (2900-3060) in ``lang.json``'s ``year_ref``
 construction. A ``MONTH DAY? YEAR?`` phrase such as "yennayer 2976" is
 grammatically identical to an ordinary Gregorian calendar_date and
-``nongregorian_date`` outranks it, so wiring a ``CAL_MONTH`` construction
+``reckoned_date`` outranks it, so wiring a ``CAL_MONTH`` construction
 here would silently break every existing Gregorian month+year reading
 (verified and rejected -- see the refusal-pin test below); only the bare
 year is bound.

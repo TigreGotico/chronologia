@@ -24,7 +24,7 @@
       ],
       "prefer_future": true
     },
-    "nongregorian_date": {
+    "reckoned_date": {
       "orders": [
         "DAY CAL_MONTH YEAR?",
         "CAL_MONTH DAY? YEAR?"

@@ -133,7 +133,7 @@ def _clean_summary(text: str, lang: str) -> str:
     "the"); only leading and trailing function words the extraction edges left
     behind are removed, so "my weekly meeting for" -> "my weekly meeting".
     """
-    from chronologia.extract import _timespan_engine
+    from chronologia.extract.timespan import _timespan_engine
     from chronologia.extract.numlayer import mentions, reads
 
     engine = _timespan_engine(lang)
@@ -165,13 +165,14 @@ def _is_bare_clock_length(text: str, lang: str, anchor: datetime,
     length and a date: nl "twee uur in de ochtend" is two hours in the
     morning.
     """
-    from chronologia.extract import _timespan_engine, explain
+    from chronologia.extract import explain
+    from chronologia.extract.timespan import _timespan_engine
 
     spec = _timespan_engine(lang).spec
     markers = {word.lower() for name in ("before", "after")
                for surface in spec.connectors.get(name, ())
                for word in surface.split()}
-    trace = explain(text, spec, anchor)
+    trace = explain(text, lang, anchor)
     spans = [w.match.span for w in trace.winners]
     if not spans:
         return False
@@ -188,7 +189,8 @@ def _is_bare_clock_length(text: str, lang: str, anchor: datetime,
 def _is_week(text: str, lang: str, anchor: datetime) -> bool:
     """Whether ``text`` names a week and nothing else: "next week", "in week
     26", "of next week"."""
-    from chronologia.extract import _timespan_engine, extract_timespan
+    from chronologia.extract import extract_timespan
+    from chronologia.extract.timespan import _timespan_engine
 
     spec = _timespan_engine(lang).spec
     links = {word for key in ("in", "of", "article")
@@ -213,7 +215,8 @@ def _is_counted_part_of_day(text: str, lang: str, anchor: datetime,
     part of the day to the hour: "deux heures du matin" is 02:00.  Only
     languages that list a ``clock_of`` suffix tell the two forms apart.
     """
-    from chronologia.extract import _timespan_engine, explain
+    from chronologia.extract import explain
+    from chronologia.extract.timespan import _timespan_engine
 
     spec = _timespan_engine(lang).spec
     suffixes = spec.connectors.get("clock_of")
@@ -221,7 +224,7 @@ def _is_counted_part_of_day(text: str, lang: str, anchor: datetime,
         return False
     of_words = spec.connectors.get("of", frozenset())
     articles = spec.connectors.get("article", frozenset())
-    trace = explain(text, spec, anchor)
+    trace = explain(text, lang, anchor)
     taken = {i for w in trace.winners for i in range(*w.match.span)}
     size = sum(length_words.values())
     for w in trace.winners:
@@ -270,7 +273,7 @@ def extract_event(
     ``text`` must be a ``str``; anything else raises :class:`TypeError`.
     Text that carries no event, the empty string included, returns ``None``.
     """
-    from chronologia.extract import _timespan_engine
+    from chronologia.extract.timespan import _timespan_engine
     from chronologia.extract.pipeline import (clockless_read,
                                               reads_clockless_daypart,
                                               require_text)
@@ -292,12 +295,12 @@ def extract_event(
 
 def _read_event(text: str, lang: str, anchor: datetime,
                 jurisdiction: Optional[str]) -> Optional[Event]:
-    from chronologia.extract import (_timespan_engine, extract_candidates,
-                                     extract_duration, extract_timespan)
+    from chronologia.extract import (extract_candidates, extract_duration,
+                                     extract_timespan)
     from chronologia.extract.nseries import (_NEVER_OCCURS, _duration_core,
                                              _read_recurrence)
     from chronologia.extract.resolver import is_night_from_midnight
-    from chronologia.extract.timespan import second_event_start
+    from chronologia.extract.timespan import _timespan_engine, second_event_start
     from chronologia.extract.vetoes import year_beside_group
 
     recurrence: Optional[RecurrenceLike] = None

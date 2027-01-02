@@ -169,7 +169,7 @@ def kinds(lang, text):
     engine, anchor = _timespan_engine(lang), june(10, 9)
     tokens = prematch_tokens(text, engine.spec)
     resolved, _ = _compose_core(tokens, engine, anchor, text=text)
-    facts = facts_of(resolved, engine.spec, tokens, anchor, text)
+    facts, _ = facts_of(resolved, engine.spec, tokens, anchor, text)
     tokens = without_short_stops(tokens, facts, engine.spec, text)
     return [[fact.kind for fact in event]
             for event in split_events(facts, tokens, words_of(engine.spec), text)[0]]

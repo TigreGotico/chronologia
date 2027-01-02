@@ -1,7 +1,6 @@
 """Frozen value types shared by every stage of the declarative engine.
 
-These mirror the object model in
-``docs/design/declarative-datetime-engine.md``.  Every value type is a
+Every value type is a
 frozen dataclass so each pipeline stage consumes and produces immutable,
 hashable, comparable values and can be unit-tested in isolation.
 
@@ -33,17 +32,6 @@ from chronologia.astrodate import DateSpan
 
 if TYPE_CHECKING:
     from numtag import NumberMention
-
-
-class Direction(Enum):
-    """Declared direction of an offset marker.
-
-    The *sign* of a ``relative_offset`` comes from the marker's declared
-    direction, engine-side -- never re-derived per language.  This is what
-    makes the "N units ago" sign-flip bug class unwritable.
-    """
-    PAST = -1
-    FUTURE = 1
 
 
 @dataclass(frozen=True)
@@ -546,8 +534,6 @@ class LangSpec:
     # The article of an hour above one, alone or joined to its preposition
     # (gl "as", "ás")
     hour_articles: FrozenSet[str] = field(default_factory=frozenset)
-    #: forms of "one" that never name the hour: ru "в одном | магазине"
-    article_ones: FrozenSet[str] = field(default_factory=frozenset)
     # The endings of an ordinal that is the hour behind "after" (pl "po piątej",
     # and not "po piętnastym", the fifteenth)
     hour_ordinal_endings: FrozenSet[str] = field(default_factory=frozenset)

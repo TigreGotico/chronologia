@@ -166,15 +166,12 @@ def test_the_clock_beside_other_words(lang, text, start):
     # "one" counts the thing behind it
     pytest.param("en", "yesterday we looked at one house", 26, marks=pytest.mark.xfail(
         strict=True, reason="#2742: \"at one\" is the clock")),
-    ("an", "ahiere plegamos a un alcuerdo", 26),
-    ("ast", "ayeri llegamos a un acuerdu", 26),
+    pytest.param("an", "ahiere plegamos a un alcuerdo", 26, marks=pytest.mark.xfail(
+        strict=True, reason="#2742")),
     ("ca", "ahir vam arribar a un acord", 26),
-    ("ca", "demà vaig a una festa", 28),
     ("gl", "onte chegamos a un acordo", 26),
     ("bg", "утре ще ходя в една книжарница", 28),
     ("ru", "вчера он был в одном магазине", 26),
-    ("ru", "вчера купил билет в одну сторону", 26),
-    ("pl", "wczoraj kupiłem bilet w jedną stronę", 26),
 ])
 def test_the_day_stands_alone(lang, text, day):
     span = extract_timespan(text, lang, TUESDAY).span

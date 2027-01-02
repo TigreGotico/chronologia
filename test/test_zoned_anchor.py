@@ -71,7 +71,7 @@ def test_zone_of_the_anchor_changes_no_trace(zone):
     anchor = NAIVE.replace(tzinfo=zone)
     day = AstroDate(2027, 3, 5)
     assert DateTimeEngine(spec).resolve("5 march", anchor)[0].value.start == day
-    won, = explain("5 march", spec, anchor).winners
+    won, = explain("5 march", "en", anchor).winners
     assert won.resolution.value.start == day
 
 

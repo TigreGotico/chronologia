@@ -105,15 +105,15 @@ def test_a_length_without_an_offset_marker_stays_a_length(
     # The whole text reads "twee uur" as 02:00 and leaves "morgen".
     pytest.param("nl", "vergadering van twee uur na het werk morgen", "morgen",
      datetime(2026, 1, 31), 2, marks=pytest.mark.xfail(
-        strict=True, raises=AssertionError, reason="TODO-text-37")),
+        strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2599")),
     pytest.param("nl", "vergadering van twee uur na school morgen", "morgen",
      datetime(2026, 1, 31), 2, marks=pytest.mark.xfail(
-        strict=True, raises=AssertionError, reason="TODO-text-37")),
+        strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2599")),
     ("nl", "twee uur sporten na het eten morgen", "morgen",
      datetime(2026, 1, 31), 2),
     pytest.param("nl", "vergadering van twee uur na de lunch morgen", "morgen",
      datetime(2026, 1, 31), 2, marks=pytest.mark.xfail(
-        strict=True, raises=AssertionError, reason="TODO-text-37")),
+        strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2599")),
 ])
 def test_a_length_the_whole_text_reads_as_a_time_keeps_the_rest_date(
         lang, text, date_word, start, hours):
@@ -233,7 +233,7 @@ def test_an_event_at_a_clock_with_a_part_of_the_hour_has_no_length(
     ("pt", "daqui a uma semana a sexta-feira", datetime(2026, 2, 6)),
     pytest.param("pt", "daqui a uma semana na próxima sexta-feira", datetime(2026, 2, 6),
                  marks=pytest.mark.xfail(raises=AssertionError, strict=True,
-                                         reason="TODO-text-51")),
+                                         reason="https://github.com/TigreGotico/chronologia/issues/2689")),
 ])
 def test_a_unit_inside_a_date_of_its_own_is_no_length(lang, text, day):
     ev = extract_event(text, lang, anchor=ANCHOR)

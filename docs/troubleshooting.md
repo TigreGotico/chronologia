@@ -17,7 +17,6 @@ All examples use one anchor, a Tuesday afternoon:
 ```python
 from datetime import datetime
 from chronologia import extract_timespan, extract_candidates, explain, ImpossibleDateError
-from chronologia.extract import load_lang_spec
 
 anchor = datetime(2017, 6, 27, 13, 4)
 ```
@@ -71,7 +70,7 @@ Give the year in the phrase, or change the anchor, to name another occurrence. [
 `explain` shows the tokens, the winning construction and each loser with the reason it lost:
 
 ```python
-trace = explain("the meeting on the 5th of june", load_lang_spec("en"), anchor)
+trace = explain("the meeting on the 5th of june", "en", anchor)
 print(trace.report().splitlines()[2])   # MATCH calendar_date span=(2, 7) slots={'DAY': '5', 'MONTH': 'june'} -> 2018-06-05
 print(len(trace.winners))               # 1
 ```
@@ -79,7 +78,7 @@ print(len(trace.winners))               # 1
 A trace with no `MATCH` line means that no construction of the language matched. The locale may refuse the construction on purpose.
 
 ```python
-print(len(explain("no date in this", load_lang_spec("en"), anchor).winners))   # 0
+print(len(explain("no date in this", "en", anchor).winners))   # 0
 ```
 
 ## 6. Rank the other readings

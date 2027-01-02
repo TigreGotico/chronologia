@@ -1,4 +1,4 @@
-"""``explain(text, spec, anchor)`` -- the pipeline's debug window.
+"""``explain(text, lang, anchor)`` -- the pipeline's debug window.
 
 Replays tokenizer -> normaliser -> matcher -> resolver and reports, in
 one immutable trace: the tokens seen, every candidate construction, which
@@ -14,7 +14,10 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Optional, Tuple
 
+from chronologia.langtag import resolve_tag
 from chronologia.extract.compiler import ConstructionCompiler
+from chronologia.extract.constraints.read import read_event
+from chronologia.extract.constraints.values import LeftOut
 from chronologia.extract.matcher import MatchCandidate, ConstructionMatcher
 from chronologia.extract.model import LangSpec, Match, Resolution, Token
 from chronologia.extract.pipeline import prematch_tokens, require_text
@@ -42,6 +45,8 @@ class ExplainTrace:
     tokens: Tuple[Token, ...]
     winners: Tuple[WonMatch, ...]
     losers: Tuple[LostMatch, ...]
+    #: the winners that the time of the text does not use, each with its reason
+    left_out: Tuple[LeftOut, ...] = ()
 
     def report(self) -> str:
         lines = [f"text: {self.text!r}",
@@ -58,6 +63,9 @@ class ExplainTrace:
         for lost in self.losers:
             lines.append(f"  lost  {lost.match.construction} "
                          f"span={lost.match.span}: {lost.reason}")
+        for left in self.left_out:
+            lines.append(f"  left out  {left.match.construction} "
+                         f"span={left.match.span}: {left.reason}")
         return "\n".join(lines)
 
     def __str__(self) -> str:
@@ -79,11 +87,22 @@ def _reason(cand: MatchCandidate, winners) -> str:
     return "not selected"
 
 
-def explain(text: str, spec: LangSpec, anchor: datetime) -> ExplainTrace:
-    """Trace of the parse of ``text``, which must be a ``str`` as it is for
-    every public extractor; anything else raises :class:`TypeError`.  An
-    ``anchor`` with a time zone counts as its wall clock."""
+def explain(text: str, lang: str, anchor: datetime) -> ExplainTrace:
+    """Trace of the parse that ``extract_timespan`` makes of ``text``.
+
+    ``lang`` is a language tag; one without locale data raises
+    :class:`NotImplementedError`.  ``text`` must be a ``str``; anything else
+    raises :class:`TypeError`.  An ``anchor`` with a time zone counts as its
+    wall clock.
+    """
+    # imported here because timespan imports this module
+    from chronologia.extract.timespan import _timespan_engine
     require_text(text, "explain")
+    return trace(text, _timespan_engine(resolve_tag(lang)).spec, anchor)
+
+
+def trace(text: str, spec: LangSpec, anchor: datetime) -> ExplainTrace:
+    """The trace of ``text`` in the language of a loaded ``spec``."""
     anchor = anchor.replace(tzinfo=None)
     compiled = _COMPILER.compile(spec)
     # the identical pre-match pipeline extract_timespan runs (normalise +
@@ -110,7 +129,9 @@ def explain(text: str, spec: LangSpec, anchor: datetime) -> ExplainTrace:
     losers = tuple(LostMatch(c.match, _VETOED if id(c) in vetoed
                              else _reason(c, selected))
                    for c in candidates if id(c) not in chosen)
-    return ExplainTrace(text, tokens, winners, losers)
+    resolved = [(won.match, won.resolution) for won in winners if won.resolution]
+    reading = read_event(resolved, spec, tokens, anchor, text)
+    return ExplainTrace(text, tokens, winners, losers, reading.left_out if reading else ())
 
 
 def _safe_resolve(resolver, match, anchor):

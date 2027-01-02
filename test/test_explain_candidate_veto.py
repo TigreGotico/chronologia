@@ -22,13 +22,13 @@ from datetime import datetime
 import pytest
 
 from chronologia import extract_timespan
-from chronologia.extract import explain, load_lang_spec
+from chronologia.extract import explain
 
 ANCHOR = datetime(2026, 9, 27)
 
 
 def _winner(text, lang):
-    trace = explain(text, load_lang_spec(lang), ANCHOR)
+    trace = explain(text, lang, ANCHOR)
     assert len(trace.winners) == 1, trace.report()
     return trace, trace.winners[0]
 
@@ -81,7 +81,7 @@ def test_written_day_month_year_stays_july(lang):
 
 @pytest.mark.parametrize("text", ["the new year", "in the new year"])
 def test_the_new_year_has_no_winner_as_in_extract_timespan(text):
-    trace = explain(text, load_lang_spec("en"), ANCHOR)
+    trace = explain(text, "en", ANCHOR)
     assert trace.winners == (), trace.report()
     lost = [l for l in trace.losers
             if l.match.construction == "new_year_ref"]

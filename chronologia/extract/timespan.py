@@ -36,7 +36,7 @@ from chronologia.extract.business import apply_business_days
 from chronologia.extract.constraints.read import read_event
 from chronologia.extract.confidence import REASON_CONFIDENCE, branch_prior
 from chronologia.extract.compiler import ConstructionCompiler
-from chronologia.extract.explain import ExplainTrace, explain
+from chronologia.extract.explain import ExplainTrace, trace
 from chronologia.extract.impossible import capture, raising, reports_impossible
 from chronologia.extract.loader import LOCALE_DIR, load_lang_spec
 from chronologia.extract.matcher import (ConstructionMatcher,
@@ -112,13 +112,6 @@ class DateSpanResult(_SpanAndRemainder):
         return f"{text[:-1]}, reasons={set(self.reasons)!r})"
 
 
-#: Deprecated former name of :class:`DateSpanResult`, kept as an alias through
-#: the 1.x line. The wrapped payload is a ``DateSpan``, so the "DateSpan" name
-#: is the coherent one; ``TimeSpanResult`` still imports and ``isinstance``-checks
-#: identically (same type). Prefer :class:`DateSpanResult`.
-TimeSpanResult = DateSpanResult
-
-
 class DateTimeEngine:
     """The stages of the extractor for one language, for work on the library itself;
     a program calls ``extract_timespan``.
@@ -149,7 +142,7 @@ class DateTimeEngine:
         return [r for r in resolved if r is not None]
 
     def explain(self, text: str, anchor: datetime) -> ExplainTrace:
-        return explain(text, self.spec, anchor)
+        return trace(text, self.spec, anchor)
 
 
 _TIMESPAN_ENGINES: Dict[str, "DateTimeEngine"] = {}
@@ -5031,7 +5024,7 @@ def _search_back(text, sub, engine, anchor, now, years, accept):
 
 
 #: The constructions that read a bare month as its next occurrence.
-_BARE_MONTH_DATES = frozenset({"calendar_date", "nongregorian_date"})
+_BARE_MONTH_DATES = frozenset({"calendar_date", "reckoned_date"})
 
 
 def _since_marker_before(lo, tokens, spec):
@@ -6331,13 +6324,6 @@ def _make_resolve_ref(tokens, engine, anchor, enable, jurisdiction, text,
         return span.start, orig
 
     return resolve_ref
-
-
-def _is_whole_year(span) -> bool:
-    s, e = span.start, span.end
-    return ((s.month, s.day, s.hour, s.minute) == (1, 1, 0, 0)
-            and (e.year, e.month, e.day, e.hour, e.minute)
-            == (s.year + 1, 1, 1, 0, 0))
 
 
 def _is_this_day(match, spec) -> bool:

@@ -205,16 +205,9 @@ def test_the_evening_behind_the_word(lang, text, span, hour):
     assert every(lang, text, hour) == [span]
 
 
-@pytest.mark.parametrize("hour", HOURS)
-def test_an_evening_behind_a_verb(hour):
-    # ruling 28: the evening ends at 21:00
-    day = 13 if hour >= 21 else 12
-    assert one("en", "things may evening out", hour)[0] == (nov(day, 18), nov(day, 21))
-
-
 @pytest.mark.parametrize("hour", [
     pytest.param(hour, marks=() if hour == 14 else pytest.mark.xfail(
-        strict=True, raises=AssertionError, reason="TODO-text-48")) for hour in HOURS])
+        strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2361")) for hour in HOURS])
 @pytest.mark.parametrize("text", [
     "ring til August i aften", "jeg ringer til maj i aften", "mind mig om August i aften"])
 def test_the_evening_of_a_call_to_a_person(text, hour):

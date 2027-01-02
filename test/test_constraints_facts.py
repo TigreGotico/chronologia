@@ -34,7 +34,7 @@ def facts(monkeypatch):
             return [], []
         # a range reader can try a part of the text first
         resolved, spec, tokens = max(calls, key=lambda call: len(call[0]))
-        return resolved, facts_of(resolved, spec, tokens, anchor, text)
+        return resolved, facts_of(resolved, spec, tokens, anchor, text)[0]
     return read
 
 

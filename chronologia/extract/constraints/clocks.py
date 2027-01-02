@@ -334,15 +334,16 @@ def stands_apart(match: Match, others: Sequence[Match], tokens: Sequence[Token],
 
 def _is_article_one(match: Match, tokens: Sequence[Token], others: Sequence[Match],
                     spec: LangSpec) -> bool:
-    """Whether a spelled "one" counts the thing behind it, apart from every other time: ru
-    "вчера он был в одном магазине"."""
+    """Whether a spelled "one" counts the thing behind it, apart from every other time: ca
+    "ahir vam arribar a un acord", "yesterday we looked at one house"."""
     end, hour = match.span[1], match.slots.get("HOUR")
     if match.slots.keys() != {"HOUR"} or hour.value != 1 or hour.index != end - 1:
         return False
     words, lead = words_of(spec), tokens[max(hour.index - 1, 0)].text
+    places = words.of_part | words.goals | spec.connectors.get("during", frozenset())
     return (bool(hour.spelled) and bool(others)
-            # "we leave at one | sharp", and not ru "в одном | магазине"
-            and (hour.index == match.span[0] or hour.spelled in spec.article_ones)
+            # "we leave at one | sharp", and not ca "arribar a un | acord", ru "в одном | магазине"
+            and (hour.index == match.span[0] or lead in places)
             and lead not in words.day_articles - words.on
             and end < len(tokens) and not tokens[end].break_before
             and tokens[end].text not in (words.glue | words.tails | words.ends | words.joins

@@ -66,7 +66,6 @@ PRECEDENCE: Dict[str, int] = {
     "spoken_numeric_date": 4,
     "hebrew_new_year": 1,
     "reckoned_date": 5,
-    "nongregorian_date": 5,
     "calendar_date": 6,
     "subdivision_time": 6,
     "year_ref": 6,

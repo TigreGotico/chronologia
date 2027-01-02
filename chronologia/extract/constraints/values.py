@@ -5,7 +5,7 @@ from dataclasses import dataclass, field, replace
 from datetime import time
 from enum import Enum
 from itertools import chain, islice, takewhile
-from typing import Iterator, Mapping, Optional, Tuple
+from typing import Iterator, Mapping, NamedTuple, Optional, Tuple
 
 from chronologia.astrodate import AstroDate, DateSpan, _days_in_month, civil_add
 from chronologia.extract.model import Match, Resolution
@@ -17,16 +17,24 @@ YEARS_AHEAD = 11
 #: until this hour "tomorrow" and "tonight" can still count from the day before
 DAY_BREAK = 4
 
-#: reasons of an unused fact: a time beside a period, a noon word ("mittags") beside
-#: another hour than twelve, and a weekday that is not the one of its written date
-NO_SINGLE_DAY = "no_single_day"
-SAYS_NOTHING = "says_nothing_about_the_hour"
-OTHER_WEEKDAY = "other_weekday"
+#: why a time of the text is not in the reading, for ``explain()``: a time beside a period,
+#: a noon word ("mittags") beside another hour than twelve, a weekday that is not the one
+#: of its written date
+NO_SINGLE_DAY = "the reading is a period, which has no one hour"
+SAYS_NOTHING = "says nothing about the hour beside it"
+OTHER_WEEKDAY = "the written date is on another weekday"
+#: ... the matches that give no fact, and "in a week" beside "october 30"
+IS_COUNT = "a count or a length, and no hour"
+UNREAD_NOUN = "the number of another thing"
+NO_YEAR = "no year of the weekday beside it"
+REPEATS = "says how often, and the clock gives the time"
+ENDS_RANGE = "the end of a range that starts at the clock in front"
+NOT_ITS_DAY = "does not agree with the day or the clock beside it"
 
 #: constructions that write a day with its month
 _WRITTEN_DATES = frozenset({
     "calendar_date", "iso_date", "numeric_date", "numeric_day_month",
-    "spoken_numeric_date", "reckoned_date", "nongregorian_date"})
+    "spoken_numeric_date", "reckoned_date"})
 
 
 def _month(date) -> int:
@@ -188,6 +196,12 @@ class Fact:
         day = self.match.slots.get("DAY")
         return self.match.construction == "calendar_date" and day is not None \
             and day.is_number and day.value != self.resolution.value.start.day
+
+
+class LeftOut(NamedTuple):
+    """A time in the text that is not in the reading."""
+    match: Match
+    reason: str
 
 
 @dataclass(frozen=True)

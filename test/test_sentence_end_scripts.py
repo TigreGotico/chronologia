@@ -31,6 +31,8 @@ SATURDAY = datetime(2026, 10, 17, 12, 0)
         strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2348")),
     ("el", "αύριο\u037e Δευτέρα", 1, "Δευτέρα"),
     ("pt", "amanhã\u2026 segunda-feira", 1, "segunda-feira"),
+    pytest.param("en", "tomorrow\nmonday", 1, "monday", marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2348")),
     pytest.param("en", "tomorrow\rmonday", 1, "monday", marks=pytest.mark.xfail(
         strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2348")),
     pytest.param("en", "tomorrow\u2028monday", 1, "monday", marks=pytest.mark.xfail(
