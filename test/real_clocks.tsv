@@ -982,7 +982,7 @@ ru	17:00	evening	вечера				olly забронируй билет в ниж�
 ru	22:00	evening	вечера				вызови мне uber на десять вечера сегодня
 ru	11:00	morning	утра				закажи такси на завтра в одиннадцать утра
 ru	08:00	morning	утра				закажи городское такси из дома в аэропорт на восемь утра
-ru	09:00	morning	утра	2145			забронируй билет на поезд в одну сторону на этот вторник в девять утра
+ru	09:00	morning	утра				забронируй билет на поезд в одну сторону на этот вторник в девять утра
 ru	09:00	morning	утра				в какое время мне нужно сесть на поезд до москвы чтобы быть там в девять утра
 ru	19:00	evening	вечера				вызови яндекс такси чтобы забрало меня сегодня в семь часов вечера
 ru	16:00	evening	вечера				в четыре вечера сколько останется времени путешествия до места назначения
@@ -1323,7 +1323,7 @@ pl	02:00	morning	rano				znajdź bar w kolonii otwarty do drugiej rano
 pl	05:00	morning	rano				muszę jechać do damasławka o piątej rano w niedzielę pociągiem
 pl	05:00	morning	rano				zamów mi taksówkę na lotnisko o piątej rano
 pl	08:00	morning	rano				zamów taryfę miejską z domu na lotnisko o ósmej rano
-pl	09:00	morning	rano	2145			zamów mi podróżny bilet kolejowy w jedną stronę z lublina odjeżdżający po dziewiątej rano
+pl	09:00	morning	rano				zamów mi podróżny bilet kolejowy w jedną stronę z lublina odjeżdżający po dziewiątej rano
 pl	08:00	morning	rano				potrzebuje taksówkę do pracy na jutro o ósmej rano
 pl	08:00	morning	rano				zamów mi bilet na pociąg stąd do warszawy o ósmej rano dzisiaj
 pl	19:00	evening	wieczorem				wyślij maila do michała żeby mu powiedzieć że spotkamy się dzisiaj o siódmej wieczorem na kolację w kawiarni
