@@ -318,6 +318,10 @@ tarde = daypart_span(tuesday, "tarde", region="es")
 print(tarde.start.isoformat(), tarde.end.isoformat())  # 2027-06-08T12:00:00 2027-06-08T20:00:00
 ```
 
+![English has morning from 6:00, afternoon from 12:00, evening from 18:00 and night from 21:00 to 6:00. Spanish has madrugada from 0:00, mañana from 6:00, one tarde from 12:00 to 20:00, and noche until 24:00.](img/day_parts.png)
+
+`img/plot_time.py` makes this figure from the spans of `daypart_span`.
+
 Ask for a part a region does not redefine and you get the global default. Spanish overrides *tarde*, not *morning*. So `morning` in region `"es"` is the default morning. Ask for a region-only name with no region and it is honestly unknown:
 
 ```python

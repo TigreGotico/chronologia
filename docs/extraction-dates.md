@@ -34,6 +34,10 @@ winter, _ = extract_timespan("next winter", "en", anchor)
 print(winter.start_datetime.date())   # 2017-12-01
 ```
 
+![Said on 15 July 2017: "last summer" is June to August 2016, "this summer" is June to August 2017, "next summer" is June to August 2018, "last winter" is December 2016 to February 2017, and "next winter" is December 2017 to February 2018.](img/seasons.png)
+
+`img/plot_time.py` makes this figure from the spans that the library returns.
+
 A season is read against the season the anchor falls in, not against the calendar year. Someone who says "last summer" in July means the summer that has finished, never the one they are standing in. "Next summer" is the one after that. The December-starting winter runs into the new year, so in January the winter in progress is the one that began the previous December:
 
 ```python

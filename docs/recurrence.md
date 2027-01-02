@@ -77,6 +77,10 @@ leap = parse_rrule("FREQ=YEARLY;COUNT=3")
 print([s.start.date() for s in occurrences(leap, AstroDate(2024, 2, 29))])  # [datetime.date(2024, 2, 29), datetime.date(2028, 2, 29), datetime.date(2032, 2, 29)]
 ```
 
+![In 2023, a rule for the 31st gives seven dates: January, March, May, July, August, October and December. The other five months have no 31st. A rule for the last day gives a date in all twelve months.](img/month_end.png)
+
+`img/plot_time.py` makes this figure from the dates of the two rules.
+
 If you want "the last day of the month" *whatever* its length, name that instead. `BYMONTHDAY=-1` counts back from the end:
 
 ```python

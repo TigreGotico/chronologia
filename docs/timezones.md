@@ -62,6 +62,10 @@ gap = resolve_wall_clock(2024, 3, 10, 2, 30, ny)   # spring-forward morning
 print(type(gap).__name__, gap.discontinuity.kind.name)   # NeverExisted SKIP
 ```
 
+![Two nights in New York. On 10 March 2024 the clock goes from 02:00 to 03:00, so no instant has a reading between them. On 3 November 2024 it goes from 02:00 back to 01:00, so each reading from 01:00 to 01:59 has two instants, one hour apart.](img/clock_change.png)
+
+`img/plot_time.py` makes this figure from the answers of `resolve_wall_clock`, one for each quarter of an hour.
+
 **Seam 2, instant → wall-clock rendering**. You have a real moment and want to show it on a local clock. That is `astimezone`, and it can never be ambiguous: one instant has exactly one reading per zone.
 
 ```python

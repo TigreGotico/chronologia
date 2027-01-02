@@ -16,12 +16,24 @@ This is the one page written for someone who wants to build *on* the library rat
 
 Each day has one number, the **Julian Day Number** (JDN). [Getting started](getting-started.md#the-one-big-idea-give-every-day-a-number) explains it. Every calendar, timeline, era and regnal sequence converts only its own labels to a day number and back. Nothing converts directly to anything else.
 
+```mermaid
+flowchart LR
+    H["Hebrew<br/>5786-07-01"] <--> N(("day number<br/>2460942"))
+    N <--> G["Gregorian<br/>2025-09-23"]
+    N <--> J["Julian<br/>2025-09-10"]
+    N <--> C["Coptic<br/>1742-01-13"]
 ```
-   Hebrew ──┐                 ┌── Islamic
-   Coptic ──┤                 ├── Chinese
-   Mayan  ──┼──►  JDN (int)  ◄─┼── Julian
-   Eras   ──┤    the day number├── Timelines
-   Regnal ──┘                 └── Gregorian
+
+The names on each arrow are `to_jdn` and `from_jdn`. This code makes the values of the diagram:
+
+```python
+from chronologia import CALENDARS, jdn_to_gregorian
+
+day = CALENDARS["hebrew"].to_jdn(5786, 7, 1)
+print(day)                                   # 2460942
+print(jdn_to_gregorian(day))                 # (2025, 9, 23)
+print(CALENDARS["julian"].from_jdn(day))     # (2025, 9, 10)
+print(CALENDARS["coptic"].from_jdn(day))     # (1742, 1, 13)
 ```
 
 This has three results. Conversions **compose** for free (Hebrew → JDN → Chinese needs no Hebrew↔Chinese code). Duration math is **always safe**, because it happens on the integer line where there are no gaps or reforms. And each spoke is **independently testable** against its own cited source, since it only has to get its own JDN round-trip right.

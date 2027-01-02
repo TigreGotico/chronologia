@@ -25,6 +25,10 @@ print(span.start_datetime, span.end_datetime)                 # 2027-06-07 09:00
 
 The end of a span is exclusive: "from 3 to 7 july" ends at the start of 8 July. "Until friday" starts at the anchor and includes all of Friday.
 
+![Said on Monday 7 June 2027 at 9:00: "from 15 to 18 june" runs from 15 June to the end of 18 June, "until friday" from the anchor to the end of 11 June, "since june 1" from 1 June to the anchor, and "june" is the whole month.](img/ranges.png)
+
+`img/plot_time.py` makes this figure from the spans that the library returns.
+
 A range framed with "from A to B" or "between A and B" has two endpoints. It runs from the start of the left endpoint to the end of the right endpoint:
 
 ```python

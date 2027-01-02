@@ -5,11 +5,13 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
+sys.path.insert(0, os.path.join(ROOT, "docs", "img"))
 
 import pytest  # noqa: E402
 
 import language_support  # noqa: E402
 import plot_benchmarks  # noqa: E402
+import plot_time  # noqa: E402
 import public_names  # noqa: E402
 
 
@@ -25,6 +27,13 @@ def test_reference_page_lists_the_exported_names():
     with open(public_names.PAGE, encoding="utf-8") as f:
         assert public_names.rendered_page() == f.read(), (
             "docs/reference.md differs from the exports; run python tools/public_names.py write")
+
+
+@pytest.mark.parametrize("name", plot_time.FIGURES)
+def test_time_figure_matches_the_library(name):
+    with open(os.path.join(ROOT, "docs", "img", f"{name}.json"), encoding="utf-8") as f:
+        assert plot_time.FIGURES[name][0]() == json.load(f), (
+            f"docs/img/{name}.json differs from the library; run python docs/img/plot_time.py")
 
 
 def test_each_tested_feature_has_a_row_that_must_pass(request):
