@@ -81,6 +81,13 @@ A trace with no `MATCH` line means that no construction of the language matched.
 print(len(explain("no date in this", "en", anchor).winners))   # 0
 ```
 
+A time of the text can match and still stay in the remainder, because it belongs to another event. `left_out` gives the reason ([the full list](architecture.md#a-time-that-the-reading-leaves-out)):
+
+```python
+trace = explain("monday. we eat at 8", "en", anchor)
+print([left.reason for left in trace.left_out])   # ['in another sentence']
+```
+
 ## 6. Rank the other readings
 
 `extract_candidates` lists the ranked readings with a confidence and the leftover text of each. The first one is what `extract_timespan` usually returns.

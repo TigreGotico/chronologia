@@ -218,6 +218,45 @@ The range ends at 6:10, and its last minute is part of it.
 
 A veto is a short function of the matcher. It never holds a word of any language. It asks the loaded spec for a connector set and tests the tokens against it. The concessive veto asks for `spec.connectors["concessive"]`, looks at the words before the season and refuses the match when one of them is in the set. So a language gains or loses a veto by gaining or losing a word in a `.voc` file. To keep a veto from firing on a phrase, remove the word from the file. To add the veto for a language, create the file with a cited word.
 
+## The words that join or part two times
+
+"At 8 in the cinema tonight" has a clock and an evening. The [constraint core](architecture.md#the-constraint-core-facts-groups-solve-choose) decides whether they are one event, and it knows no word of any language. It reads the words between the two times from these files. Without a file, the locale still loads, and the sentence reads wrong:
+
+| File | What its words say | Example | Without the words |
+|---|---|---|---|
+| `clause_place_lead.voc` | a place or company follows, and the clause goes on | English "at 8 in the cinema tuesday evening" is Tuesday 20:00 | 08:00 |
+| `clause_determiner.voc` | the noun of the place follows | English "at 8 at my place tonight" is 20:00 | 08:00 |
+| `clause_reminder.voc` | the text is a reminder, so a day behind a topic word belongs to the thing | English "remind me at 9 for the exam on friday" is the next 9 o'clock | Friday 09:00 |
+| `clause_request_topic.voc` | the time of a thing follows | English "email the team at 4 pm about the trip on friday" is today 16:00 | Friday 16:00 |
+| `clause_reminder_bound.voc` | a limit follows, and the evening belongs to it | English "remind me at 8 to shower before the concert tonight" said at 07:00 is 08:00 | 20:00 |
+| `marker_exclusion.voc` | the time behind it is left out | English "at 9 except tonight" said at 07:00 is 09:00 | 21:00 |
+| `clause_subordinator.voc` | a clause of its own follows | English "call me tomorrow if the meeting is at 9" is tomorrow, the whole day | tomorrow 09:00 |
+| `clause_postposition.voc` | the same as `marker_exclusion.voc`, behind the noun | Turkish "saat 9'da bu akşam hariç" said at 07:00 is 09:00 | 21:00 |
+| `marker_goal.voc` | the new time of a thing follows | German "verschiebe das Treffen um 10 auf heute Nachmittag" is 10:00 | 22:00 |
+| `marker_planned_for.voc` | an ordinal behind it is a day | English "a table for the nineteenth at 8" is the 19th at 08:00 | the next 8 o'clock |
+| `marker_neuter_day_lead.voc` | an ordinal in the neuter behind it is a day | Russian "на пятое в 9" is the 5th at 09:00 | the next 9 o'clock |
+| `clause_day_genitive.voc` | the digits before it are a day | Russian "24-го в 23:00" is the 24th at 23:00 | today 23:00 |
+| `clause_distal.voc` | the day is not today | French "ce jour-là à 15h" gives no clock on today | today 15:00 |
+
+The times without a date are for a text said on Tuesday 27 June 2017 at 13:04, where the table gives no other time.
+
+Some words open a topic and also something to do: Portuguese "de" and Swedish "att". Put such a word in `clause_request_deed.voc`, and not in `clause_request_topic.voc`. Then "lembra-me às 9 de ligar à mãe esta noite" is 21:00. With "de" in the topic file, the evening belongs to the thing, and the reminder is at 09:00.
+
+Two more files part two times: `clause_contrast.voc` ("but") and `clause_choice.voc` ("or"). [Adding a language](adding-a-language.md#clock-landmarks-and-dayparts) says what belongs in each file and which words to leave out. Test a word with a sentence that it joins and with a sentence that it parts.
+
+```python
+from chronologia import explain
+
+for text in ("at 8 in the cinema tonight", "dentist at 3, tonight we party"):
+    span = extract_timespan(text, "en", anchor).span
+    reasons = [left.reason for left in explain(text, "en", anchor).left_out]
+    print(span.start_datetime.time(), reasons)
+# 20:00:00 []
+# 15:00:00 ['in another clause']
+```
+
+To see what the core did with a sentence, read [`left_out`](architecture.md#a-time-that-the-reading-leaves-out): a wrong reason there often names the missing word.
+
 ## The testing doctrine: a corpus first
 
 The contract this module is held to is not "the internals do X". It is "a sentence that a human would say resolves to the right span." So the tests are a **corpus** of hundreds of natural phrases. Each asserts the exact span. Hand work or independent date arithmetic derives the expected value, and it never touches the engine.

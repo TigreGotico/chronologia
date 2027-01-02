@@ -217,6 +217,8 @@ Once dates work, you can teach clock times and parts of the day. These are optio
 | `clause_postposition.voc` | (optional, where such words stand behind the noun) the words for "except", "instead of", "because of", "before" and "after": Turkish `hariç`. In "saat 9'da bu akşam hariç" the evening does not belong to the clock |
 | `clause_request_topic.voc` | (optional, with `clause_request.voc` or `clause_reminder.voc`) words that give the time behind them to a thing: English `for`, `about`, `regarding` in "remind me at 8 to buy wine for tonight" |
 | `clause_request_deed.voc` | (optional, with `clause_reminder.voc`) words behind a request to remind that open something to do or a told clause: Portuguese `de` in "lembra-me às 9 de ligar à mãe esta noite", which is 21:00. A word that can also mean "about" stands here only. Add the word for "that" when `clause_subordinator.voc` does not hold it |
+| `clause_contrast.voc` | (optional) the word that opens a clause against the one before it: English `but` in "tomorrow we rest but at 9 we work" |
+| `clause_subordinator.voc` | (optional) the words that open a clause inside another one: English `that`, `if`, `because`. In "call me tomorrow if the meeting is at 9" the clock does not go to tomorrow. |
 | `clause_choice.voc` | (where `marker_month_or.voc` is not possible) the word for "or": English `or`, Russian `или`. In "call me at 3 pm or on tuesday" the clock does not go to Tuesday |
 | `clause_day_genitive.voc` | (optional) the ending that digits take in the genitive of a day: Russian `го` in "24-го в 23:00", which is the 24th at 23:00 |
 | `clause_distal.voc` | (optional) the word behind a day that makes it another day than today: French `là` in "ce jour-là" |
@@ -254,6 +256,8 @@ Two traps worth knowing before you write the files:
 
 - **One word per surface**. A day-part surface has to be a single token. So a hyphenated or two-word name (French *après-midi*, Romanian *după-amiază*) cannot be listed. The tokenizer splits it. Those bands stay registered without vocabulary rather than being faked.
 - **Watch for a word that already means something else**. Your day-part word may also be your word for *tomorrow* (Spanish *mañana*, German *morgen*) or for *noon* (Dutch *middag*). If you list it plainly, you break the reading that people mean. See the licensing note below.
+
+[The words that join or part two times](locale-data.md#the-words-that-join-or-part-two-times) shows, for the files that the constraint core reads, one sentence each and its wrong reading without the file.
 
 ### When a daypart word is also another word
 

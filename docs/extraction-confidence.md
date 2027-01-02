@@ -40,6 +40,8 @@ print(len(trace.tokens), "tokens,", len(trace.winners), "winning construction") 
 
 `trace.report()` returns the whole trace as readable text. Use it when a phrase parses to something you did not expect. The function `explain` runs the **identical** pre-match pipeline as `extract_timespan`, with the same spelled-number fold and multiword merge. So its trace of a phrase reflects the real parse token-for-token, written-out numbers and all.
 
+`trace.left_out` lists each time of the text that matched and that the reading does not use, with the reason. [A time that the reading leaves out](architecture.md#a-time-that-the-reading-leaves-out) gives every reason with an example.
+
 ## How sure is it? Confidence and ranked candidates
 
 Every parse also carries a **confidence**, a number in `(0, 1]` saying how much the engine trusts that this reading is the one you meant. It is computed from signals the parse already produced and would otherwise throw away, and it is **deterministic**: the same text always scores the same. There is no machine learning anywhere in it.
