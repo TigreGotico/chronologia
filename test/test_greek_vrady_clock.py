@@ -40,9 +40,9 @@ def at(day, hour, minute=0):
     ("καλό βράδυ, στις 9", at(27, 21), "καλό βράδυ"),
     ("καλό βράδυ στις 9", at(27, 21), "καλό βράδυ"),
     pytest.param("στις 2, το βράδυ θα βρέξει", at(27, 14), "θα βρέξει", marks=pytest.mark.xfail(
-        strict=True, raises=AssertionError, reason="TODO-text-36")),
+        strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2678")),
     pytest.param("στις 9, το βράδυ θα βρέξει", at(27, 21), "θα βρέξει", marks=pytest.mark.xfail(
-        strict=True, raises=AssertionError, reason="TODO-text-36")),
+        strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2678")),
     ("στις 9, το βράδυ", at(27, 21), ""),
     ("στις 6 το βράδυ", at(27, 18), ""),
     ("αύριο στις 7:30 το βράδυ", at(28, 19, 30), ""),

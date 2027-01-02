@@ -157,7 +157,7 @@ def test_a_clock_between_two_dates_joins_the_first(text, start, left_over):
     ("es", "en junio el viernes a las 9 y el sábado",
      _june(1), datetime(2026, 7, 1)),
     pytest.param("en", "2026 at 9 and 2027", datetime(2026, 1, 1), datetime(2027, 1, 1),
-                 marks=_wrong("TODO-text-17")),
+                 marks=_wrong("https://github.com/TigreGotico/chronologia/issues/2672")),
 ])
 def test_a_clock_joins_no_month_and_no_year(lang, text, start, end, anchor):
     span = extract_timespan(text, lang, anchor).span
@@ -250,7 +250,7 @@ def test_a_refused_clock_is_not_read(lang, text):
 
 @pytest.mark.parametrize("lang,text,start,end", [
     pytest.param("en", "tomorrow at 7, no, at 8", _june(2, 8), _june(2, 8, 1),
-                 marks=_wrong("TODO-text-10")),
+                 marks=_wrong("https://github.com/TigreGotico/chronologia/issues/2669")),
     ("en", "we stay until friday, dinner at 8 tomorrow", _june(5), _june(6)),
     ("en", "friday from 9:00 to 17:00 and saturday from 10:00 to 13:00",
      _june(5, 9), _june(5, 17, 1)),

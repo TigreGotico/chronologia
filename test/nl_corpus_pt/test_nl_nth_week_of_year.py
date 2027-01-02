@@ -63,7 +63,7 @@ def test_nth_week_of_year(text, begin, end):
     "as primeiras semanas de 2026",
     pytest.param("as últimas semanas de 2026",
                  marks=pytest.mark.xfail(raises=AssertionError, strict=True,
-                                         reason="#2497")),
+                                         reason="https://github.com/TigreGotico/chronologia/issues/2497")),
 ])
 def test_a_count_of_weeks_is_not_an_iso_week(text):
     r = parse(text, SATURDAY)
