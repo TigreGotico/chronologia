@@ -48,6 +48,7 @@
         "at? HOUR oclock? CLOCKDIR MINUTE dayframe MERIDIEM ZONE?",
         "at HOUR oclock? ZONE?",
         "at HOUR oclock of ZONE?",
+        "at HOUR oclock? sharp of? article? MERIDIEM? ZONE?",
         "at HOUR oclock? of? article? MERIDIEM ZONE?",
         "at? HOUR oclock? of? article? MERIDIEM ZONE?",
         "at? HOUR oclock? at MERIDIEM ZONE?",
