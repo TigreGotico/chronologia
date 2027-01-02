@@ -1280,8 +1280,10 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
             behind = events[n + 1:n + 2]
             span, hi = _with_length(res.value, tokens, hi, (
                 behind[0][0][0].span[0] if behind else len(tokens)), text, engine)
-            if not all(touches(one.span, other.span, tokens, words_of(spec))
-                       for one, other in zip(own, own[1:])):
+            # it "lunedì dalle 9:00 | alle 11:00" has its day beside it
+            linked = words_of(spec).glue | words_of(spec).opens
+            if not all(token.text in linked for one, other in zip(own, own[1:])
+                       for token in tokens[one.span[1]:other.span[0]]):
                 apart.append(span)
         following = events[n + 1][0][0].span[0] if events[n + 1:] else len(tokens)
         ranged = _range_to_clock(own, [match for match, _ in ends], following, tokens, raw,

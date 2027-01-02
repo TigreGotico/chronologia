@@ -178,10 +178,13 @@ def ends_unread_range(match: Match, tokens: Sequence[Token], words: Words,
                 or tokens[at - 1].is_number and tokens[at + 1].is_number):
             return False
         if tokens[at - 1].text in opens:
-            # fr "le soir du 22 | à 20h": a later hour in front is a day of the month
+            # fr "le soir du 22 | à 20h": a later hour in front is a day of the month, as
+            # is the number of ro "pe data de 2 | la ora 21"
             hour = _written_hour(match)
-            is_day = tokens[at - 1].text in words.glue and tokens[at].is_number \
-                and hour is not None and tokens[at].value >= hour
+            is_day = tokens[at - 1].text in words.glue and tokens[at].is_number and (
+                hour is not None and tokens[at].value >= hour
+                or any(" ".join(token.text for token in tokens[first:at])
+                       in connector("day_article", ()) for first in range(at - 1)))
             return not is_day and (
                 tokens[at].is_number or tokens[at].text in words.spec.clock_landmarks)
     return False

@@ -66,9 +66,12 @@ def labels(event: Event, part: Event, tokens, words: Words) -> bool:
 
 
 def phrase_end(phrase: Event, tokens, words: Words) -> Tuple[int, bool]:
-    """Where a phrase ends, with the hour word of de "9:30 Uhr", and if a clause ends there."""
+    """Where a phrase ends, with the hour word of de "9:30 Uhr" and the year word of pl
+    "2027 roku", and if a clause ends there."""
     end = phrase[-1].match.span[1]
-    while end < len(tokens) and tokens[end].text in words.hours \
+    while end < len(tokens) and (tokens[end].text in words.hours or (
+            phrase[-1].match.construction == "year_ref"
+            and words.spec.units.get(tokens[end].text) == "year")) \
             and not tokens[end].break_before:
         end += 1
     return end, end == len(tokens) or tokens[end].break_before

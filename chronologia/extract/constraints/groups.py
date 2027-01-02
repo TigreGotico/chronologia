@@ -65,8 +65,8 @@ def split_events(facts: Sequence[Fact], tokens: Sequence[Token], words: Words,
 def _without_far_noon(events: List[Event], tokens, words: Words) -> List[Event]:
     """The events, with no clock on a day where "noon" or "midnight" touches one that it
     does not hold: nl "morgen om drie uur in de middag".  In a list of clocks each one
-    counts, "friday 8 am, noon and 6 pm"; with no day, the first.  Beside a clock with
-    its own part of the day, sv "middag | klockan sex på kvällen på onsdag", it is a meal."""
+    counts, "friday 8 am, noon and 6 pm"; with no day, the first.  In sv "middag
+    | klockan sex på onsdag" the day has its clock, and the noon is a meal."""
     linked = words.glue | words.joins
 
     def is_listed(one, other):
@@ -77,11 +77,12 @@ def _without_far_noon(events: List[Event], tokens, words: Words) -> List[Event]:
     for at, (one, other) in enumerate(zip(events, events[1:])):
         pair = (*one, *other)
         if (is_listed(one, other) and has(pair, Kind.DAY) and any(map(is_noon, pair))
-                and not any("MERIDIEM" in fact.match.slots for fact in pair)
                 and touches(one[-1].match.span, other[0].match.span, tokens, words)
                 and not any(is_listed(*beside) for beside in (
                     events[at - 1:at + 1], events[at + 1:at + 3]) if len(beside) == 2)):
             left = tuple(fact for fact in pair if fact.kind is not Kind.CLOCK)
+            if not has(one, Kind.DAY) and any(map(is_noon, one)):
+                left = other
             return [*events[:at], left, *events[at + 2:]]
     return events
 
@@ -456,6 +457,8 @@ def _is_governed(event: Event, phrase: Event, tokens, words: Words) -> bool:
     at = event[0].match.span[0] - 1
     while at >= 0 and tokens[at].text in words.glue - words.governs - words.ends:
         at -= 1
+    if postposition_at(tokens, event[-1].match.span[1], words.spec):
+        return True     # hu "péntek helyett"
     # de "von freitag an", bg "след петък": with no noun in front, it governs the day
     before = event[0].match.span[0] - 1
     if before >= 0 and phrase[0].kind is Kind.PART \
@@ -565,6 +568,9 @@ def _share_time(*sides: Sequence[Fact]) -> bool:
     if {fact.kind for fact in event} == {Kind.DAY, Kind.CLOCK} and len(event) == 2 \
             and any(fact.days.spans or fact.is_weekday() for fact in event if fact.days):
         return True     # each hour is on each day
+    if len({fact.resolution.value.start for fact in event
+            if fact.kind is Kind.DAY and fact.match.construction == "named_day"}) > 1:
+        return False    # "today | tomorrow", also after midnight
     start = event[0].resolution.value.start
     own = [fact for side in sides if len(sides) > 1
            for fact in misfit_weekdays(side, side[0].resolution.value.start)]
