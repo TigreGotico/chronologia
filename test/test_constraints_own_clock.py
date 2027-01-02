@@ -1,9 +1,11 @@
 """The clock of a sentence does not take its hour from the word of another thing."""
 from datetime import datetime
+from pathlib import Path
 
 import pytest
 
 from chronologia import extract_timespan, extract_timespans
+from chronologia.extract.loader import LOCALE_DIR, load_lang_spec
 
 NOW = datetime(2027, 9, 15, 9)     # a Wednesday
 
@@ -113,3 +115,71 @@ def test_twelve_with_its_noon_word_has_the_day_behind_it():
 def test_a_from_behind_its_word_opens_no_other_time(text, start):
     result = extract_timespan(text, "hi", NOW)
     assert (result.span.start_datetime, result.remainder) == (start, "")
+
+
+TUESDAY = datetime(2017, 6, 27, 13, 4)
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    # the hour word between the clock and its part of the day
+    ("hr", "danas u dva sata poslijepodne", datetime(2017, 6, 27, 14)),
+    ("nb", "i dag klokka sju i kveld for å planlegge sommerturen", datetime(2017, 6, 27, 19)),
+    ("nn", "flyttar vi til i dag, kvart på tre om ettermiddagen", datetime(2017, 6, 27, 14, 45)),
+    ("cs", "do systému jsem zapsal dnešní příchod na půl deváté ráno", datetime(2017, 6, 27, 8, 30)),
+    ("gl", "ás 2 en punto da mañá", datetime(2017, 6, 28, 2)),
+    # a length beside the clock
+    ("nl", "morgen een vergadering van 2 uur om 9 uur", datetime(2017, 6, 28, 9)),
+    ("nl", "vrijdag een cursus van 3 uur om 10:00", datetime(2017, 6, 30, 10)),
+    ("ru", "завтра встреча на 2 часа в 9", datetime(2017, 6, 28, 9)),
+    ("cs", "zítra schůzka na 2 hodiny v 9", datetime(2017, 6, 28, 9)),
+    ("fr", "une réunion de 2h vendredi à 9h", datetime(2017, 6, 30, 9)),
+    ("fr", "un vol de 8 heures demain à 10h", datetime(2017, 6, 28, 10)),
+    ("es", "una reunión de 2h el viernes a las 9", datetime(2017, 6, 30, 9)),
+    ("pt", "um voo de 8h no domingo às 10", datetime(2017, 7, 2, 10)),
+    # the evening is that of the other clause
+    ("en", "dentist at 3, tonight we party", datetime(2017, 6, 27, 15)),
+    ("nl", "tandarts om 3 uur, vanavond feest", datetime(2017, 6, 27, 15)),
+    ("fi", "hammaslääkäri kello 4, tänä iltana elokuva", datetime(2017, 6, 27, 16)),
+    ("vi", "nha sĩ lúc 4 giờ, tối nay xem phim", datetime(2017, 6, 27, 16)),
+    ("en", "call me at 4 about the concert tonight", datetime(2017, 6, 27, 16)),
+    ("en", "wake me at 2, tonight", datetime(2017, 6, 28, 2)),
+    ("en", "noon meeting tomorrow at 1", datetime(2017, 6, 28, 13)),
+])
+def test_the_clock_beside_other_words(lang, text, start):
+    assert extract_timespan(text, lang, TUESDAY).span.start == start
+
+
+@pytest.mark.parametrize("lang, text, day", [
+    ("en", "the meeting of yesterday was long, today I rest", 26),
+    ("es", "la reunión de ayer la repetimos mañana", 26),
+    ("pt", "a chuva de ontem deixou o quintal alagado, e passaram a tarde brincando", 26),
+    # "one" counts the thing behind it
+    ("en", "yesterday we looked at one house", 26),
+    ("ca", "ahir vam arribar a un acord", 26),
+    ("gl", "onte chegamos a un acordo", 26),
+    ("bg", "утре ще ходя в една книжарница", 28),
+    ("ru", "вчера он был в одном магазине", 26),
+])
+def test_the_day_stands_alone(lang, text, day):
+    span = extract_timespan(text, lang, TUESDAY).span
+    assert (span.start, span.end) == (datetime(2017, 6, day), datetime(2017, 6, day + 1))
+
+
+@pytest.mark.parametrize("lang, text, start, end", [
+    ("es", "el museo va de dos a seis de esta tarde", 14, 18),
+    ("oc", "aqueste vèspre de doas oras a cinc oras", 14, 17),
+    ("oc", "aqueste aprèp-miègjorn, de tres oras fins a sèt oras", 15, 19),
+    ("hi", "आज दोपहर बाद पाँच बजे से सात बजे तक", 17, 19),
+])
+def test_a_range_beside_this_afternoon(lang, text, start, end):
+    span = extract_timespan(text, lang, TUESDAY).span
+    assert (span.start, span.end) == (datetime(2017, 6, 27, start), datetime(2017, 6, 27, end, 1))
+
+
+def test_the_word_of_a_repeated_part_opens_with_a_part_of_the_day():
+    """The reader takes "evenings" as a form of "evening" (``_unread_part``)."""
+    for path in Path(LOCALE_DIR).glob("*/marker_recur_part_of_day.voc"):
+        lang = path.parent.name
+        spec = load_lang_spec(lang)
+        for word in spec.connectors.get("recur_part_of_day", ()):
+            assert any(word.startswith(part) for part in spec.dayparts), (lang, word)

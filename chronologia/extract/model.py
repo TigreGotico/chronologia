@@ -491,6 +491,9 @@ class LangSpec:
     # that keep an explicit 24-hour clock from 18:00 as written ("23:30
     # nachts").  A surface here is also present in ``meridiems`` with 0.
     am_night_meridiems: FrozenSet[str] = field(default_factory=frozenset)
+    # The international "am" and "pm" in a language with words of its own; also
+    # present in ``meridiems``.
+    digit_meridiems: FrozenSet[str] = field(default_factory=frozenset)
     # pm-side day-part words whose band a usage source pins: over an explicit
     # 24-hour clock they hold only an hour in that band ("22h da tarde" names
     # no time).  A surface here is also present in ``meridiems`` with 12.
