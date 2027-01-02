@@ -8,9 +8,7 @@ civil date and returns a :class:`DateSpan`.
 A day-part is a convention and conventions differ: English splits the
 post-noon day into *afternoon* and *evening*, Spanish runs one *tarde* across
 both.  The boundaries are therefore data, tagged by language (``tarde`` is
-Spanish in Madrid and Los Angeles alike), never engine logic.  ``region`` stays
-as an alias of ``lang`` on :class:`DayPart`, :func:`lookup` and
-:func:`daypart_span`.
+Spanish in Madrid and Los Angeles alike), never engine logic.
 
 Sources.  The per-language rows are transcribed from the Unicode CLDR Day
 Period Rules (TR35, CLDR 47; the chart is in the papers library at
@@ -52,8 +50,8 @@ from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta, timezone, tzinfo as _tzinfo
 from typing import Dict, List, Optional, Tuple, Union
 
-from chronologia.astrodate import (AstroDate, DateSpan, _fold_offsets,
-                                   civil_add, resolve_wall_clock)
+from chronologia.astrodate import (AstroDate, BASIS_RECONSTRUCTED, DateSpan,
+                                   _fold_offsets, civil_add, resolve_wall_clock)
 from chronologia.langtag import resolve_tag
 from chronologia.timelines import NeverExisted
 
@@ -121,11 +119,6 @@ class DayPart:
                 f"crosses_midnight={self.crosses_midnight} disagrees with "
                 f"endpoints {self.start}..{self.end}; a part wraps iff "
                 f"end <= start")
-
-    @property
-    def region(self) -> Optional[str]:
-        """Deprecated spelling of :attr:`lang`."""
-        return self.lang
 
     @property
     def key(self) -> str:
@@ -416,6 +409,8 @@ _LANGUAGES: List[DayPart] = [
     _p("afternoon", (12, 0), (18, 0), "sq", _cldr("sq")),
     _p("evening", (18, 0), (0, 0), "sq", _cldr("sq")),
     _p("night", (0, 0), (4, 0), "sq", _cldr("sq")),
+    # "sonte": evening1 and the night1 that follows it
+    _p("tonight", (18, 0), (4, 0), "sq", _cldr("sq")),
     # hy: same shape as is/lt -- the evening runs to midnight and the night is
     # the small hours.
     _p("morning", (6, 0), (12, 0), "hy", _cldr("hy")),
@@ -550,15 +545,10 @@ _LANGUAGES: List[DayPart] = [
 DAY_PARTS: Dict[str, DayPart] = {p.key: p for p in _DEFAULTS + _LANGUAGES}
 
 
-def lookup(name: str, lang: Optional[str] = None, *,
-           region: Optional[str] = None) -> DayPart:
+def lookup(name: str, lang: Optional[str] = None) -> DayPart:
     """Resolve a day-part by ``name``: the ``lang`` entry, else the global
-    default.  ``region`` is the old spelling of ``lang``, used only when
-    ``lang`` is absent.  Raises :class:`UnknownDayPartError` when neither
-    exists.
+    default.  Raises :class:`UnknownDayPartError` when neither exists.
     """
-    if lang is None:
-        lang = region
     if lang is not None:
         specific = DAY_PARTS.get(f"{name}_{resolve_tag(lang).partition('-')[0]}")
         if specific is not None:
@@ -609,30 +599,32 @@ def _span_on_date(part: DayPart, y: int, m: int, d: int,
     else:
         start = _resolve_boundary(y, m, d, part.start, zone)
         end = _resolve_boundary(y2, m2, d2, part.end, zone)
-    return DateSpan(start, end)
+    return DateSpan(start, end, BASIS_RECONSTRUCTED)
 
 
 def daypart_span(date_or_span: Union[AstroDate, date, datetime, DateSpan],
                  name: str, lang: Optional[str] = None,
-                 zone: Optional[_tzinfo] = None, *,
-                 region: Optional[str] = None) -> DateSpan:
+                 zone: Optional[_tzinfo] = None) -> DateSpan:
     """The span a day-part occupies on a concrete date.
 
     ``lang`` selects a language's carve-up of the day ("tarde" in ``es`` runs
-    to 20:00); ``region`` is its old spelling.  A :class:`DateSpan` argument
-    contributes the civil date of its ``start``.
+    to 20:00).  A :class:`DateSpan` argument contributes the civil date of its
+    ``start``.
 
     A midnight-crosser anchors to the named date and reaches into the next day:
     ``daypart_span(tuesday, "night")`` is Tue 21:00 to Wed 06:00.  When
     ``date_or_span`` is a :class:`DateSpan` the result is clipped to it with
     :meth:`DateSpan.intersect`; a disjoint day-part raises :class:`ValueError`.
 
+    The basis is ``reconstructed``: the hours are a convention, not a clock
+    reading.
+
     ``zone=None`` keeps both endpoints naive wall-clock readings.  A ``tzinfo``
     makes them aware :class:`AstroDate` instants, resolved as in
     :func:`_resolve_boundary`, so :attr:`DateSpan.width` shows the real elapsed
     time across a DST transition.
     """
-    part = lookup(name, lang, region=region)
+    part = lookup(name, lang)
     anchor = (date_or_span.start if isinstance(date_or_span, DateSpan)
               else date_or_span)
     y, m, d = anchor.year, anchor.month, anchor.day
@@ -645,3 +637,38 @@ def daypart_span(date_or_span: Union[AstroDate, date, datetime, DateSpan],
                 f"intersect the given span {date_or_span}")
         return composed
     return span
+
+
+def moment(span: DateSpan, anchor: datetime) -> Optional[datetime]:
+    """The one instant that ``span`` stands for, for a program that needs an
+    instant and not a stretch: an alarm, a forecast, a calendar entry.
+
+    A part of the day ("tomorrow morning", "tonight") gives the middle of its
+    band. A band that crosses midnight is cut at midnight first, so an English
+    "tonight", 21:00 to 06:00, gives 22:30. When ``anchor`` lies in the part
+    before midnight, after the middle, the answer is ``anchor``: "tonight" said
+    at 23:00 is 23:00 (docs/rulings.md, 10 and 10a). A band that is over stays
+    in the past: "this morning" said at 22:00 is 09:00 of that day.
+
+    Every other span gives its start: a day its midnight, "at 6 pm for 3 hours"
+    18:00, and "until friday" the anchor. A part of the day is a span narrower
+    than a day with the basis ``reconstructed``; an equinox is one too, and its
+    middle is the computed instant.
+
+    ``anchor`` is the anchor of the extractor. The answer is a naive wall-clock
+    time, also when ``anchor`` has a zone. It is ``None`` when the start is
+    outside the years of :class:`datetime` ("44 BC").
+    """
+    start, end = span.start_datetime, span.end_datetime
+    if start is None:
+        return None
+    start = start.replace(tzinfo=None)
+    if end is None or span.basis != BASIS_RECONSTRUCTED:
+        return start
+    end, now = end.replace(tzinfo=None), anchor.replace(tzinfo=None)
+    if not _ANCHOR_WIDTH < end - start < timedelta(days=1):
+        return start
+    if end.date() > start.date():
+        end = datetime.combine(end.date(), time())
+    middle = start + (end - start) / 2
+    return now if middle < now < end else middle

@@ -175,7 +175,8 @@ KNOWN_GROUPS: FrozenSet[str] = frozenset({"classical"})
 #: per-construction flag keys (everything besides ``orders``).
 CONSTRUCTION_FLAG_KEYS: FrozenSet[str] = frozenset(
     {"prefer_future", "group", "calendar", "calendar_year_range",
-     "lead_orders", "closed_orders", "alone_orders", "hour_word_orders"})
+     "lead_orders", "closed_orders", "alone_orders", "hour_word_orders",
+     "article_free_orders", "minute_needs_zero"})
 
 TOP_LEVEL_KEYS: FrozenSet[str] = frozenset({
     "tokenizer", "constructions", "conventions", "quantifiers", "guards",
@@ -360,7 +361,7 @@ def validate_config(cfg: dict, lang: str) -> List[str]:
             if key not in CONSTRUCTION_FLAG_KEYS:
                 errors.append(f"{where}: unknown flag {key!r}")
             elif (key in ("lead_orders", "closed_orders", "alone_orders",
-                          "hour_word_orders")
+                          "hour_word_orders", "article_free_orders")
                   and not set(val) <= set(orders or ())):
                 errors.append(f"{where}: a {key} entry is not in 'orders'")
             elif key == "group" and val not in KNOWN_GROUPS:
@@ -521,6 +522,10 @@ def validate_reachability(spec, cfg: dict, lang: str) -> List[str]:
         if missing:
             errors.append(f"{where}: unreachable -- no vocabulary for "
                           f"{', '.join(sorted(set(missing)))}")
+
+    if spec.hour_leads and not spec.hour_leads & spec.connectors.get("at", frozenset()):
+        errors.append(f"{ctx} clause_hour_lead.voc shares no word with "
+                      "marker_at.voc")
 
     # a declared marker positionality is dead unless the locale actually ships
     # the role's marker surfaces (``marker_<role>.voc``): a ``post``/``affix``

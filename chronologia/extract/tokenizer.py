@@ -695,6 +695,12 @@ class Tokenizer:
                                and t.char_start is not None
                                and _gap_breaks_clause(
                                    low[tokens[i - 1].char_end:t.char_start])),
+                           ends_clause=(
+                               i + 1 == len(tokens)
+                               or t.char_end is not None
+                               and tokens[i + 1].char_start is not None
+                               and _gap_breaks_clause(
+                                   low[t.char_end:tokens[i + 1].char_start])),
                            sentence_break_before=(
                                i > 0 and tokens[i - 1].char_end is not None
                                and t.char_start is not None
@@ -702,6 +708,10 @@ class Tokenizer:
                                    low[tokens[i - 1].char_end:t.char_start])
                                     or (tokens[i - 1].is_number
                                         and tokens[i - 1].raw.endswith(".")))),
+                           colon_before=(
+                               i > 0 and tokens[i - 1].char_end is not None
+                               and t.char_start is not None
+                               and ":" in low[tokens[i - 1].char_end:t.char_start]),
                            exclaim_before=(
                                t.char_start is not None
                                and "\u00a1" in low[(tokens[i - 1].char_end or 0)

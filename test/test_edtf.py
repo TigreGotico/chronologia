@@ -6,6 +6,8 @@ Library of Congress EDTF specification
 comment on each names the level and section it comes from.  The golds are
 hand-derived from the spec's prose, never from the parser's own output.
 """
+import tracemalloc
+
 import pytest
 
 from chronologia import (AstroDate, DateSpan, EdtfDate, EdtfParseError,
@@ -431,3 +433,35 @@ def test_negative_year_significant_digits_matches_x_form():
     # positive significant-digit spans are unchanged
     assert (parse_edtf("1950S2").span.start.year,
             parse_edtf("1950S2").span.end.year) == (1900, 2000)
+
+
+# --------------------------------------------------------------------------
+# A short text must not stand for a huge integer.
+# --------------------------------------------------------------------------
+
+@pytest.mark.parametrize("s", [
+    "Y1E4000", "Y-1E4000", "Y12E3999", "Y0E5000", "Y1E1000000", "Y1E1000000S3",
+    "Y1E" + "9" * 5000, "Y" + "9" * 4001, "9" * 4001, "1" + "X" * 4001,
+    "2001/Y1E5000", "Y-1E5000/2001", "../Y1E5000",
+])
+def test_a_year_over_the_digit_limit_is_refused(s):
+    with pytest.raises(EdtfParseError, match="more than 4000"):
+        parse_edtf(s)
+
+
+def test_a_year_at_the_digit_limit_is_read_exactly():
+    span = parse_edtf("Y-12E3998").span
+    assert (span.start.year, span.end.year) == (-12 * 10 ** 3998, -12 * 10 ** 3998 + 1)
+    assert parse_edtf("Y1E0003").span.start.year == 1000
+
+
+@pytest.mark.parametrize("s", ["Y1E1000000", "Y1E1000000S3"])
+def test_refusal_builds_no_integer_of_the_named_size(s):
+    """10**1000000 takes 415,000 bytes."""
+    tracemalloc.start()
+    try:
+        with pytest.raises(EdtfParseError):
+            parse_edtf(s)
+        assert tracemalloc.get_traced_memory()[1] < 100_000
+    finally:
+        tracemalloc.stop()

@@ -5,6 +5,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 import chronologia
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -20,6 +22,14 @@ def probe_gaps(probes, locales):
                   if lang not in locales or rows.get(lang, 0) < 40)
 
 
+def load_gate(monkeypatch):
+    spec = importlib.util.spec_from_file_location("gate", ROOT / "scripts" / "gate.py")
+    gate = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gate)
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    return gate
+
+
 def run_gate(*options):
     return subprocess.run([sys.executable, "scripts/gate.py", "readings", *options], cwd=ROOT,
                           capture_output=True, encoding="utf-8",
@@ -32,9 +42,16 @@ def test_each_locale_has_a_probe_file():
     assert probe_gaps(PROBES, locales) == []
 
 
-def test_no_reading_differs_from_the_record():
-    done = run_gate()
+@pytest.mark.parametrize("lang", sorted(p.stem for p in PROBES.glob("*.tsv")))
+def test_no_reading_differs_from_the_record(lang, monkeypatch, capsys):
+    gate = load_gate(monkeypatch)
+    assert gate.readings(False, [lang]) == 0, capsys.readouterr().out
+
+
+def test_the_command_ends_with_zero_when_no_reading_differs():
+    done = run_gate("--lang", "kab")
     assert done.returncode == 0, done.stdout + done.stderr
+    assert "reading with" in done.stdout
 
 
 def test_a_missing_or_short_probe_file_is_a_gap(tmp_path):
@@ -52,9 +69,7 @@ def test_a_tree_without_the_code_is_an_error(tmp_path):
 
 
 def test_a_row_that_raises_fails_and_is_not_written(tmp_path, monkeypatch, capsys):
-    spec = importlib.util.spec_from_file_location("gate", ROOT / "scripts" / "gate.py")
-    gate = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(gate)
+    gate = load_gate(monkeypatch)
     recorded = {"en": HEADER + "today\tnone\t\t\t\n", "da": HEADER + "i dag\tnone\t\t\twrong?\n"}
     for lang, content in recorded.items():
         (tmp_path / f"{lang}.tsv").write_text(content, encoding="utf-8")
@@ -64,7 +79,6 @@ def test_a_row_that_raises_fails_and_is_not_written(tmp_path, monkeypatch, capsy
 
     monkeypatch.setattr(gate, "PROBES", tmp_path)
     monkeypatch.setattr(chronologia, "extract_timespan", broken)
-    monkeypatch.setattr(sys, "path", list(sys.path))
     for write in (False, True):
         assert gate.readings(write) == 1
         assert "2 rows raised" in capsys.readouterr().out

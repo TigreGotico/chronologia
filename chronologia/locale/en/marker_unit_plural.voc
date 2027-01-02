@@ -5,3 +5,6 @@
 centuries
 millennia
 millenniums
+# The hour plural makes the number before a fraction a count and no clock hour.
+# Unicode CLDR 47, cldr-units-full, main/en/units.json, duration-hour (other).
+hours

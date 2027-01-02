@@ -114,10 +114,12 @@
         "article? day_label ORD of article? month_word REL_MARKER",
         "article ORD of article? REL_MARKER month_word",
         "article ORD of article? month_word REL_MARKER",
-        "article day_label ORD"
+        "article day_label ORD",
+        "day_article ORD"
       ],
       "closed_orders": [
-        "article day_label ORD"
+        "article day_label ORD",
+        "day_article ORD"
       ],
       "prefer_future": true
     },
@@ -212,6 +214,7 @@
     "hemisphere": null,
     "prefer_future": true,
     "bare_at_markers": ["a"],
+    "bare_to_minutes": [5, 10, 15, 20, 25],
     "clock_of_recurrence": true,
     "clock_word_24h": true
   },

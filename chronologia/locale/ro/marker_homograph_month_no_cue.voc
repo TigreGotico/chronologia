@@ -1,0 +1,19 @@
+# Words right before a word of marker_homograph_month.voc that make it the common
+# word (Wiktionary "mai", Romanian, adverb "more, anymore, again").
+# The article of the superlative (Wikipedia "Romanian grammar", degrees of
+# comparison: "cel mai frumos", the most beautiful): "cel mai bun".
+cel
+cea
+cei
+cele
+# The auxiliary of the past (Wiktionary "avea", Romanian, verb, auxiliary):
+# "a mai rămas", "au mai rămas".
+a
+au
+# "Is", a form of "fi" (Wiktionary "e", Romanian, verb): "e mai bună".
+e
+# The unstressed pronouns of an object (Wiktionary "o", "îl" and "le", Romanian,
+# direct object): "n-o mai auzisem", "nu-l mai văd", "nu le mai citise".
+o
+l
+le

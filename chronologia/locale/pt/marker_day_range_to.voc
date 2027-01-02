@@ -1,0 +1,10 @@
+# The range word that joins two days of the month and never two hours: "do 10 ao 12".
+# "ao" is the contraction a + o, with the masculine singular article
+# (https://en.wiktionary.org/wiki/ao).  "hora" is feminine
+# (https://en.wiktionary.org/wiki/hora): the hours take "as".
+# "para" joins the two days of a night: "na madrugada de 24 para 25 de dezembro"
+# (https://pt.wikipedia.org/wiki/Distúrbios_em_Albina_em_2009).  Behind "de",
+# two bare numbers that rise have no clock: "subiu de 10 para 11 em 2005".  In "das
+# dez para as onze" the article stands between, and the clock stays.
+ao
+para

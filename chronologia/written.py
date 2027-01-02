@@ -20,7 +20,7 @@ from functools import lru_cache
 from typing import Optional, Union
 
 from chronologia.langtag import locales, resolve_tag
-from chronologia.spoken import UnsupportedForm, _check_date
+from chronologia.spoken import UnsupportedForm, _check_date, _seconds
 
 _LOCALE_DIR = os.path.join(os.path.dirname(__file__), "locale")
 _ORDERS = {"DMY": ("day", "month", "year"), "MDY": ("month", "day", "year"),
@@ -28,6 +28,7 @@ _ORDERS = {"DMY": ("day", "month", "year"), "MDY": ("month", "day", "year"),
 _WIDTHS = ("short", "abbreviated", "long")
 _DATE_FIELD = re.compile(r"\{(?:long_|abbreviated_)?(day|month|year)"
                          r"(?:_alone)?(?::02)?\}")
+_MONTH_NAME = re.compile(r"\{(?:long|abbreviated)_month(?:_alone)?\}")
 _MONTHS, _WEEKDAYS = (
     [f"{width}_{kind}{alone}" for width in ("long", "abbreviated")
      for alone in ("", "_alone")] for kind in ("month", "weekday"))
@@ -141,7 +142,7 @@ def _template_in_order(tag: str, key: str, order: str) -> Optional[str]:
 def written_date(tag: str, *, day: Optional[int] = None,
                  month: Optional[int] = None, year: Optional[int] = None,
                  weekday: Optional[int] = None, order: Optional[str] = None,
-                 width: str = "short") -> str:
+                 width: str = "short", beside_day: bool = False) -> str:
     """The full or partial date. ``weekday`` is 0 for Monday.
 
     ``width`` is "short" (digits, "24.12.2026"), "abbreviated" (short names,
@@ -150,6 +151,8 @@ def written_date(tag: str, *, day: Optional[int] = None,
     locale. The short width takes each order, with the separator and the zero
     padding of the locale. The other widths take an order that the language
     has: English has "December 24" and "24 December".
+    ``beside_day`` gives a month alone the form that it has beside a day, for a
+    screen that shows the two apart: ru "декабря", not "декабрь".
     """
     data = _data(tag, "written date")
     _check_date(day, month, year, weekday)
@@ -160,6 +163,8 @@ def written_date(tag: str, *, day: Optional[int] = None,
     form = "".join(letter for letter, value in
                    (("w", weekday), ("d", day), ("m", month), ("y", year))
                    if value is not None)
+    if beside_day and (form != "m" or width == "short"):
+        raise ValueError("beside_day takes the name of a month alone")
     key = f"{width}_{form}"
     template = data.get(key)
     if template is None:
@@ -171,6 +176,10 @@ def written_date(tag: str, *, day: Optional[int] = None,
         if template is None:
             raise UnsupportedForm(tag, "written date",
                                   f"the width {width!r} in the order {order}")
+    if beside_day:
+        # oc has no date with a month name, and bg "24.12" has no name in it
+        name = _MONTH_NAME.search(data.get(f"{width}_dm") or "")
+        template = name[0] if name else template
     names = {}
     if month is not None:
         names = {key: data[key][month - 1] for key in _MONTHS if key in data}
@@ -186,10 +195,7 @@ def written_duration(tag: str, seconds: Union[int, float, timedelta]) -> str:
     length starts with "-". Only a length of a day or more has a sign that
     depends on the language.
     """
-    if isinstance(seconds, timedelta):
-        seconds = seconds.total_seconds()
-    if not math.isfinite(seconds):
-        raise ValueError(f"not a length of time: {seconds}")
+    seconds = _seconds(seconds)
     whole = int(abs(seconds) + 0.5)
     sign = "-" if seconds < 0 and whole else ""
     minutes, secs = divmod(whole, 60)

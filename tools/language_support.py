@@ -103,7 +103,9 @@ def has_data(code, feature, tag):
     if feature == "ranges":
         return bool(voc & {"marker_from", "marker_to", "marker_between", "marker_until"})
     if feature == "recurrence":
-        return "marker_every" in voc or any(v.startswith("marker_freq_") for v in voc)
+        # "closed" makes no rule: "closed every day except friday"
+        return "marker_every" in voc or any(
+            v.startswith("marker_freq_") for v in voc - {"marker_freq_closed"})
     if feature == "holidays":
         return "holiday_ref" in constructions
     from chronologia.spoken import writes
@@ -152,6 +154,12 @@ def row(name, tag, code):
 
 def table():
     codes = locales()
+    leader_codes = {t.split("-")[0] for t, _ in LEADERS}
+    others = [code for code in codes if code not in leader_codes]
+    unnamed = [code for code in others if code not in NAMES]
+    if unnamed:
+        raise SystemExit(f"docs/languages/index.md: no language name for {', '.join(unnamed)}; "
+                         "add it to NAMES in tools/language_support.py")
     head = ("| Language | Tag | Data | Numbers | "
             + " | ".join(c.capitalize() for c in COLUMNS) + " | Ready |")
     lines = [head, "|" + ":---|" * (5 + len(COLUMNS))]
@@ -163,8 +171,7 @@ def table():
             gap = " | ".join(["no"] * len(COLUMNS) + ["no"])
             lines.append(f"| {name} | {tag} | none | not supported, see "
                          f"[#1484]({NO_LOCALE_ISSUE}) | {gap} |")
-    leader_codes = {t.split("-")[0] for t, _ in LEADERS}
-    for code in sorted((c for c in codes if c not in leader_codes), key=NAMES.__getitem__):
+    for code in sorted(others, key=NAMES.__getitem__):
         lines.append(row(NAMES[code], code, code))
     return "\n".join(lines)
 

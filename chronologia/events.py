@@ -29,8 +29,8 @@ Whatever text survives all three, stripped of the stranded connector words the
 edges leave behind ("for", "at", "on", a trailing article), is the **summary**.
 
 The **span** is the event's first concrete occurrence: for a recurring event it
-is the recurrence expanded once from the anchor; for a one-off it is the parsed
-span.  When a duration is present the span's end is pinned to
+is the recurrence expanded once from the anchor, with the width of the hours of the
+rule ("from 7 to 9 pm"); for a one-off it is the parsed span.  When a duration is present the span's end is pinned to
 ``start + duration`` so the span always carries the real width (and the iCal
 writer's ``DTEND`` is correct).
 """
@@ -39,6 +39,7 @@ from __future__ import annotations
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
+from itertools import pairwise
 from typing import Optional, Union
 
 from chronologia.astrodate import DateSpan
@@ -132,7 +133,7 @@ def _clean_summary(text: str, lang: str) -> str:
     "the"); only leading and trailing function words the extraction edges left
     behind are removed, so "my weekly meeting for" -> "my weekly meeting".
     """
-    from chronologia.extract import _timespan_engine
+    from chronologia.extract.timespan import _timespan_engine
     from chronologia.extract.numlayer import mentions, reads
 
     engine = _timespan_engine(lang)
@@ -164,7 +165,8 @@ def _is_bare_clock_length(text: str, lang: str, anchor: datetime,
     length and a date: nl "twee uur in de ochtend" is two hours in the
     morning.
     """
-    from chronologia.extract import _timespan_engine, explain
+    from chronologia.extract import explain
+    from chronologia.extract.timespan import _timespan_engine
 
     spec = _timespan_engine(lang).spec
     markers = {word.lower() for name in ("before", "after")
@@ -184,6 +186,22 @@ def _is_bare_clock_length(text: str, lang: str, anchor: datetime,
                == length_words for w in trace.winners)
 
 
+def _is_week(text: str, lang: str, anchor: datetime) -> bool:
+    """Whether ``text`` names a week and nothing else: "next week", "in week
+    26", "of next week"."""
+    from chronologia.extract import extract_timespan
+    from chronologia.extract.timespan import _timespan_engine
+
+    spec = _timespan_engine(lang).spec
+    links = {word for key in ("in", "of", "article")
+             for word in spec.connectors.get(key, ())}
+    # nl "van deze week" alone is "since this week"
+    got = extract_timespan(
+        " ".join(w for w in text.split() if w not in links), lang, anchor=anchor)
+    return (got is not None and not got.remainder
+            and got.span.end - got.span.start == timedelta(days=7))
+
+
 def _is_counted_part_of_day(text: str, lang: str, anchor: datetime,
                             length_words: Counter) -> bool:
     """True when a word that no reading takes stands before the length
@@ -197,7 +215,8 @@ def _is_counted_part_of_day(text: str, lang: str, anchor: datetime,
     part of the day to the hour: "deux heures du matin" is 02:00.  Only
     languages that list a ``clock_of`` suffix tell the two forms apart.
     """
-    from chronologia.extract import _timespan_engine, explain
+    from chronologia.extract import explain
+    from chronologia.extract.timespan import _timespan_engine
 
     spec = _timespan_engine(lang).spec
     suffixes = spec.connectors.get("clock_of")
@@ -254,11 +273,10 @@ def extract_event(
     ``text`` must be a ``str``; anything else raises :class:`TypeError`.
     Text that carries no event, the empty string included, returns ``None``.
     """
-    from chronologia.extract import (_timespan_engine, extract_candidates,
-                                     extract_duration, extract_timespan)
-    from chronologia.extract.nseries import (_NEVER_OCCURS, _duration_core,
-                                             _read_recurrence)
-    from chronologia.extract.pipeline import require_text
+    from chronologia.extract.timespan import _timespan_engine
+    from chronologia.extract.pipeline import (clockless_read,
+                                              reads_clockless_daypart,
+                                              require_text)
 
     require_text(text, "extract_event")
     lang = resolve_tag(lang)
@@ -267,6 +285,24 @@ def extract_event(
     if isinstance(anchor, datetime):
         anchor = anchor.replace(tzinfo=None)
 
+    token = clockless_read.set(
+        reads_clockless_daypart(text, _timespan_engine(lang).spec))
+    try:
+        return _read_event(text, lang, anchor, jurisdiction)
+    finally:
+        clockless_read.reset(token)
+
+
+def _read_event(text: str, lang: str, anchor: datetime,
+                jurisdiction: Optional[str]) -> Optional[Event]:
+    from chronologia.extract import (extract_candidates, extract_duration,
+                                     extract_timespan)
+    from chronologia.extract.nseries import (_NEVER_OCCURS, _duration_core,
+                                             _read_recurrence)
+    from chronologia.extract.resolver import is_night_from_midnight
+    from chronologia.extract.timespan import _timespan_engine, second_event_start
+    from chronologia.extract.vetoes import year_beside_group
+
     recurrence: Optional[RecurrenceLike] = None
     remainder = text
     rule_start = anchor
@@ -274,7 +310,7 @@ def extract_event(
     if got_rec is _NEVER_OCCURS:
         return None
     if got_rec is not None:
-        (recurrence, remainder), start = got_rec
+        (recurrence, remainder), start, width = got_rec
         # a rule bounded by a range starts at its left bound
         if start is not None and 1 <= start.year <= 9999:
             rule_start = max(anchor, start.datetime())
@@ -305,10 +341,29 @@ def extract_event(
             rest = extract_timespan(got_dur.remainder, lang, anchor=anchor,
                                     jurisdiction=jurisdiction)
         except (KeyError, ValueError):
-            whole = None
+            whole = rest = None
+        engine = _timespan_engine(lang)
+        # de "in einer Woche in der Nacht um 23 Uhr": with no date in the whole
+        # text, a week is no length of the late hour in the rest.  An evening
+        # and the small hours keep it: da "i en uge i nat klokken 2"
+        if (whole is None and rest is not None
+                and got_dur.duration >= timedelta(days=1)
+                and max(rest.span.start.hour, rest.span.end.hour) >= 21
+                and any(t.text in engine.spec.dayparts
+                        and is_night_from_midnight(engine.spec, t.text)
+                        for t in engine.tokenize(got_dur.remainder))):
+            return None
+        # "one of the last 3 days of june 2026" is refused: a date that is read
+        # only because its year is written beside the group is no event
+        if whole is None and rest is not None:
+            token = year_beside_group.set(False)
+            try:
+                if extract_timespan(got_dur.remainder, lang, anchor=anchor,
+                                    jurisdiction=jurisdiction) is None:
+                    return None
+            finally:
+                year_beside_group.reset(token)
         if whole is not None:
-            engine = _timespan_engine(lang)
-
             def words(phrase: str) -> Counter:
                 return Counter(t.text for t in engine.tokenize(phrase))
 
@@ -326,14 +381,53 @@ def extract_event(
             bare_offset = not span_words - length_words - offset_words
             for_marked = any(not words(surface) - length_words
                              for surface in spec.connectors.get("recur_for", ()))
-            if not for_marked and not length_words - span_words \
-                    and not (bare_offset and rest_words - span_words) \
-                    and (rest is None or rest.span.start != whole.span.start) \
+            # cs "od 9 do 5 hodin odpoledne": "5 hodin" is the hour that the
+            # range ends on, not five hours.  A length that the date reading
+            # leaves in the text is said beside the range, and so is one whose
+            # date reading leaves hours over: nl "van 14 tot 16, 2 uur".  A
+            # week that only the text without the length reads is no hour: nl
+            # "maandagochtend volgende week van 9 tot 11 uur".
+            left_over = " ".join((rest_words - span_words).elements())
+            last = whole.span.end - timedelta(minutes=1)
+            is_end_hour = (
+                timedelta() < last - whole.span.start < timedelta(days=1)
+                and last.minute == 0
+                and length_words - words(whole.remainder)
+                and not (got_dur.duration - timedelta(hours=last.hour))
+                % timedelta(hours=12)
+                and (not left_over or _is_week(left_over, lang, anchor)))
+            # "the alarm for ten minutes to six", not "for 10 minutes after six"
+            to_the_hour = {*spec.connectors.get("to", ()), *spec.clock_dirs} \
+                - {*spec.connectors.get("before", ()), *spec.connectors.get("after", ())}
+            length_marks = Counter({
+                word: len(all_words)
+                for surface in spec.connectors.get("recur_for", ())
+                for word in words(surface)})
+            is_clock = (
+                not length_words - span_words - length_marks
+                and whole.span.end - whole.span.start == timedelta(minutes=1)
+                and (rest is None or abs(rest.span.start - whole.span.start)
+                     == got_dur.duration)
+                and any(noun.text in spec.connectors.get("minute", ())
+                        and word.text in to_the_hour
+                        for noun, word in pairwise(engine.tokenize(remainder))))
+            if is_clock or not for_marked and not length_words - span_words and (
+                    is_end_hour
+                    or not (bare_offset and rest_words - span_words)
+                    and (rest is None or rest.span.start != whole.span.start)
                     and not (rest is not None and _is_bare_clock_length(
-                        remainder, lang, anchor, length_words)) \
+                        remainder, lang, anchor, length_words))
                     and not _is_counted_part_of_day(
-                        remainder, lang, anchor, length_words):
+                        remainder, lang, anchor, length_words)):
                 got_dur = None
+    if got_dur is not None and recurrence is None:
+        # "friday at 9 for an hour and saturday at 10 for two hours": the
+        # Friday lasts an hour, and the rest of the text keeps its length
+        end = second_event_start(remainder, _timespan_engine(lang), anchor)
+        own = extract_duration(remainder[:end], lang)
+        if own is not None and remainder[end:]:
+            got_dur = own._replace(
+                remainder=f"{own.remainder} {remainder[end:]}")
     if got_dur is not None:
         duration, remainder = got_dur
 
@@ -354,6 +448,8 @@ def extract_event(
     conf = 1.0
     if recurrence is not None:
         base = first_occurrence(recurrence, rule_start)
+        if base is not None and width is not None:
+            base = DateSpan(base.start, base.start + width)
     else:
         got_span = extract_timespan(remainder, lang, anchor=anchor,
                                     jurisdiction=jurisdiction)

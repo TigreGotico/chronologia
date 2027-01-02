@@ -9,3 +9,13 @@ sata
 сата
 sati
 сати
+# "čas" is the hour of formal Serbian beside "sat": "u 22 časa", "40 časova
+# nedeljno".  Zakon o radu, član 62: "od 22,00 časa do 6,00 časova", član 51:
+# "40 časova nedeljno" -- https://www.paragraf.rs/propisi/zakon_o_radu.html
+# Declension: https://en.wiktionary.org/wiki/čas#Serbo-Croatian
+čas
+час
+časa
+часа
+časova
+часова

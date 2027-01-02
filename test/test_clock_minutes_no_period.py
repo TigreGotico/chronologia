@@ -1,4 +1,4 @@
-"""A spoken clock time with minutes and no day period in es, ca and gl.
+"""A spoken clock time with minutes and no day period in es, ca, gl and an.
 
 The texts of the grid come from ``spoken_time``, and each expected value is
 the hour and the minute that the writer got.  Every other expected value is
@@ -67,6 +67,13 @@ def test_writer_text_reads_back(lang, style, clock, period):
 
 
 @pytest.mark.parametrize("lang,text,want", [
+    ("an", "las vintitrés trenta", (23, 30)),
+    ("an", "las catorce zero cinco", (14, 5)),
+    ("an", "son as catorce trenta", (14, 30)),
+    ("an", "son as dos trenta", (2, 30)),
+    ("an", "maitín as cinco trenta", (5, 30)),
+    ("an", "la una quince", (1, 15)),
+    ("an", "a las cinco cuaranta y cinco", (5, 45)),
     ("ca", "les vint-i-tres hores i quaranta-cinc", (23, 45)),
     ("ca", "són les vint hores i cinc minuts", (20, 5)),
     ("ca", "a les vint hores i cinc minuts", (20, 5)),
@@ -409,10 +416,14 @@ def test_hours_after_the_end_of_a_day():
         datetime(2017, 7, 4, 2), "")
 
 
-@pytest.mark.xfail(strict=True, reason="#2057: a part of the day before a "
-                                       "range does not reach its hours")
+OPEN_2057 = pytest.mark.xfail(strict=True, reason="#2057: a part of the day before "
+                                                  "a range does not reach its hours")
+
+
 @pytest.mark.parametrize("text,day,hour", [
-    ("tonight", 27, 23), ("tonight", 27, 24), ("friday evening", 30, 23)])
+    pytest.param("tonight", 27, 23, marks=OPEN_2057),
+    pytest.param("tonight", 27, 24, marks=OPEN_2057),
+    ("friday evening", 30, 23)])
 def test_part_of_the_day_before_a_range_2057(text, day, hour):
     span = extract_timespan(f"{text} from 8 to {hour}:00", "en",
                             AFTERNOON).span

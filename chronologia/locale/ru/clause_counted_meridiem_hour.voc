@@ -1,0 +1,41 @@
+# A part of the day with the hours that are said with it.  Two, three and four also
+# count these words: "в пять тридцать три дня в неделю" is 5:30, three days a week.
+# So such a minute is read only behind these hours, and only when the word ends the
+# clause: "в пять тридцать три дня" is 17:33.
+# "дня": the afternoon is 12:00 to 18:00 (Unicode CLDR 47 Day Period Rules, locale ru),
+# as "Встреча началась в пять часов дня." (Tatoeba, sentence 8878456).
+12 дня
+1 дня
+2 дня
+3 дня
+4 дня
+5 дня
+# "ночи": the small hours, twelve, and "11 часов ночи" (clock_meridiem_night.voc).
+11 ночи
+12 ночи
+1 ночи
+2 ночи
+3 ночи
+4 ночи
+5 ночи
+# "вечера": "Сейчас пять вечера.", "Сейчас десять вечера." and "Сейчас одиннадцать
+# вечера." (Tatoeba, sentences 5574403, 5574408 and 5574410).
+5 вечера
+6 вечера
+7 вечера
+8 вечера
+9 вечера
+10 вечера
+11 вечера
+# "утра": the hours before noon.
+1 утра
+2 утра
+3 утра
+4 утра
+5 утра
+6 утра
+7 утра
+8 утра
+9 утра
+10 утра
+11 утра

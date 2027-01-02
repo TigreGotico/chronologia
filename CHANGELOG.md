@@ -1,5 +1,1707 @@
 # Changelog
 
+## [0.94.44a1](https://github.com/TigreGotico/chronologia/tree/0.94.44a1) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.43a1...0.94.44a1)
+
+**Merged pull requests:**
+
+- fix: read a spoken minute in Russian, Ukrainian, Bulgarian and Serbian \("в шесть тридцать" is 18:30\) [\#2634](https://github.com/TigreGotico/chronologia/pull/2634) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.43a1](https://github.com/TigreGotico/chronologia/tree/0.94.43a1) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.42a1...0.94.43a1)
+
+**Merged pull requests:**
+
+- fix\(en,fr\): the "to" of a verb behind a day opens no range [\#2631](https://github.com/TigreGotico/chronologia/pull/2631) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.42a1](https://github.com/TigreGotico/chronologia/tree/0.94.42a1) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.41a2...0.94.42a1)
+
+**Merged pull requests:**
+
+- fix\(de\): read "drei viertel neun" in two words as 08:45 [\#2637](https://github.com/TigreGotico/chronologia/pull/2637) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.41a2](https://github.com/TigreGotico/chronologia/tree/0.94.41a2) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.41a1...0.94.41a2)
+
+**Merged pull requests:**
+
+- perf\(astrodate\): compare and add dates with fewer steps [\#2638](https://github.com/TigreGotico/chronologia/pull/2638) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.41a1](https://github.com/TigreGotico/chronologia/tree/0.94.41a1) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.40a1...0.94.41a1)
+
+## [0.94.40a1](https://github.com/TigreGotico/chronologia/tree/0.94.40a1) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.39a1...0.94.40a1)
+
+**Merged pull requests:**
+
+- fix: "the end of the week" and "la semana que viene" are no length of 7 days [\#2626](https://github.com/TigreGotico/chronologia/pull/2626) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.39a1](https://github.com/TigreGotico/chronologia/tree/0.94.39a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.38a1...0.94.39a1)
+
+**Merged pull requests:**
+
+- fix: "Jan", "Marco" and "may" are a month only beside a date word [\#2616](https://github.com/TigreGotico/chronologia/pull/2616) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.38a1](https://github.com/TigreGotico/chronologia/tree/0.94.38a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.37a1...0.94.38a1)
+
+**Merged pull requests:**
+
+- fix\(it\): read "tre quarti" in a length and behind a digit hour [\#2623](https://github.com/TigreGotico/chronologia/pull/2623) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.37a1](https://github.com/TigreGotico/chronologia/tree/0.94.37a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.36a1...0.94.37a1)
+
+**Merged pull requests:**
+
+- fix\(pl\): "jutro na dziewiątą" is 09:00 and "o ósmej trzydzieści" is 08:30 [\#2602](https://github.com/TigreGotico/chronologia/pull/2602) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.36a1](https://github.com/TigreGotico/chronologia/tree/0.94.36a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.35a1...0.94.36a1)
+
+**Merged pull requests:**
+
+- fix: "tien uur in de ochtend" and "huit heures du matin" are clocks and no length [\#2608](https://github.com/TigreGotico/chronologia/pull/2608) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.35a1](https://github.com/TigreGotico/chronologia/tree/0.94.35a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.34a1...0.94.35a1)
+
+## [0.94.34a1](https://github.com/TigreGotico/chronologia/tree/0.94.34a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.33a1...0.94.34a1)
+
+**Merged pull requests:**
+
+- fix: include the last scheduled time on an explicit until date [\#2301](https://github.com/TigreGotico/chronologia/pull/2301) ([Debykyl88](https://github.com/Debykyl88))
+
+## [0.94.33a1](https://github.com/TigreGotico/chronologia/tree/0.94.33a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.32a1...0.94.33a1)
+
+## [0.94.32a1](https://github.com/TigreGotico/chronologia/tree/0.94.32a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.31a1...0.94.32a1)
+
+## [0.94.31a1](https://github.com/TigreGotico/chronologia/tree/0.94.31a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.30a1...0.94.31a1)
+
+## [0.94.30a1](https://github.com/TigreGotico/chronologia/tree/0.94.30a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.29a1...0.94.30a1)
+
+**Merged pull requests:**
+
+- fix\(nl\): read minute noun in clock times [\#2314](https://github.com/TigreGotico/chronologia/pull/2314) ([qianeric-backup](https://github.com/qianeric-backup))
+
+## [0.94.29a1](https://github.com/TigreGotico/chronologia/tree/0.94.29a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.28a1...0.94.29a1)
+
+**Merged pull requests:**
+
+- fix\(nl\): "om vijf uur in de middag" keeps its clock beside a day, and "in de middag" is the afternoon [\#2606](https://github.com/TigreGotico/chronologia/pull/2606) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(it\): read "e tre quarti" as forty-five minutes past the hour [\#2491](https://github.com/TigreGotico/chronologia/pull/2491) ([Sukaetha](https://github.com/Sukaetha))
+
+## [0.94.28a1](https://github.com/TigreGotico/chronologia/tree/0.94.28a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.27a2...0.94.28a1)
+
+**Merged pull requests:**
+
+- fix: ru "час дня" is 13:00 and "час ночи" is 01:00 [\#2598](https://github.com/TigreGotico/chronologia/pull/2598) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.27a2](https://github.com/TigreGotico/chronologia/tree/0.94.27a2) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.27a1...0.94.27a2)
+
+**Merged pull requests:**
+
+- test: ranges to a numbered day, and a weekday beside a number [\#2609](https://github.com/TigreGotico/chronologia/pull/2609) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.27a1](https://github.com/TigreGotico/chronologia/tree/0.94.27a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.26a1...0.94.27a1)
+
+**Merged pull requests:**
+
+- fix: fr "cinq p. m." is 17:00 and "sept a. m." is 07:00 [\#2596](https://github.com/TigreGotico/chronologia/pull/2596) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.26a1](https://github.com/TigreGotico/chronologia/tree/0.94.26a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.25a1...0.94.26a1)
+
+**Merged pull requests:**
+
+- fix: a day number beside a clock is that day, fr "le 24 à 9h" [\#2591](https://github.com/TigreGotico/chronologia/pull/2591) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.25a1](https://github.com/TigreGotico/chronologia/tree/0.94.25a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.24a1...0.94.25a1)
+
+**Merged pull requests:**
+
+- fix: da "i morgen spiser vi om aftenen klokken 8" is tomorrow [\#2587](https://github.com/TigreGotico/chronologia/pull/2587) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.24a1](https://github.com/TigreGotico/chronologia/tree/0.94.24a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.23a1...0.94.24a1)
+
+**Merged pull requests:**
+
+- fix: "the invoices of last month on friday at 9 am" is the Friday [\#2580](https://github.com/TigreGotico/chronologia/pull/2580) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.23a1](https://github.com/TigreGotico/chronologia/tree/0.94.23a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.22a1...0.94.23a1)
+
+**Merged pull requests:**
+
+- fix: read "around 8" in Dutch, German, French, Croatian, Czech and Bulgarian [\#2586](https://github.com/TigreGotico/chronologia/pull/2586) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.22a1](https://github.com/TigreGotico/chronologia/tree/0.94.22a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.21a1...0.94.22a1)
+
+**Merged pull requests:**
+
+- fix: "every friday 7 to 9 pm" is weekly from 19:00 to 21:00 [\#2574](https://github.com/TigreGotico/chronologia/pull/2574) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.21a1](https://github.com/TigreGotico/chronologia/tree/0.94.21a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.20a1...0.94.21a1)
+
+**Merged pull requests:**
+
+- fix: "tomorrow we meet in the evening at 8" is tomorrow [\#2581](https://github.com/TigreGotico/chronologia/pull/2581) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.20a1](https://github.com/TigreGotico/chronologia/tree/0.94.20a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.19a1...0.94.20a1)
+
+**Merged pull requests:**
+
+- fix: "friday the 13th" is the friday that is the 13th, not this friday [\#2578](https://github.com/TigreGotico/chronologia/pull/2578) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.19a1](https://github.com/TigreGotico/chronologia/tree/0.94.19a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.18a1...0.94.19a1)
+
+**Merged pull requests:**
+
+- fix: "heute Nacht um 23 Uhr" is tonight at 23:00 [\#2576](https://github.com/TigreGotico/chronologia/pull/2576) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.18a1](https://github.com/TigreGotico/chronologia/tree/0.94.18a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.17a1...0.94.18a1)
+
+**Merged pull requests:**
+
+- fix: "tous les 24 du mois" is the 24th of each month, not every 24 months [\#2573](https://github.com/TigreGotico/chronologia/pull/2573) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.17a1](https://github.com/TigreGotico/chronologia/tree/0.94.17a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.16a1...0.94.17a1)
+
+**Merged pull requests:**
+
+- fix: "next month friday evening" is next month, not this evening [\#2570](https://github.com/TigreGotico/chronologia/pull/2570) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.16a1](https://github.com/TigreGotico/chronologia/tree/0.94.16a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.15a1...0.94.16a1)
+
+**Merged pull requests:**
+
+- fix: pt "dez para sete" is ten to seven, not 09:53 [\#2564](https://github.com/TigreGotico/chronologia/pull/2564) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.15a1](https://github.com/TigreGotico/chronologia/tree/0.94.15a1) (2026-12-31)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.14a1...0.94.15a1)
+
+**Merged pull requests:**
+
+- fix: a written year is read beside "one of the", as in "one of the best years, 2005" [\#2555](https://github.com/TigreGotico/chronologia/pull/2555) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.14a1](https://github.com/TigreGotico/chronologia/tree/0.94.14a1) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.13a1...0.94.14a1)
+
+**Merged pull requests:**
+
+- fix: a week behind a range of timed weekdays holds both ends, "from friday evening to sunday evening next week" [\#2547](https://github.com/TigreGotico/chronologia/pull/2547) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.13a1](https://github.com/TigreGotico/chronologia/tree/0.94.13a1) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.12a1...0.94.13a1)
+
+**Merged pull requests:**
+
+- fix: the 24th in "la nuit du 24 à 23h" is a day and not an hour [\#2543](https://github.com/TigreGotico/chronologia/pull/2543) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.12a1](https://github.com/TigreGotico/chronologia/tree/0.94.12a1) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.11a1...0.94.12a1)
+
+**Merged pull requests:**
+
+- fix: the one day in front of a clock range dates it, "in two days a meeting from 8:30 to 11" [\#2538](https://github.com/TigreGotico/chronologia/pull/2538) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.11a1](https://github.com/TigreGotico/chronologia/tree/0.94.11a1) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.10a1...0.94.11a1)
+
+**Merged pull requests:**
+
+- fix: "from 9 a.m. to 5 p.m." is one range in extract\_timespans [\#2529](https://github.com/TigreGotico/chronologia/pull/2529) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.10a1](https://github.com/TigreGotico/chronologia/tree/0.94.10a1) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.9a1...0.94.10a1)
+
+**Merged pull requests:**
+
+- fix: "friday evening next week" is the Friday of next week [\#2528](https://github.com/TigreGotico/chronologia/pull/2528) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.9a1](https://github.com/TigreGotico/chronologia/tree/0.94.9a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.8a1...0.94.9a1)
+
+**Merged pull requests:**
+
+- fix: a quarter to twelve in the morning is 11:45 [\#2525](https://github.com/TigreGotico/chronologia/pull/2525) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.8a1](https://github.com/TigreGotico/chronologia/tree/0.94.8a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.7a1...0.94.8a1)
+
+**Merged pull requests:**
+
+- fix: a range behind "friday evening" ends the same evening [\#2524](https://github.com/TigreGotico/chronologia/pull/2524) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.7a1](https://github.com/TigreGotico/chronologia/tree/0.94.7a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.6a1...0.94.7a1)
+
+**Merged pull requests:**
+
+- fix: "ten minutes to six" is a clock time in English [\#2510](https://github.com/TigreGotico/chronologia/pull/2510) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.6a1](https://github.com/TigreGotico/chronologia/tree/0.94.6a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.5a1...0.94.6a1)
+
+**Merged pull requests:**
+
+- fix: German "an dem", "von dem" and "zu dem" read as "am", "vom" and "zum" [\#2508](https://github.com/TigreGotico/chronologia/pull/2508) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.5a1](https://github.com/TigreGotico/chronologia/tree/0.94.5a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.4a1...0.94.5a1)
+
+**Merged pull requests:**
+
+- fix: a round number before a counted noun is no year [\#2503](https://github.com/TigreGotico/chronologia/pull/2503) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.4a1](https://github.com/TigreGotico/chronologia/tree/0.94.4a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.3a1...0.94.4a1)
+
+**Merged pull requests:**
+
+- fix: give a range start with minutes the am or pm of the end [\#2467](https://github.com/TigreGotico/chronologia/pull/2467) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.3a1](https://github.com/TigreGotico/chronologia/tree/0.94.3a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.2a1...0.94.3a1)
+
+**Merged pull requests:**
+
+- fix: an evening until 9 ends on the same evening [\#2499](https://github.com/TigreGotico/chronologia/pull/2499) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.2a1](https://github.com/TigreGotico/chronologia/tree/0.94.2a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.1a1...0.94.2a1)
+
+**Merged pull requests:**
+
+- fix: a clock in a list takes the evening of its own clause [\#2502](https://github.com/TigreGotico/chronologia/pull/2502) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.1a1](https://github.com/TigreGotico/chronologia/tree/0.94.1a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.0a1...0.94.1a1)
+
+**Merged pull requests:**
+
+- fix: join a day to the clock behind "from" [\#2405](https://github.com/TigreGotico/chronologia/pull/2405) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.94.0a1](https://github.com/TigreGotico/chronologia/tree/0.94.0a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.93.0a1...0.94.0a1)
+
+**Merged pull requests:**
+
+- feat: join a clock to its evening behind "for two" and a place in hr, sr and bg [\#2469](https://github.com/TigreGotico/chronologia/pull/2469) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.93.0a1](https://github.com/TigreGotico/chronologia/tree/0.93.0a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.92.3a1...0.93.0a1)
+
+**Merged pull requests:**
+
+- feat: the month beside a rule of days is part of the rule [\#2444](https://github.com/TigreGotico/chronologia/pull/2444) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.92.3a1](https://github.com/TigreGotico/chronologia/tree/0.92.3a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.92.2a1...0.92.3a1)
+
+**Merged pull requests:**
+
+- fix: join an evening to the clock in Turkish, Hungarian and Finnish [\#2468](https://github.com/TigreGotico/chronologia/pull/2468) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.92.2a1](https://github.com/TigreGotico/chronologia/tree/0.92.2a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.92.1a1...0.92.2a1)
+
+**Merged pull requests:**
+
+- fix\(sr\): read "čas / časa / časova" as the hour word [\#2454](https://github.com/TigreGotico/chronologia/pull/2454) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.92.1a1](https://github.com/TigreGotico/chronologia/tree/0.92.1a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.92.0a1...0.92.1a1)
+
+**Merged pull requests:**
+
+- fix: read a part of the day behind its clock [\#2400](https://github.com/TigreGotico/chronologia/pull/2400) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.92.0a1](https://github.com/TigreGotico/chronologia/tree/0.92.0a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.91.1a1...0.92.0a1)
+
+**Merged pull requests:**
+
+- feat: read the Belarusian and Macedonian numbers with numtag [\#2426](https://github.com/TigreGotico/chronologia/pull/2426) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.91.1a1](https://github.com/TigreGotico/chronologia/tree/0.91.1a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.91.0a1...0.91.1a1)
+
+**Merged pull requests:**
+
+- fix: read Romanian "întâi mai" as 1 May [\#2439](https://github.com/TigreGotico/chronologia/pull/2439) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.91.0a1](https://github.com/TigreGotico/chronologia/tree/0.91.0a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.90.1a1...0.91.0a1)
+
+**Merged pull requests:**
+
+- feat: read a clock in the time of a city in hr, sr, bg and cs [\#2440](https://github.com/TigreGotico/chronologia/pull/2440) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.90.1a1](https://github.com/TigreGotico/chronologia/tree/0.90.1a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.90.0a1...0.90.1a1)
+
+**Merged pull requests:**
+
+- fix: read a range of hours in a part of every day [\#2412](https://github.com/TigreGotico/chronologia/pull/2412) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.90.0a1](https://github.com/TigreGotico/chronologia/tree/0.90.0a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.89.1a1...0.90.0a1)
+
+**Merged pull requests:**
+
+- feat: moment\(\) gives the one instant of a span [\#2433](https://github.com/TigreGotico/chronologia/pull/2433) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.89.1a1](https://github.com/TigreGotico/chronologia/tree/0.89.1a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.89.0a1...0.89.1a1)
+
+**Merged pull requests:**
+
+- fix\(ro\): "mai" behind a rank or a count is no month [\#2425](https://github.com/TigreGotico/chronologia/pull/2425) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.89.0a1](https://github.com/TigreGotico/chronologia/tree/0.89.0a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.88.1a1...0.89.0a1)
+
+**Merged pull requests:**
+
+- feat: the evening word of hr, sr and bg where it is the only time [\#2427](https://github.com/TigreGotico/chronologia/pull/2427) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.88.1a1](https://github.com/TigreGotico/chronologia/tree/0.88.1a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.88.0a1...0.88.1a1)
+
+**Merged pull requests:**
+
+- fix: a spelling with two variant names has each of them [\#2407](https://github.com/TigreGotico/chronologia/pull/2407) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.88.0a1](https://github.com/TigreGotico/chronologia/tree/0.88.0a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.87.1a1...0.88.0a1)
+
+**Merged pull requests:**
+
+- feat: spoken dates, times and lengths in Bosnian [\#2411](https://github.com/TigreGotico/chronologia/pull/2411) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.87.1a1](https://github.com/TigreGotico/chronologia/tree/0.87.1a1) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.87.0a1...0.87.1a1)
+
+**Merged pull requests:**
+
+- fix\(bg,ca,hr,oc,ro,sq\): a month name that is a function word needs a date beside it [\#2393](https://github.com/TigreGotico/chronologia/pull/2393) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.87.0a1](https://github.com/TigreGotico/chronologia/tree/0.87.0a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.86.5a1...0.87.0a1)
+
+**Merged pull requests:**
+
+- feat: spoken and written dates, times and lengths in Luxembourgish [\#2394](https://github.com/TigreGotico/chronologia/pull/2394) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.86.5a1](https://github.com/TigreGotico/chronologia/tree/0.86.5a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.86.4a2...0.86.5a1)
+
+**Merged pull requests:**
+
+- fix: a count behind it "a" or sq "në", or before "euro", is no hour [\#2390](https://github.com/TigreGotico/chronologia/pull/2390) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.86.4a2](https://github.com/TigreGotico/chronologia/tree/0.86.4a2) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.86.4a1...0.86.4a2)
+
+**Merged pull requests:**
+
+- docs\(cs\): cite the language handbook for the at forms that end in one [\#2389](https://github.com/TigreGotico/chronologia/pull/2389) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.86.4a1](https://github.com/TigreGotico/chronologia/tree/0.86.4a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.86.3a1...0.86.4a1)
+
+## [0.86.3a1](https://github.com/TigreGotico/chronologia/tree/0.86.3a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.86.2a1...0.86.3a1)
+
+## [0.86.2a1](https://github.com/TigreGotico/chronologia/tree/0.86.2a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.86.1a1...0.86.2a1)
+
+**Merged pull requests:**
+
+- fix\(da\): a year that ends in 01 has the neuter 1, "to tusind og et" [\#2386](https://github.com/TigreGotico/chronologia/pull/2386) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: a weekday or a named day keeps its date beside a counted number [\#2368](https://github.com/TigreGotico/chronologia/pull/2368) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: "fra 9 til 11 i morgen formiddag" keeps its hours [\#2298](https://github.com/TigreGotico/chronologia/pull/2298) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.86.1a1](https://github.com/TigreGotico/chronologia/tree/0.86.1a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.86.0a1...0.86.1a1)
+
+**Merged pull requests:**
+
+- fix: the hours of a rule do not end it: "every day from ten in the evening to seven in the morning" [\#2270](https://github.com/TigreGotico/chronologia/pull/2270) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.86.0a1](https://github.com/TigreGotico/chronologia/tree/0.86.0a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.85.0a1...0.86.0a1)
+
+**Merged pull requests:**
+
+- feat\(spoken\): give the Russian and Czech at forms that end in one [\#2382](https://github.com/TigreGotico/chronologia/pull/2382) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.85.0a1](https://github.com/TigreGotico/chronologia/tree/0.85.0a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.68a1...0.85.0a1)
+
+**Merged pull requests:**
+
+- feat: the written month name that stands beside a day [\#2381](https://github.com/TigreGotico/chronologia/pull/2381) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.68a1](https://github.com/TigreGotico/chronologia/tree/0.84.68a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.67a2...0.84.68a1)
+
+**Merged pull requests:**
+
+- fix\(sv,nb,nn\): a length of days is "dagar", "dager" and "dagar" [\#2380](https://github.com/TigreGotico/chronologia/pull/2380) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.67a2](https://github.com/TigreGotico/chronologia/tree/0.84.67a2) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.67a1...0.84.67a2)
+
+**Merged pull requests:**
+
+- test: write the pt-PT spoken rows by hand and drop ovos-date-parser [\#2374](https://github.com/TigreGotico/chronologia/pull/2374) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.67a1](https://github.com/TigreGotico/chronologia/tree/0.84.67a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.66a1...0.84.67a1)
+
+## [0.84.66a1](https://github.com/TigreGotico/chronologia/tree/0.84.66a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.65a1...0.84.66a1)
+
+**Merged pull requests:**
+
+- fix: count "two hours before monday evening at 8" from 20:00 [\#2369](https://github.com/TigreGotico/chronologia/pull/2369) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: extract\_event reads the end of "od 9 do 5 hodin odpoledne" and "van 9 tot 11 uur" as an hour, not as a length [\#2362](https://github.com/TigreGotico/chronologia/pull/2362) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.65a1](https://github.com/TigreGotico/chronologia/tree/0.84.65a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.64a1...0.84.65a1)
+
+**Merged pull requests:**
+
+- fix: read da, ro and uk month names that are other words alike in both functions \("nu mai avem"\) [\#2366](https://github.com/TigreGotico/chronologia/pull/2366) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.64a1](https://github.com/TigreGotico/chronologia/tree/0.84.64a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.63a1...0.84.64a1)
+
+**Merged pull requests:**
+
+- fix: read "every morning at seven" as a daily rule [\#2307](https://github.com/TigreGotico/chronologia/pull/2307) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.63a1](https://github.com/TigreGotico/chronologia/tree/0.84.63a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.62a1...0.84.63a1)
+
+**Merged pull requests:**
+
+- fix: extract\_timespans counts "two days before christmas" from its date [\#2289](https://github.com/TigreGotico/chronologia/pull/2289) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.62a1](https://github.com/TigreGotico/chronologia/tree/0.84.62a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.61a1...0.84.62a1)
+
+**Merged pull requests:**
+
+- fix: read "every monday evening at 8" as 20:00 [\#2299](https://github.com/TigreGotico/chronologia/pull/2299) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.61a1](https://github.com/TigreGotico/chronologia/tree/0.84.61a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.60a1...0.84.61a1)
+
+**Merged pull requests:**
+
+- fix: read "de winkel is open van 9 tot 5 uur 's middags" and "van 9 tot 12 uur 's middags" from 09:00 [\#2350](https://github.com/TigreGotico/chronologia/pull/2350) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.60a1](https://github.com/TigreGotico/chronologia/tree/0.84.60a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.59a1...0.84.60a1)
+
+**Merged pull requests:**
+
+- fix: "monday to friday from 9 to 5 next week" reads next week [\#2295](https://github.com/TigreGotico/chronologia/pull/2295) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.59a1](https://github.com/TigreGotico/chronologia/tree/0.84.59a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.58a1...0.84.59a1)
+
+**Merged pull requests:**
+
+- fix\(ro\): read "după-amiaza" behind an hour as after noon [\#2342](https://github.com/TigreGotico/chronologia/pull/2342) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.58a1](https://github.com/TigreGotico/chronologia/tree/0.84.58a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.57a1...0.84.58a1)
+
+**Merged pull requests:**
+
+- fix: an event has its own length and the hours of its rule [\#2272](https://github.com/TigreGotico/chronologia/pull/2272) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.57a1](https://github.com/TigreGotico/chronologia/tree/0.84.57a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.56a1...0.84.57a1)
+
+**Merged pull requests:**
+
+- fix: a range of clocks before "3 fridays from now" lies on that friday [\#2339](https://github.com/TigreGotico/chronologia/pull/2339) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.56a1](https://github.com/TigreGotico/chronologia/tree/0.84.56a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.55a1...0.84.56a1)
+
+**Merged pull requests:**
+
+- fix: read "van 9 tot 5 uur 's middags" from 09:00 [\#2338](https://github.com/TigreGotico/chronologia/pull/2338) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.55a1](https://github.com/TigreGotico/chronologia/tree/0.84.55a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.54a1...0.84.55a1)
+
+**Merged pull requests:**
+
+- fix: read "every day except friday" as no friday in 26 more languages [\#2297](https://github.com/TigreGotico/chronologia/pull/2297) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.54a1](https://github.com/TigreGotico/chronologia/tree/0.84.54a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.53a1...0.84.54a1)
+
+**Merged pull requests:**
+
+- fix: "see you friday after 5" keeps its friday [\#2321](https://github.com/TigreGotico/chronologia/pull/2321) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.53a1](https://github.com/TigreGotico/chronologia/tree/0.84.53a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.52a1...0.84.53a1)
+
+**Merged pull requests:**
+
+- fix\(nl\): read "tien minuten voor negen" as 20:50 [\#2334](https://github.com/TigreGotico/chronologia/pull/2334) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.52a1](https://github.com/TigreGotico/chronologia/tree/0.84.52a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.51a1...0.84.52a1)
+
+**Merged pull requests:**
+
+- fix\(pl, pt, gl\): "od godziny 22 do 6 rano" keeps its start [\#2315](https://github.com/TigreGotico/chronologia/pull/2315) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.51a1](https://github.com/TigreGotico/chronologia/tree/0.84.51a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.50a1...0.84.51a1)
+
+## [0.84.50a1](https://github.com/TigreGotico/chronologia/tree/0.84.50a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.49a1...0.84.50a1)
+
+## [0.84.49a1](https://github.com/TigreGotico/chronologia/tree/0.84.49a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.48a1...0.84.49a1)
+
+**Merged pull requests:**
+
+- fix\(cs\): "led", "dub", "srp" and "lis" behind "že" are nouns [\#2312](https://github.com/TigreGotico/chronologia/pull/2312) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: extract\_timespans reads "3 fridays from now" [\#2306](https://github.com/TigreGotico/chronologia/pull/2306) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.48a1](https://github.com/TigreGotico/chronologia/tree/0.84.48a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.47a1...0.84.48a1)
+
+**Merged pull requests:**
+
+- fix: read "from 12 to 1" from noon [\#2294](https://github.com/TigreGotico/chronologia/pull/2294) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.47a1](https://github.com/TigreGotico/chronologia/tree/0.84.47a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.46a1...0.84.47a1)
+
+## [0.84.46a1](https://github.com/TigreGotico/chronologia/tree/0.84.46a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.45a1...0.84.46a1)
+
+## [0.84.45a1](https://github.com/TigreGotico/chronologia/tree/0.84.45a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.44a1...0.84.45a1)
+
+**Merged pull requests:**
+
+- fix\(nl, fy\): "om 9 uur voor een uur" is at 9 for an hour [\#2318](https://github.com/TigreGotico/chronologia/pull/2318) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(nl\): read "we zijn morgen thuis" as tomorrow [\#2311](https://github.com/TigreGotico/chronologia/pull/2311) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.44a1](https://github.com/TigreGotico/chronologia/tree/0.84.44a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.43a1...0.84.44a1)
+
+**Merged pull requests:**
+
+- fix\(it, pt, es, gl, ca, ast\): "set" and "mar" behind an article are nouns [\#2300](https://github.com/TigreGotico/chronologia/pull/2300) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.43a1](https://github.com/TigreGotico/chronologia/tree/0.84.43a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.42a1...0.84.43a1)
+
+**Merged pull requests:**
+
+- fix\(ar, fa, ca, fr, gl, oc, pl, pt, sl, sq, sv\): "tomorrow from 9 to 5" is a working day [\#2304](https://github.com/TigreGotico/chronologia/pull/2304) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.42a1](https://github.com/TigreGotico/chronologia/tree/0.84.42a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.41a1...0.84.42a1)
+
+**Merged pull requests:**
+
+- fix: a rule with a clock keeps its last day in "until june 26" [\#2320](https://github.com/TigreGotico/chronologia/pull/2320) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.41a1](https://github.com/TigreGotico/chronologia/tree/0.84.41a1) (2026-12-28)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.40a1...0.84.41a1)
+
+**Merged pull requests:**
+
+- fix: extract\_timespans gives "tomorrow I have a meeting at 6 pm" as one mention [\#2278](https://github.com/TigreGotico/chronologia/pull/2278) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.40a1](https://github.com/TigreGotico/chronologia/tree/0.84.40a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.39a1...0.84.40a1)
+
+**Merged pull requests:**
+
+- fix: a dose behind a clock is no minute: "um 10 Uhr zwei Tabletten nehmen" [\#2283](https://github.com/TigreGotico/chronologia/pull/2283) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.39a1](https://github.com/TigreGotico/chronologia/tree/0.84.39a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.38a1...0.84.39a1)
+
+**Merged pull requests:**
+
+- fix\(cs\): "pro" is "for", and December only right after the day [\#2287](https://github.com/TigreGotico/chronologia/pull/2287) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.38a1](https://github.com/TigreGotico/chronologia/tree/0.84.38a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.37a1...0.84.38a1)
+
+## [0.84.37a1](https://github.com/TigreGotico/chronologia/tree/0.84.37a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.36a1...0.84.37a1)
+
+**Merged pull requests:**
+
+- fix: extract\_timespans reads "do not forget the meeting tomorrow at 9 am" [\#2280](https://github.com/TigreGotico/chronologia/pull/2280) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.36a1](https://github.com/TigreGotico/chronologia/tree/0.84.36a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.35a1...0.84.36a1)
+
+**Merged pull requests:**
+
+- fix: read the part of the day behind the clock of a rule: "every friday at 11 at night" [\#2279](https://github.com/TigreGotico/chronologia/pull/2279) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.35a1](https://github.com/TigreGotico/chronologia/tree/0.84.35a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.34a1...0.84.35a1)
+
+**Merged pull requests:**
+
+- fix\(en, sv, da, nb, nn, de\): "until and including friday" and "till och med fredag" are bounds [\#2276](https://github.com/TigreGotico/chronologia/pull/2276) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.84.34a1](https://github.com/TigreGotico/chronologia/tree/0.84.34a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.33a1...0.84.34a1)
+
+## [0.84.33a1](https://github.com/TigreGotico/chronologia/tree/0.84.33a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.32a1...0.84.33a1)
+
+## [0.84.32a1](https://github.com/TigreGotico/chronologia/tree/0.84.32a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.31a1...0.84.32a1)
+
+## [0.84.31a1](https://github.com/TigreGotico/chronologia/tree/0.84.31a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.30a1...0.84.31a1)
+
+## [0.84.30a1](https://github.com/TigreGotico/chronologia/tree/0.84.30a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.29a1...0.84.30a1)
+
+## [0.84.29a1](https://github.com/TigreGotico/chronologia/tree/0.84.29a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.28a1...0.84.29a1)
+
+## [0.84.28a1](https://github.com/TigreGotico/chronologia/tree/0.84.28a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.27a1...0.84.28a1)
+
+## [0.84.27a1](https://github.com/TigreGotico/chronologia/tree/0.84.27a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.26a1...0.84.27a1)
+
+## [0.84.26a1](https://github.com/TigreGotico/chronologia/tree/0.84.26a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.25a1...0.84.26a1)
+
+## [0.84.25a1](https://github.com/TigreGotico/chronologia/tree/0.84.25a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.24a1...0.84.25a1)
+
+## [0.84.24a1](https://github.com/TigreGotico/chronologia/tree/0.84.24a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.23a1...0.84.24a1)
+
+## [0.84.23a1](https://github.com/TigreGotico/chronologia/tree/0.84.23a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.22a1...0.84.23a1)
+
+## [0.84.22a1](https://github.com/TigreGotico/chronologia/tree/0.84.22a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.21a1...0.84.22a1)
+
+## [0.84.21a1](https://github.com/TigreGotico/chronologia/tree/0.84.21a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.20a1...0.84.21a1)
+
+## [0.84.20a1](https://github.com/TigreGotico/chronologia/tree/0.84.20a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.19a1...0.84.20a1)
+
+## [0.84.19a1](https://github.com/TigreGotico/chronologia/tree/0.84.19a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.18a1...0.84.19a1)
+
+## [0.84.18a1](https://github.com/TigreGotico/chronologia/tree/0.84.18a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.17a1...0.84.18a1)
+
+## [0.84.17a1](https://github.com/TigreGotico/chronologia/tree/0.84.17a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.16a1...0.84.17a1)
+
+## [0.84.16a1](https://github.com/TigreGotico/chronologia/tree/0.84.16a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.15a1...0.84.16a1)
+
+## [0.84.15a1](https://github.com/TigreGotico/chronologia/tree/0.84.15a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.14a1...0.84.15a1)
+
+## [0.84.14a1](https://github.com/TigreGotico/chronologia/tree/0.84.14a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.13a1...0.84.14a1)
+
+## [0.84.13a1](https://github.com/TigreGotico/chronologia/tree/0.84.13a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.12a1...0.84.13a1)
+
+## [0.84.12a1](https://github.com/TigreGotico/chronologia/tree/0.84.12a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.11a1...0.84.12a1)
+
+## [0.84.11a1](https://github.com/TigreGotico/chronologia/tree/0.84.11a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.10a1...0.84.11a1)
+
+## [0.84.10a1](https://github.com/TigreGotico/chronologia/tree/0.84.10a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.9a1...0.84.10a1)
+
+## [0.84.9a1](https://github.com/TigreGotico/chronologia/tree/0.84.9a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.8a1...0.84.9a1)
+
+## [0.84.8a1](https://github.com/TigreGotico/chronologia/tree/0.84.8a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.7a1...0.84.8a1)
+
+## [0.84.7a1](https://github.com/TigreGotico/chronologia/tree/0.84.7a1) (2026-12-27)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.6a1...0.84.7a1)
+
+## [0.84.6a1](https://github.com/TigreGotico/chronologia/tree/0.84.6a1) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.5a1...0.84.6a1)
+
+## [0.84.5a1](https://github.com/TigreGotico/chronologia/tree/0.84.5a1) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.4a1...0.84.5a1)
+
+## [0.84.4a1](https://github.com/TigreGotico/chronologia/tree/0.84.4a1) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.3a1...0.84.4a1)
+
+## [0.84.3a1](https://github.com/TigreGotico/chronologia/tree/0.84.3a1) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.2a1...0.84.3a1)
+
+## [0.84.2a1](https://github.com/TigreGotico/chronologia/tree/0.84.2a1) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.1a1...0.84.2a1)
+
+## [0.84.1a1](https://github.com/TigreGotico/chronologia/tree/0.84.1a1) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.0a2...0.84.1a1)
+
+## [0.84.0a2](https://github.com/TigreGotico/chronologia/tree/0.84.0a2) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.0a1...0.84.0a2)
+
+## [0.84.0a1](https://github.com/TigreGotico/chronologia/tree/0.84.0a1) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.83.2a1...0.84.0a1)
+
+## [0.83.2a1](https://github.com/TigreGotico/chronologia/tree/0.83.2a1) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.83.1a1...0.83.2a1)
+
+## [0.83.1a1](https://github.com/TigreGotico/chronologia/tree/0.83.1a1) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.83.0a1...0.83.1a1)
+
+## [0.83.0a1](https://github.com/TigreGotico/chronologia/tree/0.83.0a1) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.82.0a1...0.83.0a1)
+
+## [0.82.0a1](https://github.com/TigreGotico/chronologia/tree/0.82.0a1) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.81.4a1...0.82.0a1)
+
+## [0.81.4a1](https://github.com/TigreGotico/chronologia/tree/0.81.4a1) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.81.3a1...0.81.4a1)
+
+## [0.81.3a1](https://github.com/TigreGotico/chronologia/tree/0.81.3a1) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.81.2a3...0.81.3a1)
+
+## [0.81.2a3](https://github.com/TigreGotico/chronologia/tree/0.81.2a3) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.81.2a2...0.81.2a3)
+
+## [0.81.2a2](https://github.com/TigreGotico/chronologia/tree/0.81.2a2) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.81.2a1...0.81.2a2)
+
+## [0.81.2a1](https://github.com/TigreGotico/chronologia/tree/0.81.2a1) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.81.1a1...0.81.2a1)
+
+## [0.81.1a1](https://github.com/TigreGotico/chronologia/tree/0.81.1a1) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.81.0a1...0.81.1a1)
+
+## [0.81.0a1](https://github.com/TigreGotico/chronologia/tree/0.81.0a1) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.80.0a1...0.81.0a1)
+
+## [0.80.0a1](https://github.com/TigreGotico/chronologia/tree/0.80.0a1) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.79.3a2...0.80.0a1)
+
+## [0.79.3a2](https://github.com/TigreGotico/chronologia/tree/0.79.3a2) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.79.3a1...0.79.3a2)
+
+## [0.79.3a1](https://github.com/TigreGotico/chronologia/tree/0.79.3a1) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.79.2a1...0.79.3a1)
+
+## [0.79.2a1](https://github.com/TigreGotico/chronologia/tree/0.79.2a1) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.79.1a1...0.79.2a1)
+
+## [0.79.1a1](https://github.com/TigreGotico/chronologia/tree/0.79.1a1) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.79.0a1...0.79.1a1)
+
+## [0.79.0a1](https://github.com/TigreGotico/chronologia/tree/0.79.0a1) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.78.6a3...0.79.0a1)
+
+## [0.78.6a3](https://github.com/TigreGotico/chronologia/tree/0.78.6a3) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.78.6a2...0.78.6a3)
+
+## [0.78.6a2](https://github.com/TigreGotico/chronologia/tree/0.78.6a2) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.78.6a1...0.78.6a2)
+
+## [0.78.6a1](https://github.com/TigreGotico/chronologia/tree/0.78.6a1) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.78.5a3...0.78.6a1)
+
+## [0.78.5a3](https://github.com/TigreGotico/chronologia/tree/0.78.5a3) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.78.5a2...0.78.5a3)
+
+## [0.78.5a2](https://github.com/TigreGotico/chronologia/tree/0.78.5a2) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.78.5a1...0.78.5a2)
+
+## [0.78.5a1](https://github.com/TigreGotico/chronologia/tree/0.78.5a1) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.78.4a4...0.78.5a1)
+
+## [0.78.4a4](https://github.com/TigreGotico/chronologia/tree/0.78.4a4) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.78.4a3...0.78.4a4)
+
+## [0.78.4a3](https://github.com/TigreGotico/chronologia/tree/0.78.4a3) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.78.4a2...0.78.4a3)
+
+## [0.78.4a2](https://github.com/TigreGotico/chronologia/tree/0.78.4a2) (2026-12-26)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.78.4a1...0.78.4a2)
+
+## [0.78.4a1](https://github.com/TigreGotico/chronologia/tree/0.78.4a1) (2026-12-25)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.78.3a1...0.78.4a1)
+
+## [0.78.3a1](https://github.com/TigreGotico/chronologia/tree/0.78.3a1) (2026-12-25)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.78.2a1...0.78.3a1)
+
+## [0.78.2a1](https://github.com/TigreGotico/chronologia/tree/0.78.2a1) (2026-12-25)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.78.1a1...0.78.2a1)
+
+## [0.78.1a1](https://github.com/TigreGotico/chronologia/tree/0.78.1a1) (2026-12-25)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.78.0a2...0.78.1a1)
+
+## [0.78.0a2](https://github.com/TigreGotico/chronologia/tree/0.78.0a2) (2026-12-25)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.78.0a1...0.78.0a2)
+
+## [0.78.0a1](https://github.com/TigreGotico/chronologia/tree/0.78.0a1) (2026-12-25)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.77.1a1...0.78.0a1)
+
+## [0.77.1a1](https://github.com/TigreGotico/chronologia/tree/0.77.1a1) (2026-12-25)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.77.0a1...0.77.1a1)
+
+## [0.77.0a1](https://github.com/TigreGotico/chronologia/tree/0.77.0a1) (2026-12-25)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.76.1a1...0.77.0a1)
+
+## [0.76.1a1](https://github.com/TigreGotico/chronologia/tree/0.76.1a1) (2026-12-25)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.76.0a1...0.76.1a1)
+
+## [0.76.0a1](https://github.com/TigreGotico/chronologia/tree/0.76.0a1) (2026-12-25)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.75.3a1...0.76.0a1)
+
+## [0.75.3a1](https://github.com/TigreGotico/chronologia/tree/0.75.3a1) (2026-12-25)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.75.2a1...0.75.3a1)
+
+## [0.75.2a1](https://github.com/TigreGotico/chronologia/tree/0.75.2a1) (2026-12-25)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.75.1a1...0.75.2a1)
+
+## [0.75.1a1](https://github.com/TigreGotico/chronologia/tree/0.75.1a1) (2026-12-25)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.75.0a1...0.75.1a1)
+
+## [0.75.0a1](https://github.com/TigreGotico/chronologia/tree/0.75.0a1) (2026-12-25)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.74.5a1...0.75.0a1)
+
+## [0.74.5a1](https://github.com/TigreGotico/chronologia/tree/0.74.5a1) (2026-12-25)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.74.4a1...0.74.5a1)
+
+## [0.74.4a1](https://github.com/TigreGotico/chronologia/tree/0.74.4a1) (2026-12-25)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.74.3a1...0.74.4a1)
+
+## [0.74.3a1](https://github.com/TigreGotico/chronologia/tree/0.74.3a1) (2026-12-25)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.74.2a1...0.74.3a1)
+
+## [0.74.2a1](https://github.com/TigreGotico/chronologia/tree/0.74.2a1) (2026-12-25)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.74.1a1...0.74.2a1)
+
+## [0.74.1a1](https://github.com/TigreGotico/chronologia/tree/0.74.1a1) (2026-12-25)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.74.0a1...0.74.1a1)
+
+## [0.74.0a1](https://github.com/TigreGotico/chronologia/tree/0.74.0a1) (2026-12-25)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.73.1a2...0.74.0a1)
+
+## [0.73.1a2](https://github.com/TigreGotico/chronologia/tree/0.73.1a2) (2026-12-25)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.73.1a1...0.73.1a2)
+
+## [0.73.1a1](https://github.com/TigreGotico/chronologia/tree/0.73.1a1) (2026-12-25)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.73.0a1...0.73.1a1)
+
+## [0.73.0a1](https://github.com/TigreGotico/chronologia/tree/0.73.0a1) (2026-12-25)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.72.0a1...0.73.0a1)
+
+## [0.72.0a1](https://github.com/TigreGotico/chronologia/tree/0.72.0a1) (2026-12-25)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.71.0a1...0.72.0a1)
+
+## [0.71.0a1](https://github.com/TigreGotico/chronologia/tree/0.71.0a1) (2026-12-24)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.70.0a1...0.71.0a1)
+
+## [0.70.0a1](https://github.com/TigreGotico/chronologia/tree/0.70.0a1) (2026-12-24)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.69.1a1...0.70.0a1)
+
+## [0.69.1a1](https://github.com/TigreGotico/chronologia/tree/0.69.1a1) (2026-12-24)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.69.0a2...0.69.1a1)
+
+## [0.69.0a2](https://github.com/TigreGotico/chronologia/tree/0.69.0a2) (2026-12-24)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.69.0a1...0.69.0a2)
+
+## [0.69.0a1](https://github.com/TigreGotico/chronologia/tree/0.69.0a1) (2026-12-24)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.68.1a1...0.69.0a1)
+
+## [0.68.1a1](https://github.com/TigreGotico/chronologia/tree/0.68.1a1) (2026-12-24)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.68.0a2...0.68.1a1)
+
+## [0.68.0a2](https://github.com/TigreGotico/chronologia/tree/0.68.0a2) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.68.0a1...0.68.0a2)
+
+## [0.68.0a1](https://github.com/TigreGotico/chronologia/tree/0.68.0a1) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.67.4a1...0.68.0a1)
+
+## [0.67.4a1](https://github.com/TigreGotico/chronologia/tree/0.67.4a1) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.67.3a1...0.67.4a1)
+
+## [0.67.3a1](https://github.com/TigreGotico/chronologia/tree/0.67.3a1) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.67.2a2...0.67.3a1)
+
+## [0.67.2a2](https://github.com/TigreGotico/chronologia/tree/0.67.2a2) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.67.2a1...0.67.2a2)
+
+## [0.67.2a1](https://github.com/TigreGotico/chronologia/tree/0.67.2a1) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.67.1a3...0.67.2a1)
+
+## [0.67.1a3](https://github.com/TigreGotico/chronologia/tree/0.67.1a3) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.67.1a2...0.67.1a3)
+
+## [0.67.1a2](https://github.com/TigreGotico/chronologia/tree/0.67.1a2) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.67.1a1...0.67.1a2)
+
+## [0.67.1a1](https://github.com/TigreGotico/chronologia/tree/0.67.1a1) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.67.0a1...0.67.1a1)
+
+## [0.67.0a1](https://github.com/TigreGotico/chronologia/tree/0.67.0a1) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.66.9a1...0.67.0a1)
+
+## [0.66.9a1](https://github.com/TigreGotico/chronologia/tree/0.66.9a1) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.66.8a1...0.66.9a1)
+
+## [0.66.8a1](https://github.com/TigreGotico/chronologia/tree/0.66.8a1) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.66.7a1...0.66.8a1)
+
+## [0.66.7a1](https://github.com/TigreGotico/chronologia/tree/0.66.7a1) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.66.6a1...0.66.7a1)
+
+## [0.66.6a1](https://github.com/TigreGotico/chronologia/tree/0.66.6a1) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.66.5a1...0.66.6a1)
+
+## [0.66.5a1](https://github.com/TigreGotico/chronologia/tree/0.66.5a1) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.66.4a1...0.66.5a1)
+
+## [0.66.4a1](https://github.com/TigreGotico/chronologia/tree/0.66.4a1) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.66.3a1...0.66.4a1)
+
+## [0.66.3a1](https://github.com/TigreGotico/chronologia/tree/0.66.3a1) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.66.2a1...0.66.3a1)
+
+## [0.66.2a1](https://github.com/TigreGotico/chronologia/tree/0.66.2a1) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.66.1a1...0.66.2a1)
+
+## [0.66.1a1](https://github.com/TigreGotico/chronologia/tree/0.66.1a1) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.66.0a1...0.66.1a1)
+
+## [0.66.0a1](https://github.com/TigreGotico/chronologia/tree/0.66.0a1) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.65.1a2...0.66.0a1)
+
+## [0.65.1a2](https://github.com/TigreGotico/chronologia/tree/0.65.1a2) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.65.1a1...0.65.1a2)
+
+## [0.65.1a1](https://github.com/TigreGotico/chronologia/tree/0.65.1a1) (2026-12-16)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.65.0a1...0.65.1a1)
+
+## [0.65.0a1](https://github.com/TigreGotico/chronologia/tree/0.65.0a1) (2026-12-16)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.64.2a1...0.65.0a1)
+
+## [0.64.2a1](https://github.com/TigreGotico/chronologia/tree/0.64.2a1) (2026-12-16)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.64.1a1...0.64.2a1)
+
+## [0.64.1a1](https://github.com/TigreGotico/chronologia/tree/0.64.1a1) (2026-12-16)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.64.0a1...0.64.1a1)
+
+## [0.64.0a1](https://github.com/TigreGotico/chronologia/tree/0.64.0a1) (2026-12-16)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.63.3a1...0.64.0a1)
+
+## [0.63.3a1](https://github.com/TigreGotico/chronologia/tree/0.63.3a1) (2026-12-15)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.63.2a1...0.63.3a1)
+
+## [0.63.2a1](https://github.com/TigreGotico/chronologia/tree/0.63.2a1) (2026-12-15)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.63.1a2...0.63.2a1)
+
+## [0.63.1a2](https://github.com/TigreGotico/chronologia/tree/0.63.1a2) (2026-12-15)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.63.1a1...0.63.1a2)
+
+## [0.63.1a1](https://github.com/TigreGotico/chronologia/tree/0.63.1a1) (2026-12-15)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.63.0a1...0.63.1a1)
+
+## [0.63.0a1](https://github.com/TigreGotico/chronologia/tree/0.63.0a1) (2026-12-15)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.62.19a1...0.63.0a1)
+
+## [0.62.19a1](https://github.com/TigreGotico/chronologia/tree/0.62.19a1) (2026-12-13)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.62.18a1...0.62.19a1)
+
+## [0.62.18a1](https://github.com/TigreGotico/chronologia/tree/0.62.18a1) (2026-12-12)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.62.17a1...0.62.18a1)
+
+## [0.62.17a1](https://github.com/TigreGotico/chronologia/tree/0.62.17a1) (2026-12-12)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.62.16a1...0.62.17a1)
+
+## [0.62.16a1](https://github.com/TigreGotico/chronologia/tree/0.62.16a1) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.62.15a1...0.62.16a1)
+
+## [0.62.15a1](https://github.com/TigreGotico/chronologia/tree/0.62.15a1) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.62.14a1...0.62.15a1)
+
+## [0.62.14a1](https://github.com/TigreGotico/chronologia/tree/0.62.14a1) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.62.13a1...0.62.14a1)
+
+## [0.62.13a1](https://github.com/TigreGotico/chronologia/tree/0.62.13a1) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.62.12a1...0.62.13a1)
+
+## [0.62.12a1](https://github.com/TigreGotico/chronologia/tree/0.62.12a1) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.62.11a1...0.62.12a1)
+
+## [0.62.11a1](https://github.com/TigreGotico/chronologia/tree/0.62.11a1) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.62.10a1...0.62.11a1)
+
+## [0.62.10a1](https://github.com/TigreGotico/chronologia/tree/0.62.10a1) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.62.9a1...0.62.10a1)
+
+## [0.62.9a1](https://github.com/TigreGotico/chronologia/tree/0.62.9a1) (2026-12-11)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.62.8a1...0.62.9a1)
+
+## [0.62.8a1](https://github.com/TigreGotico/chronologia/tree/0.62.8a1) (2026-12-08)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.62.7a2...0.62.8a1)
+
+## [0.62.7a2](https://github.com/TigreGotico/chronologia/tree/0.62.7a2) (2026-12-08)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.62.7a1...0.62.7a2)
+
+## [0.62.7a1](https://github.com/TigreGotico/chronologia/tree/0.62.7a1) (2026-12-08)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.62.6a2...0.62.7a1)
+
+## [0.62.6a2](https://github.com/TigreGotico/chronologia/tree/0.62.6a2) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.62.6a1...0.62.6a2)
+
+## [0.62.6a1](https://github.com/TigreGotico/chronologia/tree/0.62.6a1) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.62.5a2...0.62.6a1)
+
+## [0.62.5a2](https://github.com/TigreGotico/chronologia/tree/0.62.5a2) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.62.5a1...0.62.5a2)
+
+## [0.62.5a1](https://github.com/TigreGotico/chronologia/tree/0.62.5a1) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.62.4a2...0.62.5a1)
+
+## [0.62.4a2](https://github.com/TigreGotico/chronologia/tree/0.62.4a2) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.62.4a1...0.62.4a2)
+
+## [0.62.4a1](https://github.com/TigreGotico/chronologia/tree/0.62.4a1) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.62.3a1...0.62.4a1)
+
+## [0.62.3a1](https://github.com/TigreGotico/chronologia/tree/0.62.3a1) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.62.2a1...0.62.3a1)
+
+## [0.62.2a1](https://github.com/TigreGotico/chronologia/tree/0.62.2a1) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.62.1a1...0.62.2a1)
+
+## [0.62.1a1](https://github.com/TigreGotico/chronologia/tree/0.62.1a1) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.62.0a1...0.62.1a1)
+
+## [0.62.0a1](https://github.com/TigreGotico/chronologia/tree/0.62.0a1) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.61.1a1...0.62.0a1)
+
+## [0.61.1a1](https://github.com/TigreGotico/chronologia/tree/0.61.1a1) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.61.0a1...0.61.1a1)
+
+## [0.61.0a1](https://github.com/TigreGotico/chronologia/tree/0.61.0a1) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.20a2...0.61.0a1)
+
+## [0.60.20a2](https://github.com/TigreGotico/chronologia/tree/0.60.20a2) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.20a1...0.60.20a2)
+
+## [0.60.20a1](https://github.com/TigreGotico/chronologia/tree/0.60.20a1) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.19a2...0.60.20a1)
+
+## [0.60.19a2](https://github.com/TigreGotico/chronologia/tree/0.60.19a2) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.19a1...0.60.19a2)
+
+## [0.60.19a1](https://github.com/TigreGotico/chronologia/tree/0.60.19a1) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.18a2...0.60.19a1)
+
+## [0.60.18a2](https://github.com/TigreGotico/chronologia/tree/0.60.18a2) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.18a1...0.60.18a2)
+
+## [0.60.18a1](https://github.com/TigreGotico/chronologia/tree/0.60.18a1) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.17a1...0.60.18a1)
+
+## [0.60.17a1](https://github.com/TigreGotico/chronologia/tree/0.60.17a1) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.16a1...0.60.17a1)
+
+## [0.60.16a1](https://github.com/TigreGotico/chronologia/tree/0.60.16a1) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.15a4...0.60.16a1)
+
+## [0.60.15a4](https://github.com/TigreGotico/chronologia/tree/0.60.15a4) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.15a3...0.60.15a4)
+
+## [0.60.15a3](https://github.com/TigreGotico/chronologia/tree/0.60.15a3) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.15a2...0.60.15a3)
+
+## [0.60.15a2](https://github.com/TigreGotico/chronologia/tree/0.60.15a2) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.15a1...0.60.15a2)
+
+## [0.60.15a1](https://github.com/TigreGotico/chronologia/tree/0.60.15a1) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.14a1...0.60.15a1)
+
+## [0.60.14a1](https://github.com/TigreGotico/chronologia/tree/0.60.14a1) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.13a4...0.60.14a1)
+
+## [0.60.13a4](https://github.com/TigreGotico/chronologia/tree/0.60.13a4) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.13a3...0.60.13a4)
+
+## [0.60.13a3](https://github.com/TigreGotico/chronologia/tree/0.60.13a3) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.13a2...0.60.13a3)
+
+## [0.60.13a2](https://github.com/TigreGotico/chronologia/tree/0.60.13a2) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.13a1...0.60.13a2)
+
+## [0.60.13a1](https://github.com/TigreGotico/chronologia/tree/0.60.13a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.12a1...0.60.13a1)
+
+## [0.60.12a1](https://github.com/TigreGotico/chronologia/tree/0.60.12a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.11a1...0.60.12a1)
+
+## [0.60.11a1](https://github.com/TigreGotico/chronologia/tree/0.60.11a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.10a1...0.60.11a1)
+
+## [0.60.10a1](https://github.com/TigreGotico/chronologia/tree/0.60.10a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.9a1...0.60.10a1)
+
+## [0.60.9a1](https://github.com/TigreGotico/chronologia/tree/0.60.9a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.8a1...0.60.9a1)
+
+## [0.60.8a1](https://github.com/TigreGotico/chronologia/tree/0.60.8a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.7a1...0.60.8a1)
+
+## [0.60.7a1](https://github.com/TigreGotico/chronologia/tree/0.60.7a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.6a1...0.60.7a1)
+
+## [0.60.6a1](https://github.com/TigreGotico/chronologia/tree/0.60.6a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.5a6...0.60.6a1)
+
+## [0.60.5a6](https://github.com/TigreGotico/chronologia/tree/0.60.5a6) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.5a5...0.60.5a6)
+
+## [0.60.5a5](https://github.com/TigreGotico/chronologia/tree/0.60.5a5) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.5a4...0.60.5a5)
+
+## [0.60.5a4](https://github.com/TigreGotico/chronologia/tree/0.60.5a4) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.5a3...0.60.5a4)
+
+## [0.60.5a3](https://github.com/TigreGotico/chronologia/tree/0.60.5a3) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.5a2...0.60.5a3)
+
+## [0.60.5a2](https://github.com/TigreGotico/chronologia/tree/0.60.5a2) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.5a1...0.60.5a2)
+
+## [0.60.5a1](https://github.com/TigreGotico/chronologia/tree/0.60.5a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.4a1...0.60.5a1)
+
+## [0.60.4a1](https://github.com/TigreGotico/chronologia/tree/0.60.4a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.3a1...0.60.4a1)
+
+## [0.60.3a1](https://github.com/TigreGotico/chronologia/tree/0.60.3a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.2a2...0.60.3a1)
+
+## [0.60.2a2](https://github.com/TigreGotico/chronologia/tree/0.60.2a2) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.2a1...0.60.2a2)
+
+## [0.60.2a1](https://github.com/TigreGotico/chronologia/tree/0.60.2a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.1a1...0.60.2a1)
+
+## [0.60.1a1](https://github.com/TigreGotico/chronologia/tree/0.60.1a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.60.0a1...0.60.1a1)
+
+## [0.60.0a1](https://github.com/TigreGotico/chronologia/tree/0.60.0a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.59.5a2...0.60.0a1)
+
+## [0.59.5a2](https://github.com/TigreGotico/chronologia/tree/0.59.5a2) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.59.5a1...0.59.5a2)
+
+## [0.59.5a1](https://github.com/TigreGotico/chronologia/tree/0.59.5a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.59.4a1...0.59.5a1)
+
+## [0.59.4a1](https://github.com/TigreGotico/chronologia/tree/0.59.4a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.59.3a2...0.59.4a1)
+
+## [0.59.3a2](https://github.com/TigreGotico/chronologia/tree/0.59.3a2) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.59.3a1...0.59.3a2)
+
+## [0.59.3a1](https://github.com/TigreGotico/chronologia/tree/0.59.3a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.59.2a1...0.59.3a1)
+
+## [0.59.2a1](https://github.com/TigreGotico/chronologia/tree/0.59.2a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.59.1a1...0.59.2a1)
+
+## [0.59.1a1](https://github.com/TigreGotico/chronologia/tree/0.59.1a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.59.0a1...0.59.1a1)
+
+## [0.59.0a1](https://github.com/TigreGotico/chronologia/tree/0.59.0a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.58.3a1...0.59.0a1)
+
+## [0.58.3a1](https://github.com/TigreGotico/chronologia/tree/0.58.3a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.58.2a1...0.58.3a1)
+
+## [0.58.2a1](https://github.com/TigreGotico/chronologia/tree/0.58.2a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.58.1a1...0.58.2a1)
+
+## [0.58.1a1](https://github.com/TigreGotico/chronologia/tree/0.58.1a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.58.0a1...0.58.1a1)
+
+## [0.58.0a1](https://github.com/TigreGotico/chronologia/tree/0.58.0a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.57.1a1...0.58.0a1)
+
+## [0.57.1a1](https://github.com/TigreGotico/chronologia/tree/0.57.1a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.57.0a1...0.57.1a1)
+
+## [0.57.0a1](https://github.com/TigreGotico/chronologia/tree/0.57.0a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.56.3a1...0.57.0a1)
+
+## [0.56.3a1](https://github.com/TigreGotico/chronologia/tree/0.56.3a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.56.2a1...0.56.3a1)
+
+## [0.56.2a1](https://github.com/TigreGotico/chronologia/tree/0.56.2a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.56.1a1...0.56.2a1)
+
+## [0.56.1a1](https://github.com/TigreGotico/chronologia/tree/0.56.1a1) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.56.0a2...0.56.1a1)
+
+## [0.56.0a2](https://github.com/TigreGotico/chronologia/tree/0.56.0a2) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.56.0a1...0.56.0a2)
+
+## [0.56.0a1](https://github.com/TigreGotico/chronologia/tree/0.56.0a1) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.55.25a1...0.56.0a1)
+
+## [0.55.25a1](https://github.com/TigreGotico/chronologia/tree/0.55.25a1) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.55.24a1...0.55.25a1)
+
+## [0.55.24a1](https://github.com/TigreGotico/chronologia/tree/0.55.24a1) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.55.23a1...0.55.24a1)
+
+## [0.55.23a1](https://github.com/TigreGotico/chronologia/tree/0.55.23a1) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.55.22a3...0.55.23a1)
+
+## [0.55.22a3](https://github.com/TigreGotico/chronologia/tree/0.55.22a3) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.55.22a2...0.55.22a3)
+
+## [0.55.22a2](https://github.com/TigreGotico/chronologia/tree/0.55.22a2) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.55.22a1...0.55.22a2)
+
+## [0.55.22a1](https://github.com/TigreGotico/chronologia/tree/0.55.22a1) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.55.21a2...0.55.22a1)
+
+## [0.55.21a2](https://github.com/TigreGotico/chronologia/tree/0.55.21a2) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.55.21a1...0.55.21a2)
+
+## [0.55.21a1](https://github.com/TigreGotico/chronologia/tree/0.55.21a1) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.55.20a1...0.55.21a1)
+
+## [0.55.20a1](https://github.com/TigreGotico/chronologia/tree/0.55.20a1) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.55.19a1...0.55.20a1)
+
+## [0.55.19a1](https://github.com/TigreGotico/chronologia/tree/0.55.19a1) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.55.18a8...0.55.19a1)
+
+## [0.55.18a8](https://github.com/TigreGotico/chronologia/tree/0.55.18a8) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.55.18a7...0.55.18a8)
+
+## [0.55.18a7](https://github.com/TigreGotico/chronologia/tree/0.55.18a7) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.55.18a6...0.55.18a7)
+
+## [0.55.18a6](https://github.com/TigreGotico/chronologia/tree/0.55.18a6) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.55.18a5...0.55.18a6)
+
+## [0.55.18a5](https://github.com/TigreGotico/chronologia/tree/0.55.18a5) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.55.18a4...0.55.18a5)
+
+## [0.55.18a4](https://github.com/TigreGotico/chronologia/tree/0.55.18a4) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.55.18a3...0.55.18a4)
+
+## [0.55.18a3](https://github.com/TigreGotico/chronologia/tree/0.55.18a3) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.55.18a2...0.55.18a3)
+
+## [0.55.18a2](https://github.com/TigreGotico/chronologia/tree/0.55.18a2) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.55.18a1...0.55.18a2)
+
+## [0.55.18a1](https://github.com/TigreGotico/chronologia/tree/0.55.18a1) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.55.17a1...0.55.18a1)
+
+## [0.55.17a1](https://github.com/TigreGotico/chronologia/tree/0.55.17a1) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.55.16a1...0.55.17a1)
+
+## [0.55.16a1](https://github.com/TigreGotico/chronologia/tree/0.55.16a1) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.55.15a1...0.55.16a1)
+
+## [0.55.15a1](https://github.com/TigreGotico/chronologia/tree/0.55.15a1) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.55.14a3...0.55.15a1)
+
+## [0.55.14a3](https://github.com/TigreGotico/chronologia/tree/0.55.14a3) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.55.14a2...0.55.14a3)
+
+## [0.55.14a2](https://github.com/TigreGotico/chronologia/tree/0.55.14a2) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.55.14a1...0.55.14a2)
+
 ## [0.55.14a1](https://github.com/TigreGotico/chronologia/tree/0.55.14a1) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.55.13a1...0.55.14a1)

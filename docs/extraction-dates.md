@@ -340,6 +340,46 @@ assert (span.start.year, span.start.month, span.start.day) == (1992, 1, 1)
 
 A bare marker with no offset in front of it is **not** anchored arithmetic: "after easter" is still just Easter, unchanged. The pass only fires when a resolvable reference carries an offset pre-amble.
 
+## A weekday with its time and a period
+
+A weekday with its time can stand on either side of a period. A week names the week of that weekday: "friday evening next week" is the Friday of next week, from 18:00 to 21:00, "friday at 8 last week" is the Friday of last week at 08:00, and "week 26 friday evening" is the Friday of week 26. A month, a season, a year, a weekend or a holiday does not name one such day, or names another day. So the period is the reading, and the weekday stays in the remainder: "friday evening in october" and "in october on friday evening" are October. "remind me friday evening next month" is July, with "remind me friday evening" left, and the span starts on 1 July at 00:00.
+
+Some periods leave the weekday its reading, the next such day:
+
+- The month, the year or the weekend of the present day: "friday evening this month", "this weekend friday evening". A season is the reading: "friday evening this summer" is the summer, from 1 June.
+- A period behind the weekday with one more word behind it, because that word can take the period: "friday evening next month we move", "friday evening winter market". A month by its name is the exception. A period in front of the weekday is the reading, whatever follows: "next month friday evening we move" is next month.
+- A period that is over, in front of the weekday and behind a noun with "of", "from" or "for": "send the invoices of last month on friday at 9 am" is the coming Friday, because the month belongs to the invoices. A week leaves the weekday only with "of": "the footage from last week on friday at 9" is the Friday of last week. "the meeting of next month on friday at 9" is next month, and "the photos of last summer on friday at 9" is that summer.
+- A year with no word in front of it, because the number can be a clock: "friday evening 1930".
+
+A word that excludes the weekday excludes the period behind it too: "not friday evening next month" has no reading.
+
+`extract_timespans` does not join them: it lists this Friday and the period as two mentions, and 1 October for the month ([#2523](https://github.com/TigreGotico/chronologia/issues/2523)). The week behind a range of two weekdays holds both of them, as [ranges](extraction-ranges.md) shows.
+
+When two days each have a part, the first day keeps its own: "yesterday evening and this morning" is yesterday from 18:00 to 21:00. "tomorrow morning and evening" is both parts of one day, so it reads as the whole day.
+
+## A weekday with the number of its day
+
+"Friday the 13th" names no month. The reading is the nearest date that is both: a Friday, and the 13th of a month.
+
+```python
+from datetime import datetime
+from chronologia import extract_timespan
+
+anchor = datetime(2026, 3, 4, 10)   # a Wednesday
+print(extract_timespan("friday the 13th at 6:30 pm", "en", anchor).span.start_datetime)   # 2026-03-13 18:30:00
+print(extract_timespan("last friday the 13th", "en", anchor).span.start_datetime)   # 2026-02-13 00:00:00
+# 13 March 2026 is a Friday, so this Tuesday is in October
+print(extract_timespan("tuesday the 13th", "en", anchor).span.start_datetime)   # 2026-10-13 00:00:00
+```
+
+That date can be more than a year away. A person who says "tuesday the 13th" in March 2026 has possibly mixed up the weekday. The library does not guess which of the two words is wrong.
+
+Looking back, the reading is the last date that is both. "Since friday the 13th" said in May 2026 starts on 13 March, because 13 April is a Monday. "Last tuesday the 13th" said in March 2026 is 13 January. This date can be more than a year back too: "since tuesday the 31st" said in March 2026 starts on 31 December 2024.
+
+The number needs a sign of a day: an ordinal mark ("13th", German "13.", Dutch "13e") or the word for one (Spanish "viernes día 13", Russian "пятница 13 числа"). In Spanish, Portuguese and Catalan a full stop at the end of the text is such a sign too: "el lunes 7." reads the day, and "el lunes 7" does not.
+
+The number is the day when nothing, punctuation, a clock or one more day stands behind it: "friday the 13th at 6", "friday the 13th and monday the 16th". A second ordinal must be a day by the same rule: "friday the 13th, 14th and 15th" is a list of days, and "monday 1st, 2nd and 3rd period" is not. In all other text the weekday reads alone and the number stays in the remainder: "friday the 2nd team plays", "monday 1st and 2nd period". A bare number ("friday 13") and a word ("friday the thirteenth") are no such sign. A month behind the number makes a date of its own, as in "friday the 13th, november".
+
 ## Ordinal counting from the anchor
 
 A weekday can also be *counted* from the anchor. The Portuguese "3 sextas a partir de agora" is the third Friday strictly after the anchor, and the English "2 mondays ago" is the second Monday strictly before it. "The weekend after next" skips the next weekend and takes the one following. These do not lean on a reference date. They count occurrences from the anchor, so they resolve straight from the words.
@@ -416,6 +456,17 @@ The parent is the calendar container that the phrase names. It is the current we
 ## A day label without a month, and the abbreviation "mar"
 
 In Spanish and Galician, "el día 14" and "no día 14" name the next 14th. The reader takes the phrase at the end of its clause, or before a phrase that the locale lists in `clause_day_follower.voc` or, with a number after it, in `clause_day_lead.voc`. A colon before the number, a symbol after it, or a word of `clause_day_blocker.voc` before the phrase refuses it. So "el día 3 cafés", "el día 5 %" and "todo el día 3" are no dates. A clock before the phrase takes the day: "a las 5 el día 14" is 05:00 on the 14th, and "de 14:00 a 16:00 el día 14" has [both ends on the 14th](extraction-ranges.md).
+
+In French, Spanish, Italian, Catalan and Romanian the number may stand with no word for "day" when a clock is beside it: "le 24 à 23h", "el 24 a las 23", "il 24 alle 23", "pe data de 24 la ora 23". The words before the number are in `marker_day_article.voc`. The day is the next one with that number, and a month that has no such day is skipped. With no clock the phrase is no date ("le 24"), and a bare number is no clock ("le 8 à 9"). A bare hour counts only at the end of its clause or before a word of `clause_clock_follow.voc`, so "le di el 5 a las 3 chicas" is no date. A month behind the clock takes the day from it: "le 24 à 9h du mois prochain" is not the 24th of this month.
+
+The sentence must not name another time or leave the day out:
+
+- Beside a week, a month or a year that is not the current one, and beside a month with its name, the number is no day. "Le mois prochain le 24 à 20h" is the whole of July, said in June. "Ce mois-ci le 24" and "tous les mois le 24" keep the day.
+- Beside a feast, on either side, the number only repeats the day: "noël le 25 à 20h" and "le 25 à 20h pour noël" are 25 December. So "le 24 à 9h acheter les cadeaux de noël" is not read as the 24th of this month.
+- Directly behind a named day or a count of days, the number repeats the day too: "demain soir le 2 à 20h" is tomorrow.
+- A weekday in front must agree with the number. "Lundi le 22 à 23h" is Monday 22 June, and "lundi le 24 à 23h", where the 24th is a Wednesday, is the whole Monday.
+- A word of `marker_exclusion.voc` or `clause_day_excluder.voc` directly before the day leaves it out: "cada dia menys el 24 a les 9", "no el 24 a las 9".
+- An ordinal is the first of the month only as a digit. "Le 1er à 9h" is the 1st, and "le premier à 9h" can be the first train.
 
 A cardinal, a month abbreviation and a year make a date: "3 mar 2019" is 3 March 2019, not a Tuesday of 2019. An article before the unit "day" is not an ordinal, so "un día de marzo" names no day. Beside a day word, the phrases of `clause_first_try.voc` ("hoy a la primera") mean "at the first try" and are no clock.
 

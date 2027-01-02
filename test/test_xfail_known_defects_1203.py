@@ -70,7 +70,6 @@ def test_de_tonight_at_noon_clock_is_next_midnight():
     assert span.start == datetime(2017, 6, 28, 0, 0)
 
 
-@pytest.mark.xfail(strict=True, reason="#1718 en modal 'may' reads May; expected no date")
 def test_en_modal_may_is_not_a_date():
     assert _span("I may go there", "en") is None
 
@@ -80,6 +79,5 @@ def test_en_verb_march_is_not_a_date():
     assert _span("march forward", "en") is None
 
 
-@pytest.mark.xfail(strict=True, reason="#1718 en greeting 'good morning' reads 06:00-12:00; expected no date")
 def test_en_good_morning_is_not_a_date():
     assert _span("good morning", "en") is None

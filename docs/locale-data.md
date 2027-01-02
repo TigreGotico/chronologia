@@ -43,7 +43,7 @@ A locale is not free-form data: it must satisfy a **schema** the engine derives 
 
 - **Order strings use the fixed slot alphabet**. Every `orders` entry is a space-separated sequence of *slots* (uppercase, `MONTH`, `NUM`, `SEASON`, …) and *connector literals* (lowercase, `of`, `year_word`, `ago`). The slot alphabet is exactly the set the matcher's `_bind` recognises. A mistyped slot (`MOMTH`) is rejected. A trailing `?` marks a single optional element (`YEAR?`). A `?` anywhere else is malformed.
 - **Every required slot must have vocabulary**. An order is *reachable* only if each non-optional slot and connector has a non-empty backing `.voc` in this locale. `of` needs `marker_of.voc`. `SEASON` needs the `season_*.voc` files. `CAL_MONTH` needs `month_<calendar>_<n>.voc`. An order whose vocabulary was never translated is dead data and is reported. Drop the order, or supply the missing surfaces. Numeric/regex slots (`NUM`, `YEAR`, `ORD`, `ISO`, …) need no vocabulary and are always reachable.
-- **Only known keys**. The loader rejects unknown top-level keys, unknown `conventions`, `tokenizer` and `guards` keys, and unknown per-construction flags (only `prefer_future`, `group`, `calendar` and `calendar_year_range` exist). It rejects construction names that the engine does not rank, and `group` values other than `classical`.
+- **Only known keys**. The loader rejects unknown top-level keys, unknown `conventions`, `tokenizer` and `guards` keys, and unknown per-construction flags (the known ones are in `CONSTRUCTION_FLAG_KEYS` of `extract/schema.py`). It rejects construction names that the engine does not rank, and `group` values other than `classical`.
 - **Quantifier keys are numeric strings**. Each key under `quantifiers` is the numeric value its surface forms mean (`"2": ["couple", "pair"]`), so a non-numeric key is rejected.
 
 The locale linter in `test/test_locale_schema.py` enforces two further **data-quality** rules. A defect fails the case of that language. A `.voc` must contain no **duplicate** surface and no surface that **normalises to empty**. A non-English `period_part_*.voc` (the early/mid/late words) must not be left byte-identical to English, the tell-tale of an untranslated placeholder. Run `pytest test/test_locale_schema.py` after editing a locale.
@@ -109,6 +109,7 @@ The `conventions` object of `lang.json` holds the facts of a language that the s
 | `dmy` (default true) | a numeric date is day, month, year |
 | `prefer_future` (default true) | a date with no year takes the next occurrence |
 | `week_start`, `weekend_start`, `hemisphere` | these hold a value, not a flag: the first day of the week (`monday`), the first day of the weekend as a weekday index with Monday as 0 (5), and `south` for the southern hemisphere that names the seasons |
+| `evening_apart` | the words for "except" and "instead of" stand behind their noun and no list holds them all, so an evening behind a clock does not join it (Korean `9시에 오늘 저녁 빼고`) |
 | `bare_half_to`, `bare_quarter_to`, `bare_half_past`, `bare_quarter_past` | a fraction with no direction word counts toward the hour ("halb neun" is 08:30) or past it ("half nine" is 09:30) |
 | `toward_hour_12h` | a fraction that counts toward the first hour names twelve, not zero: "pol enih" is 12:30 |
 | `since_directional` | "since A until B" starts at the most recent past A, as English "since monday until friday" does. Other languages read it as a forward range |
@@ -118,8 +119,10 @@ The `conventions` object of `lang.json` holds the facts of a language that the s
 | `clock_word_24h` | a clock that carries the clock word (`marker_oclock.voc`) is the 24-hour clock and has one reading. German "um 9 Uhr" and French "à 9 heures" are 09:00, not 21:00. A clock with a fraction or a to/past offset keeps the next twelve-hour reading |
 | `clock_word_minutes_24h` | the 24-hour count also covers minutes with a "past" word after the clock word. Catalan "les vuit hores i cinc minuts" is 08:05, not 20:05 |
 | `bare_at_markers` (default empty) | holds the list of "at" words that carry no article. A bare hour after one of them is not a clock time |
+| `bare_to_minutes` (default empty) | holds the numbers that count minutes before a word of `marker_clock_minutes_first.voc` and an hour with no article. Portuguese "dez para sete" is 06:50. In front of any other number the word keeps the hour first |
 | `business_article_skips_word_classes` | a word from a noun or adjective list before the article does not count as a link, so the article stays a general statement |
 | `business_article_needs_lead` | a spelled-out article "one" before a business-day word is a count only after a lead word ("in", "after", a direction word or an entry of `marker_business_lead.voc`). A modifier after the unit, such as "tão cansativo", makes it a general statement |
+| `habitual_weekday_ambiguous` | a form of `habitual_weekday_<n>.voc` after the habitual preposition can also name one certain day, so it is a rule only with a clock in the text or as the whole text. Danish sets it for "om mandagen" |
 | `clock_of_recurrence` | the language joins a clock to the recurrence that follows it with an "of" word |
 | `second_ends_phrase` | the singular word for the second is also the ordinal, so it is a unit only after one and at the end of the phrase or before a word of `marker_postposed_direction.voc`. Aragonese "en un segundo" is one second, and "un segundo puesto" is a second place |
 | `duration_count_follows_unit` | the count follows its unit noun, as in Swahili |
@@ -169,7 +172,7 @@ print(extract_timespan("even in summer", "en", anchor))                         
 print(extract_timespan("even this summer", "en", anchor).span.start_datetime.date()) # 2017-06-01
 ```
 
-**The habitual family.** A word of `marker_recur_habitual.voc` stands for "on every" before a weekday. Portuguese writes "ao sábado", and the recurrence reader returns a weekly rule. A language with `habitual_weekday_<n>.voc` limits the marker to those weekday forms (Danish "om mandagen"). `marker_habitual_adverb.voc` holds frequency adverbs such as "nunca" and "sempre". A clause that has one of them states a custom, so a holiday name in it gets `Reason.HABITUAL`. `refuse={Reason.HABITUAL}` drops that reading.
+**The habitual family.** A word of `marker_recur_habitual.voc` stands for "on every" before a weekday. Portuguese writes "ao sábado", and the recurrence reader returns a weekly rule. A language with `habitual_weekday_<n>.voc` limits the marker to those weekday forms (Russian "по вторникам", Danish "om mandagen"). `marker_habitual_adverb.voc` holds frequency adverbs such as "nunca" and "sempre". A clause that has one of them states a custom, so a holiday name in it gets `Reason.HABITUAL`. `refuse={Reason.HABITUAL}` drops that reading.
 
 ```python
 from chronologia import Reason, extract_recurrence
@@ -191,6 +194,26 @@ print(sorted(spec.connectors["refused_day"]))                     # ['seld uzekk
 print(extract_timespan("uzekka", "kab", anchor) is None)          # False
 print(extract_timespan("seld uzekka", "kab", anchor) is None)     # True
 ```
+
+**The minute noun.** `marker_minute_noun.voc` holds the noun after the minutes of a clock. It works with a `clock_time` order in `lang.json` that names it and has `HOUR CLOCKDIR MINUTE` in this sequence, such as the Kabyle `at? HOUR CLOCKDIR MINUTE of? minute_noun MERIDIEM? ZONE?`. With this file, an order with the minutes first ("ten minutes past five") or with a word between the hour and `CLOCKDIR` ("five o'clock and ten minutes") does not match. Add the file and the order together. With the order alone, the locale does not load. With the file alone, no order takes the noun, and a locale that already reads clocks or lengths with this noun can lose them or read a wrong time. Some locales name `minute_word` (`marker_minute_word.voc`) in their orders instead. It lets the clock take the noun and does nothing else: the rules of this section are only for `minute_noun`. Use one of the two in a locale. `CLOCKDIR` is a word of `clock_dir_past.voc` or `clock_dir_to.voc`. Do not add the file and the order when the word of `clock_dir_to.voc` also joins a range ("5 to 10 minutes"): the range then reads as a clock.
+
+The same noun is often a unit of length too, in `unit_minute.voc`. After an hour, a `CLOCKDIR` word and a number of minutes, with no punctuation between them, it belongs to the clock. The clock can not be later than 24:00. In Kabyle, `extract_duration` then reads no length from it. Test this in each new locale. The Kabyle limits are in [the Kabyle page](languages/kab.md).
+
+A `CLOCKDIR` word can also join two counts: "five and ten minutes". List such a word in `marker_count_and.voc` too. In Kabyle this is "d", and not "u". With the minute noun, a word of `marker_count_and.voc` makes a clock in four cases only:
+
+- A word of `marker_at.voc` stands directly before the hour. A word that is also in `marker_count_and.voc`, such as the Kabyle "d", does not count here.
+- The hour is a word of `marker_clock_hour.voc`. That file holds the words that name an hour and no count, such as "lxemsa" (five o'clock) beside "xemsa" (five). A locale without such words does not need it. List each spelling that writers use: each letter must be the same, and the number words can accept more spellings.
+- A part of the day follows the noun: a word of a `clock_meridiem_*.voc` or `daypart_*.voc` file, with or without a word of `marker_of.voc` before it. An article or punctuation before the part of the day is not accepted.
+- The clock is in a range. A word of `marker_to.voc` or `marker_until.voc` comes before the clock in its sentence, or comes after it with no word of `marker_from.voc` between them.
+
+```python
+clock = extract_timespan("seg lxemsa ar ssetta u ɛecra n dqayeq", "kab", anchor).span
+print(clock.start_datetime.time(), clock.end_datetime.time())      # 05:00:00 06:11:00
+print(extract_timespan("semmus d mraw n dqayeq", "kab", anchor))   # None
+print("lxemsa" in spec.connectors["clock_hour"])                   # True
+```
+
+The range ends at 6:10, and its last minute is part of it.
 
 ### How a veto reads the data
 

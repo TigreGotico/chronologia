@@ -38,6 +38,12 @@ _KEEP = object()
 
 # JDN of RD 1 (proleptic Gregorian 0001-01-01); ordinal = jdn - this.
 _RD_TO_JDN = 1721425
+
+#: The most digits of a year that is read from text.  "Y1E99999999" is a short
+#: text for an integer of 100 million digits, and Python writes no integer of
+#: more than 4300 digits by default.
+MAX_YEAR_DIGITS = 4000
+
 #: joins the two ends of a span; an en dash, never a hyphen (see DateSpan.__str__)
 _TO = " – "
 
@@ -479,7 +485,8 @@ class AstroDate:
                    * 1_000_000) + self.microsecond)
 
     @classmethod
-    def _from_total_us(cls, total: int) -> "AstroDate":
+    def _from_total_us(cls, total: int,
+                       tzinfo: Optional[_tzinfo] = None) -> "AstroDate":
         us = total % 1_000_000
         secs = total // 1_000_000
         sec_of_day = secs % 86_400
@@ -487,7 +494,7 @@ class AstroDate:
         base = cls.fromordinal(ordinal)
         return cls(base.year, base.month, base.day,
                    sec_of_day // 3600, (sec_of_day % 3600) // 60,
-                   sec_of_day % 60, us)
+                   sec_of_day % 60, us, tzinfo)
 
     @staticmethod
     def _operand_key(other) -> Optional[Tuple[bool, int]]:
@@ -514,22 +521,20 @@ class AstroDate:
 
     def __add__(self, other):
         if isinstance(other, timedelta):
-            return (AstroDate._from_total_us(self._total_us() + _td_us(other))
-                    .replace(tzinfo=self.tzinfo))
+            return AstroDate._from_total_us(self._total_us() + _td_us(other), self.tzinfo)
         if isinstance(other, WideDuration):
-            return (AstroDate._from_total_us(self._total_us() + other._total_us())
-                    .replace(tzinfo=self.tzinfo))
+            return AstroDate._from_total_us(self._total_us() + other._total_us(),
+                                            self.tzinfo)
         return NotImplemented
 
     __radd__ = __add__
 
     def __sub__(self, other):
         if isinstance(other, timedelta):
-            return (AstroDate._from_total_us(self._total_us() - _td_us(other))
-                    .replace(tzinfo=self.tzinfo))
+            return AstroDate._from_total_us(self._total_us() - _td_us(other), self.tzinfo)
         if isinstance(other, WideDuration):
-            return (AstroDate._from_total_us(self._total_us() - other._total_us())
-                    .replace(tzinfo=self.tzinfo))
+            return AstroDate._from_total_us(self._total_us() - other._total_us(),
+                                            self.tzinfo)
         right = self._operand_key(other)
         if right is None:
             return NotImplemented
@@ -573,6 +578,9 @@ class AstroDate:
 
     def _order(self, other):
         """Shared ordering key pair, raising like ``datetime`` on mismatch."""
+        if type(other) is AstroDate and self.tzinfo is None and other.tzinfo is None:
+            return tuple((at.year, at.month, at.day, at.hour, at.minute, at.second,
+                          at.microsecond) for at in (self, other))
         right = self._operand_key(other)
         if right is None:
             return None

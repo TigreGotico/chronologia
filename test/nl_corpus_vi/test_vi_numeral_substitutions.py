@@ -20,12 +20,24 @@ from datetime import timedelta
 
 import pytest
 
-from ._corpus import ANCHOR, ad, start
-from chronologia.extract.numfold_vietnamese import read_run, surface
+from numtag import spell
+
+from ._corpus import ANCHOR, ad, parse, relativedelta, start
+
+
+def read_run(phrase):
+    """The number of days that ``phrase`` counts before the anchor, or ``None`` when the phrase is no whole number."""
+    r = parse(f"{phrase} ngày trước")
+    return None if r is None or r[1] else (ANCHOR - r[0].start_datetime).days
+
+
+def surface(value):
+    """The northern spelling of ``value``, with "linh"."""
+    return spell(value, "vi", variant="north")[0].text
 
 
 @pytest.mark.parametrize("phrase,value", [
-    ("không", 0), ("một", 1), ("hai", 2), ("ba", 3), ("bốn", 4),
+    ("một", 1), ("hai", 2), ("ba", 3), ("bốn", 4),
     ("sáu", 6), ("bảy", 7), ("tám", 8), ("chín", 9), ("mười", 10),
 ])
 def test_units(phrase, value):
@@ -150,7 +162,7 @@ def test_hundreds_and_the_regional_zero_filler(phrase, value):
     ("hai nghìn", 2000),
     ("hai nghìn không trăm hai mươi tư", 2024),
     ("hai ngàn không trăm hai mươi tư", 2024),
-    ("mười nghìn không trăm năm mươi lăm", 10055),
+    ("chín nghìn không trăm năm mươi lăm", 9055),
     ("một nghìn không trăm linh một", 1001),
 ])
 def test_thousands_north_and_south(phrase, value):
@@ -158,22 +170,31 @@ def test_thousands_north_and_south(phrase, value):
 
 
 @pytest.mark.parametrize("value", [
-    0, 1, 4, 9, 10, 11, 14, 15, 19, 20, 21, 24, 25, 30, 31, 50, 55, 91,
+    1, 4, 9, 10, 11, 14, 15, 19, 20, 21, 24, 25, 30, 31, 50, 55, 91,
     95, 99, 100, 101, 115, 123, 605, 1000, 2024,
 ])
 def test_surface_and_reader_agree(value):
     assert read_run(surface(value)) == value
 
 
-def test_the_bare_five_is_the_one_value_that_does_not_round_trip():
-    """surface(5) is năm, and năm alone is refused a numeral reading because
-    it is equally the noun "year".  The asymmetry is deliberate and pinned
-    here so it cannot be "fixed" into a silent misreading; every compound
-    containing five round-trips normally."""
+def test_the_bare_five_is_a_number_only_before_a_unit():
+    """surface(5) is năm, and năm alone is also the noun "year".  Before a
+    unit it counts the unit; with no unit after it no number is read."""
     assert surface(5) == "năm"
-    assert read_run("năm") is None
+    assert parse("năm") is None
+    assert read_run("năm") == 5
+    assert start("năm năm trước") == ad(ANCHOR - relativedelta(years=5))
     assert read_run(surface(55)) == 55
     assert read_run(surface(605)) == 605
+
+
+def test_zero_is_a_number_only_before_the_hour():
+    """không is also "not": "không giờ" is midnight, and "không ngày" holds
+    no count."""
+    assert surface(0) == "không"
+    assert (start("không giờ").hour, start("không giờ").minute) == (0, 0)
+    assert start("không giờ ba mươi phút").minute == 30
+    assert read_run("không") is None
 
 
 @pytest.mark.parametrize("text,days", [

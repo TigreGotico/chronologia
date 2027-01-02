@@ -92,7 +92,20 @@ assert extract_duration("2¾ Stunden", "de")[0] == timedelta(hours=2, minutes=45
 assert extract_duration("march 24 1/2 day off", "en") == (timedelta(hours=12), "march 24 off")
 ```
 
+A week with a definite article is 7 days: `the forecast for the week`, French `toute la semaine`. It is no length when "of" stands before it or when the text names the week, because it is then a week of the calendar: `what day of the week`, Italian `della settimana`, Spanish `la semana que viene`. German `der Woche` is "of the week" and also "the week", so it stays 7 days. A word that is "of" and also "in" is no "of" here: Danish `i den uge` and Swedish `i den veckan` stay 7 days.
+
+```python
+from chronologia import extract_duration
+from datetime import timedelta
+
+assert extract_duration("the forecast for the week", "en")[0] == timedelta(days=7)
+assert extract_duration("what day of the week is it", "en") is None
+assert extract_duration("la semana que viene", "es") is None
+```
+
 A count of hours that a clock reading covers, with its preposition in front, is a clock and no length. Dutch `om 8 uur`, French `à 8 heures` and Portuguese `às 8 horas` give `None`. A preposition that does not mark a clock keeps the length: Dutch `voor 8 uur` and `over 8 uur` and Spanish `a 8 horas` are eight hours.
+
+A part of the day right behind the hour word also makes the count a clock, where the clock reading covers the count: Dutch `voor 8 uur in de ochtend`, French `huit heures du matin`, Portuguese `oito horas da manhã` and Russian `восемь часов утра` give `None`. The words between them decide. French `deux heures le matin`, Portuguese `duas horas de manhã` and Russian `два часа утром` are two hours. A language with one word for both senses keeps the length: Czech `tři hodiny ráno` is three hours. A unit with only a definite article counts one, and beside such a clock it is no length: French `six heures du matin tous les jours` gives `None`.
 
 ```python
 from chronologia import extract_duration
@@ -100,6 +113,10 @@ from datetime import timedelta
 
 assert extract_duration("om 8 uur", "nl") is None
 assert extract_duration("à 8 heures", "fr") is None
+assert extract_duration("voor 8 uur in de ochtend", "nl") is None
+assert extract_duration("huit heures du matin", "fr") is None
+assert extract_duration("deux heures le matin", "fr")[0] == timedelta(hours=2)
+assert extract_duration("два часа утром", "ru")[0] == timedelta(hours=2)
 assert extract_duration("over 8 uur", "nl")[0] == timedelta(hours=8)
 assert extract_duration("a 8 horas", "es")[0] == timedelta(hours=8)
 ```
@@ -171,7 +188,7 @@ Above one, a count of centuries reads only with a form that is a plural and no s
 
 ## How many dates? `extract_timespans`
 
-One sentence can carry more than one date. Where `extract_timespan` collapses to the first, `extract_timespans` (plural) returns **all** non-overlapping mentions in reading order. Each is a `TimeMention` that carries its resolved `span`, the surface `text` it was read from, and its half-open `token_span` extent. A clock time right after a date composes onto that day, exactly as the single edge composes them.
+One sentence can carry more than one date. Where `extract_timespan` collapses to the first, `extract_timespans` (plural) returns **all** non-overlapping mentions in reading order. Each is a `TimeMention` that carries its resolved `span`, the surface `text` it was read from, and its half-open `token_span` extent. A clock time right after a date composes onto that day, exactly as the single edge composes them. A range of clocks and the day beside it are one mention too: "from 8 to 10 tomorrow and from 2 to 4 on friday" gives two.
 
 ```python
 from chronologia import extract_timespans

@@ -33,20 +33,10 @@ from chronologia.extract.normaliser import TemporalNormaliser
 from chronologia.extract.resolver import Resolver
 from chronologia.extract.tokenizer import Tokenizer
 
-# single-span implementation: public edges, the DateTimeEngine facade and its
-# lazy engine cache, the range/open-range families, the scale-mode policy and
-# the vetoes.  Living in a leaf module that never imports this package, the
-# names the other edge modules reach for (``_timespan_engine``,
-# ``_resolve_scale_mode``, ``_extract_range``, the range connector defaults,
-# ``_exclusion_vetoes``, ...) are importable at module scope, so ``nseries`` no
-# longer needs function-local imports and there is no import cycle.
+# single-span implementation
 from chronologia.extract.timespan import (  # noqa: F401
     Candidate, DateSpanResult, DateTimeEngine,
-    extract_candidates, extract_timespan,
-    _timespan_engine, _resolve_scale_mode,
-    _extract_range, _conn_surfaces, _RANGE_BETWEEN, _RANGE_FROM,
-    _TIMESPAN_ENGINES, _ENGINE_LOCK)
-from chronologia.extract.vetoes import _exclusion_vetoes  # noqa: F401
+    extract_candidates, extract_timespan)
 
 from chronologia.extract.model import Reason
 

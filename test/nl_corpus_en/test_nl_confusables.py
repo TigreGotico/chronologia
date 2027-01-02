@@ -70,12 +70,11 @@ def test_confusable_returns_none(text):
 
 _RESOLVED = [
     'a decade of neglect',
+    'may I help you',
+    'may the force be with you',
 ]
 
 _LIMITATIONS = [
-    pytest.param(
-        'may I help you',
-        marks=pytest.mark.xfail(raises=AssertionError, reason='bare month homograph used as a common word binds as the month; homograph disambiguation is a downstream (NLU) concern', strict=True)),
     pytest.param(
         'they march on washington',
         marks=pytest.mark.xfail(raises=AssertionError, reason='bare month homograph used as a common word binds as the month; homograph disambiguation is a downstream (NLU) concern', strict=True)),
@@ -84,9 +83,6 @@ _LIMITATIONS = [
         marks=pytest.mark.xfail(raises=AssertionError, reason='bare month homograph used as a common word binds as the month; homograph disambiguation is a downstream (NLU) concern', strict=True)),
     pytest.param(
         'march to your own beat',
-        marks=pytest.mark.xfail(raises=AssertionError, reason='bare month homograph used as a common word binds as the month; homograph disambiguation is a downstream (NLU) concern', strict=True)),
-    pytest.param(
-        'may the force be with you',
         marks=pytest.mark.xfail(raises=AssertionError, reason='bare month homograph used as a common word binds as the month; homograph disambiguation is a downstream (NLU) concern', strict=True)),
     pytest.param(
         'she met april in the hallway',

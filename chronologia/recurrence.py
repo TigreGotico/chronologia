@@ -28,6 +28,7 @@ Sources: IETF RFC 5545 section 3.3.10 (RECUR grammar, the expand/limit
 dependency table, the BYDAY notes) and section 3.8.5.3 (the worked examples
 that seed the gold tests).
 """
+import math
 from dataclasses import dataclass
 from datetime import date as _date, datetime as _datetime, timedelta
 from typing import Any, Dict, Iterator, Optional, Tuple, Union
@@ -54,14 +55,15 @@ _WD_CODE = {v: k for k, v in WEEKDAYS.items()}
 _FREQS = ("DAILY", "WEEKLY", "MONTHLY", "YEARLY")
 _SUBDAY_FREQS = ("SECONDLY", "MINUTELY", "HOURLY")
 
-# A leap-day yearly rule skips three years in four, so empty periods are
-# normal; an impossible rule (BYMONTH=2;BYMONTHDAY=30) never hits.  This bound
-# tells the two apart.
-_MAX_EMPTY_PERIODS = 20_000
+# The Gregorian calendar repeats after 400 years, which are 146,097 days and a
+# whole number of weeks.  A rule with no day in as many empty periods as one
+# repetition holds never has one.
+_PERIODS_IN_CYCLE = {"DAILY": 146_097, "WEEKLY": 20_871, "MONTHLY": 4_800,
+                     "YEARLY": 400}
 
 
 class RuleNeverOccursError(ValueError):
-    """A rule produced no occurrence in :data:`_MAX_EMPTY_PERIODS` periods."""
+    """A rule has no occurrence in a full cycle of the calendar."""
 
 
 #: Ceiling on a declared ``COUNT``, rejected at construction so an abusive
@@ -242,9 +244,8 @@ def _validate(rec: Recurrence) -> None:
     for d in rec.bymonthday:
         if d == 0 or not -31 <= d <= 31:
             raise ValueError(f"BYMONTHDAY values must be -31..-1 or 1..31, got {d}")
-    # A rule whose month/day pairs can never occur (30 February) would scan
-    # _MAX_EMPTY_PERIODS periods before failing; reject it up front.  A
-    # negative day (-1 = last day) is always satisfiable.
+    # A rule whose month/day pairs can never occur (30 February) is rejected up
+    # front.  A negative day (-1 = last day) is always satisfiable.
     if rec.bymonth and rec.bymonthday:
         if not any(d < 0 or d <= _MAX_MONTH_DAYS[m - 1]
                    for m in rec.bymonth for d in rec.bymonthday):
@@ -272,6 +273,8 @@ def _validate(rec: Recurrence) -> None:
     for ordinal, wd in rec.byday:
         if wd not in range(7):
             raise ValueError(f"BYDAY weekday out of range: {wd}")
+        if ordinal is not None and abs(ordinal) > 53:
+            raise ValueError(f"BYDAY ordinals must be -53..-1 or 1..53, got {ordinal}")
         if ordinal is not None and rec.freq not in ("MONTHLY", "YEARLY"):
             raise ValueError(
                 "BYDAY with a numeric ordinal (e.g. 1MO) is only valid with "
@@ -650,7 +653,8 @@ def occurrences(rec: Recurrence, dtstart, until=None,
 
     ``dtstart`` (an :class:`AstroDate`, ``date`` or ``datetime``) fixes the
     interval phase and is emitted only if it matches the rule.  A call-level
-    ``until`` (inclusive) or ``count`` overrides the rule's own.  Raises
+    ``until`` (inclusive) or ``count`` overrides the rule's own.  A plain date
+    as ``until`` is midnight, so a rule with a clock leaves that day out.  Raises
     ``ValueError`` when neither the rule nor the call bounds the expansion.
     """
     dtstart = _as_astro(dtstart)
@@ -662,22 +666,24 @@ def occurrences(rec: Recurrence, dtstart, until=None,
             "set. Pass count=... or until=..., or use a rule with COUNT/UNTIL.")
 
     start_jdn = gregorian_to_jdn(dtstart.year, dtstart.month, dtstart.day)
-    # Each occurrence inherits DTSTART's time of day; UNTIL is compared as a
-    # naive wall-clock instant.
+    # Without a pinned clock, occurrences inherit DTSTART's time of day.
     start_tod = (dtstart.hour, dtstart.minute, dtstart.second,
                  dtstart.microsecond)
     until_jdn = None
-    until_key = None
+    until_tod = None
     if eff_until is not None:
         until_jdn = gregorian_to_jdn(eff_until.year, eff_until.month,
                                      eff_until.day)
-        until_key = (until_jdn, (eff_until.hour, eff_until.minute,
-                                 eff_until.second, eff_until.microsecond))
+        until_tod = (eff_until.hour, eff_until.minute,
+                     eff_until.second, eff_until.microsecond)
 
     emitted = 0
     # COUNT=0 yields nothing; the cutoff below runs after a yield.
     if eff_count is not None and eff_count <= 0:
         return
+    cycle = _PERIODS_IN_CYCLE[rec.freq]
+    # the interval steps through the cycle and is back at its first phase here
+    max_empty = cycle // math.gcd(cycle, rec.interval)
     empty_streak = 0
     for period_start, day_set in _period_iter(rec, dtstart):
         if until_jdn is not None and period_start > until_jdn:
@@ -687,9 +693,15 @@ def occurrences(rec: Recurrence, dtstart, until=None,
         for jdn in selected:
             if jdn < start_jdn:
                 continue
-            if until_key is not None and (jdn, start_tod) > until_key:
+            if until_jdn is not None and jdn > until_jdn:
                 return
             for span in _spans_for_day(rec, jdn):
+                if jdn == until_jdn:
+                    # Several clocks can fall on opposite sides of UNTIL.
+                    tod = ((span.start.hour, span.start.minute, 0, 0)
+                           if rec.byhour else start_tod)
+                    if tod > until_tod:
+                        return
                 emitted += 1
                 if emitted > _MAX_EMITTED_OCCURRENCES:
                     raise ValueError(
@@ -705,11 +717,11 @@ def occurrences(rec: Recurrence, dtstart, until=None,
             empty_streak = 0
         else:
             empty_streak += 1
-            if empty_streak > _MAX_EMPTY_PERIODS:
+            # the days of the first period before DTSTART do not count
+            if empty_streak > max_empty:
                 raise RuleNeverOccursError(
-                    f"rule produced nothing in {_MAX_EMPTY_PERIODS} "
-                    "consecutive periods; it appears never to occur "
-                    f"(rule: {rec.to_string()})")
+                    f"rule never occurs: {max_empty} periods, a full cycle of "
+                    f"the calendar, hold no such day (rule: {rec.to_string()})")
 
 
 def _as_astro(value) -> AstroDate:

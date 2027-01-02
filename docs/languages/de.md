@@ -12,7 +12,7 @@ This page records where each construction of the German (`de`) locale comes from
 
 Two decisions shape this locale, and both are about the clock. German names the half hour by the hour it is heading toward. `halb acht` is 07:30 and never 08:30. `bare_half_to` in `lang.json` is what turns that on. And in the south, in the east and in Austria the same forward-looking logic extends to the quarters. A bare `viertel neun` is 08:15 and `dreiviertel neun` is 08:45, three quarters of the way to nine.
 
-Western and northern German has no such bare forms and says `viertel nach acht` and `viertel vor neun` instead. That is a different parse path, so shipping both costs nothing. The bare quarters only add readings for strings that would otherwise stay unparsed. The vocabulary names Bastian Sick's *Zwiebelfisch* column "Von Viertel nach acht bis viertel neun" as the source for the regional forms.
+Western and northern German has no such bare forms and says `viertel nach acht` and `viertel vor neun` instead. That is a different parse path, so shipping both costs nothing. The bare quarters only add readings for strings that would otherwise stay unparsed. The vocabulary names Bastian Sick's *Zwiebelfisch* column "Von Viertel nach acht bis viertel neun" as the source for the regional forms. The official rules write the three quarters in two words, `gegen drei viertel acht` (Amtliches Regelwerk der deutschen Rechtschreibung 2024, §56(6.2)). Both spellings give 07:45. A comma or a stop keeps the two words apart: `um drei, viertel nach acht` is not 08:45.
 
 Know one more thing before you read further. German writes its civil date with dots and the day first (`15.06.2020`). The corpus names DIN 5008 as the authority for that surface.
 
@@ -46,7 +46,9 @@ It reads all three components or none. A run like `15.13.2020` or `31.02.2020` n
 
 Two consequences of that table are worth naming. The Nachmittag opens at 13:00, after an hour-wide Mittag, and not at noon the way the English afternoon does. And the Nacht is the small hours of the day named, not the evening. The Abend holds the evening through to midnight on its own, so `heute Nacht` is 00:00-05:00 of today.
 
-Only four of the six bands have vocabulary. `Mittag` is the noon clock landmark instead. `heute Mittag` resolves to the point 12:00. It does not resolve to the hour-wide band. `Morgen` has no day-part vocabulary, because `morgen` already means "tomorrow". A locale cannot read the same token both ways without guessing. The four that do ship (Vormittag, Nachmittag, Abend, Nacht) each carry both the noun form and the adverbial `-s` form. `abends` reads as well as `Abend`.
+Only four of the six bands have vocabulary. `Mittag` is the noon clock landmark instead. `heute Mittag` resolves to the point 12:00. It does not resolve to the hour-wide band. `Morgen` alone has no day-part vocabulary, because `morgen` already means "tomorrow". A locale cannot read the same token both ways without guessing. The four that do ship (Vormittag, Nachmittag, Abend, Nacht) each carry both the noun form and the adverbial `-s` form. `abends` reads as well as `Abend`.
+
+**The long form of a contraction.** DWDS notes that `am` can be replaced by `an dem`, and Duden gives `von dem` as the meaning of `vom`. So `an dem Freitag`, `die Woche von dem 5. Mai` and `von dem 5. bis zu dem 7. Mai` read as `am Freitag`, `die Woche vom 5. Mai` and `vom 5. bis zum 7. Mai`. A range that names the month twice, and a range of weekdays, leave their opening word in the remainder: `Urlaub von dem 5. Mai bis zu dem 12. Mai` leaves `Urlaub von dem`, as `Urlaub vom 5. Mai bis zum 12. Mai` leaves `Urlaub vom`. `Messe von dem Montag bis zu dem Freitag` leaves `Messe von dem`, as `Messe vom Montag bis zum Freitag` leaves `Messe vom`. `an dem Morgen` is the part of the day, as `am Morgen` is, and `morgen` alone is tomorrow.
 
 **The month framing marker** is `im`, the fusion of `in` and `dem`, which is the standard frame for a calendar month in `im Januar`. The vocabulary cites Wiktionary's German entry for *im*. `während` covers the explicit "during" reading. It ships in the umlauted and the ASCII spelling, as several German surfaces do.
 
@@ -161,6 +163,7 @@ Each line is an open issue with a strict `xfail` test for this language. The lin
 
 **Clocks and parts of the day**
 
+- A number from one to nine behind an hour is the minute, unless the noun behind it is in `marker_counted_dose.voc` or `marker_counted_noun.voc`. Example (reader `extract_timespan`, lang `de`, anchor 2026-09-25 12:00): `um 10 Uhr zwei Briefe schreiben` gives 2026-09-26 10:02 to 2026-09-26 10:03 and `Briefe schreiben` left over. [#2275](https://github.com/TigreGotico/chronologia/issues/2275)
 - A clock with a dot between hour and minute gives no time. Example (reader `extract_timespan`, lang `de`, anchor 2026-09-25 12:00): `um 8.15` gives no reading. [#1047](https://github.com/TigreGotico/chronologia/issues/1047)
 
 

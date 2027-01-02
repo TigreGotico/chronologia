@@ -138,8 +138,6 @@ def test_meridiem_after_abbreviated_hour_word(lang, text, start):
 
 # (lang, text, byhour, byminute)
 CLOCK_RANGES = rows(1315, [
-    ("pt", "todas as segundas das 9 às 17", (9,), ()),
-    ("gl", "cada luns das 9 ás 17", (9,), ()),
     ("es", "todos los lunes a las 9 a 17", (9,), ()),
     ("en", "every monday at 9 to 5", (9,), ()),
     ("en", "every monday 9 to 5", (9,), ()),
@@ -148,6 +146,8 @@ CLOCK_RANGES = rows(1315, [
 
 @pytest.mark.parametrize("lang,text,byhour,byminute", [
     ("es", "cada lunes de 9 a 17 horas", (9,), ()),
+    ("pt", "todas as segundas das 9 às 17", (9,), ()),
+    ("gl", "cada luns das 9 ás 17", (9,), ()),
     *CLOCK_RANGES,
 ])
 def test_clock_range_in_a_recurrence(lang, text, byhour, byminute):
@@ -164,14 +164,16 @@ def test_monday_from_1_to_5_december_never_occurs():
 
 # (lang, text, byhour, until date or None)
 UNTILS = rows(1316, [
-    ("en", "every monday at 9 until 5 pm", (9,), None),
     ("en", "every monday at 9 until 5", (9,), None),
     ("en", "every monday at 9 until the 5th", (9,), date(2026, 12, 5)),
     ("en", "every monday at 9 to december 5", (9,), date(2026, 12, 5)),
 ])
 
 
-@pytest.mark.parametrize("lang,text,byhour,until", UNTILS)
+@pytest.mark.parametrize("lang,text,byhour,until", [
+    ("en", "every monday at 9 until 5 pm", (9,), None),
+    *UNTILS,
+])
 def test_until_bound_in_a_recurrence(lang, text, byhour, until):
     result = extract_recurrence(text, lang, ANCHOR)
     assert result is not None
@@ -189,7 +191,6 @@ def test_de_until_end_of_june_is_next_june():
     assert (until.year, until.month) == (2027, 6)
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "1316")
 def test_until_bound_event_starts_on_monday():
     event = extract_event("every monday at 9 until 5 pm", "en", ANCHOR)
     assert event is not None
@@ -227,7 +228,6 @@ def test_weekday_range_before_a_clock(lang, text):
     assert (result.recurrence.byday, result.recurrence.byhour) == (WEEKDAYS, (9,))
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "1321")
 def test_de_month_after_a_clock_range_limits_the_rule():
     result = extract_recurrence("jeden Montag von 9 bis 17 Uhr im Dezember", "de", ANCHOR)
     assert result is not None
@@ -269,11 +269,11 @@ def test_de_repeat_count_is_no_minute():
     assert (rule.byhour, rule.byminute, rule.count) == ((9,), (), 10)
 
 
-@pytest.mark.parametrize("text", rows(1324, [
-    ("evening at 8 every day",),
-    ("every day evening at 8",),
-    ("every evening at 8",),
-]))
+@pytest.mark.parametrize("text", [
+    "evening at 8 every day",
+    "every day evening at 8",
+    "every evening at 8",
+])
 def test_daypart_before_the_clock_in_a_daily_rule(text):
     result = extract_recurrence(text, "en", ANCHOR)
     assert result is not None
@@ -281,7 +281,6 @@ def test_daypart_before_the_clock_in_a_daily_rule(text):
     assert result.remainder == ""
 
 
-@pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "1324")
 def test_daypart_before_the_clock_event_start():
     event = extract_event("evening at 8 every day", "en", ANCHOR)
     assert event is not None
@@ -442,8 +441,8 @@ def test_half_without_a_clock_stays_no_clock(lang, text):
     assert extract_timespan(text, lang, A_2017) is None
 
 
-# 1336: ordinal year in ru and uk. (lang, text, year)
-ORDINAL_YEARS = rows(1336, [
+# ordinal year in ru and uk. (lang, text, year)
+ORDINAL_YEARS = [
     ("ru", "в две тысячи втором году", 2002),
     ("ru", "в две тысячи двадцать пятом году", 2025),
     ("ru", "в тысяча девятьсот девяносто пятом году", 1995),
@@ -453,7 +452,7 @@ ORDINAL_YEARS = rows(1336, [
     ("uk", "у дві тисячі двадцять п'ятому році", 2025),
     ("uk", "тисяча дев'ятсот дев'яносто четвертий рік", 1994),
     ("uk", "у тисяча дев'ятсот сорок п'ятому році", 1945),
-])
+]
 
 
 @pytest.mark.parametrize("lang,text,year", ORDINAL_YEARS)

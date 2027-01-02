@@ -92,6 +92,18 @@ def test_unambiguous_forms_unaffected(text, hour):
     assert r.remainder == ""
 
 
+def test_a_small_hour_with_am_is_in_the_night_to_come():
+    r = _p("tonight at 2 am")
+    s = r.span.start
+    assert (s.year, s.month, s.day, s.hour, r.remainder) == (2026, 8, TODAY + 1, 2, "")
+    assert _p("tonight at 9 am") is None
+
+
+@pytest.mark.parametrize("text", ["last night at 2 am", "last night at 1:30 am", "the night of june 3 at 1 am"])
+def test_a_small_hour_of_a_past_or_dated_night_has_no_reading(text):
+    assert _p(text) is None
+
+
 def test_bare_non_explicit_daypart_takes_the_next_such_time():
     """"evening at 3" (no "this"/"tonight") at 10:00 is 15:00 the same day,
     the next time that matches; at 16:00 it is 15:00 the next day."""

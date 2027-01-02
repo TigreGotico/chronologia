@@ -4,3 +4,5 @@ except
 unless
 but
 than
+# not including: https://en.wiktionary.org/wiki/excluding
+excluding

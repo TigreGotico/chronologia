@@ -158,7 +158,11 @@
     },
     "month_day_ref": {
       "orders": [
-        "article? ORD of article? month_word"
+        "article? ORD of article? month_word",
+        "day_article day_label? ORD"
+      ],
+      "closed_orders": [
+        "day_article day_label? ORD"
       ],
       "prefer_future": true
     },
@@ -240,6 +244,9 @@
     "0.25": [
       "quarto",
       "quarti"
+    ],
+    "0.75": [
+      "tre-quarti"
     ]
   },
   "guards": {

@@ -39,6 +39,7 @@
  },
  "conventions": {
   "week_start": "monday",
+  "evening_apart": true,
   "dmy": false,
   "hemisphere": "north",
   "prefer_future": true,
@@ -52,5 +53,5 @@
  "guards": {
   "bare_year_min_digits": 4
  },
- "hook": "chronologia.extract.numfold_korean:fold_ko"
+ "hook": "chronologia.extract.numlayer_ko:fold_ko"
 }

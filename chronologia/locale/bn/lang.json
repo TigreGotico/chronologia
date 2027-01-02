@@ -39,6 +39,7 @@
  },
  "conventions": {
   "week_start": "monday",
+  "evening_apart": true,
   "dmy": true,
   "hemisphere": "north",
   "prefer_future": true,
