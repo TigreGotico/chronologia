@@ -185,3 +185,26 @@ def test_italian_sta_names_the_part_of_today(text, start, hour):
 
 def test_italian_sta_as_a_verb_is_no_demonstrative():
     assert read("it", "come sta domani mattina")[::2] == (datetime(2027, 9, 16, 6), "come sta")
+
+
+@pytest.mark.parametrize("lang, text, start, end", [
+    ("hi", "आज दोपहर बाद पाँच बजे से सात बजे तक", 17, 19),
+    ("hi", "आज दोपहर बाद तीन बजे", 15, 15),
+    ("gl", "hoxe ás 9 en punto da noite", 21, 21),
+    ("gl", "hoxe ás 11 en punto da mañá", 11, 11),
+    ("fi", "tänä iltapäivänä kello 3", 15, 15),
+    ("fi", "tänä iltana kello 8", 20, 20),
+])
+def test_the_words_around_the_clock_are_read(lang, text, start, end):
+    span_start, span_end, rest = read(lang, text)
+    assert (span_start, rest) == (datetime(2027, 9, 15, start), "")
+    assert span_end == datetime(2027, 9, 15, end, 1)
+
+
+@pytest.mark.parametrize("hour", (9, 14, 22))
+@pytest.mark.parametrize("text, start", [("tänä aamuna", 5), ("tänä iltapäivänä", 12),
+                                         ("tänä iltana", 18)])
+def test_finnish_this_part_of_the_day_is_today(text, start, hour):
+    """CLDR 47 dayPeriods: fi morning1 05:00, afternoon1 12:00, evening1 18:00."""
+    span_start, _, rest = read("fi", text, datetime(2027, 9, 15, hour))
+    assert (span_start, rest) == (datetime(2027, 9, 15, start), "")
