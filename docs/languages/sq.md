@@ -96,9 +96,7 @@ A test pins each refusal.
 
 6. Are `pardje` and `pasnesër` standard rather than regional?
 
-7. Are `ditë` and `orë` feminine, for the `tre` / `tri` agreement?
-
-8. Is a compositional `vitin e kaluar` also current alongside `vjet`?
+7. Is a compositional `vitin e kaluar` also current alongside `vjet`?
 
 ## Checked examples
 
