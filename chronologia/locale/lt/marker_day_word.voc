@@ -1,4 +1,8 @@
-# "d.", the standard abbreviation of "diena" closing a written date
-# ("kovo 1 d.").  Source: en.wiktionary.org, https://en.wiktionary.org/wiki/diena, synonym section
-# (calendar-date sense: "d.").
+# The day noun after the number of a day: "diena" in the nominative and in the
+# accusative of time, and its abbreviation "d." ("kovo 1 d.").  A count of two or
+# more takes the plural, so the singular is a date.  Source:
+# en.wiktionary.org, https://en.wiktionary.org/wiki/diena, declension table and
+# synonym section (calendar-date sense: "d.").
 d
+diena
+dieną
