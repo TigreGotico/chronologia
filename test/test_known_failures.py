@@ -123,6 +123,26 @@ def test_in_a_broadcast_is_no_clock():
     assert found.span.start_datetime == datetime(2017, 6, 27, 20, tzinfo=timezone.utc)
 
 
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=f"{URL}2768")
+def test_midnight_in_a_title_does_not_hide_the_clock():
+    """"At 6" has no half of the day, so the morning and the evening are right."""
+    found = extract_timespans("tomorrow at 6 midnight movie", "en", datetime(2027, 9, 15, 9))
+    assert [mention.span.start.datetime() for mention in found] in (
+        [datetime(2027, 9, 16, 6)], [datetime(2027, 9, 16, 18)])
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=f"{URL}2767")
+@pytest.mark.parametrize("read, lang, text, remainder", [
+    (extract_timespan, "de", "weck mich um 7:30 uhr", "weck mich"),
+    (extract_recurrence, "de", "weck mich jeden montag um 7:30 uhr", "weck mich"),
+    (extract_recurrence, "de", "weck mich jede nacht um 2:00 uhr", "weck mich"),
+    (extract_timespan, "nl", "zet een wekker om 7:30 uur", "zet een wekker"),
+    (extract_recurrence, "nl", "zet een wekker iedere dag om 7:00 uur", "zet een wekker"),
+])
+def test_the_word_for_o_clock_leaves_with_its_clock(read, lang, text, remainder):
+    assert read(text, lang, JUNE).remainder == remainder
+
+
 @pytest.mark.parametrize("lang, text", [
     ("da", "hver nat klokken 23 indtil december"),
     ("de", "jede nacht um 23 uhr bis dezember"),
