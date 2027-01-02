@@ -48,7 +48,7 @@ class _Event:
         #: the shortest one names the day: "tomorrow" in "this week tomorrow"
         spans = min((fact.days.spans for fact in days if fact.days.spans), default=(),
                     key=lambda spans: spans[0].end - spans[0].start)
-        #: a repeating day in a period: "friday this month"
+        #: a repeating day in a period: "friday in this month"
         self.in_period = any(not fact.days.spans for fact in days) and any(
             span.end - span.start > timedelta(days=1) for span in spans)
         #: the days that the words fix; none for a repeating day
@@ -72,7 +72,7 @@ class _Event:
                 ahead.add((start.hour, start.minute))
             near.append((solution, passed))
         if self.in_period and any(solution.named > self.midnight for solution, _ in near):
-            # "friday this month at 9" said on a friday at 14:00 moves to the next one
+            # "friday in this month at 9" said on a friday at 14:00 moves to the next one
             self.names_date = False
         return near
 

@@ -139,7 +139,7 @@ def _read_one(event: Event, events: Sequence[Event], facts: Sequence[Fact], spec
     words = words_of(spec)
     event = with_clock_parts(event, tokens, words)
     running = _running_periods(event, anchor, spec)
-    event = [fact for fact in event if fact not in running]     # "friday this month"
+    event = [fact for fact in event if fact not in running]     # "friday in this month"
     months = _month_of_a_weekday(event, tokens, spec, as_written)
     if months and _exclusion_governing_veto(
             tokens, {at for fact in event for at in range(*fact.match.span)}, text, spec):
@@ -250,7 +250,7 @@ def with_clock_parts(event: Sequence[Fact], tokens: Sequence[Token],
 
 
 def _running_periods(event: Event, anchor: datetime, spec: LangSpec) -> List[Fact]:
-    """The present month or year beside a weekday, "friday this month" is the next one, and
+    """The present month or year beside a weekday, "friday in this month" is the next one, and
     today beside a count of hours: "today in 5 hours", said at 22:00.  So is the one that
     runs beside a clock: "june at 3"."""
     now = AstroDate.from_datetime(anchor.replace(tzinfo=None))
