@@ -153,6 +153,7 @@ def test_the_clock_beside_other_words(lang, text, start):
     ("en", "the meeting of yesterday was long, today I rest", 26),
     ("es", "la reunión de ayer la repetimos mañana", 26),
     ("pt", "a chuva de ontem deixou o quintal alagado, e passaram a tarde brincando", 26),
+    ("he", "הפגישה של אתמול נמשכה הרבה, ואף אחד לא הספיק לאכול צהריים", 26),
     # "one" counts the thing behind it
     ("en", "yesterday we looked at one house", 26),
     ("ca", "ahir vam arribar a un acord", 26),

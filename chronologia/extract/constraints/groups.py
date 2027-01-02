@@ -190,7 +190,8 @@ def main_event(events: Sequence[Event], tokens: Sequence[Token],
     day of the first event in another one, "remind me sunday evening about school at 8
     am", unless that event opens the text: "tomorrow evening i eat at noon".  With no word
     such as "about", the time beside "remind" counts: :func:`beside_reminder`."""
-    timed = any(has(event, Kind.CLOCK) for event in events)
+    # a noon far behind is a meal: he "צהריים"
+    timed = any(fact.kind is Kind.CLOCK and not is_noon(fact) for event in events for fact in event)
     events = [event for at, event in enumerate(events)
               # "the meeting of yesterday was long, today i rest" has no other time
               if not ((timed or names_period(event)) and dates_a_noun(event, tokens, words))
