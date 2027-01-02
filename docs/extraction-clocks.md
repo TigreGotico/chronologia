@@ -91,7 +91,7 @@ Two ways a daypart resolves:
 
 - **Deictic on its own**. "this morning" is today's morning band. "Tonight" is today's night band (running into tomorrow's small hours). "Last night" is the night that just ended, yesterday's night band, `[yesterday 21:00, today 06:00)`. A bare "morning" defaults to today.
 - **Only with no clock**. Croatian and Serbian `večeras` and Bulgarian `довечера` (this evening) are read where they are the only time in the text. Beside a number, a clock, a unit of time or another day they stay in the remainder, and `u 8 igra Hajduk večeras` is the next eight o'clock. A range word in front blocks them too, also where it is no range: `idemo do bake večeras` is unread, and `Večeras idemo do bake` reads.
-- **Bound to a named day**. "yesterday morning" is the morning band of *yesterday*. "Tomorrow night" is tomorrow's night band. The composition pass folds a lone daypart onto a lone date construction as it folds a lone clock. It narrows the whole day that the date names down to the band. It does not leave the daypart word stranded in the remainder.
+- **Bound to a named day**. "yesterday morning" is the morning band of *yesterday*. "Tomorrow night" is tomorrow's night band. The constraint core joins a daypart to the date of its event, as it joins a clock. It narrows the whole day that the date names down to the band. It does not leave the daypart word stranded in the remainder.
 
 ```python
 from datetime import datetime
