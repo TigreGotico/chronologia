@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.94.44a2](https://github.com/TigreGotico/chronologia/tree/0.94.44a2) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.44a1...0.94.44a2)
+
+**Merged pull requests:**
+
+- refactor: remove the noun-form helpers that only tests call [\#2657](https://github.com/TigreGotico/chronologia/pull/2657) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.44a1](https://github.com/TigreGotico/chronologia/tree/0.94.44a1) (2027-01-01)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.43a1...0.94.44a1)
@@ -514,10 +522,6 @@
 ## [0.86.1a1](https://github.com/TigreGotico/chronologia/tree/0.86.1a1) (2026-12-28)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.86.0a1...0.86.1a1)
-
-**Merged pull requests:**
-
-- fix: the hours of a rule do not end it: "every day from ten in the evening to seven in the morning" [\#2270](https://github.com/TigreGotico/chronologia/pull/2270) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.86.0a1](https://github.com/TigreGotico/chronologia/tree/0.86.0a1) (2026-12-28)
 
