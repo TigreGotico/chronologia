@@ -25,7 +25,12 @@ national = [h for h in holidays_for("PT", 2024)
 names = {h.name for h in national}
 assert "Sexta-feira Santa" in names      # Good Friday, Easter - 2
 assert "Corpo de Deus" in names          # Corpus Christi, Easter + 60
+
+print(is_civil_holiday(AstroDate(2027, 6, 10), "PT"))   # True
+print(len(holidays_for("PT", 2027)))                    # 18
 ```
+
+Each `CivilHoliday` has a `name`, a `span` and a `basis`. `extract_timespan` skips these days when it counts [business days](extraction-dates.md#business-days-in-5-business-days-the-next-working-day) for a jurisdiction.
 
 ## How much is covered
 

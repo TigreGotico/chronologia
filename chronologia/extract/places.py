@@ -48,6 +48,4 @@ def postposition_at(tokens, end, spec):
     """
     if end == len(tokens) or tokens[end].break_before:
         return 0
-    # bn "নয়" is "not" and also the number nine
-    return _match_conn_at(tokens, end, [w.split() for w in spec.postpositions]) \
-        or int(tokens[end].spelled in spec.postpositions)
+    return _match_conn_at(tokens, end, [w.split() for w in spec.postpositions])

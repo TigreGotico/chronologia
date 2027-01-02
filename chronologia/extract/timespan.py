@@ -120,11 +120,11 @@ TimeSpanResult = DateSpanResult
 
 
 class DateTimeEngine:
-    """Convenience facade wiring the stages for one language.
+    """The stages of the extractor for one language, for work on the library itself;
+    a program calls ``extract_timespan``.
 
-    Not a public API surface -- a test/introspection helper that runs the
-    full pipeline (tokenize -> normalise -> match -> resolve) and returns
-    every resolved construction in text order.
+    Runs the full pipeline (tokenize -> normalise -> match -> resolve) and
+    returns every resolved construction in text order.
     """
 
     def __init__(self, spec: LangSpec,
@@ -1073,6 +1073,23 @@ def _from_band(folded, read, bounds, band, spec):
     return DateSpan(start, end.end)
 
 
+def _of_ends_clock(text, tokens, lead, start, parts, engine, anchor):
+    """Whether the "of" at ``lead``, before ``start``, joins a clock to its part of the day:
+    "las doce de la noche a cuatro".  In "las doce de la tarde a cuatro" noon is also the
+    start of the afternoon, so the "of" can open the range."""
+    spec = engine.spec
+    articles = spec.connectors.get("article", ())
+    head = next((i for i in range(start, len(tokens)) if tokens[i].text not in articles), None)
+    if not lead or head is None or tokens[head].text not in parts \
+            or not _cardinals_folded(tokens[lead - 1:lead], spec, text)[0].is_number:
+        return False
+    if not _match_conn_at(tokens, head + 1, _conn_surfaces(spec, "to", _RANGE_TO)):
+        return True     # "a las doce del mediodía, tengo una reunión a las tres"
+    clock, part = (_range_endpoint(text, tokens[at:head + 1], engine, anchor)
+                   for at in (lead - 1, start))
+    return clock is None or part is None or clock[0].start != part[0].start
+
+
 def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
     """A "from A to B" range framed by a daypart before or after it.
 
@@ -1084,23 +1101,27 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
     spec = engine.spec
     leads = _conn_surfaces(spec, "from", _RANGE_FROM) \
         + _conn_surfaces(spec, "between", _RANGE_BETWEEN)
-    words = {w for surface in (*spec.dayparts, *spec.meridiems)
-             for w in surface.split() + surface.replace("-", " ").split()}
+    names = {form for surface in (*spec.dayparts, *spec.meridiems)
+             for form in (surface, surface.replace("-", " "))}
+    words = {w for name in names for w in name.split()}
     marks = [i for i, t in enumerate(tokens) if t.text in words]
+    if marks and names.isdisjoint(tokens[i].text for i in marks):
+        # fr "aller de l'avant" has one word of "avant midi"
+        said = " ".join(t.text for t in tokens)
+        marks = [i for i in marks if any(
+            tokens[i].text in name.split() and name in said for name in names)]
     if not marks:
         return None
     n = len(tokens)
     days = set(spec.named_days) - set(spec.meridiems)
-    articles = spec.connectors.get("article", ())
     bands = {}      # a frame's band does not depend on the lead
     by_words = {}   # and the same words read the same at each place
     for i in range(n):
         k = _match_conn_at(tokens, i, leads)
         if not k:
             continue
-        # es "las doce | de la noche a cuatro de la tarde": the "of" of a clock
-        if i and next((t.text for t in tokens[i + k:] if t.text not in articles), "") in words \
-                and _cardinals_folded(tokens[i - 1:i], spec, text)[0].is_number:
+        is_of = tokens[i].text in spec.connectors.get("of", ())
+        if is_of and _of_ends_clock(text, tokens, i, i + k, words, engine, anchor):
             continue
         frames = [(i - k, i) for k in (5, 4, 3, 2, 1) if i >= k]
         frames += [(j, j + k) for j in range(i + 2, n) for k in (4, 3, 2, 1)
@@ -1173,7 +1194,8 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
                                             scale_mode, band)
                         if read is not None and not read[1][1]:
                             got, stop = read, end
-            if got is None:
+            # es "del | aeropuerto tengo una reunión a las tres de la tarde" is no range
+            if got is None or is_of and got[1][1]:
                 continue
             if after:
                 dated = _range_before_day(text, tokens, i, hi, engine, anchor,

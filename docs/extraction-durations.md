@@ -1,29 +1,26 @@
-# Durations, several mentions and character offsets
+# Lengths of time
 
 <!-- agent-hint
-covers: how extract_duration reads a length of time, how extract_durations finds each length, how extract_timespans finds every date in a sentence and how char_span locates a mention
+covers: how extract_duration and extract_durations read a length of time, and which phrases name no length
 source: chronologia/extract/nseries.py, chronologia/extract/pipeline.py
 generated: no
 verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.argv[1];t=open(p).read();ns={};n=bad=0\nfor b in re.findall(r\"\\x60\\x60\\x60python\\n(.*?)\\x60\\x60\\x60\",t,re.S):\n    if \"# doctest: skip\" in b: continue\n    L=b.split(\"\\n\")\n    for s in ast.parse(b).body:\n        o=io.StringIO()\n        with c.redirect_stdout(o): exec(compile(ast.Module([s],[]),p,\"exec\"),ns)\n        n+=isinstance(s,ast.Assert)\n        m=re.match(r\"^\\s*print\\(.*\\)\\s+# (.+)$\",L[s.end_lineno-1]) if isinstance(s,ast.Expr) and s.lineno==s.end_lineno else None\n        if m: n+=1; bad|=m[1].strip()!=o.getvalue().strip()\nsys.exit(bad or n==0)\n")' docs/extraction-durations.md
 see: docs/extraction.md, docs/extraction-recurrence.md
 -->
 
-This page answers: how long is the time a phrase names, and how many dates does a sentence hold?
+This page answers: how long is the time that a phrase names?
 
 ```python
-from datetime import datetime, timedelta
-from chronologia import extract_timespan
+from chronologia import extract_duration
 
-anchor = datetime(2017, 6, 27, 13, 4)   # a Tuesday afternoon; the examples below reuse it
+duration, remainder = extract_duration("the meeting lasts two hours and a half", "en")
+print(duration)    # 2:30:00
+print(remainder)   # the meeting lasts
 ```
 
-```python
-from chronologia import extract_timespan
-```
+`extract_duration` runs on the same pipeline as `extract_timespan`: the language tokeniser, the number fold (numtag, or the `numfold_*` module of the language) and the typed vocabulary maps. So every language is data only. For "how often?" see [recurring phrases](extraction-recurrence.md).
 
-`extract_duration` answers "how long?" and `extract_timespans` answers "how many?". Both run on the same shared pipeline as `extract_timespan`: the language tokeniser, the number fold (numtag, or the `numfold_*` module of the language) and the typed vocabulary maps. So every language is still data only. For "how often?" see [recurring phrases](extraction-recurrence.md).
-
-## How long? `extract_duration`
+## What a length is
 
 A **duration** is a *length* of time, not a place on the calendar: "half an hour" is thirty minutes wherever you start counting. `extract_duration` returns a plain [`datetime.timedelta`](https://docs.python.org/3/library/datetime.html#timedelta) and the leftover text, never a calendar span.
 
@@ -186,38 +183,5 @@ assert result.duration == timedelta(hours=2)
 
 Above one, a count of centuries reads only with a form that is a plural and no singular: "19 siglos", "5 веков". Another form is also how an ordinal is written, so "2 века", "2 yüzyıl" and "4 century" name no length. A plural that closes a list or a range ("19 и 20 веков", "18-19 веков") names no length. A Roman numeral or an ordinal is never a count. A number with a slash is no count ("19/20 веков"). A fraction that is not a whole number reads with any form: "a century and a half", "anderhalve eeuw".
 
-## How many dates? `extract_timespans`
-
-One sentence can carry more than one date. Where `extract_timespan` collapses to the first, `extract_timespans` (plural) returns **all** non-overlapping mentions in reading order. Each is a `TimeMention` that carries its resolved `span`, the surface `text` it was read from, and its half-open `token_span` extent. A clock time right after a date composes onto that day, exactly as the single edge composes them. A range of clocks and the day beside it are one mention too: "from 8 to 10 tomorrow and from 2 to 4 on friday" gives two.
-
-```python
-from chronologia import extract_timespans
-from datetime import datetime
-
-anchor = datetime(2017, 6, 27, 13, 4)   # a Tuesday
-mentions = extract_timespans("meet friday at 3 or monday at noon", "en", anchor)
-
-assert [m.text for m in mentions] == ["friday at 3", "monday at noon"]
-assert mentions[0].span.start.hour == 3     # friday 2017-06-30 03:00
-assert mentions[1].span.start.hour == 12    # monday 2017-07-03 12:00
-assert mentions[0].token_span == (1, 4)
-
-# a sentence with nothing temporal yields an empty list, never an error
-assert extract_timespans("nothing temporal here", "en", anchor) == []
-```
-
-## Character offsets: locating each mention in the utterance
-
-`extract_timespans`, the multi-mention edge, tags each `TimeMention` with a `char_span`. This is a half-open `(start, end)` **character** range into the *original* utterance. It comes from the offsets that the tokenizer recorded. The library never searches the string again to find it. So slicing the utterance with it recovers the exact substring the mention was read from, even after spelled-number folding rewrote the tokens:
-
-```python
-from chronologia.extract.nseries import extract_timespans
-
-utterance = "let's meet on 2026-07-05 at 3pm"
-mention = extract_timespans(utterance, "en", anchor)[0]
-cs, ce = mention.char_span
-assert utterance[cs:ce] == "2026-07-05 at 3pm"
-```
-
 ---
-[← Ranges and open-ended ranges](extraction-ranges.md) · [Home](index.md) · [Recurring phrases →](extraction-recurrence.md)
+[← Ranges and open-ended ranges](extraction-ranges.md) · [Home](index.md) · [Every date in a text →](extraction-mentions.md)

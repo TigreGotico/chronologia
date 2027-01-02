@@ -13,7 +13,7 @@ from chronologia.extract.constraints.clocks import (THIS_PART, clock_facts,
 from chronologia.extract.constraints.days import (day_numbers, day_set, is_instant,
                                                   is_of_unread_noun, on_date,
                                                   weekday_facts)
-from chronologia.extract.constraints.parts import is_night, part_facts
+from chronologia.extract.constraints.parts import is_night, is_this_behind, part_facts
 from chronologia.extract.constraints.values import DAY_BREAK, DaySet, Fact, Kind
 from chronologia.extract.constraints.words import is_repeated, touches, words_of
 from chronologia.extract.model import LangSpec, Match, Resolution, Token
@@ -70,8 +70,9 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
         elif match.construction == "year_ref" and match.span == (0, 1) and len(resolved) == 2 \
                 and any(other.construction == "weekday_ref" for other, _ in resolved):
             continue    # no year of a weekday: "1500 on friday"
-        elif (match.construction == "rel_period" or match.construction == "weekday_ref"
-              and spec.units.get(tokens[match.span[0]].text) == "day") \
+        elif (match.construction == "rel_period"
+              or match.construction in ("weekday_ref", "holiday_ref")
+              and any(spec.units.get(token.text) == "day" for token in tokens[slice(*match.span)])) \
                 and is_repeated(match, tokens, spec) \
                 and any(other.construction in _CLOCKS for other, _ in resolved):
             # fr "à midi chaque jour cette semaine" is not today, and "every day before
@@ -178,12 +179,10 @@ def _part_beside(match: Match, resolution: Resolution,
         day = on_date(AstroDate.from_datetime(anchor), spec.named_days[word])
         return [Fact(Kind.DAY, match, resolution, days=DaySet((day,)))]
     # da "i formiddag" is today, "om formiddagen" and "i nat" are the next one
-    # vi "chiều nay" has it behind, and da "fredag aften | i 2027" has another word there
     apart = {at for other, _ in resolved if other is not match for at in range(*other.span)}
-    of_today = not is_night(spec, word) and any(
-        tokens[at].text in spec.connectors.get("thisdeixis", ())
-        for at in (start - 1, end) if 0 <= at < len(tokens) and at not in apart
-        and not (at == end and tokens[at].text in words_of(spec).on | words_of(spec).glue))
+    of_today = not is_night(spec, word) and (
+        is_this_behind(tokens, end, spec) or start > 0 and start - 1 not in apart
+        and tokens[start - 1].text in spec.connectors.get("thisdeixis", ()))
     facts = part_facts(match, resolution, spec, anchor, of_today)
     if len(facts) == 1 and is_night(spec, word) and any(
             spec.rel_markers.get(token.text, 0) < 0 for token in tokens[end:end + 1]):

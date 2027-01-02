@@ -63,6 +63,7 @@ from chronologia.extract.timespan import (_RANGE_AND, _RANGE_BETWEEN, _RANGE_FRO
                                           _reason_flag, extract_timespan)
 from chronologia.extract.vetoes import (_bare_part_of_day_veto,
                                         _exclusion_governing_veto,
+                                        _counted_units_veto,
                                         _exclusion_vetoes, _greeting_veto,
                                         ends_clock_range,
                                         _indefinite_daypart_phrase,
@@ -1216,6 +1217,7 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
         return (crosses_a_count(match)
                 or _refused_reason_veto(tokens, match, spec)
                 or _greeting_veto(tokens, match, spec)
+                or _counted_units_veto(match, spec)
                 or _month_noun_veto(tokens, match, spec)
                 or _minute_noun_veto(tokens, match, spec)
                 or _relday_daypart_homograph_veto(tokens, match, spec)

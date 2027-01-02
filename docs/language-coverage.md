@@ -10,9 +10,9 @@ see: docs/languages/index.md, docs/adding-a-language.md, CONTRIBUTING.md
 
 This page answers: how well does each language read, and which constructions do the early locales omit?
 
-Sixty-five languages load. They are not all tested to the same depth, and three bands say how deep. Inside each band, the languages that have a language leader come first, in leader order. The other languages follow in code order.
+Sixty-five languages load. They are not all tested to the same depth, and three bands say how deep. Inside each band, the languages that have a language leader come first. A language leader is a native speaker who reviews the language for the project. The other languages follow in code order.
 
-![Test rows that pass, by feature and leader locale. Spoken rows exist for Portuguese (1143), Spanish, French, Italian, German, Dutch, Danish and Kabyle; Hindi, Bengali and Marwari have none. Bengali has rows for only two features and Marwari for three.](img/support_rows.png)
+![Test rows that pass, by feature, for the languages with a language leader. Spoken rows exist for Portuguese (1143), Spanish, French, Italian, German, Dutch, Danish and Kabyle; Hindi, Bengali and Marwari have none. Bengali has rows for only two features and Marwari for three.](img/support_rows.png)
 
 `img/plot_support.py` runs the test files of these languages and makes this figure. [The support table](languages/index.md#support-table) gives the status of each feature.
 

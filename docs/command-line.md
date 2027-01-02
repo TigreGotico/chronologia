@@ -25,12 +25,12 @@ A script or test can call the same entry point in-process. Give `main` an argume
 ```python
 from chronologia.__main__ import main
 
-main(["easter", "2024"])                # prints: Easter 2024 (gregorian): 2024-03-31
-main(["convert", "2024-06-01", "--to", "coptic"])
-main(["when", "1984-06?"])
+main(["easter", "2024"])                            # Easter 2024 (gregorian): 2024-03-31
+main(["convert", "2024-06-01", "--to", "coptic"])   # gregorian 2024-06-01 = coptic 1740-09-24
+main(["when", "1984-06?"])                          # 1984-06? -> [1984-06-01T00:00:00, 1984-07-01T00:00:00) [?]
 ```
 
 Years before the common era need argparse's `--` separator, so the leading `-` is not read as a flag: `chronologia convert --from julian --to gregorian -- -0043-03-15`.
 
 ---
-[← Civil holidays](civil-holidays.md) · [Home](index.md) · [Design: the developer's tour →](design.md)
+[← Civil holidays](civil-holidays.md) · [Home](index.md) · [Public names →](reference.md)

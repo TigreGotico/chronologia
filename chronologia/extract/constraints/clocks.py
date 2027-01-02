@@ -8,7 +8,8 @@ from datetime import datetime, time, timedelta
 from typing import List, Optional, Sequence, Tuple
 
 from chronologia.astrodate import AstroDate, DateSpan
-from chronologia.extract.constraints.parts import is_form_of_part, part_facts, part_of_day
+from chronologia.extract.constraints.parts import (is_form_of_part, is_this_behind,
+                                                 part_facts, part_of_day)
 from chronologia.extract.constraints.values import Fact, Kind, PartOfDay
 from chronologia.extract.constraints.words import Words, touches, words_of
 from chronologia.extract.model import LangSpec, Match, Resolution, Token
@@ -378,10 +379,12 @@ def _unread_part(match: Match, spec: LangSpec, tokens: Sequence[Token],
 
 def _is_of_today(match: Match, meridiem: Token, spec: LangSpec,
                  tokens: Sequence[Token]) -> bool:
-    """Whether "this" leads the part of the day in a clock match: tr "bu | akşam saat 10"."""
-    at = match.span[0]
-    return match.construction == THIS_PART or at > 0 and meridiem.index == at \
-        and spec.rel_markers.get(tokens[at - 1].text) == 0
+    """Whether "this" is beside the part of the day in a clock match: tr "bu | akşam saat
+    10", vi "ba giờ chiều | nay"."""
+    at, end = match.span
+    return (match.construction == THIS_PART
+            or meridiem.index == at > 0 and spec.rel_markers.get(tokens[at - 1].text) == 0
+            or meridiem.index == end - 1 and is_this_behind(tokens, end, spec))
 
 
 def _is_word_apart(match: Match, meridiem: Token, spec: LangSpec,

@@ -42,15 +42,15 @@ Cite every linguistic and calendrical fact. A word list entry says where the sur
 
 Write the test first and check that it fails before the fix. Derive every expected value without this library, by hand or from another source ([CONTRIBUTING.md](CONTRIBUTING.md)). Each language needs a corpus of at least 100 cases. It also needs a block that asserts the same spans as English. `test/test_language_parity.py` enforces both ([docs/adding-a-language.md](docs/adding-a-language.md)).
 
-Every holiday rule needs a frozen gold value in `test/holiday_golds/`. A tier floor stops the provenance counts from shrinking ([docs/transparency.md](docs/transparency.md)).
+Every holiday rule needs an expected date in `test/holiday_golds/`. `_tier_floor.json` stops the counts of each kind of source from shrinking ([docs/transparency.md](docs/transparency.md)).
 
-Numbers: numtag reads the numbers of the languages in `NUMTAG_LANGS` in `chronologia/extract/numlayer.py`. The other 18 locales use their own `numfold_*` module, or read no spelled numbers yet. The table is in [docs/languages/index.md](docs/languages/index.md).
+Numbers: numtag reads the numbers of the languages in `NUMTAG_LANGS` in `chronologia/extract/numlayer.py`. The other 17 locales use their own `numfold_*` module, or read no spelled numbers yet. The table is in [docs/languages/index.md](docs/languages/index.md).
 
 Ambiguous phrases follow [docs/rulings.md](docs/rulings.md). A change to a ruling changes that page. `test/ruling17_pins.txt`, `test/ruling23_pins.txt` and `test/ruling1_pins.txt` list the tests whose expected value a ruling changed. `test/test_ruling1_pins.py` checks that every test in `test/ruling1_pins.txt` still exists.
 
-Every python block in `README.md` and `docs/*.md` must run. `test/test_docs_examples.py` runs them ([CONTRIBUTING.md](CONTRIBUTING.md)). Mark an illustrative block with `# doctest: skip`.
+Every example in `README.md` and `docs/` must run and print the value that the page shows. `test/test_docs_examples.py` checks it ([CONTRIBUTING.md](CONTRIBUTING.md)). Mark an illustrative block with `# doctest: skip`.
 
-A phrase that names a date the calendar rejects ("29 February 2017", "every 31st of April") returns `None`. Pass `impossible="raise"` to get an `ImpossibleDateError` instead ([docs/extraction.md](docs/extraction-refusals.md#impossible-dates-and-out-of-range-ordinals)). `test/test_impossible_date_error.py` covers it.
+A phrase that names a date the calendar rejects ("29 February 2017", "every 31st of April") returns `None`. Pass `impossible="raise"` to get an `ImpossibleDateError` instead ([docs/extraction-refusals.md](docs/extraction-refusals.md#impossible-dates-and-out-of-range-ordinals)). `test/test_impossible_date_error.py` covers it.
 
 Pull request titles follow [conventional commits](CONTRIBUTING.md). `.github/workflows/conventional-label.yaml` labels the pull request from its title. The release workflow picks the version bump from the labels. `feat:` is for user-visible features.
 
