@@ -54,20 +54,6 @@ TUESDAY, JUNE = datetime(2017, 6, 27, 13, 4), datetime(2026, 6, 10, 9)
     pytest.param(lang, now, text, start, marks=pytest.mark.xfail(
         strict=True, raises=AssertionError, reason=f"{URL}{issue}"))
     for issue, lang, now, text, start in [
-        (2715, "da", JUNE, "hver nat klokken 23 indtil december",
-         JUNE.replace(hour=23)),
-        (2715, "de", JUNE, "jede nacht um 23 uhr bis dezember",
-         JUNE.replace(hour=23)),
-        (2715, "fy", JUNE, "elke nacht om 23 oere oant desimber",
-         JUNE.replace(hour=23)),
-        (2715, "nb", JUNE, "hver natt klokka 23 til desember",
-         JUNE.replace(hour=23)),
-        (2715, "nl", JUNE, "elke nacht om 23 uur tot december",
-         JUNE.replace(hour=23)),
-        (2715, "nn", JUNE, "kvar natt klokka 23 til desember",
-         JUNE.replace(hour=23)),
-        (2715, "sv", JUNE, "varje natt klockan 23 till december",
-         JUNE.replace(hour=23)),
         (2684, "az", TUESDAY, "Bu gün günorta saat üçdə müdirlə görüşü təyin etdim, unutma.",
          TUESDAY.replace(hour=15, minute=0)),
         (2684, "az", TUESDAY, "Həkimlə görüşü bu gün günorta saat üçə təyin etdim, gecikməsən yaxşı olar.",
@@ -77,6 +63,21 @@ TUESDAY, JUNE = datetime(2017, 6, 27, 13, 4), datetime(2026, 6, 10, 9)
     ]])
 def test_the_list_has_one_time(lang, now, text, start):
     assert [found.span.start.datetime() for found in extract_timespans(text, lang, now)] == [start]
+
+
+@pytest.mark.parametrize("lang, text", [
+    ("da", "hver nat klokken 23 indtil december"),
+    ("de", "jede nacht um 23 uhr bis dezember"),
+    ("fy", "elke nacht om 23 oere oant desimber"),
+    ("nb", "hver natt klokka 23 til desember"),
+    ("nl", "elke nacht om 23 uur tot december"),
+    ("nn", "kvar natt klokka 23 til desember"),
+    ("sv", "varje natt klockan 23 till december"),
+])
+def test_the_end_of_a_nightly_rule_is_no_second_time(lang, text):
+    """"Each night at 23 until december", #2715."""
+    found = extract_timespans(text, lang, JUNE)
+    assert [mention.span.start.datetime() for mention in found] == [datetime(2026, 6, 10, 23)]
 
 
 def test_every_day_before_friday_is_a_rule():
