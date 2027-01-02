@@ -71,7 +71,7 @@ PRECEDENCE: Dict[str, int] = {
     # month names (Ramadan is both the holiday and the Hijri month) or overlap a
     # calendar construction ("ramadan 1446" is a Hijri month+year, not a holiday
     # in year 1446). On an EQUAL-length span the calendar family must win, so
-    # holiday_ref sits just below the reckoned/nongregorian and calendar_date
+    # holiday_ref sits just below the reckoned_date and calendar_date
     # tiers: a same-span calendar reading is preferred, a longer holiday span is
     # not (the holiday surface has no calendar competitor of equal length there).
     "holiday_ref": 6,
@@ -130,11 +130,9 @@ PRECEDENCE: Dict[str, int] = {
     "numeric_day_month": 4,
     # three spoken numbers read as day, month and year: a full literal date
     "spoken_numeric_date": 4,
-    # reckoned_date (and its legacy alias nongregorian_date) -- the unified
-    # calendar/era family; more specific vocabulary wins over calendar_date
+    # reckoned_date: the calendar/era family; more specific vocabulary wins over calendar_date
     "hebrew_new_year": 1,
     "reckoned_date": 5,
-    "nongregorian_date": 5,
     "calendar_date": 6,
     "subdivision_time": 6,
     # a bare year is the least specific calendar reference: any more specific

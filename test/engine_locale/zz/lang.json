@@ -9,7 +9,7 @@
       "orders": ["MONTH DAY? YEAR?", "DAY of MONTH YEAR?"],
       "prefer_future": true
     },
-    "nongregorian_date": {
+    "reckoned_date": {
       "orders": ["CAL_MONTH DAY? YEAR?", "DAY of CAL_MONTH YEAR?"],
       "prefer_future": true
     },

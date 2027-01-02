@@ -10,7 +10,7 @@ see: docs/languages/index.md, docs/extraction.md
 
 This page records where each construction of the Persian (`fa`) locale comes from, which ones rest on weaker evidence and which ones it refuses. Numbers are read by numtag (`NUMTAG_LANGS` in `chronologia/extract/numlayer.py`).
 
-Persian ships two independent calendars for the same vocabulary of markers, ranges and offsets. The split between them is the first thing to understand. `year_ref` defaults to the Solar Hijri (Jalali) calendar for a bare four-digit year in the range 1200-1500 (the ordinary range of a contemporary Persian date, such as `۱۴۰۳`) and falls through to Gregorian outside that window or when the explicit `میلادی` ("Gregorian/AD") marker is present. `calendar_date` reads Gregorian month names. `nongregorian_date` reads the Solar Hijri month names against the same day/month/year orders. So `۱۵ اسفند ۱۴۰۲` and `15 مارس 2024` both resolve, through two different grammars sharing one vocabulary shape.
+Persian ships two independent calendars for the same vocabulary of markers, ranges and offsets. The split between them is the first thing to understand. `year_ref` defaults to the Solar Hijri (Jalali) calendar for a bare four-digit year in the range 1200-1500 (the ordinary range of a contemporary Persian date, such as `۱۴۰۳`) and falls through to Gregorian outside that window or when the explicit `میلادی` ("Gregorian/AD") marker is present. `calendar_date` reads Gregorian month names. `reckoned_date` reads the Solar Hijri month names against the same day/month/year orders. So `۱۵ اسفند ۱۴۰۲` and `15 مارس 2024` both resolve, through two different grammars sharing one vocabulary shape.
 
 The second thing to know is the direction of the postpositional markers. `marker_position` is set to `post`. A determiner such as `آینده` ("next") or `گذشته` ("last/past") follows the noun it modifies rather than leading it, matching ordinary Persian word order: `هفتهٔ آینده`, the week the coming, not a leading "next week".
 
@@ -26,7 +26,7 @@ To read a phrase, call `extract_timespan` with the phrase, the locale code and a
 
 ## What ships
 
-**Weekdays and months** ship. The vocabulary cites Unicode CLDR 47 for most of them. The Gregorian month names are French-derived transliterations (`ژانویه`, `فوریه` …), the ordinary form in Persian print and broadcast for a Gregorian date. The Solar Hijri months (`فروردین` through `اسفند`) are a separate twelve-entry vocabulary keyed `month_solar_hijri_arithmetic_N`, read only through the `nongregorian_date` construction.
+**Weekdays and months** ship. The vocabulary cites Unicode CLDR 47 for most of them. The Gregorian month names are French-derived transliterations (`ژانویه`, `فوریه` …), the ordinary form in Persian print and broadcast for a Gregorian date. The Solar Hijri months (`فروردین` through `اسفند`) are a separate twelve-entry vocabulary keyed `month_solar_hijri_arithmetic_N`, read only through the `reckoned_date` construction.
 
 **The date line** is little-endian for both calendars: `DAY MONTH YEAR?` or `MONTH DAY? YEAR?`, with the year optional in either order.
 

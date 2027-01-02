@@ -187,7 +187,7 @@ Precedence is **not** the first tie-breaker. Span length is. Two candidates only
 | 2 | `scoped_ordinal`, `month_fuzzy`, `half_period`, `month_day_ref`, `decade_ref` |
 | 3 | `season_ref` |
 | 4 | `iso_date` |
-| 5 | `reckoned_date`, `nongregorian_date` |
+| 5 | `reckoned_date` |
 | 6 | `calendar_date`, `subdivision_time`, `year_ref` |
 | 7 | `clock_time` |
 | 8 | `weekday_ref`, `cycle_ref`, `daypart_ref`, `named_day_after`, `named_day_before`, `weekday_offset` |
