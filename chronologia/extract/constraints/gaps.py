@@ -113,11 +113,17 @@ class Gap(NamedTuple):
     breaks_between: bool    # punctuation elsewhere
 
 
+def end_before(event: Event, phrase: Event, tokens, words: Words) -> int:
+    """Where ``event`` ends in front of ``phrase``, with the hour word behind its clock: hr
+    "u dva sata | poslijepodne"."""
+    end = event[-1].match.span[1]
+    return end + (event[-1].kind is Kind.CLOCK and end < phrase[0].match.span[0]
+                  and not tokens[end].break_before
+                  and words.spec.units.get(tokens[end].text) == "hour")
+
+
 def gap_between(event: Event, phrase: Event, tokens, words: Words) -> Gap:
-    end, start = event[-1].match.span[1], phrase[0].match.span[0]
-    if event[-1].kind is Kind.CLOCK and end < start and not tokens[end].break_before \
-            and words.spec.units.get(tokens[end].text) == "hour":
-        end += 1        # hr "danas u dva sata | poslijepodne"
+    end, start = end_before(event, phrase, tokens, words), phrase[0].match.span[0]
     opening = start
     while opening > end and not tokens[opening].break_before \
             and tokens[opening - 1].text in words.glue:

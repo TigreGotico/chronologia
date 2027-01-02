@@ -6,9 +6,9 @@ from typing import List, Optional, Sequence, Tuple
 from chronologia.extract.constraints.clocks import is_noon
 from chronologia.extract.constraints.days import counts_days, is_instant
 from chronologia.extract.constraints.gaps import (MONTH, WEEK, YEAR, Event, Gap, beside_reminder,
-                                                  dates_a_noun, distinct, gap_between, has,
-                                                  is_frame, labels, names_past,
-                                                  names_period, names_topic,
+                                                  dates_a_noun, distinct, end_before,
+                                                  gap_between, has, is_frame, labels,
+                                                  names_past, names_period, names_topic,
                                                   one_day_each, opens_clause,
                                                   phrase_end, says_only_time, sentence_ends,
                                                   stands_behind_a_place,
@@ -463,7 +463,8 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
                  or part[0].is_weekday() and closes):
         return TOUCH, True      # "in a week, friday july 7", "in a week, on friday"
     if one_date and not opens_clause(event, part, tokens, words) \
-            or touches(event[-1].match.span, part[0].match.span, tokens, words) and (
+            or touches((0, end_before(event, part, tokens, words)),
+                       part[0].match.span, tokens, words) and (
                 shares or _contradicts_own_part(event, part)
                 # es "a las 7 mañana | esta noche salgo"
                 and (closes or not has(part, Kind.DAY))):
@@ -619,9 +620,10 @@ def is_governed(event: Event, phrase: Event, tokens, words: Words) -> bool:
         return True
     return at >= 0 and (
         tokens[at].text in words.governs
-        # nn "flyttar vi til i dag, kvart på tre" has a new time, and no end
-        and not (at > 0 and tokens[at].text in words.goals
-                 and words.spec.units.get(tokens[at - 1].text) != "day")
+        # nn "flyttar vi til i dag, kvart på tre" has a new time, and no end of a range
+        and not (at > 0 and tokens[at].text in words.goals and not (
+            tokens[at - 1].is_number or words.is_day(tokens[at - 1])
+            or words.spec.units.get(tokens[at - 1].text) == "day"))
         and (phrase[0].kind is Kind.PART or tokens[at].text not in words.for_day)
         or at > 0 and tokens[at].text in words.ends and words.is_day(tokens[at - 1]))
 

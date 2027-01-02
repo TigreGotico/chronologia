@@ -123,6 +123,7 @@ TUESDAY = datetime(2017, 6, 27, 13, 4)
 @pytest.mark.parametrize("lang, text, start", [
     # the hour word between the clock and its part of the day
     ("hr", "danas u dva sata poslijepodne", datetime(2017, 6, 27, 14)),
+    ("hr", "u dva sata poslijepodne dolazi majstor", datetime(2017, 6, 27, 14)),
     ("nb", "i dag klokka sju i kveld for å planlegge sommerturen", datetime(2017, 6, 27, 19)),
     ("nn", "flyttar vi til i dag, kvart på tre om ettermiddagen", datetime(2017, 6, 27, 14, 45)),
     ("cs", "do systému jsem zapsal dnešní příchod na půl deváté ráno", datetime(2017, 6, 27, 8, 30)),
@@ -136,6 +137,12 @@ TUESDAY = datetime(2017, 6, 27, 13, 4)
     ("fr", "un vol de 8 heures demain à 10h", datetime(2017, 6, 28, 10)),
     ("es", "una reunión de 2h el viernes a las 9", datetime(2017, 6, 30, 9)),
     ("pt", "um voo de 8h no domingo às 10", datetime(2017, 7, 2, 10)),
+    # no length, but the clock of another thing
+    ("nl", "annuleer de wekker van 7 uur, mijn trein gaat om 8:15", datetime(2017, 6, 27, 19)),
+    ("nl", "de trein van 7 uur is weg, de volgende gaat om 8:15", datetime(2017, 6, 27, 19)),
+    ("ru", "отмени будильник на 7 часов, поезд в 8:15", datetime(2017, 6, 27, 19)),
+    ("es", "cancela la alarma de la una o las dos", datetime(2017, 6, 28, 1)),
+    ("gl", "á unha ou ás dúas", datetime(2017, 6, 28, 1)),
     # the evening is that of the other clause
     ("en", "dentist at 3, tonight we party", datetime(2017, 6, 27, 15)),
     ("nl", "tandarts om 3 uur, vanavond feest", datetime(2017, 6, 27, 15)),
@@ -144,6 +151,8 @@ TUESDAY = datetime(2017, 6, 27, 13, 4)
     ("en", "call me at 4 about the concert tonight", datetime(2017, 6, 27, 16)),
     ("en", "wake me at 2, tonight", datetime(2017, 6, 28, 2)),
     ("en", "noon meeting tomorrow at 1", datetime(2017, 6, 28, 13)),
+    # "for" opens what the alarm is for, and "am" says nothing about an evening
+    ("en", "alarm for 5 for 8 am flight", datetime(2017, 6, 28, 5)),
 ])
 def test_the_clock_beside_other_words(lang, text, start):
     assert extract_timespan(text, lang, TUESDAY).span.start == start
