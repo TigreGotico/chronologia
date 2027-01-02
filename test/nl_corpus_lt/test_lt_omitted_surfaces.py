@@ -59,13 +59,6 @@ def test_no_quarter_hour_clock(text):
     nomatch(text)
 
 
-@pytest.mark.parametrize("text", ["pusė vienuoliktos", "pusė trečios"])
-def test_ordinal_hour_is_not_the_toward_hour_form(text):
-    """The hour named by "pusė" is the cardinal genitive ("pusė vienuolikos"),
-    not an ordinal; the ordinal shape is refused rather than guessed."""
-    nomatch(text)
-
-
 @pytest.mark.parametrize("text", ["du šimtai penkiasdešimt dienų"])
 def test_spelled_hundreds_need_a_marker(text):
     """A spelled quantity is still only a quantity without a direction

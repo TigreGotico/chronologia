@@ -525,10 +525,11 @@ The object lists what the `.voc` files cannot say. Every key is optional:
 - `compounds`: rows `{"heads": {head: reading}, "tails": [...]}`. A word that is exactly a head and a tail splits into two tokens before range detection, so "morgenochtend" reads as "morgen" and "ochtend".
 - `fraction_counts`: rows that fold the count 1 and a fraction word into the fraction. A row names `word` and `value`. A row with `unit` makes the fraction word name that unit ("en kvart" is a quarter of an hour), unless the next word is in `not_before`.
 - `h_clock_markers`: the words before which "21h30" is a clock time. Without a marker "21h30" is a duration.
+- `year_adverbs`: rows `{"words": {word: [marker, year noun]}}` for one word that names the last, this or next year. Albanian "vjet" reads as "e kaluar vit". A word that is also in `unit_year.voc` stays a counted noun behind a number, as in "dy vjet" (two years).
 
 Every row may carry a `source`, a string that cites where its data comes from: a dictionary entry, a corpus sentence, a numtag issue. The schema refuses any other key in a row, so a misspelt key is an error and not a silent default.
 
-The fold also reads the `clock_fraction_*.voc`, `scale_*.voc`, `marker_since.voc`, `marker_until.voc`, `unit_*.voc`, `month_*.voc` and `currency*.voc` files of the locale. They tell a count from a year and keep the half of a clock hour a word.
+The fold also reads the `clock_fraction_*.voc`, `clock_dir_*.voc`, `marker_indef.voc`, `scale_*.voc`, `marker_since.voc`, `marker_until.voc`, `unit_*.voc`, `month_*.voc` and `currency*.voc` files of the locale. They tell a count from a year and keep the half of a clock hour a word.
 
 If your language has no number fold, leave `number_fold` out. chronologia still reads digits, but not spelled-out number words. Nothing else in `lang.json` depends on it.
 

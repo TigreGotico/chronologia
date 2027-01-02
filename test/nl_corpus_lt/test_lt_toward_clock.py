@@ -30,6 +30,13 @@ def _next_time(h, mi):
     ("pusė dvylikos", 11, 30),
     ("pusė vienos", 12, 30),
     ("pusė dviejų", 1, 30),
+    # the ordinal names the same coming hour: "pusę vienuoliktos (10.30)",
+    # "pusę trečios (14.30)", "pusė aštuntos (7.30)", Stumbrienė et al.,
+    # Sėkmės! 1 knyga, 2021, p. 70
+    ("pusė vienuoliktos", 10, 30),
+    ("pusė trečios", 2, 30),
+    ("pusė aštuntos", 7, 30),
+    ("pusė pirmos", 12, 30),
 ])
 def test_half_names_the_coming_hour(text, h, mi):
     assert start(text) == moved(_next_time(h, mi), ANCHOR)

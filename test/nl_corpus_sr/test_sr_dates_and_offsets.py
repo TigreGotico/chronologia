@@ -11,9 +11,7 @@ from datetime import timedelta
 
 import pytest
 
-from chronologia.extract.numfold_slavic import sr_lat2cyr
-
-from ._corpus import ANCHOR, ad, nomatch, remainder, span, start
+from ._corpus import ANCHOR, ad, nomatch, remainder, span, sr_lat2cyr, start
 
 
 def _cyr(phrase: str) -> str:

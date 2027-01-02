@@ -63,7 +63,27 @@
  "guards": {
   "bare_year_min_digits": 4
  },
- "hook": "chronologia.extract.numfold_albanian:fold_sq",
+ "number_fold": {
+  "year_adverbs": [
+   {
+    "words": {
+     "vjet": [
+      "e kaluar",
+      "vit"
+     ],
+     "sivjet": [
+      "këtë",
+      "vit"
+     ],
+     "mot": [
+      "e ardhshëm",
+      "vit"
+     ]
+    },
+    "source": "Unicode CLDR 47, dateFields.json for sq: the relative types -1, 0 and 1 of the year field.  en.wiktionary has an adverb entry for each word."
+   }
+  ]
+ },
  "base_grammar": {
   "marker_position": "both"
  }

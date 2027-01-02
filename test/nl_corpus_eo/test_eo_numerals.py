@@ -1,4 +1,4 @@
-"""The Esperanto numeral fold (:mod:`chronologia.extract.numfold_esperanto`),
+"""The Esperanto numbers,
 exercised through the "antaŭ N tagoj" (N days ago) relative-offset frame so
 every value is checked against real date arithmetic, never the fold's own
 output.

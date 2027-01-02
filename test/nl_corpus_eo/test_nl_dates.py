@@ -56,10 +56,9 @@ def test_dangling_of_before_a_bare_month_leaves_it_stranded():
 
 @pytest.mark.parametrize("text,y,m,d", [
     # the DIGIT ordinal day ("15-a" = 15th): the tokenizer shears the
-    # hyphen into a bare digit plus a dangling "a"/"an" fragment, which
-    # numfold_esperanto glues back onto the digit (see
-    # ``_digit_ordinal_rewrite``) so it binds the same DAY slot the
-    # spelled ordinal does -- both with and without the leading article,
+    # hyphen into a bare digit plus a dangling "a"/"an" fragment, which the
+    # ``ordinal_suffixes`` of lang.json glue back onto the digit, so it binds
+    # the same DAY slot the spelled ordinal does -- both with and without the leading article,
     # and with the accusative "-an" a fully-specified date takes.
     ("la 15-a de marto", 2018, 3, 15), ("la 3-a de januaro", 2018, 1, 3),
     ("la 1-a de aprilo", 2018, 4, 1), ("15-a de marto", 2018, 3, 15),

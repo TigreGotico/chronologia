@@ -54,5 +54,10 @@
  "guards": {
   "bare_year_min_digits": 4
  },
- "hook": "chronologia.extract.numfold_esperanto:fold_eo"
+ "number_fold": {
+  "ordinal_suffixes": [
+   "a",
+   "an"
+  ]
+ }
 }

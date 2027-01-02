@@ -102,7 +102,7 @@
  "guards": {
   "bare_year_min_digits": 4
  },
- "hook": "chronologia.extract.numfold_slavic:fold_sr",
+ "number_fold": {},
  "base_grammar": {
   "extend": {
    "weekday_ref": [
