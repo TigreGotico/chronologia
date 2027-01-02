@@ -3,7 +3,7 @@
 The change that repairs a reading makes the run red, and moves the row to a test of its own.
 """
 import csv
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -54,20 +54,6 @@ TUESDAY, JUNE = datetime(2017, 6, 27, 13, 4), datetime(2026, 6, 10, 9)
     pytest.param(lang, now, text, start, marks=pytest.mark.xfail(
         strict=True, raises=AssertionError, reason=f"{URL}{issue}"))
     for issue, lang, now, text, start in [
-        (2715, "da", JUNE, "hver nat klokken 23 indtil december",
-         JUNE.replace(hour=23)),
-        (2715, "de", JUNE, "jede nacht um 23 uhr bis dezember",
-         JUNE.replace(hour=23)),
-        (2715, "fy", JUNE, "elke nacht om 23 oere oant desimber",
-         JUNE.replace(hour=23)),
-        (2715, "nb", JUNE, "hver natt klokka 23 til desember",
-         JUNE.replace(hour=23)),
-        (2715, "nl", JUNE, "elke nacht om 23 uur tot december",
-         JUNE.replace(hour=23)),
-        (2715, "nn", JUNE, "kvar natt klokka 23 til desember",
-         JUNE.replace(hour=23)),
-        (2715, "sv", JUNE, "varje natt klockan 23 till december",
-         JUNE.replace(hour=23)),
         (2684, "az", TUESDAY, "Bu gün günorta saat üçdə müdirlə görüşü təyin etdim, unutma.",
          TUESDAY.replace(hour=15, minute=0)),
         (2684, "az", TUESDAY, "Həkimlə görüşü bu gün günorta saat üçə təyin etdim, gecikməsən yaxşı olar.",
@@ -77,6 +63,79 @@ TUESDAY, JUNE = datetime(2017, 6, 27, 13, 4), datetime(2026, 6, 10, 9)
     ]])
 def test_the_list_has_one_time(lang, now, text, start):
     assert [found.span.start.datetime() for found in extract_timespans(text, lang, now)] == [start]
+
+
+@pytest.mark.parametrize("lang, now, text, starts", [
+    pytest.param(lang, now, text, starts, marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError, reason=f"{URL}{issue}"))
+    for issue, lang, now, text, starts in [
+        (2755, "en", JUNE, "until december every friday at 9:00",
+         ["2026-06-12T09:00"]),
+        (2755, "de", JUNE, "bis dezember jeden freitag um 9:00",
+         ["2026-06-12T09:00"]),
+        (2755, "id", JUNE, "sampai desember setiap jumat pukul 9.00",
+         ["2026-06-12T09:00"]),
+        (2755, "ms", JUNE, "sehingga disember setiap jumaat pukul 9.00",
+         ["2026-06-12T09:00"]),
+        (2755, "ga", JUNE, "go dtí Nollaig gach Aoine ag 9:00",
+         ["2026-06-12T09:00"]),
+        (2755, "ha", JUNE, "zuwa disamba kowace jummaʼa da ƙarfe 9:00",
+         ["2026-06-12T09:00"]),
+        (2755, "bn", JUNE, "ডিসেম্বর পর্যন্ত প্রতি শুক্রবার ৯টায়",
+         ["2026-06-12T09:00"]),
+        (2755, "is", JUNE, "fram í desember hvern föstudag klukkan 9",
+         ["2026-06-12T09:00"]),
+        (2755, "cy", JUNE, "tan fis rhagfyr bob dydd gwener am 9:00",
+         ["2026-06-12T09:00"]),
+        (2755, "eo", JUNE, "ĝis decembro ĉiun vendredon je la 9-a",
+         ["2026-06-12T09:00"]),
+        (2755, "mwr", JUNE, "दिसंबर ताई हर सुकरवार 9 बज्या",
+         ["2026-06-12T09:00"]),
+        (2755, "sw", JUNE, "hadi desemba kila ijumaa saa 9:00",
+         ["2026-06-12"]),
+        (2756, "fr", TUESDAY, "la nuit de samedi à dimanche",
+         ["2017-07-02T00:00"]),
+        (2756, "fr", TUESDAY, "nuit de samedi à dimanche",
+         ["2017-07-02T00:00"]),
+        (2757, "fr", TUESDAY, "le soir du 3 au 5 mai",
+         ["2018-05-03T18:00"]),
+        (2751, "es", JUNE, "quitar mi alarma de las ocho de la tarde y ponla a a las siete de la tarde",
+         ["2026-06-10T20:00", "2026-06-10T19:00"]),
+        (2755, "hi", JUNE, "दिसंबर तक हर शुक्रवार 9 बजे",
+         ["2026-06-12T09:00"]),
+        (2756, "fr", TUESDAY, "dans la nuit de samedi à dimanche",
+         ["2017-07-02T00:00"]),
+        (2756, "fr", TUESDAY, "la nuit de samedi prochain à dimanche",
+         ["2017-07-02T00:00"]),
+    ]])
+def test_the_starts_of_the_list(lang, now, text, starts):
+    found = extract_timespans(text, lang, now)
+    assert len(found) == len(starts)
+    assert all(same(mention.span.start.datetime(), start) for mention, start in zip(found, starts))
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=f"{URL}2762")
+def test_in_a_broadcast_is_no_clock():
+    """Albanian "në" is "in" and "at". 21:00 CET is 20:00 UTC."""
+    text = "Drejtori i ri do t'u flasë qytetarëve në një transmetim të drejtpërdrejtë që nis " \
+           "në orën 21:00 CET, prandaj mos e humbisni."
+    found = extract_timespan(text, "sq", TUESDAY)
+    assert found.span.start_datetime == datetime(2017, 6, 27, 20, tzinfo=timezone.utc)
+
+
+@pytest.mark.parametrize("lang, text", [
+    ("da", "hver nat klokken 23 indtil december"),
+    ("de", "jede nacht um 23 uhr bis dezember"),
+    ("fy", "elke nacht om 23 oere oant desimber"),
+    ("nb", "hver natt klokka 23 til desember"),
+    ("nl", "elke nacht om 23 uur tot december"),
+    ("nn", "kvar natt klokka 23 til desember"),
+    ("sv", "varje natt klockan 23 till december"),
+])
+def test_the_end_of_a_nightly_rule_is_no_second_time(lang, text):
+    """"Each night at 23 until december", #2715."""
+    found = extract_timespans(text, lang, JUNE)
+    assert [mention.span.start.datetime() for mention in found] == [datetime(2026, 6, 10, 23)]
 
 
 def test_every_day_before_friday_is_a_rule():
