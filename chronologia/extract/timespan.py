@@ -36,7 +36,7 @@ from chronologia.extract.business import apply_business_days
 from chronologia.extract.constraints.read import read_event
 from chronologia.extract.confidence import REASON_CONFIDENCE, branch_prior
 from chronologia.extract.compiler import ConstructionCompiler
-from chronologia.extract.explain import ExplainTrace, explain
+from chronologia.extract.explain import ExplainTrace, trace
 from chronologia.extract.impossible import capture, raising, reports_impossible
 from chronologia.extract.loader import LOCALE_DIR, load_lang_spec
 from chronologia.extract.matcher import (ConstructionMatcher,
@@ -142,7 +142,7 @@ class DateTimeEngine:
         return [r for r in resolved if r is not None]
 
     def explain(self, text: str, anchor: datetime) -> ExplainTrace:
-        return explain(text, self.spec, anchor)
+        return trace(text, self.spec, anchor)
 
 
 _TIMESPAN_ENGINES: Dict[str, "DateTimeEngine"] = {}

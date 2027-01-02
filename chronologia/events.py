@@ -172,7 +172,7 @@ def _is_bare_clock_length(text: str, lang: str, anchor: datetime,
     markers = {word.lower() for name in ("before", "after")
                for surface in spec.connectors.get(name, ())
                for word in surface.split()}
-    trace = explain(text, spec, anchor)
+    trace = explain(text, lang, anchor)
     spans = [w.match.span for w in trace.winners]
     if not spans:
         return False
@@ -224,7 +224,7 @@ def _is_counted_part_of_day(text: str, lang: str, anchor: datetime,
         return False
     of_words = spec.connectors.get("of", frozenset())
     articles = spec.connectors.get("article", frozenset())
-    trace = explain(text, spec, anchor)
+    trace = explain(text, lang, anchor)
     taken = {i for w in trace.winners for i in range(*w.match.span)}
     size = sum(length_words.values())
     for w in trace.winners:
