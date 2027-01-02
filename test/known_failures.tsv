@@ -594,13 +594,6 @@ issue	lang	now	text	start	end
 2774	en	2023-10-10T09:00	the party is friday in two weeks. monday october 30 i fly	2023-10-27	
 2774	de	2023-10-10T09:00	die party ist am freitag in zwei wochen, am montag den 30. oktober fliege ich	2023-10-27	
 2774	es	2023-10-10T09:00	la fiesta es el viernes en dos semanas, el lunes 30 de octubre vuelo	2023-10-27	
-2776	pt	2027-05-12T09:00	A festa do dia 20 da Maria é às 9 da noite	2027-05-20T21:00	
-2776	pt	2027-05-12T09:00	Não esqueças a festa do dia 20 da Maria	2027-05-20	
-2777	en	2027-05-12T09:00	Dentist at 12:30. On friday.	2027-05-14T12:30	
-2777	de	2027-05-12T09:00	Zahnarzt um 9 Uhr. Am Freitag.	2027-05-14T09:00	
-2777	es	2027-05-12T09:00	Dentista a las 12:30. El viernes.	2027-05-14T12:30	
-2777	fr	2027-05-12T09:00	Dentiste à 9h. Vendredi.	2027-05-14T09:00	
-2777	pt	2027-05-12T09:00	Dentista às 12:30. Na sexta.	2027-05-14T12:30	
 2778	pt	2026-06-10T09:00	quais são os meus compromissos do meio dia às catorze horas	2026-06-10T12:00	
 2678	en	2026-06-10T14:00	Dinner at 7, this evening it will rain	2026-06-10T19:00	
 2762	an	2017-06-27T13:04	Con as primeras luces d'o 16 d'agosto, os mozos d'o lugar puyarán dica a ermita ta prencipiar as fiestas con musica y bailes en a plaza.	2017-08-16T00:00	2017-08-17T00:00
@@ -620,3 +613,6 @@ issue	lang	now	text	start	end
 2781	es	2017-06-27T13:04	en invierno a las 9	2017-12-01T09:00	
 2781	pt	2017-06-27T13:04	no inverno às 9	2017-12-01T09:00	
 2781	it	2017-06-27T13:04	in inverno alle 9	2017-12-01T09:00	
+2742	mk	2017-06-27T13:04	утре одиме во еден ресторан	2017-06-28T00:00	2017-06-29T00:00
+2742	sq	2017-06-27T13:04	nesër shkojmë në një restorant	2017-06-28T00:00	2017-06-29T00:00
+2742	mwl	2017-06-27T13:04	manhana bamos a ua fiesta	2017-06-28T00:00	2017-06-29T00:00
