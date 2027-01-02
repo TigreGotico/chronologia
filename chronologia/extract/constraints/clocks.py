@@ -330,7 +330,7 @@ def _is_article_one(match: Match, tokens: Sequence[Token], others: Sequence[Matc
     words = words_of(spec)
     return (match.slots.keys() == {"HOUR"} and hour.value == 1 and hour.index == end - 1
             and bool(hour.spelled) and bool(others)
-            and tokens[max(hour.index - 1, 0)].text not in words.day_articles
+            and tokens[max(hour.index - 1, 0)].text not in words.day_articles - words.on
             and end < len(tokens) and not tokens[end].break_before
             and tokens[end].text not in words.glue | words.tails | words.ends | words.joins
             and stands_apart(match, others, tokens, spec))
