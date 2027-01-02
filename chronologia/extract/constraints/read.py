@@ -136,7 +136,7 @@ def _has_own_hour(event: Event, other: Event, tokens: Sequence[Token], words: Wo
         and (any(token.break_before for token in tokens[end:start + 1])
              or bool(between) and words.limits.isdisjoint(said) and (
                  tokens[start].text in words.source or between[-1].text in words.source
-                 or not words.topics.isdisjoint(said)))
+                 or has(other, Kind.PART) and not words.topics.isdisjoint(said)))
 
 
 def _solved(event: Sequence[Fact], spec: LangSpec, tokens: Sequence[Token],
