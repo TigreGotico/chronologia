@@ -1516,6 +1516,12 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
         own_hours = undated[0] if undated is not None \
             and undated[2][0] >= tokens[i].char_start else None
         day, date_end = _day_before_range(text, tokens[:i], engine, anchor, own_hours)
+        if day is None and own_hours is None and undated is not None:
+            # nl "maandagochtend in week 26 | van 9 tot 11 uur"
+            alone = _extract_undated_range(text, tokens[i:end], engine, anchor, scale_mode,
+                                           memo=memo)
+            if alone is not None:
+                day, date_end = _day_before_range(text, tokens[:i], engine, anchor, alone[0])
         if undated is not None and _is_sub_day(undated[0]) \
                 and undated[2][0] < tokens[i].char_start:
             part = next(j for j, t in enumerate(tokens)
@@ -3112,7 +3118,7 @@ def _with_hour(sub, pos, hour):
     """``sub`` with the hour at ``pos`` written on the 24-hour clock: "18:00"."""
     clock = f"{hour:02d}:00"
     return tuple(sub[:pos]) + (replace(sub[pos], text=clock, raw=clock,
-                                       is_number=False, value=None, spelled=""),) \
+                                       is_number=False, value=None, mention=None),) \
         + tuple(sub[pos + 1:])
 
 
@@ -3189,6 +3195,8 @@ def _clock_candidates(text, sub, engine, anchor, borrow=None, bare=False,
         if spec.counted_meridiems and (bare or pos + 1 < len(sub)):
             order = []
         hour = int(sub[pos].value) % 12
+        # it "all'una", where "una" is also an article
+        is_hour_word = any(lead.endswith(f" {sub[pos].spelled}") for lead in spec.hour_leads)
         seen = set()
         for surf in order:
             if surf in seen:
@@ -3196,6 +3204,10 @@ def _clock_candidates(text, sub, engine, anchor, borrow=None, bare=False,
             seen.add(surf)
             v = _variant_endpoint(text, _with_meridiem(sub, pos, surf),
                                   engine, anchor)
+            if v is None and not bare and is_hour_word:
+                v = _variant_endpoint(
+                    text, _with_hour(sub, pos, hour + spec.meridiems[surf]),
+                    engine, anchor)
             # de "6 abend" is the evening and leaves the 6
             if v is not None and surf != borrow and not bare \
                     and v[0].end - v[0].start > timedelta(minutes=1):

@@ -268,6 +268,9 @@ def _is_bare_count(match: Match, spec: LangSpec, tokens: Sequence[Token], text: 
                or hour is not None and any(spec.units.get(token.text) == "hour"
                                            for token in tokens[hour.index + 1:end]))
     marks = {word for name in _CLOCK_MARKS for word in spec.connectors.get(name, ())}
+    if counted and tokens[start - 1].text in spec.connectors.get("of", ()) \
+            and any(token.text in spec.connectors.get("before", ()) for token in tokens[end:end + 1]):
+        return True     # fr "un avertissement de deux heures | avant la réunion"
     if not counted or not match.slots.keys() <= {"HOUR", "CLOCK"} \
             or not marks.isdisjoint(token.text for token in tokens[max(start - 1, 0):end - 1]):
         return False

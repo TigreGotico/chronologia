@@ -1424,6 +1424,18 @@ def _merge_ranges(out, tokens, raw, text, engine, anchor, joined_spans=()):
             (b_lo, b_hi), _, b_conf = out[i + 1]
             lead_lo = _lead_start(a_lo)
             cs = tokens[lead_lo].char_start
+            # pt "do dia 20, | terça, | até hoje": the start has its weekday behind it
+            apart = (b_lo == a_hi == b_hi - 1 and tokens[b_lo].text in spec.weekdays
+                     and i + 2 < len(out) and tokens[b_lo].break_before
+                     and tokens[b_hi].break_before)
+            if apart:
+                (_, c_hi), _, c_conf = out[i + 2]
+                got = _extract_range(text, _slice(cs, tokens[c_hi - 1].char_end), engine,
+                                     anchor)
+                if got is not None and got[2] == (cs, tokens[c_hi - 1].char_end):
+                    merged.append(((lead_lo, c_hi), got[0], min(a_conf, b_conf, c_conf)))
+                    i += 3
+                    continue
             ce = tokens[b_hi - 1].char_end
             # A sentence-final period between the mentions (dropped from the tokens in ordinal_dot locales like
             # de/ru) means two independent clauses, never a range. See ``_sentence_period_between``.
