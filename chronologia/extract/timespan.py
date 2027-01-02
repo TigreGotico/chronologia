@@ -2604,6 +2604,12 @@ def _extract_plain_range(text, tokens, engine, anchor, scale_mode="short",
                         and got[4].span.end - got[4].span.start < timedelta(days=1) \
                         and not _is_day_word(read[1], spec):
                     got = None
+            # fr "à partir de vendredi à 9h", es "desde el viernes a las 9": the
+            # "at" word between a day and a clock gives the day its hour
+            if got is not None and conn_words in at_words and _is_sub_day(got[4].span) \
+                    and not _names_day(folded(right_tok), spec) \
+                    and got[3].span.end - got[3].span.start > timedelta(hours=1):
+                got = None
             # "twenty to nine in the evening": a number past 12 with no half
             # of the day of its own counts minutes, not the hour of a bound
             if got is not None and not led and _minutes_bound(left_tok, spec, text) \
