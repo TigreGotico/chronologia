@@ -1488,7 +1488,8 @@ def number_fold(lang: str, cfg: Mapping) -> Tuple[Fold, Optional[Fold]]:
 
     Two number words stay words, because the clock reads them: the minutes of
     a ``clock_dir_minute_`` file before a clock direction, and the article
-    before a fraction word that numtag does not read.
+    before a fraction word that numtag does not read.  Before a unit the
+    article counts it: sv "en halvtimme" is "en halv timme".
 
     Every row may carry a ``source`` string, the citation of its data.
     """
@@ -1507,6 +1508,7 @@ def number_fold(lang: str, cfg: Mapping) -> Tuple[Fold, Optional[Fold]]:
     adverbs = {word: tuple(pair) for row in cfg.get("year_adverbs", ())
                for word, pair in row["words"].items()}
     years = locale_words(lang, "unit_year")
+    units = locale_words(lang, "unit_", "unit1_")
     minutes = locale_words(lang, "clock_dir_minute_")
     directions = locale_words(lang, "clock_dir_", without=("clock_dir_minute_",))
     articles = locale_words(lang, "marker_indef")
@@ -1531,7 +1533,9 @@ def number_fold(lang: str, cfg: Mapping) -> Tuple[Fold, Optional[Fold]]:
                 claimed.add(i)
             elif nxt is not None and nxt.mention is None and (
                     t.text in minutes and nxt.text in directions
-                    or t.text in articles and nxt.text in words.fractions):
+                    or t.text in articles and nxt.text in words.fractions
+                    and (i + 2 == len(tokens)
+                         or tokens[i + 2].text not in units)):
                 claimed.add(i)
         return claimed, set(), {}
 
