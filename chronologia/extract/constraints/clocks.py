@@ -179,9 +179,11 @@ def is_other_count(match: Match, spec: LangSpec, tokens: Sequence[Token],
 def _is_length_ahead(match: Match, spec: LangSpec, tokens: Sequence[Token]) -> bool:
     """Whether the hours are a length from now: pt "em uma hora e meia"."""
     start, hour = match.span[0], match.slots.get("HOUR")
+    if "FRACTION" not in match.slots or hour is None or start == 0 \
+            or hour.index == match.span[1] - 1:
+        return False
     lead = tokens[start - 1].text
-    return ("FRACTION" in match.slots and hour is not None and start > 0
-            and spec.units.get(tokens[hour.index + 1].text) == "hour"
+    return (spec.units.get(tokens[hour.index + 1].text) == "hour"
             and spec.directions.get(lead, 0) > 0
             and lead not in spec.connectors.get("at", ()))
 
@@ -345,6 +347,9 @@ def _reads_as_written(match: Match, spec: LangSpec, tokens: Sequence[Token],
     if (clock is None or text is None or clock.char_start is None
             or not _DIGIT_CLOCK.fullmatch(clock.raw)):
         return True
+    if any(token.text in spec.connectors.get("clock_as_written", ())
+           for token in tokens[match.span[1]:match.span[1] + 1]):
+        return True     # de "9:30 am"
     # "8h30" and a spelled clock reach this place as "8:30"
     said_form = unicodedata.normalize("NFKC", text[clock.char_start:clock.char_end])
     return said_form.lower() != clock.raw
