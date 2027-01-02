@@ -58,7 +58,7 @@ except ValueError as err:
 
 ## Lengths of time
 
-`spoken_duration(tag, seconds)` says a length of time. It takes seconds or a `timedelta`. `speech=False` gives the clock form.
+`spoken_duration(tag, seconds)` says a length of time. It takes seconds or a `timedelta`. [`written_duration`](written.md) writes it as a clock: "2:43".
 
 ```python
 from chronologia.spoken import spoken_duration
@@ -68,11 +68,9 @@ print(spoken_duration("de", 90000))                # ein Tag eine Stunde
 print(spoken_duration("kab", 7500))                # snat n sswayeɛ xemsa n ddqayeq
 print(spoken_duration("oc", 7500))                 # doas oras cinc minutas
 print(spoken_duration("an", 7500))                 # dos horas cinco minutos
-print(spoken_duration("en", 163, speech=False))    # 2:43
-print(spoken_duration("en", 90061, speech=False))  # 1d 1:01:01
 ```
 
-The words give the size of the length only, so the sentence around them says its direction. The display form of a negative length starts with "-". A fraction of a second rounds half up. Polish, Russian and Ukrainian drop it. The parts join with a bare space ("two minutes forty-three seconds"), as the `nice_duration` of ovos-date-parser joins them. Arabic and Persian join them with "و". Kabyle puts `n` between the numeral and the noun: `yiwen n wass`, `tlata n wussan`.
+The words give the size of the length only, so the sentence around them says its direction. A fraction of a second rounds half up. Polish, Russian and Ukrainian drop it. The parts join with a bare space ("two minutes forty-three seconds"), as the `nice_duration` of ovos-date-parser joins them. Arabic and Persian join them with "و". Kabyle puts `n` between the numeral and the noun: `yiwen n wass`, `tlata n wussan`.
 
 A language with no duration data raises `UnsupportedForm`: CLDR 47 gives no full singular and plural nouns for Mirandese. A count with no sourced wording raises it too: an Arabic number of days above 100 that ends in 01 or 02, or whose number word ends in a dual (200, 2000), and a whole number of millions of days in Aragonese, Asturian, Galician and Occitan.
 

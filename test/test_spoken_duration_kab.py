@@ -65,14 +65,6 @@ def test_rounding_and_sign(seconds, expected):
     assert spoken_duration("kab", seconds) == expected
 
 
-@pytest.mark.parametrize("seconds,expected", [
-    (0, "0:00"), (163, "2:43"), (HOUR, "1:00:00"), (DAY + HOUR + MINUTE + 1, "1d 1:01:01"),
-    (-163, "-2:43"),
-])
-def test_display(seconds, expected):
-    assert spoken_duration("kab", seconds, speech=False) == expected
-
-
 def test_no_count_is_refused():
     lengths = [n * DAY for n in (*range(1101), 2000, 10 ** 6)]
     lengths += [n * HOUR for n in range(24)] + [n * MINUTE for n in range(60)]
