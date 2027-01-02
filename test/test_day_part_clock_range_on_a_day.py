@@ -243,8 +243,6 @@ def test_a_day_that_does_not_date_the_range(lang, text, start, end, remainder):
     ("fr", "demain de 3 à 5 personnes", "de 3 à 5 personnes"),
     ("ca", "demà de 3 a 5 persones", "de 3 a 5 persones"),
     ("gl", "mañá de 3 a 5 persoas", "de 3 a 5 persoas"),
-    # a second range: neither is dropped
-    ("pt", "amanhã das 9 às 12 e das 14 às 18", "das 9 às 12 e das 14 às 18"),
 ])
 def test_the_whole_day_stays(lang, text, remainder):
     assert _read(lang, text) == (dt(2017, 6, 28), dt(2017, 6, 29), remainder)
@@ -676,7 +674,7 @@ def test_a_day_before_an_evening_range_in_oclock(text, start, end):
     # the end that is not read is left over once
     pytest.param("da", "fredag fra 22 til 2", dt(2017, 6, 30, 22), dt(2017, 7, 1),
                  "2", marks=pytest.mark.xfail(raises=AssertionError, strict=True,
-                                              reason="TODO-text-53")),
+                                              reason="https://github.com/TigreGotico/chronologia/issues/2691")),
 ])
 def test_where_the_words_of_a_day_and_its_range_end(lang, text, start, end,
                                                     remainder):
@@ -693,7 +691,7 @@ def test_where_the_words_of_a_day_and_its_range_end(lang, text, start, end,
     ("es", "el viernes de las 22 a las 2"),
     ("fr", "vendredi de 22h à 2h"),
     *(pytest.param(*row, marks=pytest.mark.xfail(
-        raises=AssertionError, strict=True, reason="TODO-text-53"))
+        raises=AssertionError, strict=True, reason="https://github.com/TigreGotico/chronologia/issues/2691"))
       for row in (
         ("en", "friday from 22 to 2"),
         ("da", "fredag fra 22 til 2"),

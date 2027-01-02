@@ -191,7 +191,7 @@ def test_a_night_word_that_belongs_to_no_clock(lang, text, start):
     pytest.param("de", "letzte Nacht, um 9 Uhr Frühstück", 9, marks=pytest.mark.xfail(
         raises=AssertionError, strict=True, reason=URL + "2373")),
     *(pytest.param(*row, marks=pytest.mark.xfail(
-        raises=AssertionError, strict=True, reason="TODO-text-12"))
+        raises=AssertionError, strict=True, reason="https://github.com/TigreGotico/chronologia/issues/2670"))
       for row in (
         ("en", "7 o'clock the night nurse leaves", 7),
         ("en", "eight o'clock night shift", 8),

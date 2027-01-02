@@ -50,21 +50,12 @@ _LIMITATIONS = [
     pytest.param(
         'de lêste freed fan de moanne',
         marks=pytest.mark.xfail(raises=AssertionError,
-            reason="'lêste WEEKDAY' is claimed by the weekday_ref order "
-                   "(REL_MARKER WEEKDAY -> 'last Friday' relative to anchor, "
-                   "2017-06-23) before the scoped_ordinal 'ordlast WEEKDAY of "
-                   "SCOPE_UNIT' order can nest it against the month; 'fan de "
-                   "moanne' is stranded in the remainder. Correct gold is the "
-                   "last Friday OF THE MONTH (2017-06-30), which the engine "
-                   "does not currently produce for this phrasing.",
+            reason="https://github.com/TigreGotico/chronologia/issues/2685",
             strict=True)),
     pytest.param(
         'de lêste freed fan april 2022',
         marks=pytest.mark.xfail(raises=AssertionError,
-            reason="same weekday_ref-first limitation with an explicit named "
-                   "month: 'lêste freed' resolves relative to the anchor "
-                   "(2017-06-23) instead of nesting against April 2022, whose "
-                   "correct last Friday is 2022-04-29.",
+            reason="https://github.com/TigreGotico/chronologia/issues/2685",
             strict=True)),
 ]
 
