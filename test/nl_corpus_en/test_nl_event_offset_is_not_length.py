@@ -105,15 +105,15 @@ def test_a_length_without_an_offset_marker_stays_a_length(
     # The whole text reads "twee uur" as 02:00 and leaves "morgen".
     pytest.param("nl", "vergadering van twee uur na het werk morgen", "morgen",
      datetime(2026, 1, 31), 2, marks=pytest.mark.xfail(
-        strict=True, raises=AssertionError, reason="TODO-text-37")),
+        strict=True, raises=AssertionError, reason="#2599")),
     pytest.param("nl", "vergadering van twee uur na school morgen", "morgen",
      datetime(2026, 1, 31), 2, marks=pytest.mark.xfail(
-        strict=True, raises=AssertionError, reason="TODO-text-37")),
+        strict=True, raises=AssertionError, reason="#2599")),
     ("nl", "twee uur sporten na het eten morgen", "morgen",
      datetime(2026, 1, 31), 2),
     pytest.param("nl", "vergadering van twee uur na de lunch morgen", "morgen",
      datetime(2026, 1, 31), 2, marks=pytest.mark.xfail(
-        strict=True, raises=AssertionError, reason="TODO-text-37")),
+        strict=True, raises=AssertionError, reason="#2599")),
 ])
 def test_a_length_the_whole_text_reads_as_a_time_keeps_the_rest_date(
         lang, text, date_word, start, hours):

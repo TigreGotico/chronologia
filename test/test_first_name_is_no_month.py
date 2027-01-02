@@ -214,7 +214,7 @@ def test_an_evening_behind_a_verb(hour):
 
 @pytest.mark.parametrize("hour", [
     pytest.param(hour, marks=() if hour == 14 else pytest.mark.xfail(
-        strict=True, raises=AssertionError, reason="TODO-text-48")) for hour in HOURS])
+        strict=True, raises=AssertionError, reason="#2361")) for hour in HOURS])
 @pytest.mark.parametrize("text", [
     "ring til August i aften", "jeg ringer til maj i aften", "mind mig om August i aften"])
 def test_the_evening_of_a_call_to_a_person(text, hour):
