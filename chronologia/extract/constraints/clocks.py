@@ -337,12 +337,17 @@ def _is_article_one(match: Match, tokens: Sequence[Token], others: Sequence[Matc
     """Whether a spelled "one" counts the thing behind it, apart from every other time: ca
     "ahir vam arribar a un acord", "yesterday we looked at one house"."""
     end, hour = match.span[1], match.slots.get("HOUR")
-    words = words_of(spec)
-    return (match.slots.keys() == {"HOUR"} and hour.value == 1 and hour.index == end - 1
-            and bool(hour.spelled) and bool(others)
-            and tokens[max(hour.index - 1, 0)].text not in words.day_articles - words.on
+    if match.slots.keys() != {"HOUR"} or hour.value != 1 or hour.index != end - 1:
+        return False
+    words, lead = words_of(spec), tokens[max(hour.index - 1, 0)].text
+    places = words.of_part | words.goals | spec.connectors.get("during", frozenset())
+    return (bool(hour.spelled) and bool(others)
+            # "we leave at one | sharp", and not ca "arribar a un | acord", ru "в одном | магазине"
+            and (hour.index == match.span[0] or lead in places)
+            and lead not in words.day_articles - words.on
             and end < len(tokens) and not tokens[end].break_before
-            and tokens[end].text not in words.glue | words.tails | words.ends | words.joins
+            and tokens[end].text not in (words.glue | words.tails | words.ends | words.joins
+                                         | words.clause | words.topics)
             # es "a la una o | a las dos"
             and not any(other.construction == match.construction and other.span[0] > end
                         and touches((0, end + 1), other.span, tokens, words) for other in others)
