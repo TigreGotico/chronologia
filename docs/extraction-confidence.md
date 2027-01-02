@@ -104,6 +104,8 @@ The span runs from the first character the candidate consumed to the last one. W
 `extract_timespan` returns `(span, remainder)` and no position. Its answer can differ from `extract_candidates(...)[0]`. A length after a clock extends the answer, so the span in `char_span` of the first candidate covers less than the answer does:
 
 ```python
+from chronologia import extract_timespan
+
 text = "Besprechung um 15:15 für 45 Minuten"
 span, remainder = extract_timespan(text, "de", datetime(2017, 6, 27, 13, 4))
 print(span.start_datetime, span.end_datetime, repr(remainder))
