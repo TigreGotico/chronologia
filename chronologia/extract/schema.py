@@ -12,9 +12,8 @@ This module derives the *actual* schema from two authorities and checks a
 loaded locale against it, LOUDLY (private repo: bad data should break, not
 degrade):
 
-* the **slot alphabet** is read straight from :mod:`chronologia.extract.matcher`
-  (the ``_bind`` dispatch is the only place that decides what a slot name
-  means), so the schema can never drift from the matcher;
+* the **slot alphabet** is the keys of :data:`chronologia.extract.matcher.SLOTS`,
+  the one place that decides what a slot name means;
 * the **known construction names** come from
   :data:`chronologia.extract.compiler.PRECEDENCE` (plus the declared-but-
   unresolved set), the single precedence table every construction is ranked in.
@@ -41,7 +40,6 @@ from __future__ import annotations
 
 import re
 from dataclasses import fields
-from pathlib import Path
 from string import Formatter
 from typing import Dict, FrozenSet, List, Tuple
 
@@ -50,6 +48,7 @@ from chronologia.extract.base_grammar import (BASE_GRAMMAR,
                                               MONTH_PART_POSTFIX_ORDERS,
                                               SEASON_YEAR_FIRST_ORDERS)
 from chronologia.extract.compiler import PRECEDENCE, UNIMPLEMENTED
+from chronologia.extract.matcher import SLOTS
 from chronologia.extract.model import Conventions, TokenizerModes
 from chronologia.extract.numlayer import NUMBER_FOLD_KEYS, NUMBER_FOLD_ROWS
 
@@ -72,21 +71,8 @@ class LocaleSchemaError(ValueError):
             + "\n".join(f"  - {e}" for e in self.errors))
 
 
-def _derive_slot_alphabet() -> FrozenSet[str]:
-    """The uppercase slot names the matcher's ``_bind`` recognises.
-
-    Parsed from ``matcher.py`` so the alphabet is exactly what the engine binds
-    -- there is no second, hand-maintained list to fall out of sync.
-    """
-    src = (Path(__file__).with_name("matcher.py")).read_text(encoding="utf-8")
-    names = set(re.findall(r'name == "([A-Z_]+)"', src))
-    for group in re.findall(r"name in \(([^)]*)\)", src):
-        names.update(re.findall(r'"([A-Z_]+)"', group))
-    return frozenset(names)
-
-
-#: every uppercase slot the matcher can bind (derived from matcher.py).
-SLOT_ALPHABET: FrozenSet[str] = _derive_slot_alphabet()
+#: every uppercase slot the matcher can bind
+SLOT_ALPHABET: FrozenSet[str] = frozenset(SLOTS)
 
 #: slots whose value is a numeric / regex literal -- always reachable, they
 #: bind no per-locale vocabulary.
