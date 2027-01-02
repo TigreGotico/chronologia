@@ -96,7 +96,10 @@ def _without_far_noon(events: List[Event], tokens, words: Words) -> List[Event]:
                 and touches(one[-1].match.span, other[0].match.span, tokens, words)
                 and not any(is_listed(*beside) for beside in (
                     events[at - 1:at + 1], events[at + 1:at + 3]) if len(beside) == 2)):
-            left = tuple(fact for fact in pair if fact.kind is not Kind.CLOCK)
+            # sv "klockan 20 på fredag | middag": a clock of 24 hours is exact
+            left = tuple(fact for fact in pair if fact.kind is not Kind.CLOCK
+                         or not is_noon(fact) and fact.times[0].hour > 12
+                         and "MERIDIEM" not in fact.match.slots)
             if not has(one, Kind.DAY) and any(map(is_noon, one)):
                 left = other
             return [*events[:at], left, *events[at + 2:]]

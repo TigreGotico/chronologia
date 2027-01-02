@@ -159,8 +159,9 @@ def part_facts(match: Match, resolution: Resolution, spec: LangSpec,
 
 def is_form_of_part(word: str, spec: LangSpec) -> bool:
     """Whether the word looks like a part of the day with another ending or beginning: sr
-    "поподневним", hr "večer" beside "navečer".  de "Abendessen" is a thing."""
-    return word not in spec.named_days and any(
+    "поподневним", hr "večer" beside "navečer".  de "Abendessen" is a thing,
+    and sv "dagen" is the end of "eftermiddagen"."""
+    return word not in spec.named_days and word not in spec.day_or_longer and any(
         len(name) > 4 and len(word) - len(name) <= 3
         and word.startswith(name[:-2] if len(name) > 6 else name)
         or len(name) > 4 and word.endswith(name)

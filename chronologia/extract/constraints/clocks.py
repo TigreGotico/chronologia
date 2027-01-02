@@ -95,7 +95,8 @@ def noon_as_part(facts: List[Fact], spec: LangSpec, tokens: Sequence[Token]) -> 
         hours = {said: (hour, 0) for hour in range(max(centre - 1, 0), centre + 2)
                  for said in (hour, hour % 12 or 12)}
         if any(hours.get(clock.times[0].hour) in {(at.hour, 0) for at in clock.times}
-               and touches(noon.match.span, clock.match.span, tokens, words_of(spec))
+               and (touches(noon.match.span, clock.match.span, tokens, words_of(spec))
+                    or _names_noon_thing(noon.match, clock.match, tokens, words_of(spec)))
                # it "da mezzogiorno | all'una"
                and not ends_unread_range(clock.match, tokens, words_of(spec), ())
                for clock in clocks if clock is not noon):
@@ -104,6 +105,16 @@ def noon_as_part(facts: List[Fact], spec: LangSpec, tokens: Sequence[Token]) -> 
             facts = [Fact(Kind.PART, noon.match, noon.resolution, part=part)
                      if fact is noon else fact for fact in facts]
     return facts
+
+
+def _names_noon_thing(noon: Match, clock: Match, tokens: Sequence[Token],
+                      words: Words) -> bool:
+    """Whether the noon is part of the name of the thing that the clock times: tr "yarın öğle
+    yemeği | saat 1'de" (lunch).  Not "at noon a meeting, at 1 a call"."""
+    at, start = noon.slots["LANDMARK"].index, clock.span[0]
+    return (at == noon.span[0] and tokens[max(at - 1, 0)].text not in words.on
+            and not any(token.break_before or token.text in words.joins
+                        for token in tokens[at + 1:start + 1]))
 
 
 def is_noon(fact: Fact) -> bool:
