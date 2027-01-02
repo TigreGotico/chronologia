@@ -613,8 +613,10 @@ def is_governed(event: Event, phrase: Event, tokens, words: Words) -> bool:
             token.text for token in tokens[start:end]) in words.opens | words.for_day | words.ends:
         return True
     return at >= 0 and (
+        tokens[at].text in words.governs
         # nn "flyttar vi til i dag, kvart på tre" has a new time, and no end
-        tokens[at].text in words.governs - words.goals
+        and not (at > 0 and tokens[at].text in words.goals
+                 and words.spec.units.get(tokens[at - 1].text) != "day")
         and (phrase[0].kind is Kind.PART or tokens[at].text not in words.for_day)
         or at > 0 and tokens[at].text in words.ends and words.is_day(tokens[at - 1]))
 
