@@ -9,3 +9,6 @@
 # https://en.wiktionary.org/wiki/illalla
 # CLDR 47 fi names this period "illalla" in the format-wide day periods.
 illalla
+# "tänä iltana": https://en.wiktionary.org/wiki/tonight, Finnish, "during today's
+# evening".
+tänä iltana
