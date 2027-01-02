@@ -512,6 +512,11 @@ def _one_offset_pass(tokens, resolved: List[Pair], spec: LangSpec,
         if got is False:
             refused.add(id(match))
             continue
+        if got is not None and any(
+                clock.construction == "clock_time"
+                and clock.span[0] < got[0].span[0] < clock.span[1] - 1
+                for clock, _ in resolved):
+            continue    # nl "om 10 uur | voor 2 uur" counts no ten hours
         if got is not None:
             gained = set(range(*got[0].span)) - set(range(*match.span))
             if not gained:
