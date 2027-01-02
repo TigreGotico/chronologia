@@ -1,4 +1,4 @@
-"""The Esperanto numeral fold (:mod:`chronologia.extract.numfold_esperanto`),
+"""The Esperanto numbers,
 exercised through the "antaŭ N tagoj" (N days ago) relative-offset frame so
 every value is checked against real date arithmetic, never the fold's own
 output.
@@ -12,6 +12,8 @@ en.wikipedia.org, "Esperanto grammar".
 from datetime import timedelta
 
 import pytest
+
+from chronologia import extract_timespan
 
 from ._corpus import ANCHOR, start
 
@@ -74,3 +76,10 @@ def test_compound_day_keeps_its_tens(text, y, m, d):
     d0 = start(text)
     assert (d0.year, d0.month, d0.day) == (y, m, d)
     assert d0.day != 3
+
+
+def test_a_count_of_people_is_no_year():
+    """Two thousand people tomorrow."""
+    got, rest = extract_timespan("du mil homoj morgaŭ", "eo", ANCHOR)
+    assert (got.start.month, got.start.day) == (6, 28)
+    assert rest == "du mil homoj"

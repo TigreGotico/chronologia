@@ -46,7 +46,7 @@ NUMTAG_LANGS = {"pt": "pt-PT", "en": "en", "es": "es", "gl": "gl", "ca": "ca",
                 "pl": "pl", "ru": "ru", "sk": "sk", "sl": "sl", "uk": "uk",
                 "be": "be", "mk": "mk",
                 "bn": "bn", "mwr": "mwr", "hi": "hi", "vi": "vi", "ko": "ko",
-                "sw": "sw"}
+                "sw": "sw", "lt": "lt", "sr": "sr", "eo": "eo", "sq": "sq"}
 
 _LOCALE_DIR = Path(__file__).resolve().parent.parent / "locale"
 
@@ -1051,7 +1051,8 @@ def merge_digit_ordinal(tokens: Tuple[Token, ...],
         nxt = tokens[i + 1] if i + 1 < n else None
         if (t.is_number and nxt is not None and not nxt.is_number
                 and nxt.text in suffixes):
-            out.append(replace(t, raw=t.raw + nxt.raw, ordinal=True))
+            out.append(replace(t, raw=t.raw + nxt.raw, ordinal=True,
+                               char_end=nxt.char_end))
             i += 2
             continue
         out.append(t)
@@ -1337,7 +1338,7 @@ def with_marked_h_clock(fold, markers):
 #: The keys of the ``number_fold`` object of a ``lang.json``.
 NUMBER_FOLD_KEYS = frozenset({
     "word_numbers", "ordinal_suffixes", "phrase_numbers", "compounds",
-    "fraction_counts", "h_clock_markers"})
+    "fraction_counts", "h_clock_markers", "year_adverbs"})
 
 #: The keys of a row of each knob that holds rows: the required keys, then the
 #: optional ones.  Every row may carry a ``source``, the citation of its data.
@@ -1346,6 +1347,7 @@ NUMBER_FOLD_ROWS = {
     "phrase_numbers": (("words", "value"), ("source",)),
     "compounds": (("heads", "tails"), ("source",)),
     "fraction_counts": (("word", "value"), ("unit", "not_before", "source")),
+    "year_adverbs": (("words",), ("source",)),
 }
 
 Fold = Callable[[Tuple[Token, ...]], Tuple[Token, ...]]
@@ -1379,6 +1381,31 @@ def split_compounds(tokens: Tuple[Token, ...],
         else:
             out.append(t)
     return reindex(out) if changed else tokens
+
+
+def split_year_adverbs(tokens: Tuple[Token, ...],
+                       adverbs: Mapping[str, Tuple[str, str]],
+                       nouns: FrozenSet[str] = frozenset()
+                       ) -> Tuple[Token, ...]:
+    """Split a one-word year deictic into the relative marker and the year
+    noun of ``adverbs``, so it reads as the phrase of two words does.  A word
+    that is also one of ``nouns`` stays a noun behind a number: Albanian
+    "vjet" is last year, and "dy vjet" is two years."""
+    out = []
+    for i, t in enumerate(tokens):
+        before = tokens[i - 1] if i else None
+        if t.text not in adverbs or (
+                t.text in nouns and before is not None
+                and (before.is_number or before.mention is not None)):
+            out.append(t)
+            continue
+        marker, noun = adverbs[t.text]
+        out.append(Token(text=marker, raw=t.raw, index=t.index,
+                         char_start=t.char_start, char_end=t.char_start,
+                         cap=t.cap, prev_cap=t.prev_cap))
+        out.append(Token(text=noun, raw="", index=t.index,
+                         char_start=t.char_start, char_end=t.char_end))
+    return reindex(tuple(out)) if len(out) != len(tokens) else tokens
 
 
 def fraction_counts(tokens: Tuple[Token, ...],
@@ -1455,6 +1482,13 @@ def number_fold(lang: str, cfg: Mapping) -> Tuple[Fold, Optional[Fold]]:
     ``h_clock_markers``
         The words before which "21h30" is a clock time
         (:func:`collapse_marked_h_clock`).
+    ``year_adverbs``
+        Rows ``{"words": {word: [marker, year noun]}}`` for
+        :func:`split_year_adverbs`.
+
+    Two number words stay words, because the clock reads them: the minutes of
+    a ``clock_dir_minute_`` file before a clock direction, and the article
+    before a fraction word that numtag does not read.
 
     Every row may carry a ``source`` string, the citation of its data.
     """
@@ -1470,6 +1504,12 @@ def number_fold(lang: str, cfg: Mapping) -> Tuple[Fold, Optional[Fold]]:
                for row in cfg.get("phrase_numbers", ())}
     fractions = tuple(cfg.get("fraction_counts", ()))
     markers = frozenset(cfg.get("h_clock_markers", ()))
+    adverbs = {word: tuple(pair) for row in cfg.get("year_adverbs", ())
+               for word, pair in row["words"].items()}
+    years = locale_words(lang, "unit_year")
+    minutes = locale_words(lang, "clock_dir_minute_")
+    directions = locale_words(lang, "clock_dir_", without=("clock_dir_minute_",))
+    articles = locale_words(lang, "marker_indef")
     heads = tuple(sorted(
         ((head, reading, frozenset(row["tails"]))
          for row in cfg.get("compounds", ())
@@ -1477,17 +1517,30 @@ def number_fold(lang: str, cfg: Mapping) -> Tuple[Fold, Optional[Fold]]:
         key=lambda h: len(h[0]), reverse=True))
     tails = frozenset(t for _, _, ts in heads for t in ts)
 
-    def split_tails(tokens: Tuple[Token, ...]) -> Claims:
-        # numtag reads the whole word "তিনটে" as one number, so the tail split
-        # from it is inside the mention and stays a word only when claimed
-        return ({i for i, t in enumerate(tokens)
-                 if t.mention is not None and t.text in tails
-                 and t.char_start != t.mention.char_span[0]}, set(), {})
+    def extra(tokens: Tuple[Token, ...]) -> Claims:
+        claimed = set()
+        for i, t in enumerate(tokens):
+            if t.mention is None:
+                continue
+            nxt = tokens[i + 1] if i + 1 < len(tokens) else None
+            # numtag reads the whole word "তিনটে" as one number, so the tail
+            # split from it is inside the mention and stays a word only when
+            # claimed
+            if (t.text in tails and i
+                    and tokens[i - 1].char_end == t.char_start):
+                claimed.add(i)
+            elif nxt is not None and nxt.mention is None and (
+                    t.text in minutes and nxt.text in directions
+                    or t.text in articles and nxt.text in words.fractions):
+                claimed.add(i)
+        return claimed, set(), {}
 
     def run(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
         if markers:
             tokens = collapse_marked_h_clock(tokens, markers)
-        folded = fold(tokens, words, extra=split_tails if tails else None,
+        if adverbs:
+            tokens = split_year_adverbs(tokens, adverbs, years)
+        folded = fold(tokens, words, extra=extra,
                       table=table, ordinal_suffixes=suffixes, phrases=phrases)
         return fraction_counts(folded, fractions) if fractions else folded
 

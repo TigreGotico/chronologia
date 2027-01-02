@@ -156,7 +156,8 @@ def _parse_preamble(tokens: Tuple[Token, ...], c0: int, spec: LangSpec,
         # an indefinite article/bare count ("a week after...", "2 weeks
         # after...") which names a plain arithmetic offset -- see
         # ``_try_offset``'s week-widening.
-        counted = explicit_qty or (
+        # an ordinal ranks: lt "trečią valandą" is at three o'clock
+        counted = (explicit_qty and not tokens[j - 1].ordinal) or (
             j > 0 and tokens[j - 1].text in spec.connectors.get("indef", ()))
         definite = (not explicit_qty and start - 1 >= 0
                    and tokens[start - 1].text in articles)
@@ -566,6 +567,8 @@ def _compound_unit_at(tokens, j, spec):
     n = len(tokens)
     qty = None
     k = j
+    if k < n and tokens[k].ordinal:
+        return None     # lt "dešimtą valandą" is at ten o'clock
     if k < n and tokens[k].is_number and tokens[k].value is not None:
         qty, k = float(tokens[k].value), k + 1
     elif k < n and tokens[k].text in spec.connectors.get("article", ()):
@@ -629,6 +632,8 @@ def _compound_unit_before(tokens, end, spec):
         return None
     if k - 1 >= 0:
         p = tokens[k - 1]
+        if p.ordinal:
+            return None
         if p.is_number and p.value is not None:
             return unit, float(p.value), k - 1
         if p.text in spec.connectors.get("article", ()):

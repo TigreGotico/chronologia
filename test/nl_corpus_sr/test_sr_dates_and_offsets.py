@@ -11,9 +11,9 @@ from datetime import timedelta
 
 import pytest
 
-from chronologia.extract.numfold_slavic import sr_lat2cyr
+from chronologia import extract_timespan
 
-from ._corpus import ANCHOR, ad, nomatch, remainder, span, start
+from ._corpus import ANCHOR, ad, nomatch, remainder, span, sr_lat2cyr, start
 
 
 def _cyr(phrase: str) -> str:
@@ -144,3 +144,10 @@ def test_between_construction():
     conjunction (marker_and.voc)."""
     r = span("između januara i marta")
     assert r.start.month == 1
+
+
+def test_a_count_of_people_is_no_year():
+    """Two thousand people tomorrow."""
+    got, rest = extract_timespan("dve hiljade ljudi sutra", "sr", ANCHOR)
+    assert (got.start.month, got.start.day) == (6, 28)
+    assert rest == "dve hiljade ljudi"

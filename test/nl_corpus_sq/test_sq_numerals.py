@@ -10,7 +10,7 @@ from datetime import timedelta
 
 import pytest
 
-from chronologia.extract.numfold_albanian import read_run
+from chronologia import extract_timespan
 
 from ._corpus import ANCHOR, nomatch, parse, start
 from ruling17 import moved
@@ -86,31 +86,28 @@ def test_the_round_hundreds_and_the_thousand(word, years):
     assert start(f"{word} vjet më parë").year == ANCHOR.year - years
 
 
-def test_zero_is_a_number():
-    """``zero`` is the attested cardinal, and the fold reads it as one.  It has
-    no phrase of its own to be exercised through -- a bare hour needs the hour
-    word in front of it -- so the fold's reader is asked directly."""
-    assert read_run("zero") == 0
+# -- a hundred or a thousand joined to the rest with "e" --------------------
 
-
-# -- what the fold refuses, because nothing attests it ----------------------
-
-@pytest.mark.parametrize("text", [
-    "njëqind e njëzet ditë më parë",
-    "njëqind e njëzet",
-    "dyqind e pesëdhjetë ditë më parë",
-    "dy mijë e njëzet e gjashtë",
-    "një mijë e nëntëqind ditë më parë",
-    "dy mijë",
+@pytest.mark.parametrize("text,day", [
+    # 120, 250 and 1900 days before 2017-06-27
+    ("njëqind e njëzet ditë më parë", (2017, 2, 27)),
+    ("dyqind e pesëdhjetë ditë më parë", (2016, 10, 20)),
+    ("një mijë e nëntëqind ditë më parë", (2012, 4, 14)),
+    # the years 2026 and 2000
+    ("dy mijë e njëzet e gjashtë", (2026, 1, 1)),
+    ("dy mijë", (2000, 1, 1)),
 ])
-def test_a_hundred_or_thousand_joined_to_a_remainder_refuses(text):
-    """No source spells how Albanian joins a hundreds or thousands word to the
-    rest of the number.  Reading one group and stopping is not enough: it would
-    fold the TAIL and answer a smaller number -- "njëqind e njëzet" would come
-    back as twenty, "dy mijë e njëzet e gjashtë" as the year 1000 -- with the
-    unread words merely sitting in the remainder.  A visible remainder is a
-    hint, not a refusal, so the whole run refuses and nothing resolves."""
-    assert parse(text) is None
+def test_a_hundred_or_thousand_joined_to_a_remainder(text, day):
+    """CLDR 49 RBNF for sq joins each part with "e": "100: <<qind[ e >>]",
+    "1000: << mijë[ e >>]"."""
+    s = start(text)
+    assert (s.year, s.month, s.day) == day
+
+
+# -- what the fold refuses --------------------------------------------------
+
+def test_a_bare_count_below_a_thousand_is_no_date():
+    nomatch("njëqind e njëzet")
 
 
 def test_a_compound_without_its_connective_is_not_a_number():
@@ -150,3 +147,10 @@ def test_a_unit_word_does_not_open_a_compound(text):
 
 def test_a_number_word_inside_another_word_is_not_a_number():
     nomatch("dygjuhësh")
+
+
+def test_a_count_of_people_is_no_year():
+    """Two thousand people tomorrow."""
+    got, rest = extract_timespan("dy mijë njerëz nesër", "sq", ANCHOR)
+    assert (got.start.month, got.start.day) == (6, 28)
+    assert rest == "dy mijë njerëz"

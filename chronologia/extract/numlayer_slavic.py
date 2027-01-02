@@ -27,7 +27,7 @@ from __future__ import annotations
 from dataclasses import replace
 from fractions import Fraction
 from itertools import takewhile
-from typing import Callable, Collection, Dict, List, Optional, Set, Tuple
+from typing import Callable, Collection, List, Optional, Set, Tuple
 
 from numtag import Form, Kind, NumberMention, Role
 
@@ -35,7 +35,8 @@ from chronologia.extract.model import Token
 from chronologia.extract.numfold_engine import reindex
 from chronologia.extract.numlayer import (Claims, DateWords, count_words,
                                           ends_mention, fold, locale_words,
-                                          mention_end, reread)
+                                          mention_end, reread,
+                                          split_year_adverbs)
 
 Fold = Callable[[Tuple[Token, ...]], Tuple[Token, ...]]
 
@@ -176,25 +177,6 @@ def read_unread(tokens: Tuple[Token, ...], lang: str,
                            before=run[0].before, after=run[0].after))
         changed = True
     return reindex(tuple(out)) if changed else tokens
-
-
-def split_year_adverbs(tokens: Tuple[Token, ...],
-                       adverbs: Dict[str, Tuple[str, str]]
-                       ) -> Tuple[Token, ...]:
-    """Split a one-word year deictic into the relative marker and the year
-    noun of ``adverbs``, so it reads as the phrase of two words does."""
-    out = []
-    for t in tokens:
-        if t.text not in adverbs:
-            out.append(t)
-            continue
-        marker, noun = adverbs[t.text]
-        out.append(Token(text=marker, raw=t.raw, index=t.index,
-                         char_start=t.char_start, char_end=t.char_start,
-                         cap=t.cap, prev_cap=t.prev_cap))
-        out.append(Token(text=noun, raw="", index=t.index,
-                         char_start=t.char_start, char_end=t.char_end))
-    return reindex(tuple(out)) if len(out) != len(tokens) else tokens
 
 
 def make_fold(lang: str, pre: Optional[Fold] = None,

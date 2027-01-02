@@ -62,7 +62,19 @@
   ]
  },
  "guards": {
-  "bare_year_min_digits": 4
+  "bare_year_min_digits": 4,
+  "ordinal_day_follows_month": true
  },
- "hook": "chronologia.extract.numfold_baltic:fold_lt"
+ "number_fold": {},
+ "base_grammar": {
+  "extend": {
+   "scoped_ordinal": [
+    "ORD MONTH WEEKDAY YEAR?",
+    "ORD MONTH UNIT YEAR?"
+   ],
+   "weekend_of_month": [
+    "ORD MONTH WEEKEND YEAR?"
+   ]
+  }
+ }
 }
