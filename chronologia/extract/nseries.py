@@ -1421,7 +1421,7 @@ def _merge_ranges(out, tokens, raw, text, engine, anchor, joined_spans=()):
         if i + 1 < len(out) and out[i][0] not in clocks \
                 and not clocks.get(out[i + 1][0]):
             (a_lo, a_hi), a_span, a_conf = out[i]
-            (b_lo, b_hi), _, b_conf = out[i + 1]
+            (b_lo, b_hi), b_span, b_conf = out[i + 1]
             lead_lo = _lead_start(a_lo)
             cs = tokens[lead_lo].char_start
             # pt "do dia 20, | terça, | até hoje": the start has its weekday behind it
@@ -1481,6 +1481,10 @@ def _merge_ranges(out, tokens, raw, text, engine, anchor, joined_spans=()):
                         part, engine.tokenize(part), engine, anchor)
                     if back is not None and not back[1]:
                         got = back
+                # pt "o alarme das dez da manhã | a semana toda | em abril"
+                if got is not None and got[1] and _is_sub_day(a_span) \
+                        and b_span.end - b_span.start > timedelta(days=7):
+                    got = None
                 if got is not None and (a_span not in joined_spans
                                         or got[0].start == a_span.start):
                     conf = min(a_conf, b_conf)
