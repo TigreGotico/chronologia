@@ -11,6 +11,8 @@ ANCHOR = datetime(2026, 11, 22, 9)
 @pytest.mark.parametrize("text,first,last,rest", [
     ("kovo penktą", (2027, 3, 5), (2027, 3, 6), ""),
     ("kovo penktąją", (2027, 3, 5), (2027, 3, 6), ""),
+    ("kovo penktą dieną", (2027, 3, 5), (2027, 3, 6), ""),
+    ("kovo 3 dieną", (2027, 3, 3), (2027, 3, 4), ""),
     ("gruodžio dvidešimt penktąją", (2026, 12, 25), (2026, 12, 26), ""),
     ("nuo kovo penktos iki kovo dešimtos", (2027, 3, 5), (2027, 3, 11), ""),
     ("2020 metų kovo pirmą", (2020, 3, 1), (2020, 3, 2), ""),
@@ -55,3 +57,10 @@ def test_an_ordinal_counts_no_hours(text, day, rest):
     got, left = extract_timespan(text, "lt", ANCHOR)
     assert (got.start.year, got.start.month, got.start.day) == day
     assert left == rest
+
+
+@pytest.mark.xfail(strict=True, reason="#2664: the ordinal reads as the day")
+def test_the_ordinal_ranks_a_meeting():
+    """The third meeting of May, and not 3 May."""
+    got = extract_timespan("trečią gegužės susitikimą", "lt", ANCHOR).span
+    assert (got.end.year, got.end.month, got.end.day) == (2027, 6, 1)
