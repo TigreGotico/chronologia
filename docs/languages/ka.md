@@ -60,7 +60,7 @@ The veto is scoped to that one surface. A bare `კვირა`, and `მომ
 
 **Seasons.** No season vocabulary is attested, so the season names stay unread rather than being taken from a bilingual word list.
 
-**Meridiem markers.** CLDR gives Georgian no native am/pm surfaces (the fields hold the literal Latin `AM` and `PM`) so no meridiem vocabulary ships.
+**Meridiem markers.** CLDR gives Georgian the Latin `AM` and `PM` and no native words, so `am` and `pm` are the only meridiem words: `9:30 pm` is 21:30.
 
 ## Open questions for a native speaker
 

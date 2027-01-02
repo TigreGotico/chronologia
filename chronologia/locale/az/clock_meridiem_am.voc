@@ -2,3 +2,6 @@ səhər
 # "before noon": "əvvəl" behind an ablative is "before"
 # (https://en.wiktionary.org/wiki/əvvəl).
 günortadan əvvəl
+# CLDR 47 az, dayPeriods abbreviated: "AM" and "PM"
+# (https://github.com/unicode-org/cldr-json/tree/47.0.0/cldr-json/cldr-dates-full/main/az).
+am

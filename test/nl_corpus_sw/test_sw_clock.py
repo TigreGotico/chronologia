@@ -181,9 +181,10 @@ def test_the_hour_offset_is_not_shifted_by_six():
     assert span("baada ya saa sita").start == ANCHOR + timedelta(hours=6)
 
 
-def test_no_meridiem_vocabulary_ships():
+def test_no_swahili_part_of_the_day_ships():
     from chronologia.extract.loader import load_lang_spec
     spec = load_lang_spec("sw")
-    assert spec.meridiems == {}, "a meridiem would revive the spoken hour"
+    # "am" and "pm" stand beside a digit clock, and "saa tatu" has no reading
+    assert spec.meridiems == {"am": 0, "pm": 12}, "a Swahili word would revive the spoken hour"
     assert spec.clock_landmarks == {}
     assert spec.clock_fractions == {}
