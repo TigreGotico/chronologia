@@ -1,92 +1,91 @@
-"""Every ``python`` code block in the docs and the README must run.
+"""The examples of ``README.md`` and ``docs/`` run and print what the page shows.
 
-This is the executable guarantee behind the guides: each fenced ``` ```python ```
-block in ``README.md`` and ``docs/*.md`` is extracted and executed, so no
-example can silently rot.  Blocks of one document share a namespace and run in
-document order, exactly as a reader meets them (a later block may use a name an
-earlier block imported or defined).  A block whose text contains the marker
-``# doctest: skip`` is illustrative-only and is not executed.
+A page shows the output of a ``print`` in one of three places: in a comment at
+the end of the line, in comment lines under the statement, or in a ``text``
+block under the code block.  The ``python`` blocks of one page share a namespace
+and run in order.  A block with ``# doctest: skip`` does not run.  The ``>>>``
+examples of a page run as a doctest.
 """
 import ast
+import doctest
 import io
 import re
-from contextlib import redirect_stdout
+import sys
+import tokenize
 from pathlib import Path
 
 import pytest
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
-_FENCE = re.compile(r"```python\n(.*?)```", re.DOTALL)
-_SKIP_MARKER = "# doctest: skip"
+_BLOCK = re.compile(r"```python\n(.*?)```(?:\n\n[^\n]*:\n\n```text\n(.*?)```)?", re.DOTALL)
+_PAGES = [_REPO_ROOT / "README.md", *sorted((_REPO_ROOT / "docs").rglob("*.md"))]
 
 
-def _markdown_files():
-    files = [_REPO_ROOT / "README.md"]
-    files += sorted((_REPO_ROOT / "docs").glob("*.md"))
-    return [f for f in files if f.exists()]
+def _pages_with(mark):
+    return [pytest.param(page, id=str(page.relative_to(_REPO_ROOT)))
+            for page in _PAGES if mark in page.read_text(encoding="utf-8")]
 
 
-def _blocks(path):
-    """Yield ``(index, code)`` for each runnable python block in ``path``."""
-    text = path.read_text(encoding="utf-8")
-    for i, match in enumerate(_FENCE.finditer(text)):
-        code = match.group(1)
-        if _SKIP_MARKER in code:
+def _wrong_prints(code, text_block, namespace):
+    """Run ``code`` and yield ``(line, shown, printed)`` for each print that differs."""
+    comments = {token.start[0]: token.string[1:]
+                for token in tokenize.generate_tokens(io.StringIO(code).readline)
+                if token.type == tokenize.COMMENT}
+    tree = ast.parse(code)
+    last_line = {node.lineno: node.end_lineno for node in ast.walk(tree)
+                 if isinstance(node, ast.Call) and ast.unparse(node.func) == "print"}
+    printed = []
+
+    def record(*values, **options):
+        out = io.StringIO()
+        print(*values, **options, file=out)
+        line = sys._getframe(1).f_lineno
+        printed.append((last_line[line], out.getvalue()))
+
+    def words(text):
+        return [" ".join(line.split()) for line in text.strip().splitlines()]
+
+    namespace["print"] = record
+    exec(compile(tree, "<example>", "exec"), namespace)
+
+    unshown = []
+    for statement in tree.body:
+        under = []
+        for line, text in printed:
+            if not statement.lineno <= line <= statement.end_lineno:
+                continue
+            if line in comments:
+                if words(text) != words(comments[line]):
+                    yield line, comments[line], text
+            else:
+                under += words(text)
+        if not under:
             continue
-        yield i, code
+        after = range(statement.end_lineno + 1, statement.end_lineno + 1 + len(under))
+        if text_block is None:
+            shown = [" ".join(comments.get(line, "").split()) for line in after]
+            if shown != under:
+                yield statement.end_lineno, shown, under
+        unshown += under
+    if text_block is not None and words(text_block) != unshown:
+        yield 0, words(text_block), unshown
 
 
-def _doc_ids():
-    ids = []
-    for path in _markdown_files():
-        if any(True for _ in _blocks(path)):
-            ids.append(path)
-    return ids
+@pytest.mark.parametrize("page", _pages_with("```python\n"))
+def test_python_blocks_print_what_the_page_shows(page):
+    namespace = {"__name__": "example"}
+    wrong = []
+    for number, match in enumerate(_BLOCK.finditer(page.read_text(encoding="utf-8"))):
+        code, text_block = match.groups()
+        if "# doctest: skip" not in code:
+            wrong += [f"block {number}, line {line}: the page shows {shown!r}, the code prints {printed!r}"
+                      for line, shown, printed in _wrong_prints(code, text_block, namespace)]
+    assert not wrong, "\n".join(wrong)
 
 
-@pytest.mark.parametrize("path", _doc_ids(), ids=lambda p: p.name)
-def test_doc_examples_execute(path):
-    """Run every python block in ``path`` in one shared namespace, in order."""
-    namespace = {}
-    ran = 0
-    for index, code in _blocks(path):
-        try:
-            with redirect_stdout(io.StringIO()):
-                exec(compile(code, f"{path.name}#block{index}", "exec"),
-                     namespace)
-        except Exception as exc:  # pragma: no cover - failure path
-            pytest.fail(
-                f"{path.name} block #{index} raised "
-                f"{type(exc).__name__}: {exc}\n---\n{code}")
-        ran += 1
-    assert ran > 0, f"{path.name} declared runnable blocks but ran none"
-
-
-_PRINT_COMMENT = re.compile(r"^\s*print\(.*\)\s+# (.+)$")
-_COMPARED_PAGES = ["troubleshooting.md", "locale-data.md", "written.md"]
-
-
-def _printed_pairs(path):
-    """Yield ``(expected, printed)`` for each one-line ``print(...)  # value`` in ``path``."""
-    namespace = {}
-    for _, code in _blocks(path):
-        lines = code.split("\n")
-        for stmt in ast.parse(code).body:
-            out = io.StringIO()
-            with redirect_stdout(out):
-                exec(compile(ast.Module([stmt], []), path.name, "exec"), namespace)
-            if isinstance(stmt, ast.Expr) and stmt.lineno == stmt.end_lineno:
-                match = _PRINT_COMMENT.match(lines[stmt.end_lineno - 1])
-                if match:
-                    yield match.group(1).strip(), out.getvalue().strip()
-
-
-@pytest.mark.parametrize("name", _COMPARED_PAGES)
-def test_printed_values_match_the_comments(name):
-    pairs = list(_printed_pairs(_REPO_ROOT / "docs" / name))
-    assert pairs, f"{name} has no print comparison"
-    for expected, printed in pairs:
-        assert printed == expected, f"{name}: printed {printed!r}, comment says {expected!r}"
+@pytest.mark.parametrize("page", _pages_with(">>> "))
+def test_doctests_give_what_the_page_shows(page):
+    assert doctest.testfile(str(page), module_relative=False, encoding="utf-8").failed == 0
 
 
 def test_outcome_figure_data_matches_the_floors():

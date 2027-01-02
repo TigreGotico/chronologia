@@ -288,7 +288,7 @@ print(span.start_datetime.date())  # 2026-12-30
 for lang, phrase in [("pt", "em 2 dias úteis"), ("es", "en 2 días hábiles"),
                      ("de", "in 2 Werktagen"), ("fr", "dans 2 jours ouvrés")]:
     s, _ = extract_timespan(phrase, lang, anchor, jurisdiction=lang.upper())
-    print(lang, s.start_datetime.date())   # each -> 2026-12-28
+    print(s.start_datetime.date())   # 2026-12-28
 ```
 
 On `ouvrable` vs `ouvré` (and similar fine distinctions elsewhere): French law separates *jours ouvrables* (all days bar the weekly rest day and holidays) from *jours ouvrés* (days actually worked). Chronologia does not model that payroll-grade split. Both resolve to the same Monday-to-Friday-minus-holidays business day, the everyday sense a speaker means by "working day".

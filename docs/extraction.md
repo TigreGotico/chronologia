@@ -66,7 +66,8 @@ assert extract_timespan("the quick brown fox", "en") is None
 try:
     extract_timespan(None, "en")
 except TypeError as err:
-    print(err)          # extract_timespan() reads text: expected str, ...
+    print(err)
+# extract_timespan() reads text: expected str, got NoneType; unreadable text returns the empty result rather than raising
 ```
 
 ```python

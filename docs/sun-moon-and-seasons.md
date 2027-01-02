@@ -289,7 +289,7 @@ The same Meeus machinery runs at 15° steps of the Sun's longitude, not only at 
 ```python
 lichun = solar_term(2024, "lichun")
 print("lichun:", lichun.start.strftime("%Y-%m-%d"))  # lichun: 2024-02-04
-print("chunfen == March equinox longitude 0")
+# chunfen is the March equinox, longitude 0
 print(solar_term(2024, "chunfen").start.month)  # 3
 ```
 

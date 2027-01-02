@@ -46,9 +46,11 @@ from datetime import datetime
 
 for c in extract_candidates("june 2027", "en", datetime(2017, 6, 27)):
     print(c.construction, round(c.confidence, 3), repr(c.remainder))
-# calendar_date ''      -> the whole phrase read as a month+year, ranked first
-# year_ref      'june'  -> a weaker reading: just "2027", "june" stranded, ranked lower
+# calendar_date 0.684 ''
+# year_ref 0.457 'june'
 ```
+
+The first reading is the whole phrase, a month and a year. The second reads only "2027" and leaves "june", so it ranks lower.
 
 The score answers "how sure are we of this reading", not "how much of the sentence did it explain". A phrase read the same way scores the same however much ordinary conversation surrounds it:
 
