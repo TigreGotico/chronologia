@@ -13,6 +13,7 @@ from chronologia.extract.constraints.values import Fact, Kind, PartOfDay
 from chronologia.extract.constraints.words import Words, touches, words_of
 from chronologia.extract.model import LangSpec, Match, Resolution, Token
 from chronologia.extract.resolver import Resolver, ends_named_day
+from chronologia.extract.vetoes import _greeting_veto
 
 #: a digit clock that can be in both halves of the day
 _DIGIT_CLOCK = re.compile(r"([1-9]|1[01]):[0-5]\d")
@@ -368,6 +369,8 @@ def _unread_part(match: Match, spec: LangSpec, tokens: Sequence[Token],
         # after another word of its clause es "tarde" is the adverb "late"
         if (step < 0 and i > 0 and not tokens[i].break_before
                 and tokens[i].text in spec.late_meridiems):
+            continue
+        if _greeting_veto(tokens, Match("daypart_ref", (i, i + 1), {}), spec):
             continue
         return tokens[i]
     return None

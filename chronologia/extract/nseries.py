@@ -1481,8 +1481,10 @@ def _merge_ranges(out, tokens, raw, text, engine, anchor, joined_spans=()):
                         part, engine.tokenize(part), engine, anchor)
                     if back is not None and not back[1]:
                         got = back
-                # pt "o alarme das dez da manhã | a semana toda | em abril"
-                if got is not None and got[1] and _is_sub_day(a_span) \
+                # pt "o alarme das dez da manhã | a semana toda | em abril", and not el
+                # "στις 18:00 μέχρι | τον | δεκέμβριο"
+                if got is not None and not words_of(spec).glue.union(
+                        spec.hour_endings).issuperset(got[1].split()) and _is_sub_day(a_span) \
                         and got[0].start == a_span.start \
                         and b_span.end - b_span.start > timedelta(days=7):
                     got = None
@@ -2826,7 +2828,7 @@ def _apply_clock(rec, consumed, ctx, text, lang, anchor, until_day=False,
         half = m.slots.get("MERIDIEM")
         if half is not None and any(t.is_number for t in tokens[half.index + 1:hi]):
             stop = half.index + 1
-        elif half is not None:
+        elif half is not None and part_of_day is None:
             return None
         lo = stop
         while lo and tokens[lo - 1].text in ctx.at_words:

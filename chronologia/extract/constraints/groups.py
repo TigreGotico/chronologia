@@ -13,6 +13,7 @@ from chronologia.extract.constraints.gaps import (MONTH, WEEK, YEAR, Event, Gap,
                                                   phrase_end, says_only_time, sentence_ends,
                                                   stands_behind_a_place,
                                                   times_the_clock, weeks_with)
+from chronologia.extract.constraints.parts import is_night
 from chronologia.extract.constraints.solve import (SMALL_HOURS_END, is_single_day,
                                                    misfit_weekdays, solve)
 from chronologia.extract.constraints.values import Fact, Kind
@@ -191,6 +192,7 @@ def main_event(events: Sequence[Event], tokens: Sequence[Token],
               if not dates_a_noun(event, tokens, words)
               and not (_names_by_hour(event, tokens, words)
                        and any(has(other, Kind.DAY) and not names_period(other)
+                               and not _is_new_time(event, other, tokens, words)
                                for other in events[at + 1:]))] or events
     return (beside_reminder(events, tokens, words)
             or _first_of_two_parts(events, tokens, words)
@@ -333,6 +335,32 @@ def _opens_months(part: Event, tokens, words: Words) -> bool:
         and tokens[end].text in words.ends and tokens[end + 1].text in words.spec.months
 
 
+def _is_new_time(event: Event, part: Event, tokens, words: Words) -> bool:
+    """Whether a thing moves from a clock to a part of a day, which says nothing of that
+    clock: "move the meeting at 10 to | this evening", de "um 10 auf heute | nachmittag"."""
+    if not has(event, Kind.CLOCK) or has(part, Kind.CLOCK) or not has(part, Kind.PART) \
+            or not (has(part, Kind.DAY) or event[-1].kind is Kind.DAY):
+        return False
+    aim = part[0] if event[-1].kind is Kind.CLOCK else event[-1]
+    start, end = aim.match.span
+    return any(token.text in words.goals for token in tokens[start - 1:end - 1])
+
+
+def _is_some_night(event: Event, part: Event, tokens, words: Words) -> bool:
+    """Whether a night with a noun, a count or "a" in front is a thing apart from the clock
+    behind the comma: fr "travail de nuit, | à 10 heures", de "eine Nacht, | um 9 Uhr"."""
+    night = event[-1].match
+    if event[-1].kind is not Kind.PART or has(event, Kind.DAY) or not has(part, Kind.CLOCK) \
+            or not tokens[part[0].match.span[0]].break_before \
+            or not is_night(words.spec, night.slots["DAYPART"].text):
+        return False
+    at = night.slots["DAYPART"].index
+    lead, noun = ([""] * 2 + [token.text for token in tokens[:at]])[-2:][::-1]
+    return lead.isdecimal() or lead in words.articles \
+        or (at == night.span[0] and lead in words.of    # es "de noche" is at night
+            and noun not in words.glue | words.on | {""})
+
+
 def _touch_rule(event: Event, part: Event, tokens, words: Words,
                 text: str) -> Optional[Tuple[str, bool]]:
     """G1 to G4, or ``None`` when only the clause can decide."""
@@ -353,6 +381,8 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
     if has(event, Kind.CLOCK) and has(part, Kind.PART) and postposition_at(
             tokens, part[-1].match.span[1], words.spec):
         return UNDECIDED, False     # hu "9 órakor ma este helyett"
+    if _is_new_time(event, part, tokens, words) or _is_some_night(event, part, tokens, words):
+        return UNDECIDED, False
     behind = tokens[event[-1].match.span[1]:part[0].match.span[0]]
     if has(event, Kind.DAY) and any(token.text in words.spec.distal_words for token in behind[:1]):
         return UNDECIDED, False     # fr "ce jour-là | à 15h"

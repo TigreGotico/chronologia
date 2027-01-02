@@ -1091,10 +1091,16 @@ def _extract_daypart_range(text, tokens, engine, anchor, scale_mode):
         return None
     n = len(tokens)
     days = set(spec.named_days) - set(spec.meridiems)
+    articles = spec.connectors.get("article", ())
     bands = {}      # a frame's band does not depend on the lead
     by_words = {}   # and the same words read the same at each place
     for i in range(n):
-        if not _match_conn_at(tokens, i, leads):
+        k = _match_conn_at(tokens, i, leads)
+        if not k:
+            continue
+        # es "las doce | de la noche a cuatro de la tarde": the "of" of a clock
+        if i and next((t.text for t in tokens[i + k:] if t.text not in articles), "") in words \
+                and _cardinals_folded(tokens[i - 1:i], spec, text)[0].is_number:
             continue
         frames = [(i - k, i) for k in (5, 4, 3, 2, 1) if i >= k]
         frames += [(j, j + k) for j in range(i + 2, n) for k in (4, 3, 2, 1)
