@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import List, Optional, Sequence, Tuple
 
-from chronologia.extract.constraints.clocks import is_noon
+from chronologia.extract.constraints.clocks import ends_unread_range, is_noon
 from chronologia.extract.constraints.days import counts_days, is_instant
 from chronologia.extract.constraints.gaps import (MONTH, WEEK, YEAR, Event, Gap, beside_reminder,
                                                   dates_a_noun, distinct, end_before,
@@ -94,6 +94,8 @@ def _without_far_noon(events: List[Event], tokens, words: Words) -> List[Event]:
         pair = (*one, *other)
         if (is_listed(one, other) and has(pair, Kind.DAY) and any(map(is_noon, pair))
                 and touches(one[-1].match.span, other[0].match.span, tokens, words)
+                # fr "de midi | à 14h demain"
+                and not ends_unread_range(other[0].match, tokens, words, ())
                 and not any(is_listed(*beside) for beside in (
                     events[at - 1:at + 1], events[at + 1:at + 3]) if len(beside) == 2)):
             # sv "klockan 20 på fredag | middag", es "el domingo al mediodía | dos p. m."

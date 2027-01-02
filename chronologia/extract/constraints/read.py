@@ -7,6 +7,7 @@ from typing import List, NamedTuple, Optional, Sequence, Set, Tuple
 
 from chronologia.astrodate import AstroDate
 from chronologia.extract.constraints.choose import best
+from chronologia.extract.constraints.clocks import ends_unread_range
 from chronologia.extract.constraints.days import is_instant, on_date
 from chronologia.extract.constraints.facts import facts_of
 from chronologia.extract.constraints.gaps import (MONTH, WEEK, Event, dates_a_noun,
@@ -45,6 +46,8 @@ def read_event(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
     ``as_written`` is for an end of a range and the hours of a rule: the other end or the
     rule sets the day and the half of the day, so "8" is 08:00 and "morning" is today's.
     """
+    if not as_written:
+        resolved = _without_range_ends(resolved, tokens, words_of(spec))
     facts = facts_of(resolved, spec, tokens, anchor, text, as_written)
     if not facts:
         return None
@@ -68,6 +71,19 @@ def read_event(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
     return reading._replace(match=EventMatch(
         match.construction, match.span, match.slots, match.calendar, match.doubt,
         match.reasons, (other,)))
+
+
+def _without_range_ends(resolved: Pairs, tokens: Sequence[Token],
+                        words: Words) -> List[Tuple[Match, Resolution]]:
+    """The matches without each clock that ends a range with a clock in front: fr "réunion de
+    midi | à 14h demain" is at noon."""
+    starts = {match.span[0] for match, _ in resolved if match.construction == "clock_time"}
+
+    def ends_range(match):
+        whole = match.span[0] in starts and ends_unread_range(match, tokens, words, ())
+        return whole and any(whole[0] < start < match.span[0] for start in starts)
+
+    return [pair for pair in resolved if not ends_range(pair[0])]
 
 
 def read_events(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
