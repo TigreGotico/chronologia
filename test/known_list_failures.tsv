@@ -1,0 +1,51 @@
+# Texts that extract_timespans reads wrong, one per row, with the start of each time that it should give.
+# The values and the xfails are those of known_failures.tsv.
+issue	lang	now	text	starts
+2475	it	2027-05-12T09:00	Venerdì vedo l'avvocato alle 14 e il commercialista alle 16:30	2027-05-14T14:00 ; 2027-05-14T16:30
+2475	it	2027-05-12T09:00	Domani riunione alle 9, revisione alle 11 e demo alle 15	2027-05-13T09:00 ; 2027-05-13T11:00 ; 2027-05-13T15:00
+2676	en	2027-05-12T09:00	The concert is on saturday. Doors open at 8 pm.	2027-05-15 ; 2027-05-15T20:00
+2676	pt	2027-05-12T09:00	O concerto é no sábado. As portas abrem às 20h.	2027-05-15 ; 2027-05-15T20:00
+2676	es	2027-05-12T09:00	El concierto es el sábado. Las puertas abren a las 20:00.	2027-05-15 ; 2027-05-15T20:00
+2676	fr	2027-05-12T09:00	Le concert est samedi. Les portes ouvrent à 20h.	2027-05-15 ; 2027-05-15T20:00
+2676	de	2027-05-12T09:00	Das Konzert ist am Samstag. Einlass ist um 20 Uhr.	2027-05-15 ; 2027-05-15T20:00
+2708	da	2027-05-12T09:00	Middag med Lars i morgen klokken 19 og brunch på lørdag klokken 11	2027-05-13T19:00 ; 2027-05-15T11:00
+2720	en	2027-05-12T09:00	The summer festival starts tomorrow at 6 pm	2027-05-13T18:00
+2720	en	2027-05-12T09:00	The spring market is on saturday at 9 am	2027-05-15T09:00
+2720	pt	2027-05-12T09:00	O festival de verão começa amanhã às 18h	2027-05-13T18:00
+2720	es	2027-05-12T09:00	El festival de verano empieza mañana a las 18:00	2027-05-13T18:00
+2720	fr	2027-05-12T09:00	Le festival d'été commence demain à 18h	2027-05-13T18:00
+2769	en	2027-05-12T09:00	On friday I see the lawyer at 2 pm and the accountant at 4:30 pm	2027-05-14T14:00 ; 2027-05-14T16:30
+2769	en	2027-05-12T09:00	Tomorrow standup at 9 am, review at 11 am, demo at 3 pm	2027-05-13T09:00 ; 2027-05-13T11:00 ; 2027-05-13T15:00
+2769	en	2027-05-12T09:00	Tomorrow I start at 8:30 and finish at 5 pm	2027-05-13T08:30 ; 2027-05-13T17:00
+2769	en	2027-05-12T09:00	Friday at 6 pm in the bar and at 8 pm in the theatre	2027-05-14T18:00 ; 2027-05-14T20:00
+2769	en	2027-05-12T09:00	My flight is on may 20 at 14:00, so pick me up at noon	2027-05-20T14:00 ; 2027-05-20T12:00
+2769	en	2027-05-12T09:00	On tuesday take the pills at 8 am and at 8 pm	2027-05-18T08:00 ; 2027-05-18T20:00
+2769	en	2027-05-12T09:00	The london call is friday at 10 am, the berlin one at 11 am	2027-05-14T10:00 ; 2027-05-14T11:00
+2769	en	2027-05-12T09:00	Hi all, tomorrow we meet at 10 am in room 4. Lunch is at 12:30. The next session is friday at 9 am.	2027-05-13T10:00 ; 2027-05-13T12:30 ; 2027-05-14T09:00
+2769	en	2027-05-12T09:00	Yesterday we met at 7 pm, ate something and at 9 pm we went home. On friday we do it again.	2027-05-11T19:00 ; 2027-05-11T21:00 ; 2027-05-14
+2769	en	2027-05-12T09:00	Plan for tomorrow: at 9 am the garage, at 2 pm school. Friday morning is free.	2027-05-13T09:00 ; 2027-05-13T14:00 ; 2027-05-14T06:00
+2769	pt	2027-05-12T09:00	Na sexta tenho o advogado às 14h e o contabilista às 16h30	2027-05-14T14:00 ; 2027-05-14T16:30
+2769	pt	2027-05-12T09:00	Amanhã reunião às 9h, revisão às 11h e demonstração às 15h	2027-05-13T09:00 ; 2027-05-13T11:00 ; 2027-05-13T15:00
+2769	es	2027-05-12T09:00	El viernes veo al abogado a las 14:00 y al contable a las 16:30	2027-05-14T14:00 ; 2027-05-14T16:30
+2769	es	2027-05-12T09:00	Mañana reunión a las 9:00, revisión a las 11:00 y demo a las 15:00	2027-05-13T09:00 ; 2027-05-13T11:00 ; 2027-05-13T15:00
+2769	fr	2027-05-12T09:00	Vendredi je vois l'avocat à 14h et le comptable à 16h30	2027-05-14T14:00 ; 2027-05-14T16:30
+2769	fr	2027-05-12T09:00	Demain réunion à 9h, revue à 11h et démo à 15h	2027-05-13T09:00 ; 2027-05-13T11:00 ; 2027-05-13T15:00
+2769	de	2027-05-12T09:00	Am Freitag bin ich um 14 Uhr beim Anwalt und um 16:30 Uhr beim Steuerberater	2027-05-14T14:00 ; 2027-05-14T16:30
+2769	de	2027-05-12T09:00	Morgen Besprechung um 9 Uhr, Durchsicht um 11 Uhr und Vorführung um 15 Uhr	2027-05-13T09:00 ; 2027-05-13T11:00 ; 2027-05-13T15:00
+2769	nl	2027-05-12T09:00	Morgen overleg om 9 uur, controle om 11 uur en demo om 15 uur	2027-05-13T09:00 ; 2027-05-13T11:00 ; 2027-05-13T15:00
+2769	nl	2027-05-12T09:00	Vrijdag zie ik de advocaat om 14:00 en de boekhouder om 16:30	2027-05-14T14:00 ; 2027-05-14T16:30
+2769	sv	2027-05-12T09:00	På fredag träffar jag advokaten klockan 14 och revisorn klockan 16:30	2027-05-14T14:00 ; 2027-05-14T16:30
+2769	da	2027-05-12T09:00	På fredag ser jeg advokaten klokken 14 og revisoren klokken 16:30	2027-05-14T14:00 ; 2027-05-14T16:30
+2769	pl	2027-05-12T09:00	W piątek mam adwokata o 14:00 i księgowego o 16:30	2027-05-14T14:00 ; 2027-05-14T16:30
+2769	ru	2027-05-12T09:00	В пятницу у меня адвокат в 14:00 и бухгалтер в 16:30	2027-05-14T14:00 ; 2027-05-14T16:30
+2769	uk	2027-05-12T09:00	У п'ятницю в мене адвокат о 14:00 і бухгалтер о 16:30	2027-05-14T14:00 ; 2027-05-14T16:30
+2769	en	2027-05-12T09:00	Tomorrow evening yoga at 6:30 and dinner at 8	2027-05-13T18:30 ; 2027-05-13T20:00
+2773	en	2026-06-10T09:00	lunch tomorrow noon at 1, call bob tonight at 11	2026-06-11T13:00 ; 2026-06-10T23:00
+2773	en	2026-06-10T09:00	lunch tomorrow noon at 1 call bob tonight at 11	2026-06-11T13:00 ; 2026-06-10T23:00
+2773	en	2026-06-10T09:00	tomorrow noon at 1 lunch, tonight at 11 call bob	2026-06-11T13:00 ; 2026-06-10T23:00
+2773	es	2026-06-10T09:00	comida mañana al mediodía a la 1, llama a bob esta noche a las 11	2026-06-11T13:00 ; 2026-06-10T23:00
+2773	pt	2026-06-10T09:00	almoço amanhã ao meio-dia à 1, liga ao bob esta noite às 11	2026-06-11T13:00 ; 2026-06-10T23:00
+2773	fr	2026-06-10T09:00	déjeuner demain midi à 1 heure, appelle bob ce soir à 11 heures	2026-06-11T13:00 ; 2026-06-10T23:00
+2773	de	2026-06-10T09:00	mittagessen morgen mittag um 1, ruf bob heute nacht um 11 an	2026-06-11T13:00 ; 2026-06-10T23:00
+2774	en	2023-10-10T09:00	the party is friday in two weeks, monday october 30 i fly	2023-10-27 ; 2023-10-30
+2775	en	2027-05-12T09:00	The night bus leaves friday night at 2	2027-05-15T02:00

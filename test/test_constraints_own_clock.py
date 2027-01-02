@@ -153,6 +153,9 @@ TUESDAY = datetime(2017, 6, 27, 13, 4)
     ("en", "noon meeting tomorrow at 1", datetime(2017, 6, 28, 13)),
     # "for" opens what the alarm is for, and "am" says nothing about an evening
     ("en", "alarm for 5 for 8 am flight", datetime(2017, 6, 28, 5)),
+    # "first" counts the light, and no hour
+    ("an", "Con as primeras luces d'o 16 d'agosto, os mozos d'o lugar puyarán dica a ermita "
+           "ta prencipiar as fiestas con musica y bailes en a plaza.", datetime(2017, 8, 16)),
 ])
 def test_the_clock_beside_other_words(lang, text, start):
     assert extract_timespan(text, lang, TUESDAY).span.start == start

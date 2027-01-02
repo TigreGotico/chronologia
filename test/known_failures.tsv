@@ -454,7 +454,6 @@ issue	lang	now	text	start	end
 2703	fr	2026-06-10T09:00	quel est mon emploi du temps de neuf heures à onze heures demain	2026-06-11T09:00	2026-06-11T11:01
 2720	fr	2026-06-10T09:00	ai je besoin d'une veste d'hiver ce matin	2026-06-10T04:00	2026-06-10T12:00
 2762	an	2017-06-27T13:04	Con as primeras flors d'a primavera, o Domingo de Pascua que vien puyaremos t'o lugar d'a yaya pa minchar a mona chuntos en a era.	2018-04-01	
-2762	an	2017-06-27T13:04	Con as primeras luces d'o 16 d'agosto, os mozos d'o lugar puyarán dica a ermita ta prencipiar as fiestas con musica y bailes en a plaza.	2017-08-16	
 2762	mt	2017-06-27T13:04	Nixtieq nieħu lin-nanna għal mixja kalma max-xatt ta' Marsaskala fl-Ewwel tas-Sena li ġej, biex nibdew is-sena b'arja friska u daħka.	2018-01-01	
 2762	mt	2017-06-27T13:04	Bil-ħsieb li nibdew fuq nota sabiħa, jien u l-ħbieb qed nippjanaw mixja twila mal-Irdumijiet tad-Dingli fl-Ewwel tas-Sena li ġej.	2018-01-01	
 2762	mt	2017-06-27T13:04	Ommi u jien qbilna li fl-Ewwel tas-Sena li ġej se nieħdu lin-nanna għal mixja twila mal-promenade ta' Tas-Sliema, u wara nieklu flimkien f'dik il-kafetterija ċkejkna li tant tħobb.	2018-01-01	
@@ -543,3 +542,63 @@ issue	lang	now	text	start	end
 2766	ca	2026-06-10T09:00	recorda'm a les 21h si us plau demà	2026-06-11T21:00	
 2766	gl	2026-06-10T09:00	lémbrame ás 21h por favor mañá	2026-06-11T21:00	
 2766	en	2027-09-15T14:00	remind me at 9 pm once again tomorrow	2027-09-16T21:00	
+1001	en	2027-05-12T09:00	Pick up the kids at 3, and tomorrow morning I go to the gym	2027-05-12T15:00	
+1001	en	2027-05-12T14:00	Dinner at 7, and tomorrow morning we go swimming	2027-05-12T19:00	
+1001	en	2027-05-12T14:00	The film starts at 8. Tomorrow morning I have to work	2027-05-12T20:00	
+1001	en	2027-05-12T14:00	Take the bins out at 9 and wake me tomorrow morning at 7	2027-05-12T21:00	
+1001	pt	2027-05-12T09:00	Ir buscar os miúdos às 3, e amanhã de manhã ginásio	2027-05-12T15:00	
+1001	pt	2027-05-12T14:00	Jantar às 7, e amanhã de manhã vamos à piscina	2027-05-12T19:00	
+1001	es	2027-05-12T09:00	Recoger a los niños a las 3, y mañana por la mañana gimnasio	2027-05-12T15:00	
+1001	es	2027-05-12T14:00	Cena a las 7, y mañana por la mañana vamos a nadar	2027-05-12T19:00	
+1001	it	2027-05-12T14:00	Cena alle 7, e domani mattina andiamo in piscina	2027-05-12T19:00	
+1001	nl	2027-05-12T14:00	Eten om 7 uur, en morgenochtend gaan we zwemmen	2027-05-12T19:00	
+1008	en	2027-05-12T09:00	Book a table for 8 friday evening	2027-05-14T20:00	
+2237	en	2027-05-12T09:00	Move the friday meeting to 10 am	2027-05-14T10:00	
+2475	it	2027-05-12T09:00	Cena con Paolo domani alle 19 e colazione sabato alle 11	2027-05-13T19:00	
+2475	it	2027-05-12T09:00	Venerdì vedo l'avvocato alle 14 e il commercialista alle 16:30	2027-05-14T14:00	
+2553	fr	2027-05-12T09:00	Le 20 j'ai le dentiste à 9h et le coiffeur à 14h	2027-05-20T09:00	
+2708	sv	2027-05-12T09:00	Middag med Erik i morgon klockan 19 och brunch på lördag klockan 11	2027-05-13T19:00	
+2708	nb	2027-05-12T09:00	Middag med Ola i morgen klokka 19 og brunsj på lørdag klokka 11	2027-05-13T19:00	
+2763	nl	2026-06-10T09:00	ik wil dat je me eraan herinnert dat de volgende ontmoeting met mijn vriendin om acht uur in de avond zal zijn aankomende zondag	2026-06-14T20:00	
+2765	it	2027-09-15T09:00	scrivi ad anna alle 15:00 per la cena di sabato	2027-09-15T15:00	
+2765	it	2027-09-15T09:00	chiama bob alle 15:00 per la festa di domani	2027-09-15T15:00	
+2765	it	2027-09-15T09:00	manda una mail a bob alle 15:00 sul progetto di venerdì	2027-09-15T15:00	
+2765	it	2027-09-15T09:00	chiedi a bob alle 15:00 della festa di sabato	2027-09-15T15:00	
+2765	es	2027-09-15T09:00	llama a bob a las 15:00 para la cena del sábado	2027-09-15T15:00	
+2765	es	2027-09-15T09:00	escribe a ana a las 15:00 acerca de la reunión del viernes	2027-09-15T15:00	
+2765	es	2027-09-15T09:00	envía a las 15:00 el informe del lunes	2027-09-15T15:00	
+2765	es	2027-09-15T09:00	confirma a las 15:00 la reserva del sábado	2027-09-15T15:00	
+2765	es	2027-09-15T09:00	llama a las 15:00 al restaurante para la reserva del sábado	2027-09-15T15:00	
+2765	pt	2027-09-15T09:00	liga ao bob às 15h por causa da reunião de sexta	2027-09-15T15:00	
+2765	pt	2027-09-15T09:00	liga ao bob às 15h para confirmar o jantar de sábado	2027-09-15T15:00	
+2765	pt	2027-09-15T09:00	pergunta ao bob às 15h pela festa de sábado	2027-09-15T15:00	
+2765	pt	2027-09-15T09:00	envia às 15h o relatório de segunda	2027-09-15T15:00	
+2765	pt	2027-09-15T09:00	fala com o bob às 15h acerca da reunião de sexta	2027-09-15T15:00	
+2765	fr	2027-09-15T09:00	appelle bob à 15h pour le dîner de samedi	2027-09-15T15:00	
+2765	fr	2027-09-15T09:00	écris à anna à 15h au sujet de la réunion de vendredi	2027-09-15T15:00	
+2765	fr	2027-09-15T09:00	envoie à 15h le rapport de lundi	2027-09-15T15:00	
+2765	fr	2027-09-15T09:00	confirme à 15h la réservation de samedi	2027-09-15T15:00	
+2765	fr	2027-09-15T09:00	parle à bob à 15h de la réunion de demain	2027-09-15T15:00	
+2765	gl	2027-09-15T09:00	envía ás 15:00 o informe do luns	2027-09-15T15:00	
+2765	ca	2027-09-15T09:00	truca al bob a les 15:00 per la reunió de divendres	2027-09-15T15:00	
+2765	ca	2027-09-15T09:00	envia a les 15:00 l'informe de dilluns	2027-09-15T15:00	
+2765	ro	2027-09-15T09:00	sună-l pe bob la 15:00 pentru cina de sâmbătă	2027-09-15T15:00	
+2765	ro	2027-09-15T09:00	trimite la 15:00 raportul de luni	2027-09-15T15:00	
+2765	nl	2027-09-15T09:00	bel bob om 15 uur voor het diner van zaterdag	2027-09-15T15:00	
+2765	nl	2027-09-15T09:00	stuur om 15 uur het rapport van maandag	2027-09-15T15:00	
+2765	en	2027-09-15T09:00	call bob at 3 pm for the dinner of saturday	2027-09-15T15:00	
+2765	en	2027-09-15T09:00	send at 3 pm the report of monday	2027-09-15T15:00	
+2772	en	2027-05-12T09:00	Remind me tomorrow at 9 am to send the report for friday	2027-05-13T09:00	2027-05-13T09:01
+2772	en	2027-05-12T09:00	Remind me on sunday at 8 pm to pack the gym bag for monday	2027-05-16T20:00	2027-05-16T20:01
+2774	en	2023-10-10T09:00	the party is friday in two weeks, monday october 30 i fly	2023-10-27	
+2774	en	2023-10-10T09:00	the party is friday in two weeks. monday october 30 i fly	2023-10-27	
+2774	de	2023-10-10T09:00	die party ist am freitag in zwei wochen, am montag den 30. oktober fliege ich	2023-10-27	
+2774	es	2023-10-10T09:00	la fiesta es el viernes en dos semanas, el lunes 30 de octubre vuelo	2023-10-27	
+2776	pt	2027-05-12T09:00	A festa do dia 20 da Maria é às 9 da noite	2027-05-20T21:00	
+2776	pt	2027-05-12T09:00	Não esqueças a festa do dia 20 da Maria	2027-05-20	
+2777	en	2027-05-12T09:00	Dentist at 12:30. On friday.	2027-05-14T12:30	
+2777	de	2027-05-12T09:00	Zahnarzt um 9 Uhr. Am Freitag.	2027-05-14T09:00	
+2777	es	2027-05-12T09:00	Dentista a las 12:30. El viernes.	2027-05-14T12:30	
+2777	fr	2027-05-12T09:00	Dentiste à 9h. Vendredi.	2027-05-14T09:00	
+2777	pt	2027-05-12T09:00	Dentista às 12:30. Na sexta.	2027-05-14T12:30	
+2778	pt	2026-06-10T09:00	quais são os meus compromissos do meio dia às catorze horas	2026-06-10T12:00	
