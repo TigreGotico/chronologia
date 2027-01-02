@@ -1483,7 +1483,8 @@ def _merge_ranges(out, tokens, raw, text, engine, anchor, joined_spans=()):
                         got = back
                 # pt "o alarme das dez da manhã | a semana toda | em abril"
                 if got is not None and got[1] and _is_sub_day(a_span) \
-                        and got[0].start == a_span.start and b_span.end - b_span.start > timedelta(days=7):
+                        and got[0].start == a_span.start \
+                        and b_span.end - b_span.start > timedelta(days=7):
                     got = None
                 if got is not None and (a_span not in joined_spans
                                         or got[0].start == a_span.start):

@@ -4204,7 +4204,9 @@ def _compose_range(left_tok, right_tok, endpoint, borrowed, spec,
                 left = None
     if left is None or right is None:
         return None
-    if following and left[0].end - left[0].start <= timedelta(days=1) \
+    # pt "do dia 3 até à terceira terça-feira do mês": a bare day is that of the same month
+    bare_start = monthly is not None and monthly(left_tok) is not None
+    if following and not bare_start and left[0].end - left[0].start <= timedelta(days=1) \
             and _names_the_month(right_tok, spec) and not _names_the_month(left_tok, spec):
         # "from july 3 to the end of the month" (ruling 1)
         first = left[0].start

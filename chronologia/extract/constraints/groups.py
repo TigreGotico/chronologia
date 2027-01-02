@@ -397,17 +397,22 @@ def _times_a_thing(event: Event, phrase: Event, unread: Sequence[str], tokens,
                    words: Words) -> bool:
     """Whether a clock with no "at" stands before the one word that the day is for: "a nine
     am | meeting on | wednesday", es "tres de la tarde | reunión | mañana"."""
-    leads = words.on | words.date_leads
+    small = words.on | words.date_leads | words.glue
     thing, *behind = unread or ("",)
-    if names_period(phrase, WEEK) and not has(event, Kind.DAY):
-        # pt "às dez da manhã | a semana toda | no mês de abril"
-        said = set(unread) - words.glue - words.articles - leads
-        units = said & words.spec.units.keys()
-        return bool(units) and said <= units | words.whole
     return ({fact.kind for fact in event} == {Kind.CLOCK}
             and {fact.kind for fact in phrase} == {Kind.DAY} and not names_period(phrase)
             and tokens[event[0].match.span[0]].text not in words.spec.connectors.get("at", ())
-            and thing and thing not in leads | words.glue | words.ends and words.glue | leads >= set(behind))
+            and thing and thing not in small | words.ends and small >= set(behind))
+
+
+def _through_whole_weeks(event: Event, phrase: Event, unread: Sequence[str],
+                         words: Words) -> bool:
+    """Whether only a whole unit of time stands between a clock and its month: pt "às dez da
+    manhã | a semana toda | no mês de abril"."""
+    said = set(unread) - words.glue - words.articles - words.on - words.date_leads
+    units = said & words.spec.units.keys()
+    return (names_period(phrase, WEEK) and not has(event, Kind.DAY)
+            and bool(units) and said <= units | words.whole)
 
 
 def _is_joined(phrase: Event, gap: Gap, unread: Sequence[str], words: Words) -> bool:
@@ -466,7 +471,8 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
             for part in event if part.kind is Kind.PART)    # not "heute abend | ab 1 uhr"
         return (FILLS_KIND if opens else UNDECIDED), opens
 
-    if unbroken and _times_a_thing(event, phrase, unread, tokens, words):
+    if unbroken and (_times_a_thing(event, phrase, unread, tokens, words)
+                     or _through_whole_weeks(event, phrase, unread, words)):
         return FILLS_KIND, True
 
     # "the class in the evening is moved to friday at 9": a day with its clock is complete
@@ -494,16 +500,22 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
             and not _names_today_twice(event, phrase) \
             or not _in_named_time(event, phrase, topic):
         return UNDECIDED, False
+    joins = _in_one_clause(event, phrase, gap, frame, topic, words)
+    return (FILLS_KIND if joins else UNDECIDED), joins
+
+
+def _in_one_clause(event: Event, phrase: Event, gap: Gap, frame: bool, topic: bool,
+                   words: Words) -> bool:
+    """Whether the punctuation between two phrases leaves them in one clause."""
     one_clause = not gap.breaks_between and (
         gap.at_end or frame or not gap.breaks_at_end)
     if one_clause and not (topic and _is_of_the_topic(event, phrase, gap, words)) \
             and not names_period(event + phrase):
-        return FILLS_KIND, True
+        return True
     # "we have guests tomorrow, wake me at 7"
-    joins = (gap.breaks_at_end and not gap.breaks_between
-             and (gap.at_end or not gap.breaks_at_phrase)
-             and has(phrase, Kind.CLOCK) and not names_period(event))
-    return (FILLS_KIND if joins else UNDECIDED), joins
+    return (gap.breaks_at_end and not gap.breaks_between
+            and (gap.at_end or not gap.breaks_at_phrase)
+            and has(phrase, Kind.CLOCK) and not names_period(event))
 
 
 def is_governed(event: Event, phrase: Event, tokens, words: Words) -> bool:

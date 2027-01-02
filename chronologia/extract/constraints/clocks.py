@@ -191,8 +191,9 @@ def ends_unread_range(match: Match, tokens: Sequence[Token], words: Words,
                 or any(" ".join(token.text for token in tokens[first:at])
                        in connector("day_article", ()) for first in range(at - 1)))
             # pt "de um | alarme para acordar às sete" has an article
-            starts = is_noon and tokens[at - 1].text in connector("from", ()) or tokens[at].is_number and (
-                at + 1 == end or tokens[at].text not in words.articles)
+            starts = is_noon and tokens[at - 1].text in connector("from", ()) \
+                or tokens[at].is_number and (
+                    at + 1 == end or tokens[at].text not in words.articles)
             return (at - 1, match.span[1]) if starts and not is_day else None
     return None
 
@@ -234,8 +235,8 @@ def _leaves_minutes(match: Match, spec: LangSpec, tokens: Sequence[Token],
     half = match.slots.keys() == {"HOUR"} and match.slots["HOUR"].index == end - 1 \
         and minutes_at(end) and tokens[end].is_number and 10 <= tokens[end].value < 60 \
         and [len(token.text) for token in tokens[end + 1:end + 3]] == [1, 1]
-    return (half or minutes_at(start - 1) and start > 1 and tokens[start - 2].text in spec.clock_dirs
-            and bare
+    return (half or bare and minutes_at(start - 1) and start > 1
+            and tokens[start - 2].text in spec.clock_dirs
             or end < len(tokens) and end not in read and not tokens[end].break_before
             and tokens[end].text in spec.clock_fractions
             # mt "fis-sagħtejn | u nofs", hr "u sedam | i četvrt", id "pukul enam | lewat
@@ -268,8 +269,9 @@ def _is_bare_count(match: Match, spec: LangSpec, tokens: Sequence[Token], text: 
                or hour is not None and any(spec.units.get(token.text) == "hour"
                                            for token in tokens[hour.index + 1:end]))
     marks = {word for name in _CLOCK_MARKS for word in spec.connectors.get(name, ())}
-    if counted and tokens[start - 1].text in spec.connectors.get("of", ()) \
-            and any(token.text in spec.connectors.get("before", ()) for token in tokens[end:end + 1]):
+    if counted and end < len(tokens) \
+            and tokens[start - 1].text in spec.connectors.get("of", ()) \
+            and tokens[end].text in spec.connectors.get("before", ()):
         return True     # fr "un avertissement de deux heures | avant la réunion"
     if not counted or not match.slots.keys() <= {"HOUR", "CLOCK"} \
             or not marks.isdisjoint(token.text for token in tokens[max(start - 1, 0):end - 1]):

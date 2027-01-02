@@ -36,10 +36,13 @@ def sentence_ends(last: Fact, first: Fact, tokens, text: str) -> bool:
 
 
 def one_day_each(event: Event, part: Event) -> Optional[Tuple[Fact, Fact]]:
-    """The day of ``event`` and that of ``part``, when each has exactly one."""
-    (last, *more), (first, *others) = (
-        [fact for fact in side if fact.kind is Kind.DAY] or [None] for side in (event, part))
-    return None if more or others or last is None or first is None else (last, first)
+    """The day of ``event`` and that of ``part``, when each has exactly one.  A day said
+    twice is one: "tomorrow, tomorrow"."""
+    days = [[fact for fact in side if fact.kind is Kind.DAY] for side in (event, part)]
+    if all(side and all(day.resolution.value == side[-1].resolution.value for day in side)
+           for side in days):
+        return days[0][-1], days[1][0]
+    return None
 
 
 def labels(event: Event, part: Event, tokens, words: Words) -> bool:
@@ -223,11 +226,10 @@ def dates_a_noun(event: Event, tokens, words: Words) -> bool:
     last = event[-1]
     if last.kind is not Kind.DAY or not names_past(last, words):
         return False
-    at, leads = last.match.span[0], words.source
+    # not sv "vi sågs i förra veckan"
+    at, leads = last.match.span[0], words.source - words.spec.place_leads
     if names_period((last,), WEEK):     # "the invoices for last month", not "for last week"
         leads = leads | words.planned_for
-    else:       # sv "mötet i förra månaden", not "vi sågs i förra veckan"
-        leads = leads - words.spec.place_leads
     if tokens[at].text not in leads:    # de "vom letzten Monat", pt "de ontem"
         at -= 1
         while at >= 0 and tokens[at].text in words.glue - leads:
