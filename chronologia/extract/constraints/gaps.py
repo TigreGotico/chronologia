@@ -228,8 +228,8 @@ def dates_a_noun(event: Event, tokens, words: Words) -> bool:
         return False
     # not sv "vi sågs i förra veckan"
     at, leads = last.match.span[0], words.source - words.spec.place_leads
-    if names_period((last,), WEEK):     # "the invoices for last month", not "for last week"
-        leads = leads | words.planned_for
+    if names_period((last,), WEEK):     # "the invoices from last month", not "from last week"
+        leads = leads | words.planned_for | words.source & words.opens
     if tokens[at].text not in leads:    # de "vom letzten Monat", pt "de ontem"
         at -= 1
         while at >= 0 and tokens[at].text in words.glue - leads:
