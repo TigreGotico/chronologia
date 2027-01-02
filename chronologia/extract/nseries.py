@@ -65,6 +65,7 @@ from chronologia.extract.vetoes import (_bare_part_of_day_veto,
                                         _exclusion_governing_veto,
                                         _exclusion_vetoes, _greeting_veto,
                                         ends_clock_range,
+                                        _indefinite_daypart_phrase,
                                         _minute_noun_veto, _month_noun_veto,
                                         _refused,
                                         _refused_reason_veto,
@@ -1247,10 +1248,20 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
         resolved += [pair for pair in counts if pair[1] is not None]
         resolved.sort(key=lambda pair: pair[0].span[0])
 
+    # de "Eines Morgens am 3. März" is not one o'clock
+    if any(match.construction not in ("clock_time", "daypart_ref") for match, _ in resolved):
+        resolved = [(match, res) for match, res in resolved
+                    if match.construction != "clock_time" or _indefinite_daypart_phrase(
+                        tokens, res.consumed, text, spec) is None]
+
     def sure(lo, hi):
         """The confidence of the weakest match in the words of a mention."""
         return min((sc.confidence for sc in scored
                     if lo <= sc.match.span[0] < hi), default=1.0)
+
+    def in_one_clause(one, other):
+        (_, end), (start, _) = sorted((one, other))
+        return not any(token.break_before for token in tokens[end:start + 1])
 
     out: List[Tuple[Tuple[int, int], DateSpan, float]] = []
     apart = []      # the spans of events with words between their matches
@@ -1260,9 +1271,10 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
     # a clock that is no event of its own can end a range: fr "demain au bureau | 18h"
     ends = [(match, res.value) for match, res in resolved
             if match.construction == "clock_time" and read.isdisjoint(range(*match.span))]
-    range_ends_only = {match.span for match, _ in ends
-                       if ends_unread_range(match, tokens, words_of(spec),
-                                            [other for other in matches if other is not match])}
+    range_ends_only = {match.span: unread for match, _ in ends
+                       if (unread := ends_unread_range(
+                           match, tokens, words_of(spec),
+                           [other for other in matches if other is not match]))}
     out += [(match.span, span, sure(*match.span)) for match, span in ends
             if match.span in range_ends_only]
     for n, (own, event) in enumerate(events):
@@ -1301,9 +1313,9 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
     # the single-span range detector accepts ("monday and wednesday" stays two).
     out = _merge_ranges(out, tokens, raw, text, engine, anchor, apart)
     # the end of a range with an unread start is no time beside its day: pt "consulta das 8
-    # às 10 | amanhã"
+    # às 10 | amanhã", hr "danas poslijepodne | od tri do šest sati"
     out = [one for one in out if one[0] not in range_ends_only or not any(
-        touches(one[0], other[0], tokens, words_of(spec)) for other in out if other is not one)]
+        in_one_clause(range_ends_only[one[0]], other[0]) for other in out if other is not one)]
 
     # Drop a mention governed by a leading negation or exclusion ("not tomorrow", "any day but Friday");
     # the residue is the text since the previous mention, so a bound ("not before Monday") stays.

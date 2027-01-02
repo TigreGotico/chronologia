@@ -64,14 +64,15 @@ def _is_plain_night(clock: Match, night: Match, tokens: Sequence[Token],
     """Whether the night has no other name: "in der Nacht um 23 Uhr", not "in der
     vorletzten Nacht" or "in der Nacht vor der Hochzeit".  The locale must list its
     words for a day or longer."""
+    behind = all(token.text in words.glue | words.operators | words.source
+                 for token in tokens[night.span[1]:clock.span[0]])
+    if is_repeated(night, tokens, words.spec):
+        return behind
     at = night.slots["DAYPART"].index
     lead = at - 1
     if lead > 0 and tokens[lead].text in words.day_articles:
         lead -= 1
     opens = (at in (0, clock.span[1]) or tokens[at].break_before
              or not words.of.isdisjoint((tokens[at - 1].text, tokens[lead].text))
-             or tokens[lead].text in words.on | words.date_leads - words.day_articles
-             or is_repeated(night, tokens, words.spec))
-    return bool(words.spec.day_or_longer) and opens and all(
-        token.text in words.glue | words.operators | words.source
-        for token in tokens[night.span[1]:clock.span[0]])
+             or tokens[lead].text in words.on | words.date_leads - words.day_articles)
+    return bool(words.spec.day_or_longer) and opens and behind

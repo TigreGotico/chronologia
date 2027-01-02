@@ -328,10 +328,11 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
     if dates_a_noun(event, tokens, words) and (has(part, Kind.DAY) or names_period(event)):
         return NEW_CLAUSE, False    # "the notes from last week | on friday at 9"
     for day, period in ((event, part), (part, event)):
-        if len(day) > 1 and weeks_with(day, period):
+        if len(day) > 1 and weeks_with(day, period) and (shares or not weeks_with(day, day)):
             # "friday evening in october", and not "friday evening winter market"
-            joins = period is event or phrase_end(period, tokens, words)[1] \
-                and touches(event[-1].match.span, part[0].match.span, tokens, words)
+            joins = (not is_governed(event, part, tokens, words) if period is event
+                     else phrase_end(period, tokens, words)[1]
+                     and touches(event[-1].match.span, part[0].match.span, tokens, words))
             return (TOUCH, True) if joins else (UNDECIDED, False)
         if has(day, Kind.CLOCK) and names_period(period, YEAR):
             return UNDECIDED, False     # "at 8 the 80s party starts"
@@ -377,6 +378,7 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
     if decided is not None:
         return decided
     gap = gap_between(event, phrase, tokens, words)
+    between = tokens[event[-1].match.span[1]:phrase[0].match.span[0]]
     if event[0].as_written and event[0].kind is Kind.DAY and not gap.at_end:
         return UNDECIDED, False     # "until friday | we eat in the evening at 8"
     if _repeats_day_number(event, phrase) and words.clause.isdisjoint(gap.words):
@@ -390,23 +392,22 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
     # evening we celebrate"
     clock_beside = gap.at_end and has(phrase, Kind.CLOCK)
     read = {at for fact in event for at in fact.resolution.consumed}
-    behind = next((token.text for token in tokens[event[-1].match.span[1]:phrase[0].match.span[0]]
-                   if token.index not in read), "")     # "in a month and two days"
+    behind = next((token.text for token in between if token.index not in read), "")     # "in a month and two days"
     # "mum arrives on sunday and we eat at 7", "tomorrow we eat out and at 9 we watch a
     # film"; not "tomorrow dinner with mum and dad at 8"
     # da "om" is "whether", and "in" in front of a part of the day
     opening = {tokens[phrase[0].match.span[0] - 1].text} & words.subordinators \
         if phrase[0].kind is Kind.PART else set()
+    opening -= {token.text for token in between[:-1]}   # da "om vi spiser om aftenen"
     if not words.clause.isdisjoint(gap.words - opening) or not words.joins.isdisjoint((behind, gap.lead)) \
             or gap.breaks_at_phrase and not (day_ends or frame or clock_beside):
         return NEW_CLAUSE, False
 
-    between = tokens[event[-1].match.span[1]:phrase[0].match.span[0]]
     if has(event, Kind.CLOCK) and any(
             number.is_number and number.index not in read and word.text in words.ends
             for number, word in zip(between, between[1:])):
         return UNDECIDED, False     # es "a las 8 15 al 20 de mayo"
-    if _is_governed(event, phrase, tokens, words):
+    if is_governed(event, phrase, tokens, words):
         return UNDECIDED, False
     if gap.lead in words.opens - words.glue:
         # de "morgen ab 9 uhr", and not "jeden tag um 9 ab montag"
@@ -451,7 +452,7 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
     return (FILLS_KIND if joins else UNDECIDED), joins
 
 
-def _is_governed(event: Event, phrase: Event, tokens, words: Words) -> bool:
+def is_governed(event: Event, phrase: Event, tokens, words: Words) -> bool:
     """Whether a word makes the day a bound or leaves it out: "until friday we eat in the
     evening at 8", "monday to friday we open at 9".  A word such as
     "by" can also say for which day: ru "к завтрашней встрече на семь утра"."""

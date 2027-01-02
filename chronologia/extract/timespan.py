@@ -1558,6 +1558,13 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
             continue
         got = _range_on_day(text, tokens[at:end], engine, anchor, start,
                             scale_mode, memo)
+        behind = next((j for j in range(i + k, end)
+                       if tokens[j].text in spec.weekdays), end)
+        if got is None and behind < end and date_end == tokens[i - 1].char_end:
+            # gl "sábado desde as 2:00 ata as 5:30 | o mércores e desde as 4:00"
+            got = _range_on_day(text, tokens[at:behind], engine, anchor, start,
+                                scale_mode, memo)
+            end = end if got is None else behind
         # the last lead with a day wins: "domingo de ramos de 9 a 11" has the
         # lead word in the name of its day
         dated = None

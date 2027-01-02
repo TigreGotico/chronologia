@@ -34,7 +34,8 @@ def day_set(match: Match, resolution: Resolution, spec: LangSpec,
             and _unit(match, spec) not in {None, *_SUBDAY_OFFSET_UNITS}):
         return DaySet(_counted_days(match, on_date(start), spec))
     if (match.construction == "named_day" and anchor.hour < DAY_BREAK
-            and spec.named_days[slots["DAY_WORD"].text] == 1):
+            and spec.named_days[slots["DAY_WORD"].text] == 1
+            and resolution.value == on_date(start)):    # not "an hour before tomorrow at 9"
         return DaySet((resolution.value, on_date(start, -1)))
     repeating = _repeating_day(match, start)
     # a pass after the resolver can have moved the span: "the week of june 15",

@@ -12,8 +12,8 @@ from chronologia.extract.constraints.facts import facts_of
 from chronologia.extract.constraints.gaps import (MONTH, WEEK, Event, dates_a_noun,
                                                   has, is_of_the_deed, names_period,
                                                   weeks_with)
-from chronologia.extract.constraints.groups import (main_event, part_belongs_to,
-                                                     split_events)
+from chronologia.extract.constraints.groups import (is_governed, main_event,
+                                                     part_belongs_to, split_events)
 from chronologia.extract.constraints.nights import holds_clock, late_night
 from chronologia.extract.constraints.solve import SMALL_HOURS_END, solve
 from chronologia.extract.constraints.values import (NO_SINGLE_DAY, OTHER_WEEKDAY,
@@ -59,7 +59,7 @@ def read_event(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
     events = [event for event in events if not _counts_back(event, anchor)] or events
     # the end of a range opens its words: "until friday | we meet this evening at 8"
     event = events[0] if as_written else _with_later_period(
-        main_event(events, tokens, words), events, tokens)
+        main_event(events, tokens, words), events, tokens, words)
     reading = _read_one(event, events, facts, spec, tokens, anchor, text, as_written)
     other = _in_past_period(events, tokens, words, anchor, spec)
     if reading is None or other is None:
@@ -154,15 +154,17 @@ def _in_past_period(events: Sequence[Event], tokens: Sequence[Token], words: Wor
 
 
 def _with_later_period(event: Event, events: Sequence[Event],
-                       tokens: Sequence[Token]) -> Event:
+                       tokens: Sequence[Token], words: Words) -> Event:
     """A clock with no day, and the month or the week behind it in the sentence: "i work
-    at 7 am all next week" is not today."""
+    at 7 am all next week" is not today; "every day at 6 until december" is."""
     if not has(event, Kind.CLOCK) or has(event, Kind.DAY):
         return event
     end = event[-1].match.span[1]
     for other in events:
         start = other[0].match.span[0]
-        if start >= end and names_period(other) and not names_period(other, MONTH) \
+        if start >= end and other[0].match.construction == "rel_period" \
+                and names_period(other) and not names_period(other, MONTH) \
+                and not is_governed(other, event, tokens, words) \
                 and not any(token.break_before for token in tokens[end:start + 1]):
             return (*event, *other)
     return event

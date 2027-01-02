@@ -46,6 +46,11 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
                     and not (others and is_other_count(
                         match, spec, tokens, text, others, as_written)):
                 facts += clock_facts(match, resolution, spec, tokens, anchor, text, others)
+                if match.span[0] and tokens[match.span[0] - 1].text in {
+                        *spec.tonight_words, *spec.clockless_dayparts}:
+                    # hr "večeras | u 10 sljedeći tjedan putujem"
+                    today = DaySet((on_date(AstroDate.from_datetime(anchor)),))
+                    facts.append(Fact(Kind.DAY, match, resolution, days=today))
         elif match.construction == "relative_offset" and len(resolved) > 1 \
                 and _is_minutes_to(match, spec, tokens):
             continue
@@ -57,6 +62,7 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
         elif match.construction == "year_ref" and len(resolved) > 1 and match.span[0] \
                 and not any(spec.units.get(token.text) == "year"    # pl "w 2027 roku"
                             for token in tokens[match.span[1]:match.span[1] + 1]) \
+                and not _ends_range_of_years(match, resolved, tokens, spec) \
                 and (tokens[match.span[0] - 1].text in spec.connectors.get("at", ())
                      or _is_behind_weekday_part(match, resolved)):
             facts += four_digit_clock(match, resolution, anchor)
@@ -91,6 +97,14 @@ def _is_minutes_to(match: Match, spec: LangSpec, tokens: Sequence[Token]) -> boo
     return (is_instant(match, spec) and end < len(tokens)
             and match.slots["MARKER"].index == end - 1
             and tokens[end].is_number and not tokens[end].break_before)
+
+
+def _ends_range_of_years(year: Match, resolved: Sequence[Tuple[Match, Resolution]],
+                         tokens: Sequence[Token], spec: LangSpec) -> bool:
+    """Whether a year and a "from" word stand in front: es "de 2010 a | 2020"."""
+    return any(other.construction == "year_ref" and other.span[1] == year.span[0] - 1
+               and tokens[other.span[0] - 1].text in spec.connectors.get("from", ())
+               for other, _ in resolved if other.span[0])
 
 
 def _is_behind_weekday_part(year: Match, resolved: Sequence[Tuple[Match, Resolution]]) -> bool:
