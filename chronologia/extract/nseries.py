@@ -1481,6 +1481,13 @@ def _merge_ranges(out, tokens, raw, text, engine, anchor, joined_spans=()):
                         engine, anchor)
                 finally:
                     _more_words_behind.reset(more_words)
+                # fr "cette nuit | de 23 heures | à 5 heures": the clock has its night
+                opening = got is None and _is_sub_day(a_span) and next(
+                    (at for at in range(a_lo + 1, a_hi) if _match_conn_at(tokens, at, leads)), 0)
+                if opening:
+                    own = _extract_range(text, _slice(tokens[opening].char_start, ce), engine, anchor)
+                    if own and not own[1] and own[0].start == a_span.start:
+                        got = own
                 if whole:
                     b_hi, i = week[0][1], i + more - 1
                 elif got is not None and since_cs is not None:
