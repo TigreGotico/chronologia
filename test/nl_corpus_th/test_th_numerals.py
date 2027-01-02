@@ -44,7 +44,9 @@ def test_a_spelled_numeral_reads_as_its_value(text, value):
 
 @pytest.mark.parametrize("n", list(range(0, 200)) + [543, 1997, 2025, 2568])
 def test_the_words_that_numtag_writes_read_back(n):
-    assert read_run(spell(str(n), "th", first=True)[0].text) == n
+    # numtag puts a zero-width space between two words, as CLDR does
+    written = spell(str(n), "th", first=True)[0].text.replace("\u200b", "")
+    assert read_run(written) == n
 
 
 @pytest.mark.parametrize("text", ["หนึ่งสิบ", "สองสิบ"])
