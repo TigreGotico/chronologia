@@ -178,3 +178,10 @@ def test_every_day_before_friday_is_a_rule():
 def test_each_row_names_an_issue():
     assert all(row["issue"].isdigit() for row in ROWS)
     assert len({(row["lang"], row["now"], row["text"]) for row in ROWS}) == len(ROWS)
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=f"{URL}2779")
+def test_the_list_of_today_is_no_end_of_the_clock():
+    text = "aggiungi chiamata di conferenza alle sedici ai miei promemoria di oggi"
+    assert [found.span.end.datetime() for found in extract_timespans(text, "it", JUNE)] == [
+        datetime(2026, 6, 10, 16, 1)]
