@@ -161,9 +161,26 @@ def test_the_day_of_a_request(lang, text, day, hour, read):
     ("it", "imposta la sveglia alle dieci di mattina per il mese di aprile"),
     ("pt", "programar o alarme às dez da manhã no mês de abril"),
     ("en", "set an alarm at ten am for the month of april"),
+    # the whole week stands between the clock and its month
+    ("pt", "programar o alarme das dez da manhã a semana toda no mês de abril"),
+    ("es", "programa la alarma a las diez de la mañana toda la semana en el mes de abril"),
+    ("it", "imposta la sveglia alle dieci di mattina l'intera settimana nel mese di aprile"),
+    ("fr", "mets l'alarme à dix heures du matin toute la semaine au mois d'avril"),
+    ("nl", "zet de wekker om tien uur in de ochtend de hele week in de maand april"),
+    ("en", "set the alarm at ten am all week in april"),
 ])
 def test_a_clock_with_a_month_is_its_first_one(lang, text, hour, read):
     check(read, text, lang, hour, clock(datetime(2027, 4, 1, 10)))
+
+
+@READERS
+@pytest.mark.parametrize("hour", [9, 14])
+@pytest.mark.parametrize("lang,text", [
+    ("pt", "liga à mãe às 8 para a viagem em abril"),
+    ("en", "call mum at 8 about the trip in july"),
+])
+def test_the_month_of_a_noun_takes_no_clock(lang, text, hour, read):
+    check(read, text, lang, hour, clock(june(10, 20)))
 
 
 @READERS
