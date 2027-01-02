@@ -70,8 +70,9 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
         elif match.construction == "year_ref" and match.span == (0, 1) and len(resolved) == 2 \
                 and any(other.construction == "weekday_ref" for other, _ in resolved):
             continue    # no year of a weekday: "1500 on friday"
-        elif (match.construction == "rel_period" or match.construction == "weekday_ref"
-              and spec.units.get(tokens[match.span[0]].text) == "day") \
+        elif (match.construction == "rel_period"
+              or match.construction in ("weekday_ref", "holiday_ref")
+              and any(spec.units.get(token.text) == "day" for token in tokens[slice(*match.span)])) \
                 and is_repeated(match, tokens, spec) \
                 and any(other.construction in _CLOCKS for other, _ in resolved):
             # fr "à midi chaque jour cette semaine" is not today, and "every day before
