@@ -199,7 +199,8 @@ CONVENTION_KEYS: FrozenSet[str] = frozenset(f.name for f in fields(Conventions))
 REGION_CONVENTION_KEYS: FrozenSet[str] = frozenset({"hemisphere", "season_year"})
 GUARD_KEYS: FrozenSet[str] = frozenset({"bare_year_min_digits",
                                         "day_and_clock_apart",
-                                        "bare_number_counts_centuries"})
+                                        "bare_number_counts_centuries",
+                                        "ordinal_day_follows_month"})
 
 
 def _configured_orders(cfg: dict, ctx: str):
