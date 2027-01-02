@@ -1,7 +1,7 @@
 # Design: the developer's tour
 
 <!-- agent-hint
-covers: the JDN hub, the value types and what the library refuses to do
+covers: the day number that joins all calendars, the value types and what the library refuses to do
 source: chronologia/astrodate.py, chronologia/__init__.py
 generated: no
 verify: .venv/bin/python -c 'exec("import ast,io,re,sys,contextlib as c\np=sys.argv[1];t=open(p).read();ns={};n=bad=0\nfor b in re.findall(r\"\\x60\\x60\\x60python\\n(.*?)\\x60\\x60\\x60\",t,re.S):\n    if \"# doctest: skip\" in b: continue\n    L=b.split(\"\\n\")\n    for s in ast.parse(b).body:\n        o=io.StringIO()\n        with c.redirect_stdout(o): exec(compile(ast.Module([s],[]),p,\"exec\"),ns)\n        n+=isinstance(s,ast.Assert)\n        m=re.match(r\"^\\s*print\\(.*\\)\\s+# (.+)$\",L[s.end_lineno-1]) if isinstance(s,ast.Expr) and s.lineno==s.end_lineno else None\n        if m: n+=1; bad|=m[1].strip()!=o.getvalue().strip()\nsys.exit(bad or n==0)\n")' docs/design.md
@@ -14,21 +14,21 @@ This is the one page written for someone who wants to build *on* the library rat
 
 ## The one architectural idea: everything meets at the JDN
 
-The whole system is a hub-and-spoke. The hub is the **Julian Day Number**, a single integer naming each day on an infinite line. Every calendar, timeline, era and regnal sequence is a *spoke*: it knows only how to convert its own labels to a JDN and back. Nothing converts directly to anything else.
+Each day has one number, the **Julian Day Number** (JDN). [Getting started](getting-started.md#the-one-big-idea-give-every-day-a-number) explains it. Every calendar, timeline, era and regnal sequence converts only its own labels to a day number and back. Nothing converts directly to anything else.
 
 ```
    Hebrew ──┐                 ┌── Islamic
    Coptic ──┤                 ├── Chinese
    Mayan  ──┼──►  JDN (int)  ◄─┼── Julian
-   Eras   ──┤    the one hub   ├── Timelines
+   Eras   ──┤    the day number├── Timelines
    Regnal ──┘                 └── Gregorian
 ```
 
-This buys three things. Conversions **compose** for free (Hebrew → JDN → Chinese needs no Hebrew↔Chinese code). Duration math is **always safe**, because it happens on the integer line where there are no gaps or reforms. And each spoke is **independently testable** against its own cited source, since it only has to get its own JDN round-trip right.
+This has three results. Conversions **compose** for free (Hebrew → JDN → Chinese needs no Hebrew↔Chinese code). Duration math is **always safe**, because it happens on the integer line where there are no gaps or reforms. And each spoke is **independently testable** against its own cited source, since it only has to get its own JDN round-trip right.
 
 ### Under the hood: the JDN plumbing
 
-The guides speak entirely in objects: `Calendar.date(...)` returns an `AstroDate`, `Calendar.from_astro(...)` returns a `CalendarDate`, and the same `date`/`from_astro` pair sits on `Timeline`. That object facade is a thin convenience over the integer hub that every spoke implements. The hub is a raw `to_jdn(year, month, day) -> int` and its inverse `from_jdn(jdn) -> (year, month, day)`. The free functions `gregorian_to_jdn` and `jdn_to_gregorian` serve the reference calendar. The facade is exactly this composition:
+The guides speak entirely in objects: `Calendar.date(...)` returns an `AstroDate`, `Calendar.from_astro(...)` returns a `CalendarDate`, and the same `date`/`from_astro` pair sits on `Timeline`. Those objects are a thin layer over two integer functions that every calendar has: a raw `to_jdn(year, month, day) -> int` and its inverse `from_jdn(jdn) -> (year, month, day)`. The free functions `gregorian_to_jdn` and `jdn_to_gregorian` serve the reference calendar. The facade is exactly this composition:
 
 ```python
 from chronologia import CALENDARS, AstroDate, gregorian_to_jdn, jdn_to_gregorian
@@ -56,24 +56,21 @@ Four value types carry all temporal information. All are frozen (immutable) and 
 
 ### DateSpan, a half-open stretch, and the error bar
 
-`DateSpan` is a half-open interval `[start, end)` of two `AstroDate` values, and it is the primitive result of the whole system. The insight is that **width is the uncertainty**. "3 pm" is a one-minute span. "June" is a month-wide span.
-
-"the Jurassic" is a 56-million-year span. Points, imprecise references, durations, seasons and eras all use this one type. The library *computes* `DateTimeResolution` from the width and never stores it separately. This removes a whole class of tag-versus-value bugs.
+`DateSpan` is a half-open interval `[start, end)` of two `AstroDate` values, and it is the primitive result of the whole system. The **width is the uncertainty**: [Getting started](getting-started.md#datespan-a-stretch-of-time) shows why. Points, imprecise references, durations, seasons and eras all use this one type. The library *computes* `DateTimeResolution` from the width and never stores it separately, so the two cannot disagree.
 
 ### basis, a small lattice of trust
 
-Alongside width, every span carries a **basis**: how its endpoints were established. There are four values, ordered by increasing doubt:
+[Getting started](getting-started.md#basis-where-an-answer-came-from) explains the four values. They are ordered by increasing doubt:
 
 ```
 exact  <  tabulated  <  { reconstructed , predicted }
 ```
 
-`exact` is a firm arithmetic rule. `tabulated` is a published table that may differ from observation. `reconstructed` is modelled from past evidence. `predicted` is a forward model. The top two are *peers*, one faces the past, one the future, and neither is more certain than the other. Combining bases takes the worst (least certain) of the inputs:
+The last two are *peers*: one looks at the past, one at the future, and neither is more certain than the other. Combining bases takes the least certain of the inputs:
 
 ```python
 from chronologia import combine_basis
 
-print(combine_basis("exact", "tabulated"))  # tabulated
 print(combine_basis("reconstructed", "predicted"))  # reconstructed
 ```
 
@@ -111,7 +108,7 @@ except CalendarRangeError as error:
     # islamic_civil
 ```
 
-- **Neither rule nor citable table → left out, on purpose**. The library excludes the Burmese and Javanese lunisolar calendars. No single canonical source pins both their rule and datable gold values. So shipping them would mean inventing the gap. Inventing is worse than omitting.
+- **Neither rule nor citable table → left out, on purpose**. The library excludes the Burmese and Javanese lunisolar calendars. No single canonical source pins both their rule and dates to test it with. So shipping them would mean inventing the gap. Inventing is worse than omitting.
 
 The guiding rule for every entry: an algorithm or table is transcribed from a downloaded, cited canonical source, never from another conversion library. Where sources disagree, both versions ship under different keys (the arithmetic `bahai` and the equinox `badi_2015`). Where sources are silent, the library says so.
 
@@ -158,7 +155,7 @@ Macedonian has no minutes-to-the-hour clock because its style guides count only 
 
 One sentence covers all of it. The whole library upholds this invariant: **a span's width and basis always tell the truth about what is knowable.**
 
-The JDN hub, the type system and the scope boundaries exist to keep that promise.
+The day number, the value types and the scope boundaries exist to keep that promise.
 
 ## Reference: the registries
 
@@ -180,7 +177,7 @@ The JDN hub, the type system and the scope boundaries exist to keep that promise
 | `MISSION_ERAS` | spacecraft mission clocks | mission name |
 | `CONVENTIONS` and `ASR_METHODS` | prayer-time angle conventions and afternoon-prayer shadow methods | method name |
 
-Every entry in every registry converts through the same JDN hub, and every shipped number traces to a cited source. To list every dict that the package exports, registries included, run `python -c "import chronologia as c; print(sorted(n for n in dir(c) if n.isupper() and not n.startswith('_') and isinstance(getattr(c, n), dict)))"`.
+Every entry converts through the day number, and every shipped number traces to a cited source. [Public names](reference.md) lists everything else that the package exports. To list every dict that the package exports, registries included, run `python -c "import chronologia as c; print(sorted(n for n in dir(c) if n.isupper() and not n.startswith('_') and isinstance(getattr(c, n), dict)))"`.
 
 ---
 [← Command line](command-line.md) · [Home](index.md) · [Benchmarking chronologia against other date parsers →](benchmarks.md)

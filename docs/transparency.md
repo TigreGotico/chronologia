@@ -1,7 +1,7 @@
 # Transparency: how correctness is checked
 
 <!-- agent-hint
-covers: the checks that decide whether answers are right, the change gate and the provenance tiers of holiday golds
+covers: the checks that decide whether answers are right, the change gate and the sources of the expected holiday dates
 source: scripts/gate.py, test/probes/readings, test/test_holiday_golds.py, test/holiday_golds/_tier_floor.json, test/test_language_parity.py, test/test_docs_examples.py
 generated: no
 verify: diff <(sed -n 's/^- \*\*\([a-z-]*\)\*\*:.*/\1/p' docs/transparency.md) <(.venv/bin/python -c "import re;print(*re.search(r'_TIERS = \((.*?)\)',open('test/test_holiday_golds.py').read())[1].replace('\"','').replace(' ','').split(','),sep='\n')") && .venv/bin/python -c 'exec("import os,re\nt=open(\"docs/transparency.md\").read()\nm=re.search(r\"MIN_CASES = (\\d+)\",open(\"test/test_language_parity.py\").read())[1]\nassert \"at least \"+m+\" cases\" in t\nfor q in set(re.findall(r\"\\x60((?:test|chronologia)/[^\\x60<>*]+)\\x60\",t)): assert os.path.exists(q.rstrip(\"/\")),q\n")'
@@ -14,24 +14,24 @@ The library is written by AI and directed and reviewed by a human maintainer. Th
 
 ## The method
 
-**Cite or refuse**. Every algorithm is transcribed from a named source, and every holiday rule cites a law, a gazette or an official listing. Every gold test value is derived by hand or taken from an independent source, never from the code under test. Where no citable source exists, such as the contested leap pattern of the Javanese calendar, the feature is refused and the reason is documented.
+**Cite or refuse**. Every algorithm is transcribed from a named source, and every holiday rule cites a law, a gazette or an official listing. Every **expected value** of a test is derived by hand or taken from an independent source, never from the code under test. Where no citable source exists, such as the contested leap pattern of the Javanese calendar, the feature is refused and the reason is documented.
 
 **Natural-language test-driven development**. Each language has a corpus package `test/nl_corpus_<code>/` of real phrases with hand-derived expected spans. `test/test_language_parity.py` requires at least 100 cases per corpus. It also requires a semantic-parity block that asserts the same spans as the English corpus.
 
-**Structural checks**. A test walks the data and fails on a gap. Every holiday rule needs a gold value. Every example in `README.md` and `docs/` runs in `test/test_docs_examples.py`, which compares each printed value with the page.
+**Structural checks**. A test walks the data and fails on a gap. Every holiday rule needs an expected date. Every example in `README.md` and `docs/` runs in `test/test_docs_examples.py`, which compares each printed value with the page.
 
-## Holiday gold provenance
+## Where the expected holiday dates come from
 
-Each holiday rule is checked against a frozen gold value in `test/holiday_golds/<cc>.tab`, one file per jurisdiction. A single parameterised walker in `test/test_holiday_golds.py` runs every gold against the engine. A structural test reads the same files and requires at least one gold per shipped rule.
+Each holiday rule is checked against a stored expected date in `test/holiday_golds/<cc>.tab`, one file per jurisdiction (the code calls it a *gold*). `test/test_holiday_golds.py` compares every expected date with the library. A second test reads the same files and requires at least one expected date per rule.
 
-Each gold carries a provenance tier, because not every passing test proves the same thing.
+Each expected date names the kind of source that it has, because not every passing test proves the same thing.
 
-- **primary**: the expected date is restated from a cited primary source, such as a statute, a gazette or an official listing. A wrong engine result fails against the source. This is the strongest tier.
+- **primary**: the expected date is restated from a cited primary source, such as a statute, a gazette or an official listing. A wrong engine result fails against the source. This is the strongest kind.
 - **computed**: an independent in-test calculation produces the expected date. Examples are Easter plus a documented offset, an nth-weekday calculation, or a standalone Julian-day or Hijri conversion. It proves the engine agrees with a second, separately written calculation.
 - **witnessed**: the expected date is the output of the independent `holidays` package from vacanza, captured once and frozen with the package version. It proves agreement with an outside witness, not correctness against the statute. If a date or subdivision in a `.tab` file is mistranscribed, the engine output diverges from the frozen value and the test fails.
-- **self-evident**: the expected date is the rule's own argument. Examples are the month and day of a fixed row or a listed gazette date of a decree row. It guarantees that the rule has a gold. It does not prove the date is correct.
+- **self-evident**: the expected date is the rule's own argument. Examples are the month and day of a fixed row or a listed gazette date of a decree row. It shows that the rule has a test. It does not prove the date is correct.
 
-The suite prints the counts per jurisdiction and tier. `test/holiday_golds/_tier_floor.json` holds a frozen floor, and a test fails when a tier count falls below it.
+The suite prints the counts per jurisdiction and kind. `test/holiday_golds/_tier_floor.json` holds the lowest allowed count of each kind, and a test fails when a count falls below it.
 
 ## The change gate
 
@@ -46,7 +46,7 @@ python scripts/gate.py marks              # the test files with an xfail mark
 python scripts/gate.py --tree ../other    # the code and tests of another checkout
 ```
 
-The folder `test/probes/readings/` has one TSV file for each locale. Each row has a sentence, the `start`, `end` and `remainder` that `extract_timespan` gives at the anchor 2017-06-27 13:04, and a note. A `start` of `none` means that there is no reading. These files are a record of behaviour, not gold values. The note `wrong` marks a wrong reading. The note `wrong?` or an issue number marks a reading that is possibly wrong. A row without a note is not verified as correct. The option `--write` clears a `wrong` or `wrong?` note only when the reading of the row changes.
+The folder `test/probes/readings/` has one TSV file for each locale. Each row has a sentence, the `start`, `end` and `remainder` that `extract_timespan` gives at the anchor 2017-06-27 13:04, and a note. A `start` of `none` means that there is no reading. These files are a record of behaviour, not expected values. The note `wrong` marks a wrong reading. The note `wrong?` or an issue number marks a reading that is possibly wrong. A row without a note is not verified as correct. The option `--write` clears a `wrong` or `wrong?` note only when the reading of the row changes.
 
 Some sentences were written for these files. Other sentences come from the test corpora of this repository and from the [chronologia-benchmark](https://huggingface.co/datasets/TigreGotico/chronologia-benchmark) dataset (Apache-2.0).
 

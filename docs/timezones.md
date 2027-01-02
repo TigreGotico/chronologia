@@ -433,7 +433,7 @@ print(lmt.total_seconds())  # -75.0
 print(standard.total_seconds())  # 0.0
 ```
 
-Read these values as a *faithful surfacing of `tzdb`*, cited to it, not an independent historical claim. IANA warns that its pre-1970 data is not reliable, so `zone_history_start` reports what `zoneinfo` actually returns and no more. For deep history the honest floor remains longitude-based [`local_mean_time`](#pre-zone-history-lmtzone-and-local-mean-time).
+Read these values as a *faithful surfacing of `tzdb`*, cited to it, not an independent historical claim. IANA warns that its pre-1970 data is not reliable, so `zone_history_start` reports what `zoneinfo` actually returns and no more. For deep history the best answer that remains is longitude-based [`local_mean_time`](#pre-zone-history-lmtzone-and-local-mean-time).
 
 ## Reference
 

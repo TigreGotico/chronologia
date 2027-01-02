@@ -42,7 +42,7 @@ Cite every linguistic and calendrical fact. A word list entry says where the sur
 
 Write the test first and check that it fails before the fix. Derive every expected value without this library, by hand or from another source ([CONTRIBUTING.md](CONTRIBUTING.md)). Each language needs a corpus of at least 100 cases. It also needs a block that asserts the same spans as English. `test/test_language_parity.py` enforces both ([docs/adding-a-language.md](docs/adding-a-language.md)).
 
-Every holiday rule needs a frozen gold value in `test/holiday_golds/`. A tier floor stops the provenance counts from shrinking ([docs/transparency.md](docs/transparency.md)).
+Every holiday rule needs an expected date in `test/holiday_golds/`. `_tier_floor.json` stops the counts of each kind of source from shrinking ([docs/transparency.md](docs/transparency.md)).
 
 Numbers: numtag reads the numbers of the languages in `NUMTAG_LANGS` in `chronologia/extract/numlayer.py`. The other 18 locales use their own `numfold_*` module, or read no spelled numbers yet. The table is in [docs/languages/index.md](docs/languages/index.md).
 

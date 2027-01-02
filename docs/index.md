@@ -10,7 +10,7 @@ see: README.md, docs/getting-started.md, docs/languages/index.md
 
 **chronologia reads a date the way a person wrote it ("the 15th of Ramadan 1446", "next winter", "66 million years ago") and computes across every calendar that people have used.** It works offline, it does not guess, and it says what it cannot know.
 
-![Strict correct rate per leader locale on the date benches: chronologia is higher than ovos-date-parser in every measured locale.](img/odp_vs_chronologia.png)
+![Share of test dates read exactly right, per language: chronologia is higher than ovos-date-parser in every measured language.](img/odp_vs_chronologia.png)
 
 [`tools/plot_benchmarks.py`](../tools/plot_benchmarks.py) makes this figure from `benchmarks/odp_vs_chronologia.json`. [Benchmarks](benchmarks.md#against-ovos-date-parser) gives the table and the method. The rows are a regression set, not a held-out set.
 
@@ -98,6 +98,7 @@ The link at the foot of each page goes to the next one, so the guides also read 
 | [Who is this for?](audiences.md) | What does a working program look like for an archivist, a historian, an astronomer or a voice assistant? |
 | [Design](design.md) | How is the library built, and what does it refuse to compute? |
 | [How the extraction pipeline works](architecture.md) | Which steps turn a sentence into a span? |
+| [Public names](reference.md) | What can I import from `chronologia`, by topic? |
 | [Command line](command-line.md) | How do I use the library from a shell? |
 | [Benchmarks](benchmarks.md) | How does it compare with other date parsers? |
 | [Benchmark tests](benchmark-tests.md) | How does CI stop a drop in the benchmark counts? |

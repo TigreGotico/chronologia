@@ -12,7 +12,7 @@ This page answers: how do I write, read and expand a rule that repeats?
 
 "Every third Tuesday." "The last Monday of May." "Friday the 13th." These are *recurrence rules*, a compact grammar for an unbounded set of dates. The calendar world already standardised that grammar in [RFC 5545 §3.3.10](https://www.rfc-editor.org/rfc/rfc5545#section-3.3.10) (the iCalendar `RRULE`). So chronologia speaks it directly, and evaluates it as pure Julian-Day-Number arithmetic over `AstroDate` / `DateSpan`.
 
-Expansion is integer math on the JDN hub. A yearly rule runs the same in the year 2025, the year −500 and the year 50000. There is no `datetime` window and nothing overflows.
+Expansion is integer arithmetic on [day numbers](getting-started.md#the-one-big-idea-give-every-day-a-number). A yearly rule runs the same in the year 2025, the year −500 and the year 50000. There is no `datetime` window and nothing overflows.
 
 ## The golden rule: every third Tuesday
 

@@ -149,7 +149,7 @@ The second is a counted noun after a clock preposition (ruling 22). The third is
 
 It is also **not a judgement about the sentence**. The parser cannot tell a look-alike from a real date, for example "christmas came early" or "fall for the trick". It reads the look-alike as confidently as the real thing, because the reading is the same. Telling the two apart needs the sentence's meaning, which belongs to the consumer (see [look-alike words](extraction-refusals.md#known-limitations-homographs-and-confusables)).
 
-The engine holds itself to two tested rules (`test/test_confidence.py`). Take a sample of the gold corpus of every language. A fully claimed gold phrase scores above each partial reading of the same text. A phrase scores the same alone and in a long sentence.
+The engine holds itself to two tested rules (`test/test_confidence.py`). Take a sample of the test corpus of every language. A phrase that is read in full scores above each partial reading of the same text. A phrase scores the same alone and in a long sentence.
 
 ## Reasons and confidence
 

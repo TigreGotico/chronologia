@@ -218,7 +218,7 @@ print(combine_basis("exact", "tabulated"))  # tabulated
 
 ## Where to go next
 
-You know the three ideas, the **JDN** number line, the unbounded **AstroDate**, the **DateSpan** stretch with its **basis**, that everything else is built on. The other guides go deeper, gently:
+You know the ideas that everything else is built on: the **JDN** number line, the unbounded **AstroDate**, the **DateSpan** stretch with its **basis**. The other guides go deeper, gently:
 
 - **[calendars.md](calendars.md)**: all 18 calendars, how to convert, and how far each one can be trusted.
 - **[timelines.md](timelines.md)**: the days that vanished, the day that happened twice, and February 30th.
@@ -227,70 +227,7 @@ You know the three ideas, the **JDN** number line, the unbounded **AstroDate**, 
 - **[timezones.md](timezones.md)**: daylight-saving folds and gaps, and reading any `zoneinfo` zone as a timeline.
 - **[eras-and-rulers.md](eras-and-rulers.md)**: BC/AD, emperors, consuls, and the Roman way of counting days.
 - **[design.md](design.md)**: the developer's tour of how it all fits together.
-
-## Reference: the public toolbox
-
-Everything below can be imported straight from `chronologia`. It is grouped by topic so you can find the tool for the job.
-
-```python
-# The number line and the unbounded date/stretch types
-from chronologia import (
-    AstroDate, DateSpan, WideDuration,
-    combine_basis, is_leap_year, resolve_wall_clock, civil_add,
-)
-
-# The calendar hub: 18 calendars plus direct Gregorian/Julian conversion
-from chronologia import (
-    CALENDARS, Calendar, CalendarDate, TabulatedCalendar, CalendarRangeError,
-    gregorian_to_jdn, jdn_to_gregorian,
-    julian_to_jdn, jdn_to_julian,
-    register_event_provider,
-)
-
-# Eras: ways of numbering years (BC/AD, Anno Mundi, Before Present, …)
-from chronologia import (
-    ERAS, Era, EraCounting,
-    astro_year_range, resolve_bp, resolve_era, resolve_era_year_span,
-)
-
-# Leap seconds: the real UTC / TAI / GPS timescales
-from chronologia import (
-    LEAP_SECONDS, TABLE_VALID_UNTIL, table_valid_until,
-    utc_tai_offset, utc_to_tai, tai_to_utc,
-    utc_to_gps, gps_to_utc, is_leap_second_day,
-    GPS_EPOCH, TAI_MINUS_GPS,
-)
-
-# Day cycles (the week and its cousins) and day subdivisions (decimal time)
-from chronologia import (
-    DAY_CYCLES, DAY_SUBDIVISIONS, DayCycle, DaySubdivision, resolve_cycle_day,
-)
-
-# Named periods: the geological chart and archaeological ages
-from chronologia import (
-    PERIODS, NamedPeriod, AmbiguousPeriodError,
-    ICS_CHART_VERSION, INTCAL20_COARSE,
-    lookup, candidates, children, subdivide, calibrate_c14,
-)
-
-# Regnal reckoning (emperors, consuls) and the Roman calendar
-from chronologia import REGNAL_SEQUENCES, RegnalSequence, roman_to_julian
-
-# Historical local time: mean solar time and the sundial's equation of time
-from chronologia import (
-    LMTZone, local_mean_time, equation_of_time, apparent_solar_time,
-    EOT_ACCURACY,
-)
-
-# Timelines: a jurisdiction's calendar reforms and their discontinuities
-from chronologia import (
-    TIMELINES, Timeline, TimelineSegment,
-    Discontinuity, DiscontinuityKind, CivilLabel, NeverExisted, proleptic,
-)
-
-# The granularity vocabulary a DateSpan reports
-from chronologia import DateTimeResolution
-```
+- **[reference.md](reference.md)**: every name that you can import, by topic.
 
 ---
 [Home](index.md) · [Who is this for? →](audiences.md)
