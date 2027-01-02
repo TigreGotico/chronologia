@@ -21,6 +21,8 @@ from datetime import timedelta
 
 import pytest
 
+from chronologia import extract_timespan
+
 from ._corpus import ANCHOR, ad, nomatch, start
 
 # -- government, end to end -------------------------------------------------
@@ -114,3 +116,10 @@ def test_a_year_in_words_keeps_its_last_unit():
     """"pieci" is also the hour of "puspieci", and here it is part of 2025."""
     s = start("divi tūkstoši divdesmit pieci")
     assert (s.year, s.month, s.day) == (2025, 1, 1)
+
+
+def test_a_count_of_people_is_no_year():
+    """Two thousand people tomorrow."""
+    got, rest = extract_timespan("divi tūkstoši cilvēku rīt", "lv", ANCHOR)
+    assert (got.start.month, got.start.day) == (6, 28)
+    assert rest == "divi tūkstoši cilvēku"
