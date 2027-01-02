@@ -29,7 +29,7 @@ def _spans(phrases, anchor):
 
 
 def seasons():
-    return _spans(["last winter", "last summer", "this summer", "next summer", "next winter"],
+    return _spans(["last summer", "last winter", "this summer", "next winter", "next summer"],
                   datetime(2017, 7, 15))
 
 
@@ -85,7 +85,7 @@ def _draw_spans(fig, theme, data, title, tick):
         start, end = datetime.fromisoformat(row["start"]), datetime.fromisoformat(row["end"])
         ax.barh(y, end - start, left=start, height=0.55, color=theme["series"][0])
     ax.axvline(anchor, color=theme["series"][1])
-    ax.text(anchor, -0.75, " anchor", color=theme["series"][1], fontsize=9, va="center")
+    ax.text(anchor, -0.75, " said here", color=theme["series"][1], fontsize=9, va="center")
     ax.set_ylim(len(data["spans"]) - 0.5, -1.1)
     ax.set_yticks(range(len(data["spans"])), [f"“{row['phrase']}”" for row in data["spans"]])
     ax.margins(x=0.03)
@@ -141,14 +141,20 @@ def draw_clock_change(fig, theme, data):
         ax.set_xlabel("real hours after midnight")
         ax.set_title(title, fontsize=9)
     axes[0].set_ylabel("what the clock shows")
+    fig.suptitle("Two nights in New York", fontweight="bold")
+
+
+#: one colour for the same part of the day in both languages
+COLOURS = {"morning": 0, "manana": 0, "afternoon": 1, "tarde": 1, "evening": 2, "night": 3, "noche": 3,
+           "madrugada": 4}
 
 
 def draw_day_parts(fig, theme, data):
     ax = fig.subplots()
     for y, parts in enumerate(data.values()):
-        for i, part in enumerate(parts):
+        for part in parts:
             ax.barh(y, part["end"] - part["start"], left=part["start"], height=0.6,
-                    color=theme["series"][i], edgecolor="white")
+                    color=theme["series"][COLOURS[part["name"]]], edgecolor="white")
             ax.text((part["start"] + part["end"]) / 2, y, part["name"].replace("manana", "mañana"), ha="center", va="center",
                     color="white", fontsize=9, fontweight="bold")
     ax.set_yticks(range(len(data)), list(data))
