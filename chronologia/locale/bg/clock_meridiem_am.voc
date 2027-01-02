@@ -3,3 +3,6 @@
 # (https://en.wiktionary.org/wiki/обед).
 преди обяд
 преди обед
+# CLDR 47 bg, dayPeriods abbreviated: "AM" and "PM"
+# (https://github.com/unicode-org/cldr-json/tree/47.0.0/cldr-json/cldr-dates-full/main/bg).
+am

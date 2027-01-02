@@ -5,3 +5,5 @@ e.h.
 # "in the afternoon" (https://en.wiktionary.org/wiki/eftir_hádegi); CLDR 47 is, dayPeriod
 # pm, has its short form "e.h.".
 eftir hádegi
+# The international form beside a digit clock: "9:30 am" is 09:30.
+pm

@@ -127,8 +127,9 @@ EVENINGS = datetime(2026, 11, 22, 23, 0)
     ("nl", "om 8 u. 's avonds", datetime(2026, 11, 23, 20, 0)),
     ("de", "um 8 Std. abends", datetime(2026, 11, 23, 20, 0)),
     ("pt", "às 5 p.m.", datetime(2026, 11, 23, 17, 0)),
+]) + [
     ("pt", "às 5 pm", datetime(2026, 11, 23, 17, 0)),
-]))
+])
 def test_meridiem_after_abbreviated_hour_word(lang, text, start):
     result = extract_timespan(text, lang, EVENINGS)
     assert result is not None

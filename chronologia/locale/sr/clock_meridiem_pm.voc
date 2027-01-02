@@ -13,3 +13,6 @@ poslepodne
 послеподне
 posle podne
 после подне
+# CLDR 47 sr, dayPeriods abbreviated: "AM" and "PM"
+# (https://github.com/unicode-org/cldr-json/tree/47.0.0/cldr-json/cldr-dates-full/main/sr).
+pm

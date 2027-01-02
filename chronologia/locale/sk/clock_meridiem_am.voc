@@ -1,2 +1,5 @@
 ráno
 dopoludnia
+# CLDR 47 sk, dayPeriods abbreviated: "AM" and "PM"
+# (https://github.com/unicode-org/cldr-json/tree/47.0.0/cldr-json/cldr-dates-full/main/sk).
+am

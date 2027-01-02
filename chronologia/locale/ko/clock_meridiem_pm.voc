@@ -1,2 +1,5 @@
 # Unicode CLDR 47, ko ca-gregorian.json, dayPeriods.format.wide pm.
 오후
+# CLDR 47 ko, dayPeriods abbreviated: "AM" and "PM"
+# (https://github.com/unicode-org/cldr-json/tree/47.0.0/cldr-json/cldr-dates-full/main/ko).
+pm

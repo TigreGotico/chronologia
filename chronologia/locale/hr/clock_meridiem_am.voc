@@ -3,3 +3,6 @@ ujutro
 # "poslije podne".
 prijepodne
 prije podne
+# CLDR 47 hr, dayPeriods abbreviated: "AM" and "PM"
+# (https://github.com/unicode-org/cldr-json/tree/47.0.0/cldr-json/cldr-dates-full/main/hr).
+am

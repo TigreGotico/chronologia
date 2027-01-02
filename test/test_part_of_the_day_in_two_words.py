@@ -117,3 +117,52 @@ def test_hour_with_a_part_of_the_day_is_no_length(lang, text):
 def test_hindi_before_midday(text, hour, rest):
     start = datetime(2027, 9, 17, hour)
     assert read("hi", text) == (start, start + timedelta(minutes=1), rest)
+
+
+@pytest.mark.parametrize("text, rest", [
+    ("demà a mig matí", ""),
+    ("quin temps fa demà a mig matí?", "quin temps fa"),
+])
+def test_catalan_middle_of_the_morning(text, rest):
+    assert read("ca", text) == (datetime(2027, 9, 16, 6), datetime(2027, 9, 16, 12), rest)
+
+
+def test_catalan_middle_of_the_afternoon():
+    assert read("ca", "divendres a mitja tarda") == (
+        datetime(2027, 9, 17, 13), datetime(2027, 9, 17, 19), "")
+
+
+def test_catalan_half_past_eight_in_the_evening():
+    assert read("ca", "les 8 i mitja de la tarda")[0] == datetime(2027, 9, 15, 20, 30)
+
+
+@pytest.mark.parametrize("lang", (
+    "an ar ast az be bg bn ca cs da el en eo es et eu fa fi fil fr fy gl ha he hi hr hu "
+    "hy id is it ja ka ko lt lv mk ms mt mwl mwr nb nl nn oc pl pt ru sk sl sq sr sv sw "
+    "ta th tr uk vi zh").split())
+@pytest.mark.parametrize("hour", [9, 13, 23])
+def test_am_and_pm_behind_a_digit_clock(lang, hour):
+    """The next 09:30 and the next 21:30."""
+    said = datetime(2027, 9, 15, hour)
+    assert read(lang, "9:30 am", said)[::2] == (
+        datetime(2027, 9, 15 + (hour > 9), 9, 30), "")
+    assert read(lang, "9:30 pm", said)[::2] == (
+        datetime(2027, 9, 15 + (hour > 21), 21, 30), "")
+
+
+@pytest.mark.parametrize("lang", ["cy", "de", "ga", "kab", "ro"])
+def test_am_that_is_also_a_word_leaves_the_clock_as_written(lang):
+    assert read(lang, "9:30 am", datetime(2027, 9, 15, 13))[0] == datetime(2027, 9, 16, 9, 30)
+
+
+@pytest.mark.parametrize("lang, text, start", [
+    ("de", "um 8 am Abend", datetime(2027, 9, 15, 20)),
+    ("de", "um 12 am Montag", datetime(2027, 9, 20, 12)),
+    ("ro", "vineri la 12 am prânzul", datetime(2027, 9, 17, 12)),
+])
+def test_am_that_is_also_a_word_is_no_part_of_the_day(lang, text, start):
+    assert read(lang, text)[0] == start
+
+
+def test_german_am_is_no_part_of_the_day():
+    assert read("de", "9:30 am Freitag")[0] == datetime(2027, 9, 17, 9, 30)

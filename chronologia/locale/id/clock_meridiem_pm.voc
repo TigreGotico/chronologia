@@ -1,1 +1,4 @@
 sore
+# CLDR 47 id, dayPeriods abbreviated: "AM" and "PM"
+# (https://github.com/unicode-org/cldr-json/tree/47.0.0/cldr-json/cldr-dates-full/main/id).
+pm
