@@ -506,6 +506,7 @@ def _load_zone_cities(lang_dir: str, cfg: dict) -> Dict[str, str]:
 
 
 def load_lang_spec(lang: str, locale_dir: str = LOCALE_DIR) -> LangSpec:
+    """The locale data of ``lang``, from the folder ``locale_dir``."""
     lang_dir = os.path.join(locale_dir, lang)
     with open(os.path.join(lang_dir, "lang.json"), encoding="utf-8") as fh:
         cfg = json.load(fh)
