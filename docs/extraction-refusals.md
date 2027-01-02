@@ -105,7 +105,7 @@ A phrase that names no year raises only when no year can hold it ("April 31", "t
 ```python
 from chronologia import ImpossibleDateError, extract_timespan
 
-print(extract_timespan("29 February 2017", "en"))                # None
+print(extract_timespan("29 February 2017", "en"))   # None
 try:
     extract_timespan("29 February 2017", "en", impossible="raise")
 except ImpossibleDateError as err:
