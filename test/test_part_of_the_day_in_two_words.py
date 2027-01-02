@@ -166,3 +166,22 @@ def test_am_that_is_also_a_word_is_no_part_of_the_day(lang, text, start):
 
 def test_german_am_is_no_part_of_the_day():
     assert read("de", "9:30 am Freitag")[0] == datetime(2027, 9, 17, 9, 30)
+
+
+@pytest.mark.parametrize("hour", (9, 14, 22))
+@pytest.mark.parametrize("text, start", [
+    ("sta mattina", datetime(2027, 9, 15, 6)),
+    ("riunione sta mattina alle 9", datetime(2027, 9, 15, 9)),
+    ("sta sera", datetime(2027, 9, 15, 18)),
+    ("cena sta sera alle 8", datetime(2027, 9, 15, 20)),
+    ("sveglia alle 3 sta notte", datetime(2027, 9, 16, 3)),
+])
+def test_italian_sta_names_the_part_of_today(text, start, hour):
+    """"sta" is "questa": a part of today stays today when it is over."""
+    assert read("it", text, datetime(2027, 9, 15, hour))[0] == start
+    assert read("it", text.replace("sta ", "questa "),
+                datetime(2027, 9, 15, hour))[0] == start
+
+
+def test_italian_sta_as_a_verb_is_no_demonstrative():
+    assert read("it", "come sta domani mattina")[::2] == (datetime(2027, 9, 16, 6), "come sta")
