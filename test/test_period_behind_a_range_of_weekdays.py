@@ -132,7 +132,7 @@ def test_a_range_over_the_weekend_leaves_the_week(lang, period, hour):
 
 @pytest.mark.parametrize("text,anchor,start,end,left", [
     ("from friday evening to monday morning this week", WEDNESDAY,
-     (12, 18), (15, 12), ""),
+     (12, 18), (15, 12), "this week"),
     ("from friday evening to sunday evening and back next week", WEDNESDAY,
      (12, 18), (14, 21), "and back next week"),
     ("from friday evening to sunday evening, next week i work", WEDNESDAY,

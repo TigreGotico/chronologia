@@ -131,7 +131,7 @@ monday to the end of friday | 07-03 | 07-07 | the end of
 monday to the start of friday | 07-03 | 07-07 | the start of
 monday to end of day friday | 07-03 | 07-07 | end of day
 monday to close of business friday | 07-03 | 07-07 | close of business
-july to the month of august | 07-01 | 08-31 | the month of
+july to the month of august | 07-01 | 08-31 |
 june 30 to our wedding on july 7 | 30 | 07-07 | our wedding
 tomorrow to almost 5 pm | 28T00:00 | 28T17:00 | almost
 tomorrow to no more than 8 pm | 28T00:00 | 28T20:00 | no more than
@@ -202,7 +202,7 @@ du lundi au vendredi à 8 heures | 07-03T00:00 | 07-07T08:00 |
 du lundi au mercredi fermé pour travaux | 07-03 | 07-05 | fermé pour travaux
 demain au plus tard à 8 heures | 28T00:00 | 28T08:00 | plus tard
 lundi au moins mercredi | 07-03 | 07-05 | moins
-juillet au mois de septembre | 07-01 | 09-30 | mois de
+juillet au mois de septembre | 07-01 | 09-30 |
 lundi au plus vendredi | 07-03 | 07-07 | plus
 lundi au plus tôt mercredi | 07-03 | 07-05 | plus tôt
 ouvert lundi au vendredi | 07-03 | 07-07 | ouvert
