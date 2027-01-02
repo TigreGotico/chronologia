@@ -1,4 +1,5 @@
-"""Each sentence of ``known_failures.tsv`` is a strict xfail that names its open issue.
+"""Each sentence of ``known_failures.tsv`` and ``known_list_failures.tsv`` is a strict xfail that
+names its open issue.
 
 The change that repairs a reading makes the run red, and moves the row to a test of its own.
 """
@@ -11,9 +12,14 @@ import pytest
 from chronologia import extract_recurrence, extract_timespan, extract_timespans
 
 URL = "https://github.com/TigreGotico/chronologia/issues/"
-with open(Path(__file__).with_name("known_failures.tsv"), encoding="utf-8", newline="") as f:
-    ROWS = list(csv.DictReader((line for line in f if not line.startswith("#")),
-                               delimiter="\t", quoting=csv.QUOTE_NONE))
+
+
+def xfails(name):
+    with open(Path(__file__).with_name(name), encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader((line for line in f if not line.startswith("#")),
+                                   delimiter="\t", quoting=csv.QUOTE_NONE))
+    return [pytest.param(row, id=f"{row['lang']}-{row['text']}", marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError, reason=f"{URL}{row['issue']}")) for row in rows]
 
 
 def same(moment, expected):
@@ -22,10 +28,7 @@ def same(moment, expected):
     return moment == datetime.fromisoformat(expected)
 
 
-@pytest.mark.parametrize("row", [
-    pytest.param(row, id=f"{row['lang']}-{row['text']}", marks=pytest.mark.xfail(
-        strict=True, raises=AssertionError, reason=f"{URL}{row['issue']}"))
-    for row in ROWS])
+@pytest.mark.parametrize("row", xfails("known_failures.tsv"))
 def test_the_right_reading(row):
     found = extract_timespan(row["text"], row["lang"], datetime.fromisoformat(row["now"]))
     if row["start"] == "none":
@@ -34,6 +37,14 @@ def test_the_right_reading(row):
     assert found
     assert same(found.span.start.datetime(), row["start"])
     assert not row["end"] or same(found.span.end.datetime(), row["end"])
+
+
+@pytest.mark.parametrize("row", xfails("known_list_failures.tsv"))
+def test_the_right_list(row):
+    found = extract_timespans(row["text"], row["lang"], datetime.fromisoformat(row["now"]))
+    starts = row["starts"].split(" ; ")
+    assert len(found) == len(starts)
+    assert all(same(mention.span.start.datetime(), start) for mention, start in zip(found, starts))
 
 
 @pytest.mark.xfail(strict=True, raises=AssertionError, reason=f"{URL}2693")
@@ -167,3 +178,10 @@ def test_every_day_before_friday_is_a_rule():
 def test_each_row_names_an_issue():
     assert all(row["issue"].isdigit() for row in ROWS)
     assert len({(row["lang"], row["now"], row["text"]) for row in ROWS}) == len(ROWS)
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=f"{URL}2779")
+def test_the_list_of_today_is_no_end_of_the_clock():
+    text = "aggiungi chiamata di conferenza alle sedici ai miei promemoria di oggi"
+    assert [found.span.end.datetime() for found in extract_timespans(text, "it", JUNE)] == [
+        datetime(2026, 6, 10, 16, 1)]
