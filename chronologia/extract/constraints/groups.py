@@ -5,7 +5,7 @@ from typing import List, Optional, Sequence, Tuple
 
 from chronologia.extract.constraints.clocks import is_noon
 from chronologia.extract.constraints.days import counts_days, is_instant
-from chronologia.extract.constraints.gaps import (MONTH, YEAR, Event, Gap, beside_reminder,
+from chronologia.extract.constraints.gaps import (MONTH, WEEK, YEAR, Event, Gap, beside_reminder,
                                                   dates_a_noun, gap_between, has,
                                                   is_frame, labels, names_past,
                                                   names_period, names_topic,
@@ -296,9 +296,17 @@ def _date_rule(event: Event, part: Event, tokens, words: Words,
     """G3 for a weekday and the date behind it: they bind before "june 5, monday"
     does in "june 5, monday june 8"."""
     if labels(event, part, tokens, words) and part[0].is_written_date() \
+            and not _opens_months(part, tokens, words) \
             and not sentence_ends(event[-1], part[0], tokens, text):
         return TOUCH, True
     return None
+
+
+def _opens_months(part: Event, tokens, words: Words) -> bool:
+    """Whether another month ends a range from this one: "june | to august"."""
+    end = part[-1].match.span[1]
+    return names_period(part, WEEK) and len(tokens) > end + 1 \
+        and tokens[end].text in words.ends and tokens[end + 1].text in words.spec.months
 
 
 def _touch_rule(event: Event, part: Event, tokens, words: Words,
@@ -327,6 +335,8 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
     shares = _share_time(event, part)
     if dates_a_noun(event, tokens, words) and (has(part, Kind.DAY) or names_period(event)):
         return NEW_CLAUSE, False    # "the notes from last week | on friday at 9"
+    if weeks_with(event, part) and _opens_months(part, tokens, words):
+        return UNDECIDED, False     # fr "chaque lundi | de juin à août"
     for day, period in ((event, part), (part, event)):
         if len(day) > 1 and weeks_with(day, period) and (shares or not weeks_with(day, day)):
             # "friday evening in october", and not "friday evening winter market"
@@ -379,6 +389,11 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
         return decided
     gap = gap_between(event, phrase, tokens, words)
     between = tokens[event[-1].match.span[1]:phrase[0].match.span[0]]
+    unread_part = words.glue | words.spec.meridiems.keys()
+    if event[-1].kind is Kind.DAY and not any(
+            token.break_before for token in (*between, tokens[phrase[0].match.span[0]])) \
+            and all(token.text in unread_part for token in between):
+        return TOUCH, True      # ru "со вчерашнего | вечера | в шесть вечера"
     if event[0].as_written and event[0].kind is Kind.DAY and not gap.at_end:
         return UNDECIDED, False     # "until friday | we eat in the evening at 8"
     if _repeats_day_number(event, phrase) and words.clause.isdisjoint(gap.words):
@@ -438,6 +453,7 @@ def _clause_rule(event: Event, phrase: Event, tokens, words: Words,
     if gap.lead in words.operators \
             or not (closes or unbroken and has(phrase, Kind.CLOCK)) \
             or any(kind is not Kind.PART and has(event, kind) for kind in kinds) \
+            and not _same_date(event, phrase) \
             or not _in_named_time(event, phrase, topic):
         return UNDECIDED, False
     one_clause = not gap.breaks_between and (
@@ -612,7 +628,8 @@ def _same_date(event: Event, part: Event) -> bool:
     return (pair is not None
             and not (has(event, Kind.CLOCK) and has(part, Kind.CLOCK))
             # not "we are away in july. On friday at 9"
-            and all(is_single_day(day.resolution.value) for day in pair)
+            and all(is_single_day(span) for day in pair
+                    for span in day.days.spans or (day.resolution.value,))
             and _share_time(pair))
 
 

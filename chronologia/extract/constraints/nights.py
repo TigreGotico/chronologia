@@ -50,9 +50,11 @@ def holds_clock(clock: Match, night: Match, near: Sequence[Fact],
             return False
         if start == stop and not behind:
             return True
+    weekdays = tuple(name for name in words.spec.weekdays if len(name) > 4)
     read = {at for fact in near for at in range(*fact.match.span)}
     return not any(
-        token.is_number or token.text in words.spec.day_or_longer
+        token.is_number or not words.spec.day_or_longer.isdisjoint(token.text.split())
+        or token.text.startswith(weekdays)      # sv "på lördagar på natten"
         for at, token in enumerate(tokens) if at not in read
         # the article "einen", which the tokens write as 1
         and not (token.value == 1 and not token.ordinal

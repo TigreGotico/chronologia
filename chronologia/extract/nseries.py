@@ -1293,8 +1293,11 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
             span, hi = _with_length(res.value, tokens, hi, (
                 behind[0][0][0].span[0] if behind else len(tokens)), text, engine)
             # it "lunedì dalle 9:00 | alle 11:00" has its day beside it
-            linked = words_of(spec).glue | words_of(spec).opens
-            if not all(token.text in linked for one, other in zip(own, own[1:])
+            words = words_of(spec)
+            linked = words.glue | words.opens
+            hours = _hours_of_day(own, tokens, raw, text, engine, anchor, words)
+            span = hours or span
+            if not hours and not all(token.text in linked for one, other in zip(own, own[1:])
                        for token in tokens[one.span[1]:other.span[0]]):
                 apart.append(span)
         following = events[n + 1][0][0].span[0] if events[n + 1:] else len(tokens)
@@ -1312,10 +1315,13 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
     # A "from A to B" / "between A and B" pair of mentions is one range span: collapse adjacent mentions
     # the single-span range detector accepts ("monday and wednesday" stays two).
     out = _merge_ranges(out, tokens, raw, text, engine, anchor, apart)
-    # the end of a range with an unread start is no time beside its day: pt "consulta das 8
-    # às 10 | amanhã", hr "danas poslijepodne | od tri do šest sati"
-    out = [one for one in out if one[0] not in range_ends_only or not any(
-        in_one_clause(range_ends_only[one[0]], other[0]) for other in out if other is not one)]
+    # a range with an unread start is no time beside its day: pt "consulta das 8 às 10 |
+    # amanhã", hr "danas poslijepodne | od tri do šest sati"
+    for first, last in range_ends_only.values():
+        inside = [one for one in out if first <= one[0][0] and one[0][1] <= last
+                  and one[1].end - one[1].start <= timedelta(minutes=1)]
+        if any(in_one_clause((first, last), other[0]) for other in out if other not in inside):
+            out = [one for one in out if one not in inside]
 
     # Drop a mention governed by a leading negation or exclusion ("not tomorrow", "any day but Friday");
     # the residue is the text since the previous mention, so a bound ("not before Monday") stays.
@@ -1708,6 +1714,22 @@ def _sentence_period_between(tokens, lo_idx, hi_idx, text):
         if "." in text[a.char_end:b.char_start]:
             return True
     return False
+
+
+def _hours_of_day(own, tokens, raw, text, engine, anchor, words):
+    """The range of hours in the words of a day and a clock: pt "hoje das nove às cinco da
+    tarde", whose "nove" no match reads."""
+    opens = words.opens | words.between
+    if all(opens.isdisjoint(t.text for t in tokens[one.span[1]:other.span[0] + 1])
+           for one, other in zip(own, own[1:])):
+        return None
+    first, last = tokens[own[0].span[0]].char_start, tokens[own[-1].span[1] - 1].char_end
+    if first is None or last is None:
+        return None
+    got = _extract_range(text, tuple(
+        t for t in raw if t.char_start is not None and first <= t.char_start
+        and t.char_end <= last), engine, anchor)
+    return got[0] if got and got[2] == (first, last) and _is_sub_day(got[0]) else None
 
 
 def _range_to_clock(own, ends, following, tokens, raw, text, engine, anchor):

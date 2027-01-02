@@ -4,6 +4,7 @@ from __future__ import annotations
 from calendar import mdays
 from dataclasses import replace
 from datetime import datetime, timedelta
+from difflib import get_close_matches
 from itertools import islice
 from typing import List, Optional, Sequence, Tuple
 
@@ -134,15 +135,15 @@ def weekday_facts(fact: Fact, resolved: Sequence[Tuple[Match, Resolution]],
 
 def is_of_unread_noun(day: Match, resolved: Sequence[Tuple[Match, Resolution]],
                       tokens: Sequence[Token], words: Words) -> bool:
-    """Whether "of" and a word that is no month stand behind a day number: pt "dia cinco |
-    de septimbro", a misspelt one."""
+    """Whether "of" and a misspelt month stand behind a day number: pt "dia cinco | de
+    septimbro", and not "dia doze | do meu calendário"."""
     end = day.span[1]
     read = {at for match, _ in resolved for at in range(*match.span)}
     return end + 1 < len(tokens) and tokens[end].text in words.of and not any(
         token.break_before for token in tokens[end:end + 2]) \
         and end + 1 not in read \
         and tokens[end + 1].text not in words.glue | words.spec.months.keys() \
-        and not tokens[end + 1].is_number
+        and bool(get_close_matches(tokens[end + 1].text, words.spec.months, 1))
 
 
 def day_numbers(facts: Sequence[Fact], resolved: Sequence[Tuple[Match, Resolution]],

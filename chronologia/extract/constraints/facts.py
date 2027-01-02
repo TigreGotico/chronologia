@@ -77,6 +77,7 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
             # friday at 8" not thursday
             continue
         else:
+            match, resolution = _with_word_of_month(match, resolution, tokens, spec)
             days = day_set(match, resolution, spec, anchor)
             if anchor.hour < DAY_BREAK and _is_today_of_a_night(match, resolved, spec):
                 days = DaySet((*days.spans, on_date(resolution.value.start, -1)))
@@ -97,6 +98,18 @@ def _is_minutes_to(match: Match, spec: LangSpec, tokens: Sequence[Token]) -> boo
     return (is_instant(match, spec) and end < len(tokens)
             and match.slots["MARKER"].index == end - 1
             and tokens[end].is_number and not tokens[end].break_before)
+
+
+def _with_word_of_month(match: Match, resolution: Resolution, tokens: Sequence[Token],
+                        spec: LangSpec) -> Tuple[Match, Resolution]:
+    """The match of a month, with the words in front of it in it "nel | mese di marzo"."""
+    at = match.span[0] - 2
+    if at >= 0 and match.slots.keys() == {"MONTH"} and not tokens[at + 1].break_before \
+            and spec.units.get(tokens[at].text) == "month" \
+            and tokens[at + 1].text in spec.connectors.get("of", ()):
+        return replace(match, span=(at, match.span[1])), replace(
+            resolution, consumed=(at, at + 1, *resolution.consumed))
+    return match, resolution
 
 
 def _ends_range_of_years(year: Match, resolved: Sequence[Tuple[Match, Resolution]],
@@ -172,9 +185,11 @@ def _part_beside(match: Match, resolution: Resolution,
     facts = part_facts(match, resolution, spec, anchor, of_today)
     if len(facts) == 1 and is_night(spec, word) and any(
             spec.rel_markers.get(token.text, 0) < 0 for token in tokens[end:end + 1]):
-        # ro "noaptea trecută"
+        # ro "noaptea trecută", fr "la nuit dernière", whose band starts after midnight
         day = on_date(AstroDate.from_datetime(anchor), -1)
-        facts.append(Fact(Kind.DAY, match, resolution, days=DaySet((day,))))
+        late = int(facts[0].part.answer.start.hour < DAY_BREAK)
+        facts = [replace(facts[0], part=replace(facts[0].part, offset=late)),
+                 Fact(Kind.DAY, match, resolution, days=DaySet((day,)))]
     return facts
 
 
