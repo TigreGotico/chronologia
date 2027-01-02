@@ -268,9 +268,7 @@ def test_a_longer_period_is_the_reading(text, lang, span, day):
      "у п'ятницю ввечері у році"),
     ("divendres al vespre el mes que ve", "ca", NEXT_MONTH,
                  "divendres al vespre"),
-    pytest.param("perjantai-iltana ensi kuussa", "fi", NEXT_MONTH,
-                 "perjantai-iltana",
-                 marks=pytest.mark.xfail(reason="#2551", strict=True)),
+    ("perjantai-iltana ensi kuussa", "fi", NEXT_MONTH, "perjantai-iltana"),
 ])
 @pytest.mark.parametrize("hour", HOURS)
 def test_a_longer_period_and_what_is_left(text, lang, span, left, hour):

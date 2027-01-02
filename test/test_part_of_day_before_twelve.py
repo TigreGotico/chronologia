@@ -74,7 +74,7 @@ WORDS = [
     ("nb", "halv åtte om kvelden", "19:30"),
     ("nn", "halv tolv om morgonen", "11:30"),
     ("nb", "kvart på tolv om morgenen", "11:45"),
-    known(2514, "cy", "chwarter i ddeuddeg y bore", "11:45"),
+    ("cy", "chwarter i ddeuddeg y bore", "11:45"),
 ]
 
 # The mark, or the word for the small hours, belongs to the twelve.
