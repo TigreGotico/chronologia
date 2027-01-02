@@ -119,8 +119,9 @@ def test_a_month_is_the_reading(text, lang, start, end, left, hour):
 
 @pytest.mark.parametrize("text,day,start,end,left", [
     ("friday evening this month", 12, 18, 21, ""),
-    # the summer runs, as the month and the year do
+    # the summer and june run, as the month and the year do
     ("friday evening this summer", 12, 18, 21, ""),
+    ("friday evening this june", 12, 18, 21, ""),
     ("friday evening, next week we travel", 12, 18, 21, "next week we travel"),
     ("friday evening next month we move", 12, 18, 21, "next month we move"),
     ("friday evening and next week", 12, 18, 21, "and next week"),
@@ -652,7 +653,6 @@ def test_another_day_keeps_its_clock(text, lang, day, said, left, hour):
     ("at 8 on friday evening in october", "en", 10, "at 8 on friday evening"),
     ("friday at 8 in the evening in october", "en", 10,
      "friday at 8 in the evening"),
-    ("friday evening this june", "en", 6, "friday evening"),
     ("um 8 am Freitag Abend im Oktober", "de", 10, "um 8 am Freitag Abend"),
 ])
 @pytest.mark.parametrize("hour", HOURS)

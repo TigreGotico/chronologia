@@ -431,8 +431,7 @@ def test_a_day_that_a_word_governs_does_not_take_the_evening(lang, text):
 RULES = [
     ("en", "every day but tomorrow we eat in the evening at 8"),
     ("en", "every day except friday we eat in the evening at 8"),
-    pytest.param("en", "every day before friday we eat in the evening at 8", marks=pytest.mark.xfail(
-        strict=True, raises=AssertionError, reason="TODO-text-25")),
+    ("en", "every day before friday we eat in the evening at 8"),
     ("en", "every day until friday take the pills in the evening at 8"),
     ("de", "jeden tag bis freitag nimm die tabletten am abend um 8"),
     ("pt", "todos os dias até sexta-feira toma os comprimidos à noite às 8"),
@@ -448,8 +447,7 @@ RULES = [
     ("sr", "svaki dan do petka uzimaj lekove uveče u 8"),
     ("sl", "vsak dan do petka jemlji zdravila zvečer ob 8"),
     ("bg", "всеки ден до петък взимай лекарствата вечерта в 8"),
-    pytest.param("ru", "каждый день до пятницы принимай лекарства вечером в 8", marks=pytest.mark.xfail(
-        strict=True, raises=AssertionError, reason="TODO-text-25")),
+    ("ru", "каждый день до пятницы принимай лекарства вечером в 8"),
     ("uk", "кожен день до п'ятниці приймай ліки увечері о 8"),
 ]
 

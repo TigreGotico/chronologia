@@ -517,6 +517,16 @@ def test_first_friday_and_last_monday():
         datetime(2026, 6, 5), datetime(2026, 5, 25)]
 
 
+@ANCHORS
+@pytest.mark.parametrize("lang,text,left", [
+    ("de", "jede nacht um 23 uhr", "jede"),
+    ("nl", "elke nacht om 23 uur", "elke"),
+])
+def test_the_late_hour_of_every_night(lang, text, left, anchor):
+    day = 2 if anchor > datetime(2026, 6, 1, 23) else 1
+    assert _read(lang, text, anchor) == (*_minute(datetime(2026, 6, day, 23)), left)
+
+
 def test_a_range_of_every_night():
     assert _read("de", "jede nacht von 23 uhr bis 5 uhr", datetime(2026, 6, 1, 14)) == (
         datetime(2026, 6, 1, 23), datetime(2026, 6, 2, 5, 1), "jede")
