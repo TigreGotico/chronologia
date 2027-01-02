@@ -22,6 +22,7 @@ def _hours(span):
      datetime(2026, 6, 11), datetime(2026, 6, 11, 0, 1)),
     ("de las doce de la noche a las cuatro de la tarde",
      datetime(2026, 6, 11), datetime(2026, 6, 11, 16, 1)),
+    ("esta noche de 9:30 a 1", datetime(2026, 6, 10, 21, 30), datetime(2026, 6, 11, 1, 1)),
     ("esta tarde de tres a cinco", datetime(2026, 6, 10, 15), datetime(2026, 6, 10, 17, 1)),
 ])
 def test_the_of_of_a_clock(text, start, end):

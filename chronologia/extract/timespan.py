@@ -1084,7 +1084,8 @@ def _of_opens_range(text, tokens, lead, start, parts, engine, anchor):
         return False
     word = tokens[head].text
     if word not in parts:
-        return (word in spec.weekdays or word in spec.named_days or word in spec.clock_landmarks
+        return (word[0].isdigit() or word in spec.weekdays or word in spec.named_days
+                or word in spec.clock_landmarks
                 or _cardinals_folded(tokens[head:head + 1], spec, text)[0].is_number)
     if not _cardinals_folded(tokens[lead - 1:lead], spec, text)[0].is_number:
         return True
