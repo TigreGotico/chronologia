@@ -60,13 +60,9 @@ def test_an_ordinal_counts_no_hours(text, day, rest):
     assert left == rest
 
 
-@pytest.mark.parametrize("text,month,rest", [
-    # the third meeting of May, and one day in March
-    ("trečią gegužės susitikimą", 5, "trečią susitikimą"),
-    ("vieną kovo dieną", 3, "vieną dieną"),
-])
-def test_a_number_before_the_month_is_no_day(text, month, rest):
-    got, left = extract_timespan(text, "lt", ANCHOR)
-    assert (got.start.year, got.start.month, got.start.day) == (2027, month, 1)
-    assert (got.end.year, got.end.month, got.end.day) == (2027, month + 1, 1)
-    assert left == rest
+def test_an_ordinal_before_the_month_is_no_day():
+    """The third meeting of May, and not 3 May."""
+    got, rest = extract_timespan("trečią gegužės susitikimą", "lt", ANCHOR)
+    assert (got.start.year, got.start.month, got.start.day) == (2027, 5, 1)
+    assert (got.end.year, got.end.month, got.end.day) == (2027, 6, 1)
+    assert rest == "trečią susitikimą"

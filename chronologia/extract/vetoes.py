@@ -2035,7 +2035,7 @@ def _minute_noun_veto(tokens, match, spec) -> bool:
 def _number_before_month_veto(match, spec) -> bool:
     """True for a wrong number before the month in a locale that writes the
     day after it: lt "gegužės trečią" is 3 May, "trečią gegužės susitikimą"
-    the third meeting of May, and "vieną kovo dieną" one day in March."""
+    the third meeting of May, and "du gegužės pirmadieniai" two Mondays."""
     month = match.slots.get("MONTH")
     if month is None or not spec.guards.get("ordinal_day_follows_month"):
         return False
