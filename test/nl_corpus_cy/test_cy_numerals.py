@@ -17,9 +17,7 @@ row gives it.
 import pytest
 
 from chronologia.extract.numfold_welsh import (CARDINALS, ORDINALS,
-                                               counted_phrase,
-                                               decimal_surface,
-                                               numeral_surface, soft_mutate)
+                                               soft_mutate)
 
 #: (surface, value) transcribed from en.wiktionary.org "Appendix:Welsh
 #: numbers", cardinal column, vigesimal readings.
@@ -90,58 +88,6 @@ def test_every_cardinal_also_reads_soft_mutated(surface, value):
     head, _, tail = surface.partition(" ")
     mutated = " ".join(filter(None, (soft_mutate(head), tail)))
     assert CARDINALS[mutated] == value
-
-
-@pytest.mark.parametrize("value,masculine,feminine", [
-    (2, "dau", "dwy"), (3, "tri", "tair"), (4, "pedwar", "pedair"),
-])
-def test_two_three_and_four_agree_in_gender(value, masculine, feminine):
-    assert numeral_surface(value, "m") == masculine
-    assert numeral_surface(value, "f") == feminine
-    assert CARDINALS[masculine] == CARDINALS[feminine] == value
-
-
-@pytest.mark.parametrize("value", [1, 5, 6, 7, 8, 9, 10, 15, 18, 20])
-def test_everything_else_is_invariant(value):
-    assert numeral_surface(value, "m") == numeral_surface(value, "f")
-
-
-@pytest.mark.parametrize("value,expected", [
-    (5, "pum"), (6, "chwe"), (10, "deng"), (100, "can"),
-])
-def test_the_before_a_noun_short_forms(value, expected):
-    assert numeral_surface(value, "m", before_noun=True) == expected
-
-
-@pytest.mark.parametrize("n,kind,expected", [
-    (2, "year", "dwy flynedd"),      # feminine two, soft mutation
-    (3, "year", "tair blynedd"),     # feminine three, radical
-    (5, "year", "pum mlynedd"),      # nasal mutation
-    (2, "month", "dau fis"),         # masculine two, soft mutation
-    (3, "month", "tri mis"),
-    (3, "day", "tri diwrnod"),
-    (2, "hour", "dwy awr"),          # feminine, opens on a vowel
-    (3, "week", "tair wythnos"),     # feminine, never mutates
-    (5, "minute", "pum munud"),
-])
-def test_counted_phrase_agrees_and_mutates(n, kind, expected):
-    assert counted_phrase(n, kind) == expected
-
-
-@pytest.mark.parametrize("n,expected", [
-    (11, "un deg un"), (18, "un deg wyth"), (20, "dau ddeg"),
-    (21, "dau ddeg un"), (30, "tri deg"), (99, "naw deg naw"),
-])
-def test_decimal_surface_is_built_regularly(n, expected):
-    assert decimal_surface(n) == expected
-
-
-@pytest.mark.parametrize("n", [41, 55, 63, 77, 88, 95])
-def test_unattested_vigesimal_compounds_are_refused(n):
-    """The appendix joins these with a coordinator its own entry contradicts,
-    so no vigesimal spelling ships for them and none is invented."""
-    with pytest.raises(ValueError):
-        numeral_surface(n)
 
 
 @pytest.mark.parametrize("word,expected", [

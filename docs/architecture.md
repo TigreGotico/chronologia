@@ -60,7 +60,7 @@ Digit runs become numeric tokens. Everything else is language-neutral. Three per
 
 numtag reads the numbers of most locales. The table in [languages/index.md](languages/index.md) says which. The list is `NUMTAG_LANGS` in `numlayer.py`. `pretokens` tags the input text once, and each token inside a number mention carries that mention beside its word.
 
-The generic fold lives in `numlayer.py`. A locale whose `lang.json` has a `number_fold` object (bn, da, de, fy, id, kab, ms, mwr, nb, nl, nn and sv) reads it there, from the `.voc` files of the locale and the object (see [adding-a-language.md](adding-a-language.md)). The other locales name a fold module with `hook`:
+The generic fold lives in `numlayer.py`. A locale whose `lang.json` has a `number_fold` object (bn, da, de, eo, fy, id, kab, lt, lv, ms, mwr, nb, nl, nn, sq, sr and sv) reads it there, from the `.voc` files of the locale and the object (see [adding-a-language.md](adding-a-language.md)). The other locales name a fold module with `hook`:
 
 - `numlayer_<code>.py` serves one language each. The codes are an, ast, ca, el, en, es, fa, fr, gl, it, mwl, oc, pt and ro. `numlayer_en.py` and `numlayer_pt.py` stand alone. The other Romance modules build on `numlayer_romance.py`.
 - `numlayer_semitic.py` serves Arabic and Hebrew.
@@ -85,7 +85,7 @@ When another date word cuts a mention, numtag reads each side again on its own w
 
 Some regional tags read their own lexicons. The tag `pt-BR` uses the Brazilian lexicon of numtag, where "bilhão" is 10^9. The tag `pt` uses the European lexicon, where it is 10^12. The tags `fr-BE` and `fr-CH` read "septante" and "nonante" (and `fr-CH` "huitante") with the Belgian and Swiss lexicons. The tag `fr` reads the lexicon of France.
 
-The remaining locales read through their own `numfold_*` modules, for example `numfold_slavic.py` for `sr` and `numfold_icelandic.py` for `is`.
+The remaining locales read through their own `numfold_*` modules, for example `numfold_icelandic.py` for `is`.
 
 **4. Multiword merge** (`chronologia.extract.pipeline.merge_multiword`, reached through `fold_tokens`). Vocabulary surfaces that contain spaces ("bronze age") get glued back into a single token, longest phrase first, so one slot can bind them.
 

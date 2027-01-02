@@ -24,9 +24,8 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from chronologia.extract.numfold_slavic import sr_lat2cyr
-
-from ._corpus import ANCHOR, ad, nomatch, remainder, start, start_end
+from ._corpus import (ANCHOR, ad, nomatch, remainder, sr_lat2cyr,
+                      start, start_end)
 from ruling17 import moved
 
 
@@ -150,7 +149,7 @@ def test_the_additive_minute_count_is_attested_but_unread(phrase, hour, minute):
 
 @pytest.mark.parametrize("phrase", [
     "dvadeset i pet", "dvadeset i jedan", "dvadeset i pet godina",
-    "za dvadeset i pet minuta", "trideset i deset", "pedeset i jedan",
+    "trideset i deset", "pedeset i jedan",
     "20 i 5", "двадесет и пет",
 ])
 def test_a_compound_numeral_is_never_a_clock_time(phrase):
@@ -159,6 +158,14 @@ def test_a_compound_numeral_is_never_a_clock_time(phrase):
     i pet godina" ("twenty-five years") as 20:05 is the failure mode that
     kept this construction out."""
     nomatch(phrase)
+
+
+@pytest.mark.parametrize("phrase,minutes", [
+    ("za dvadeset i pet minuta", 25), ("за двадесет и пет минута", 25),
+    ("za petnaest minuta", 15), ("за петнаест минута", 15),
+])
+def test_a_counted_minute_is_a_length_from_now(phrase, minutes):
+    assert start(phrase) == ad(ANCHOR + timedelta(minutes=minutes))
 
 
 @pytest.mark.parametrize("phrase", [

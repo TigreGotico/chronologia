@@ -20,8 +20,7 @@ temporal domain precisely.
 
 **Two, three and four agree in gender with the noun they count** -- ``dau``/
 ``dwy``, ``tri``/``tair``, ``pedwar``/``pedair`` -- so both members of each
-pair spell the same value, and :func:`counted_phrase` picks the one the unit
-noun's gender demands.  Five and above never inflect; ``pump``/``chwech``/
+pair spell the same value.  Five and above never inflect; ``pump``/``chwech``/
 ``cant`` have a shortened form (``pum``, ``chwe``, ``can``) used *before a
 noun*.
 
@@ -56,10 +55,6 @@ from typing import Callable, Dict, Tuple
 
 from chronologia.extract.model import Token
 from chronologia.extract.numfold_engine import compose, numeric, reindex
-
-#: the two genders a Welsh numeral agrees in.
-MASCULINE, FEMININE = "m", "f"
-GENDERS = (MASCULINE, FEMININE)
 
 # ---------------------------------------------------------------------------
 # Soft mutation (treiglad meddal).  The radical -> soft column of the mutation
@@ -98,7 +93,7 @@ def _mutate_phrase(phrase: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# The cardinal series.  ``UNIT_FORMS`` holds every surface of 0..10; the
+# The cardinal series.  ``_UNITS`` holds every surface of 0..10; the
 # gendered pairs of 2..4 and the before-a-noun short forms of 5, 6 and 10 all
 # spell the same value, so they live in one list per value.
 # ---------------------------------------------------------------------------
@@ -116,18 +111,6 @@ _UNITS: Dict[int, Tuple[str, ...]] = {
     9: ("naw",),
     10: ("deg", "deng"),
 }
-
-#: the numeral form that agrees with a masculine / feminine counted noun.
-#: Only 2, 3 and 4 have a pair; every other value is invariant.
-GENDERED: Dict[int, Dict[str, str]] = {
-    2: {MASCULINE: "dau", FEMININE: "dwy"},
-    3: {MASCULINE: "tri", FEMININE: "tair"},
-    4: {MASCULINE: "pedwar", FEMININE: "pedair"},
-}
-
-#: the shortened form each of these takes immediately BEFORE a noun
-#: ("pum munud", "chwe mis"); the long form is the citation one.
-BEFORE_NOUN: Dict[int, str] = {5: "pum", 6: "chwe", 10: "deng", 100: "can"}
 
 #: the vigesimal words that are single lexemes rather than compounds.
 _VIGESIMAL_WORDS: Dict[int, Tuple[str, ...]] = {
@@ -277,126 +260,6 @@ for _v, _forms in _ORDINAL_FORMS.items():
 #: "Ordinal abbreviation" column (1af, 2il, 3ydd, 4ydd, 5ed, 7fed, 11eg, 21ain).
 _DIGIT_ORD_SUFFIX = frozenset({"af", "il", "ydd", "edd", "ed", "fed", "eg",
                                "ain"})
-
-# ---------------------------------------------------------------------------
-# Unit nouns.  ``gender`` drives the numeral's agreement; ``counted`` is the
-# form used directly after a numeral, which for the year is the dedicated
-# count form "blynedd" rather than either the singular "blwyddyn" or the plural
-# "blynyddoedd".  Every form is the en.wiktionary.org headword line of the noun
-# named beside it.
-# ---------------------------------------------------------------------------
-UNIT_FORMS: Dict[str, Dict[str, str]] = {
-    # eiliad (masculine/feminine), plural eiliadau
-    "second": {"gender": MASCULINE, "singular": "eiliad", "counted": "eiliad"},
-    # munud (masculine/feminine), plural munudau
-    "minute": {"gender": MASCULINE, "singular": "munud", "counted": "munud"},
-    # awr (feminine), plural oriau
-    "hour": {"gender": FEMININE, "singular": "awr", "counted": "awr"},
-    # diwrnod (masculine), plural diwrnodau -- the COUNTABLE day, the one a
-    # numeral takes; "dydd" is the uncountable daytime and the weekday head.
-    "day": {"gender": MASCULINE, "singular": "diwrnod",
-            "counted": "diwrnod"},
-    # wythnos (feminine), plural wythnosau
-    "week": {"gender": FEMININE, "singular": "wythnos", "counted": "wythnos"},
-    # mis (masculine), plural misoedd
-    "month": {"gender": MASCULINE, "singular": "mis", "counted": "mis"},
-    # blwyddyn (feminine), plural blynyddoedd, count form blynedd
-    "year": {"gender": FEMININE, "singular": "blwyddyn",
-             "counted": "blynedd"},
-    # degawd (masculine/feminine), plural degawdau
-    "decade": {"gender": MASCULINE, "singular": "degawd", "counted": "degawd"},
-    # canrif (feminine), plural canrifoedd
-    "century": {"gender": FEMININE, "singular": "canrif", "counted": "canrif"},
-}
-
-#: the counted noun's initial mutates after some numerals and not others.  Two
-#: is a soft-mutation trigger ("dwy flynedd", "dau fis"); five, seven, eight,
-#: nine, ten, twelve and a hundred take the NASAL mutation on this one noun
-#: ("pum mlynedd"), which is why the year has three surfaces.  Only the
-#: numerals whose effect on a time-unit noun was attested in running text are
-#: listed; everything else leaves the noun radical.
-#: Sources: en.wiktionary.org "blwyddyn" ("dwy flynedd", "pum mlynedd");
-#: cy.wikipedia.org running text ("dau fis", "tri diwrnod", "tair blynedd").
-_SOFT_AFTER = frozenset({2})
-_NASAL_YEAR_AFTER = frozenset({5, 7, 8, 9, 10, 12, 100})
-#: b -> m is the nasal-mutation cell the year's count form lands in.
-_NASAL_YEAR = {"blynedd": "mlynedd"}
-
-
-def numeral_surface(n: int, gender: str = MASCULINE,
-                    before_noun: bool = False) -> str:
-    """The spelled surface of ``n``, agreeing in ``gender``.
-
-    Agreement reaches 2, 3 and 4 only; every other value is invariant, so the
-    gender argument is inert for them.  ``before_noun`` selects the shortened
-    form five, six, ten and a hundred take immediately before a noun.
-
-    Defined over the vigesimal series the numeral appendix attests: 0..39, the
-    round tens to 90 and 100.  A value with no attested vigesimal spelling is
-    refused rather than composed from the appendix's "ac"-joined compounds.
-    """
-    if gender not in GENDERS:
-        raise ValueError(f"unknown gender {gender!r}")
-    n = int(n)
-    if before_noun and n in BEFORE_NOUN:
-        return BEFORE_NOUN[n]
-    if n in GENDERED:
-        return GENDERED[n][gender]
-    if n in _UNITS:
-        return _UNITS[n][0]
-    if n in _VIGESIMAL_COMPOUNDS:
-        forms = _VIGESIMAL_COMPOUNDS[n]
-        return forms[1] if gender == FEMININE and len(forms) > 1 else forms[0]
-    if n in _VIGESIMAL_WORDS:
-        return _VIGESIMAL_WORDS[n][0]
-    raise ValueError(f"no attested Welsh vigesimal surface for {n}")
-
-
-def decimal_surface(n: int, gender: str = MASCULINE) -> str:
-    """The modern decimal spelling of ``n`` (0..99).
-
-    The decimal series has no gendered tens, so agreement reaches only a
-    trailing 2, 3 or 4 ("dau ddeg dwy" 22 feminine).
-    """
-    if gender not in GENDERS:
-        raise ValueError(f"unknown gender {gender!r}")
-    n = int(n)
-    if n < 0 or n > 99:
-        raise ValueError(f"no decimal Welsh surface for {n}")
-    if n <= 10:
-        return GENDERED[n][gender] if n in GENDERED else _UNITS[n][0]
-    tens, rest = divmod(n, 10)
-    head = "un deg" if tens == 1 else _DECIMAL_TENS[tens * 10]
-    if rest == 0:
-        return head
-    tail = GENDERED[rest][gender] if rest in GENDERED else _UNITS[rest][0]
-    return f"{head} {tail}"
-
-
-def unit_surface(n: int, kind: str) -> str:
-    """The surface of unit ``kind`` counted by ``n``.
-
-    A Welsh numeral is followed by the SINGULAR (or, for the year, its
-    dedicated count form), never a plural, and the numeral may mutate that
-    noun's initial: soft after two, nasal after the numerals the year's count
-    form was attested under.
-    """
-    forms = UNIT_FORMS[kind]
-    word = forms["counted"] if n != 1 else forms["singular"]
-    n = abs(int(n))
-    if n in _SOFT_AFTER:
-        return soft_mutate(word)
-    if kind == "year" and n in _NASAL_YEAR_AFTER:
-        return _NASAL_YEAR[word]
-    return word
-
-
-def counted_phrase(n: int, kind: str) -> str:
-    """``n`` spelled vigesimally and agreeing with unit ``kind``."""
-    gender = UNIT_FORMS[kind]["gender"]
-    return f"{numeral_surface(n, gender, before_noun=True)} " \
-           f"{unit_surface(n, kind)}"
-
 
 # ---------------------------------------------------------------------------
 # The rewriting passes

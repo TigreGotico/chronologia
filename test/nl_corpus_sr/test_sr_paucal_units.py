@@ -12,9 +12,7 @@ from datetime import timedelta
 
 import pytest
 
-from chronologia.extract.numfold_slavic import sr_lat2cyr
-
-from ._corpus import ANCHOR, ad, start
+from ._corpus import ANCHOR, ad, sr_lat2cyr, start
 
 #: (nominative singular, genitive singular / paucal, genitive plural)
 _FORMS = {

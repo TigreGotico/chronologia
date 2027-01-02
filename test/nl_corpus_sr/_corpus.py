@@ -8,7 +8,7 @@ arithmetic that never touches the parser.
 
 Serbian is the first dual-script locale: every construction is exercised in
 both alphabets, related by the deterministic digraph-aware transliteration
-in ``chronologia.extract.numfold_slavic.sr_lat2cyr`` (lj/nj/dž -> љ/њ/џ).
+:func:`sr_lat2cyr` (lj/nj/dž -> љ/њ/џ).
 
 Two grammatical facts drive most of the duration phrasing.  A counted noun
 takes the NOMINATIVE SINGULAR after 1, the GENITIVE SINGULAR after 2-4
@@ -25,6 +25,21 @@ from chronologia.astrodate import AstroDate, DateSpan  # noqa: F401
 
 #: the mission anchor -- a Tuesday, 13:04.
 ANCHOR = datetime(2017, 6, 27, 13, 4)
+
+_DIGRAPHS = (("lj", "љ"), ("nj", "њ"), ("dž", "џ"))
+_LETTERS = {
+    "a": "а", "b": "б", "c": "ц", "č": "ч", "ć": "ћ", "d": "д", "đ": "ђ",
+    "e": "е", "f": "ф", "g": "г", "h": "х", "i": "и", "j": "ј", "k": "к",
+    "l": "л", "m": "м", "n": "н", "o": "о", "p": "п", "r": "р", "s": "с",
+    "š": "ш", "t": "т", "u": "у", "v": "в", "z": "з", "ž": "ж"}
+
+
+def sr_lat2cyr(word: str) -> str:
+    """Deterministic Latin -> Cyrillic transliteration, digraphs first so
+    lj/nj/dž fold to љ/њ/џ rather than their letters transliterated apart."""
+    for lat, cyr in _DIGRAPHS:
+        word = word.replace(lat, cyr)
+    return "".join(_LETTERS.get(ch, ch) for ch in word)
 
 
 def parse(text, anchor=ANCHOR):

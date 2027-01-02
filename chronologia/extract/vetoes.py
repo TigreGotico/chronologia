@@ -2032,6 +2032,18 @@ def _minute_noun_veto(tokens, match, spec) -> bool:
                 and tokens[k + 1].text in spec.months)
 
 
+def _number_before_month_veto(match, spec) -> bool:
+    """True for a wrong number before the month in a locale that writes the
+    day after it: lt "gegužės trečią" is 3 May, "trečią gegužės susitikimą"
+    the third meeting of May, and "du gegužės pirmadieniai" two Mondays."""
+    month = match.slots.get("MONTH")
+    if month is None or not spec.guards.get("ordinal_day_follows_month"):
+        return False
+    day, rank = match.slots.get("DAY"), match.slots.get("ORD")
+    return bool(day and day.ordinal and day.index < month.index
+                or rank and not rank.ordinal)
+
+
 def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
     """Combined pre-selection veto: readings whose surrounding context makes
     them the WRONG parse ("the new year" is the period not the holiday; a
@@ -2055,6 +2067,7 @@ def _candidate_veto(tokens, match, spec, endpoint=False) -> bool:
             or (not endpoint and _festival_month_veto(tokens, match, spec))
             or _relday_daypart_homograph_veto(tokens, match, spec)
             or _ranked_month_veto(tokens, match, spec)
+            or _number_before_month_veto(match, spec)
             or _participle_season_veto(tokens, match, spec)
             or _every_season_veto(tokens, match, spec)
             or _season_modifier_veto(tokens, match, spec)

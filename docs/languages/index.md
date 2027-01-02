@@ -36,7 +36,7 @@ A source named on these pages was consulted directly. Author and year appear whe
 
 ## How numbers are read
 
-numtag reads the spelled numbers of the locales in `NUMTAG_LANGS` in `chronologia/extract/numlayer.py`. chronologia keeps no number words for them. The other locales read numbers with their own `numfold_*` module in `chronologia/extract/`. Latvian and Lithuanian keep their own number words: the shared rule of `numlayer.py` has no place for an ordinal that ranks the noun after it, or for a clock pair such as `be penkių trys` (five to three). The Numbers column of the table names the reader of each tag. The tags `pt-BR`, `fr-BE` and `fr-CH` read numbers with a regional numtag lexicon.
+numtag reads the spelled numbers of the locales in `NUMTAG_LANGS` in `chronologia/extract/numlayer.py`. chronologia keeps no number words for them. The other locales read numbers with their own `numfold_*` module in `chronologia/extract/`. The Numbers column of the table names the reader of each tag. The tags `pt-BR`, `fr-BE` and `fr-CH` read numbers with a regional numtag lexicon.
 
 ## Support table
 
@@ -79,7 +79,7 @@ python tools/language_support.py write
 | [Hindi (India)](hi.md) | hi-IN | hi | numtag | yes | yes | partial | yes | yes | yes | no | no | no |
 | [Bengali (India)](bn.md) | bn-IN | bn | numtag | partial | yes | partial | yes | partial | partial | no | no | not measured |
 | [Marwari](mwr.md) | mwr | mwr | numtag | yes | yes | partial | yes | partial | no | no | no | not measured |
-| [Albanian](sq.md) | sq | sq | numfold_albanian | partial | yes | partial | yes | partial | partial | no | no | no |
+| [Albanian](sq.md) | sq | sq | numtag | partial | yes | partial | yes | partial | partial | no | no | no |
 | [Arabic](ar.md) | ar | ar | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | [Aragonese](an.md) | an | an | numtag | yes | yes | yes | yes | yes | yes | no | yes | no |
 | [Armenian](hy.md) | hy | hy | numfold_armenian | yes | yes | partial | partial | partial | partial | no | no | not measured |
@@ -93,7 +93,7 @@ python tools/language_support.py write
 | [Croatian](hr.md) | hr | hr | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | [Czech](cs.md) | cs | cs | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | [English](en.md) | en | en | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
-| [Esperanto](eo.md) | eo | eo | numfold_esperanto | yes | yes | partial | partial | no | yes | no | no | no |
+| [Esperanto](eo.md) | eo | eo | numtag | yes | yes | partial | partial | no | yes | no | no | no |
 | [Estonian](et.md) | et | et | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | [Filipino](fil.md) | fil | fil | numfold_filipino | yes | yes | partial | yes | partial | partial | no | no | not measured |
 | [Finnish](fi.md) | fi | fi | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
@@ -108,8 +108,8 @@ python tools/language_support.py write
 | [Irish](ga.md) | ga | ga | numfold_irish | yes | yes | partial | yes | yes | partial | no | no | not measured |
 | [Japanese](ja.md) | ja | ja | numtag | partial | partial | partial | partial | no | no | no | no | no |
 | [Korean](ko.md) | ko | ko | numtag | yes | yes | yes | yes | no | no | no | no | not measured |
-| [Latvian](lv.md) | lv | lv | numfold_latvian | yes | yes | partial | yes | partial | partial | no | no | not measured |
-| [Lithuanian](lt.md) | lt | lt | numfold_baltic | yes | yes | partial | yes | yes | partial | no | no | no |
+| [Latvian](lv.md) | lv | lv | numtag | yes | yes | partial | yes | partial | partial | no | no | not measured |
+| [Lithuanian](lt.md) | lt | lt | numtag | yes | yes | partial | yes | yes | partial | no | no | no |
 | [Macedonian](mk.md) | mk | mk | numtag | yes | yes | partial | yes | partial | partial | no | no | not measured |
 | [Malay](ms.md) | ms | ms | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | [Maltese](mt.md) | mt | mt | numfold_maltese | yes | yes | partial | partial | partial | partial | no | no | no |
@@ -121,7 +121,7 @@ python tools/language_support.py write
 | [Polish](pl.md) | pl | pl | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | [Romanian](ro.md) | ro | ro | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | [Russian](ru.md) | ru | ru | numtag | yes | yes | yes | yes | yes | yes | yes | yes | yes |
-| [Serbian](sr.md) | sr | sr | numfold_slavic | yes | yes | partial | partial | partial | partial | no | no | no |
+| [Serbian](sr.md) | sr | sr | numtag | yes | yes | partial | partial | partial | partial | no | no | no |
 | [Slovak](sk.md) | sk | sk | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | [Slovenian](sl.md) | sl | sl | numtag | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | [Swahili](sw.md) | sw | sw | numtag | yes | yes | yes | yes | partial | partial | no | no | not measured |

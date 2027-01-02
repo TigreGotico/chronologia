@@ -75,8 +75,6 @@ DIGITS: Dict[str, int] = {
     "ศูนย์": 0, "หนึ่ง": 1, "สอง": 2, "สาม": 3, "สี่": 4,
     "ห้า": 5, "หก": 6, "เจ็ด": 7, "แปด": 8, "เก้า": 9,
 }
-_DIGIT_WORD = {v: w for w, v in DIGITS.items()}
-
 #: ascending place words below the million.
 PLACES: Dict[str, int] = {
     "สิบ": 10, "ร้อย": 100, "พัน": 1000, "หมื่น": 10000, "แสน": 100000,
@@ -232,43 +230,6 @@ def _below_million(words: Sequence[str], i: int) -> Tuple[Optional[int], int]:
             return (total + d, i + 1) if seen else (d, i + 1)
         break
     return (total, i) if seen else (None, start)
-
-
-def read_run(text: str) -> Optional[int]:
-    """The value of a Thai numeral written as one unspaced run, or ``None``."""
-    words = segment(text)
-    if words is None:
-        return None
-    value, used = read(words)
-    return value if value is not None and used == len(words) else None
-
-
-def surface(n: int) -> str:
-    """The spelled surface of ``n``, 0..999999999999 -- the three
-    irregularities applied, so it and :func:`read` can never disagree."""
-    n = int(n)
-    if not 0 <= n <= 999999999999:
-        raise ValueError(f"no attested Thai surface for {n}")
-    if n >= 1000000:
-        millions, rest = divmod(n, 1000000)
-        head = surface(millions) + MILLION
-        return head if rest == 0 else head + surface(rest)
-    out = ""
-    for word, place in (("แสน", 100000), ("หมื่น", 10000),
-                        ("พัน", 1000), ("ร้อย", 100)):
-        d, n = divmod(n, place)
-        if d:
-            out += _DIGIT_WORD[d] + word
-    tens, unit = divmod(n, 10)
-    if tens == 1:
-        out += TEN
-    elif tens == 2:
-        out += TENS_TWO + TEN
-    elif tens:
-        out += _DIGIT_WORD[tens] + TEN
-    if unit:
-        out += UNIT_ONE if (unit == 1 and out) else _DIGIT_WORD[unit]
-    return out or _DIGIT_WORD[0]
 
 
 def _segment_rewrite(tokens: Tuple[Token, ...]) -> Tuple[Token, ...]:
