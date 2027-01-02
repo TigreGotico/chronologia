@@ -278,7 +278,7 @@ def test_a_request_names_no_morning_that_is_over():
     ("bg", "напомни ми в 8 да се обадя заради тази вечер", 8),
     ("bg", "напомни ми в 8 да се обадя с изключение на тази вечер", 8),
     pytest.param("hr", "podsjeti me u 8 da kupim vino za navečer", 8, marks=pytest.mark.xfail(
-        strict=True, raises=AssertionError, reason="TODO-text-12")),
+        strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2670")),
 ])
 def test_the_evening_of_a_thing_in_another_language(lang, text, hour, anchor):
     start = datetime(2026, 6, 1 if hour >= anchor else 2, hour)
@@ -331,7 +331,7 @@ def test_the_evening_of_a_thing_leaves_a_bare_clock(text, hour, anchor):
 @pytest.mark.parametrize("text,hour,anchor", [
     pytest.param(text, hour, anchor, marks=(
         () if _bare_clock(hour, anchor) == datetime(2026, 6, 1, hour + 12)
-        else _wrong("TODO-text-36")))
+        else _wrong("https://github.com/TigreGotico/chronologia/issues/2678")))
     for text, hour in [
         ("remind me at 10 to cancel the dinner tonight", 10),
         ("remind me at 9 to buy tickets to the game tonight", 9),
