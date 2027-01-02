@@ -198,8 +198,8 @@ anchor = datetime(2017, 6, 27, 13, 4)   # a Tuesday
 mentions = extract_timespans("meet friday at 3 or monday at noon", "en", anchor)
 
 assert [m.text for m in mentions] == ["friday at 3", "monday at noon"]
-assert mentions[0].span.start.hour == 3     # friday 2017-06-30 03:00
-assert mentions[1].span.start.hour == 12    # monday 2017-07-03 12:00
+print(mentions[0].span.start_datetime)   # 2017-06-30 03:00:00
+print(mentions[1].span.start_datetime)   # 2017-07-03 12:00:00
 assert mentions[0].token_span == (1, 4)
 
 # a sentence with nothing temporal yields an empty list, never an error
