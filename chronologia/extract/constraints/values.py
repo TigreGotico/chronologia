@@ -28,6 +28,7 @@ IS_COUNT = "a count or a length, and no hour"
 UNREAD_NOUN = "the number of another thing"
 NO_YEAR = "no year of the weekday beside it"
 REPEATS = "says how often, and the clock gives the time"
+ENDS_RANGE = "the end of a range that starts at the clock in front"
 NOT_ITS_DAY = "does not agree with the day or the clock beside it"
 
 #: constructions that write a day with its month

@@ -7,16 +7,18 @@ from typing import List, NamedTuple, Optional, Sequence, Set, Tuple
 
 from chronologia.astrodate import AstroDate
 from chronologia.extract.constraints.choose import best
+from chronologia.extract.constraints.clocks import ends_unread_range
 from chronologia.extract.constraints.days import is_instant, on_date
 from chronologia.extract.constraints.facts import facts_of
 from chronologia.extract.constraints.gaps import (MONTH, WEEK, Event, dates_a_noun,
                                                   has, is_morning, is_of_the_deed,
-                                                  names_period, weeks_with)
-from chronologia.extract.constraints.groups import (APART, is_governed, main_event,
-                                                     part_belongs_to, split_events)
+                                                  names_period, sentence_at,
+                                                  weeks_with)
+from chronologia.extract.constraints.groups import (APART, SENTENCE_END, is_governed,
+                                                     main_event, part_belongs_to, split_events)
 from chronologia.extract.constraints.nights import holds_clock, late_night
 from chronologia.extract.constraints.solve import SMALL_HOURS_END, solve
-from chronologia.extract.constraints.values import (NO_SINGLE_DAY, NOT_ITS_DAY,
+from chronologia.extract.constraints.values import (ENDS_RANGE, NO_SINGLE_DAY, NOT_ITS_DAY,
                                                      OTHER_WEEKDAY, DaySet, EventMatch,
                                                      Fact, Kind, LeftOut, Solution)
 from chronologia.extract.constraints.words import (Words, is_repeated,
@@ -40,13 +42,16 @@ class Reading(NamedTuple):
 
 def read_event(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
                anchor: datetime, text: str, as_written: bool = False) -> Optional[Reading]:
-    """The :func:`main_event` of a text.  One whose facts contradict each other refuses
-    the whole text: "15:00 in the morning" (ruling 20).
+    """The :func:`main_event` of a text.  One whose facts contradict each other is
+    no time, and the next sentence is read: "15:00 in the morning" (ruling 20).
 
     ``as_written`` is for an end of a range and the hours of a rule: the other end or the
     rule sets the day and the half of the day, so "8" is 08:00 and "morning" is today's.
     """
+    ends = [] if as_written else _ends_of_ranges(resolved, tokens, words_of(spec))
+    resolved = [pair for pair in resolved if pair[0] not in ends]
     facts, left_out = facts_of(resolved, spec, tokens, anchor, text, as_written)
+    left_out += [LeftOut(match, ENDS_RANGE) for match in ends]
     if not facts:
         return None
     if all(fact.match is facts[0].match for fact in facts):
@@ -63,7 +68,13 @@ def read_event(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
         main_event(timed, tokens, words), timed, tokens, words)
     reading = _read_one(event, timed, facts, spec, tokens, anchor, text, as_written)
     if reading is None:
-        return None
+        # ru "сегодня понедельник. встреча в среду", said on a tuesday: the next sentence
+        _, end = sentence_at(event[-1].match.span[0], tokens)
+        behind = [pair for pair in resolved if pair[0].span[0] >= end]
+        reading = read_event(behind, spec, tokens, anchor, text, as_written) if behind else None
+        return reading and reading._replace(left_out=(*(
+            LeftOut(match, APART[SENTENCE_END]) for match, _ in resolved if match.span[0] < end),
+            *reading.left_out))
     match, other = reading.match, _in_past_period(timed, tokens, words, anchor, spec)
     if other is not None:
         match = EventMatch(match.construction, match.span, match.slots, match.calendar,
@@ -89,6 +100,18 @@ def _apart(event: Event, events: Sequence[Event], facts: Sequence[Fact],
             found.append(LeftOut(match, next(
                 (APART[rule] for rule in between if rule in APART), NOT_ITS_DAY)))
     return found
+
+
+def _ends_of_ranges(resolved: Pairs, tokens: Sequence[Token], words: Words) -> List[Match]:
+    """Each clock that ends a range with a clock in front: fr "réunion de midi | à 14h demain"
+    is at noon."""
+    starts = {match.span[0] for match, _ in resolved if match.construction == "clock_time"}
+
+    def ends_range(match):
+        whole = match.span[0] in starts and ends_unread_range(match, tokens, words, ())
+        return whole and any(whole[0] < start < match.span[0] for start in starts)
+
+    return [match for match, _ in resolved if ends_range(match)]
 
 
 def read_events(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],

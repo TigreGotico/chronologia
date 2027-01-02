@@ -197,13 +197,13 @@ def _of_another_thing(words: Words) -> FrozenSet[str]:
 def says_only_time(event: Event, tokens, words: Words) -> bool:
     """Whether the sentence of ``event`` holds time words and function words alone:
     "at 9 on friday"."""
-    start, _ = _sentence(event[0].match.span[0], tokens)
-    _, end = _sentence(event[-1].match.span[1] - 1, tokens)
+    start, _ = sentence_at(event[0].match.span[0], tokens)
+    _, end = sentence_at(event[-1].match.span[1] - 1, tokens)
     said = {at for fact in event for at in range(*fact.match.span)}
     return all(at in said or tokens[at].text in words.glue for at in range(start, end))
 
 
-def _sentence(at: int, tokens) -> Tuple[int, int]:
+def sentence_at(at: int, tokens) -> Tuple[int, int]:
     """The first position of the sentence that holds ``at``, and the one behind it."""
     return (next((to for to in range(at, 0, -1) if tokens[to].sentence_break_before), 0),
             next((to for to in range(at + 1, len(tokens))
@@ -214,7 +214,7 @@ def beside_reminder(events: Sequence[Event], tokens, words: Words) -> Optional[E
     """The event nearest to the word "remind", when it names a day: de "erinnere mich heute
     Abend daran, morgen um 9 Uhr anzurufen".  Only in the first sentence with an event, and
     with no topic word in it."""
-    first, last = _sentence(events[0][0].match.span[0], tokens)
+    first, last = sentence_at(events[0][0].match.span[0], tokens)
     near = [event for event in events if event[-1].match.span[0] < last]
     sentence = [token.text for token in tokens[first:last]]
     at = next((first + n for n, word in enumerate(sentence) if word in words.reminders), None)
@@ -235,9 +235,19 @@ def names_topic(start: int, end: int, tokens, words: Words) -> bool:
     """Whether the words between two positions open the topic of a reminder: "remind me
     tonight about the exam".  The reminder word can close the sentence: de "kannst du mich
     morgen an die Prüfung erinnern"."""
-    first, last = _sentence(start, tokens)
+    first, last = sentence_at(start, tokens)
     return (any(token.text in words.topics for token in tokens[start:end])
             and any(token.text in words.reminders for token in tokens[first:last]))
+
+
+def tells_content(start: int, end: int, tokens, words: Words) -> bool:
+    """Whether the words between the clock of a reminder and a day say what to remember:
+    "remind me at one | i have an exam | tomorrow".  One word more, "please", does not, and
+    neither does en "to": "remind me at 5 to call mom tomorrow"."""
+    first, last = sentence_at(start, tokens)
+    said = [token.text for token in tokens[start:end] if token.text not in words.glue]
+    return len(said) > 1 and words.to_do.isdisjoint(token.text for token in tokens[start:end]) \
+        and any(token.text in words.reminders for token in tokens[first:last])
 
 
 def names_past(fact: Fact, words: Words) -> bool:

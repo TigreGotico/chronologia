@@ -1,4 +1,6 @@
 # Behind a request to remind, the time after this word belongs to a thing and
-# not to the reminder.  "om": "about"
-# (https://en.wiktionary.org/wiki/om); "minde om" translates "remind" (/remind).
+# not to the reminder.  "om": "Vedrørende noget"
+# (https://da.wiktionary.org/wiki/om); "minde om" translates "remind" (/remind).
 om
+# "angående": "about, concerning, pertaining to" (https://en.wiktionary.org/wiki/angående).
+angående

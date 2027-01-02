@@ -46,6 +46,7 @@ class Words(NamedTuple):
     reminders: FrozenSet[str]   # remind, reminder
     bounds: Tuple[List[str], ...]   # before, because of: the longest first
     topics: FrozenSet[str]      # about: behind a reminder word, the time is that of a thing
+    about: FrozenSet[str]       # about: a topic in every sentence, not only behind "remind"
     to_do: FrozenSet[str]       # to: "remind me at 8 to call mum"
     deeds: FrozenSet[str]       # pt "de", sv "att": the topics that also open a deed
     tails: FrozenSet[str]       # in, with: the clause goes on behind a clock
@@ -109,6 +110,8 @@ def _read_words(spec: LangSpec) -> Words:
         reminders=spec.reminders,
         bounds=tuple(sorted(map(str.split, spec.reminder_bounds), key=len, reverse=True)),
         topics=spec.request_topics | spec.request_deeds,
+        about=spec.request_topics - spec.place_leads - of(
+            "of", "planned_for", "date_lead"),
         deeds=spec.request_deeds,
         to_do=spec.request_deeds | (of("to") if spec.requests else frozenset()),
         tails=spec.clock_tails | spec.place_leads | of("on", "in", "at") - of(

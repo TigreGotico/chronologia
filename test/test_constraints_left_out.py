@@ -23,6 +23,10 @@ TUESDAY = datetime(2017, 6, 27, 13, 4)
         ("in a week", "does not agree with the day or the clock beside it")]),
     ("en", "the meeting is on friday at 9 and the party on saturday at 8",
      [("saturday", "another clock"), ("at 8", "another clock")]),
+    ("fr", "réunion de midi à 14h demain",
+     [("à 14:00", "the end of a range that starts at the clock in front")]),
+    ("ru", "Сегодня понедельник. Встреча состоится в среду.",
+     [("сегодня", "in another sentence"), ("понедельник", "in another sentence")]),
 ])
 def test_what_the_reading_leaves_out(lang, text, expected):
     trace = explain(text, load_lang_spec(lang), TUESDAY)
