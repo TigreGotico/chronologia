@@ -6,12 +6,12 @@ from calendar import monthrange
 from dataclasses import dataclass, replace
 from functools import lru_cache
 from itertools import pairwise
-from typing import Dict, FrozenSet, List, Optional, Tuple
+from typing import Callable, Dict, FrozenSet, List, Optional, Tuple
 
 from numtag import Kind, Reason as NumberReason
 
 from chronologia.extract import tokenizer
-from chronologia.calendars import CALENDARS
+from chronologia.calendars import CALENDARS, TabulatedCalendar
 from chronologia.extract.compiler import CompiledSpec
 from chronologia.extract.era_names import name_joins
 from chronologia.extract.model import (LangSpec, Match, Reason, SlotElement,
@@ -27,6 +27,16 @@ _NUMDATE = re.compile(tokenizer._NUMDATE_ANY)
 _CLOCK = re.compile(tokenizer._CLOCK)
 _DAYMONTH = re.compile(tokenizer._SLASHFRAC)
 _PADDAYMONTH = re.compile(r"\d{2}/\d{2}")
+_DOTCLOCK = re.compile(r"(\d{1,2})\.(\d{2})")
+_DECIMALS = re.compile(r"\.\d")
+_ZONE_ACRONYM = re.compile(r"([a-z]+)(?:[+-]\d{1,2}(?::?\d{2})?)?")
+_ZONE_OFFSET = re.compile(r"[+-](?:0\d|1[0-4]):?[0-5]\d")
+
+# The last year of each published table, by the calendar that goes on behind it.
+_LAST_TABLE_YEAR = {
+    table.fallback: max(year for year, _ in table.labels)
+    for table in CALENDARS.values()
+    if isinstance(table, TabulatedCalendar) and table.fallback}
 
 
 def is_date_part(token: Token, spec: LangSpec) -> bool:
@@ -177,8 +187,6 @@ def mark_clock_joins(tokens: Tuple[Token, ...],
 
 
 def _is_era_marker(token: Token, spec: LangSpec) -> bool:
-    """Whether ``token`` is a BC/AD era marker -- the surface test the ``ERA`` slot
-    applies, shared with the ``YEAR`` slot's lookahead below."""
     return (token.text in spec.connectors.get("bc", frozenset())
             or token.text in spec.connectors.get("ad", frozenset()))
 
@@ -195,343 +203,261 @@ def spoken_value(token: Token) -> Optional[float]:
     return None
 
 
-def _bind(element: SlotElement, token: Token, spec: LangSpec,
-          era_follows: bool = False) -> bool:
-    name = element.name
-    if not element.is_slot:
-        return token.text in spec.connectors.get(name, frozenset())
-    if name == "NUM":
-        return token.is_number
-    if name == "UNIT":
-        return token.text in spec.units
-    if name == "DMUNIT":
-        # day/month only -- the narrow sibling of UNIT that licenses the
-        # "Nth UNIT of <bare year>" order (no "the year"/ISO-week wording).
-        # Week and quarter already resolve a bare trailing year through their
-        # own dedicated constructions (iso_week_ref, quarter_ref); adding them
-        # here too would create a same-span precedence tie against those
-        # constructions with no guarantee scoped_ordinal's plain WEEK_OF_YEAR/
-        # day-counting semantics agree with iso_week_ref's ISO semantics, so
-        # this slot deliberately stays narrower than UNIT.
-        return spec.units.get(token.text) in ("day", "month")
-    if name == "DAYUNIT":
-        # day-only sibling of UNIT -- the "the day after/before <named day>" idiom
-        # (constructions ``named_day_after``/``named_day_before``) only ever shifts by
-        # a WHOLE DAY (``resolver._named_day_offset`` declines any other unit), so a
-        # sub-day unit ("an hour") must never bind this slot at all.
-        return spec.units.get(token.text) == "day"
-    if name == "BDAY":
-        # the business-day class noun ("business", "Werktag", "weekday")
-        return (token.text in spec.connectors.get("business", frozenset())
-                or token.text in spec.connectors.get("weekday", frozenset()))
-    if name == "EVERY":
-        # "of every month": the scope recurs, read as a rule by recurrence
-        return token.text in spec.connectors.get("every", frozenset())
-    if name == "USG":
-        return token.text in spec.singular_units
-    if name in ("MARKER", "DIRECTION_MARKER"):
-        return token.text in spec.directions
-    if name == "DAY_WORD":
-        return token.text in spec.named_days
-    if name == "WEEK_IDIOM":
-        # the spelled numeral of "jeudi en huit"
-        return week_idiom_weeks(token, spec) is not None
-    if name == "REL_MARKER":
-        return token.text in spec.rel_markers
-    if name == "WEEKEND":
-        return token.text in spec.weekend_words
-    if name == "WEEKDAY":
-        return token.text in spec.weekdays
-    if name == "WEEKDAYFULL":
-        return token.text in spec.weekday_full
-    if name == "HOLIDAY":
-        return token.text in spec.holidays
-    if name == "MONTH":
-        return token.text in spec.months
-    if name == "CAL_MONTH":
-        return any(token.text in months
-                   for months in spec.calendar_months.values())
-    if name == "DAY":
-        return (token.is_number and 1 <= (token.value or 0) <= 31
-                and float(token.value).is_integer())
-    if name == "ERA":
-        # an era marker trailing a bare YEAR ("500 BC", "44 AD") so a construction
-        # that grounds on a year -- calendar_date, weekend_of_month, quarter_ref --
-        # can compose with an era-qualified year exactly like the dedicated
-        # era_bc/era_ad constructions do, instead of silently reading the number as a
-        # bare Gregorian year and stranding the marker.  BC/AD only, on purpose:
-        # calendar-backed eras (hijri, solar_hijri) count another calendar's
-        # months, so they cannot share a Gregorian MONTH slot; and the Buddhist
-        # "be" collides with the verb ("will june be there") and this slot has no
-        # end-of-clause guard, while a resolver decline does not retry a shorter
-        # match.
-        return _is_era_marker(token, spec)
-    if name == "YEAR":
-        # a bare number reads as a year when it is too big to be a day/count (>=32) or
-        # written with >=4 digits; an apostrophe cue ("'20", "'08") licenses even a
-        # small two-digit run as a year -- it is the strong signal a two-digit year
-        # was intended, so it is not silently dropped.
-        n_digits = sum(c.isdigit() for c in token.raw)
-        if not token.is_number:
-            return False
-        # An explicit era marker the SAME order goes on to bind removes the
-        # day-of-month ambiguity the >=32 floor exists to guard: "31" in "march 15th,
-        # 31 bc" cannot be anything but a year, and the day slot is already filled.
-        if era_follows:
-            return True
-        return ((token.value or 0) >= 32
-                or n_digits >= 4
-                or (token.apostrophe and n_digits == 2))
-    if name in ("SPDAY", "SPMONTH"):
-        # a spoken day or month: a cardinal, or the ordinal "first" for a day
-        high = 31 if name == "SPDAY" else 12
-        value = spoken_value(token)
-        return (value is not None and 1 <= value <= high
-                and (not token.ordinal
-                     or (name == "SPDAY" and value == 1)))
-    if name == "SPDAYMONTH":
-        # "venti tre": numtag joins a tens word and a unit word into one
-        # number, which holds a day (the tens) and a month (the unit)
-        value = token.value or 0
-        return (token.is_number and not token.count and not token.ordinal
-                and (21 <= value <= 29 or 31 <= value <= 39)
-                and token.mention is not None
-                and len(token.mention.text.split()) == 2)
-    if name == "SPYEAR":
-        return (token.is_number and not token.count and not token.ordinal
-                and 1000 <= (token.value or 0) <= 2999)
-    if name == "ZEROPAD":
-        # the spoken zero before a one-digit day or month
-        return token.is_number and token.value == 0 and not token.ordinal
-    if name == "YEARANY":
-        # like YEAR, but WITHOUT the >=32 lower bound: used only by constructions
-        # whose leading word already disambiguates a trailing number as a year rather
-        # than a day/count ("new year 27" cannot mean a day-of-month -- there is no
-        # month/day slot in this construction), so the two-digit-year pivot must bind
-        # uniformly regardless of whether the value happens to be <32 ("27") or >=32
-        # ("99").
-        n_digits = sum(c.isdigit() for c in token.raw)
-        return token.is_number and n_digits >= 2
-    if name == "SMALLYEAR":
-        # a year below the bare GYEAR window (< 1000), licensed ONLY when an explicit
-        # "year_word" sits in front of it in the order string -- that word is what
-        # tells "in year 5" apart from "in a year" + a stranded count.
-        raw = token.raw.rstrip(".")
-        return (token.is_number and raw.isdigit() and raw[0] != "0"
-                and 0 < int(raw) < GYEAR_MIN)
-    if name == "GYEAR":
-        # a standalone Gregorian year: a bare digit run inside the GYEAR
-        # window, so small integers ("5", "123") and digit soup
-        # ("1234567890") never read as a year when nothing else anchors them
-        raw = token.raw.rstrip(".")
-        # an apostrophe two-digit run is a bare year on its own ("'99", "in '05"): the
-        # apostrophe licenses it even though it falls below the 4-digit GYEAR window
-        # -- the resolver pivots it through the anchor window.
-        if token.apostrophe and raw.isdigit() and len(raw) == 2:
-            return True
-        # a leading zero marks a clock reading ("0600"), never a year
-        return (token.is_number and not token.count and raw.isdigit()
-                and raw[0] != "0" and GYEAR_MIN <= int(raw) <= GYEAR_MAX)
-    if name in ("MILTIME", "MILTIMEZ"):
-        raw = token.raw.rstrip(".")
-        if not (token.is_number and not token.count and raw.isdigit()
-                and len(raw) == 4):
-            return False
-        hh, mm = int(raw[:2]), int(raw[2:])
-        if not (0 <= hh <= 23 and 0 <= mm <= 59):
-            return False
-        # MILTIMEZ (the bare, no-"hours" form) only fires with a leading zero,
-        # so "1500" stays a year while "0600" reads as a clock
-        return raw[0] == "0" if name == "MILTIMEZ" else True
-    if name == "MILTIMENZ":
-        # a bare four-digit HHMM whose leading digit is NOT zero -- the shape that
-        # reads as a year on its own ("1500"), licensed to a clock only when a
-        # military zone qualifier follows ("1500 Zulu", "1500Z").
-        raw = token.raw.rstrip(".")
-        if not (token.is_number and not token.count and raw.isdigit()
-                and len(raw) == 4):
-            return False
-        hh, mm = int(raw[:2]), int(raw[2:])
-        return 0 <= hh <= 23 and 0 <= mm <= 59 and raw[0] != "0"
-    if name == "LANDMARK":
-        return token.text in spec.clock_landmarks
-    if name == "DAYPART":
-        return token.text in spec.dayparts
-    if name == "DPDEIX":
-        return token.text in spec.daypart_deictics
-    if name == "ZONE":
-        if token.text in spec.zone_cities:
-            return True
-        # the acronym ("utc"/"gmt") must be a known zone surface; a signed
-        # offset ("utc+2") rides on the same token. Any other tail ("estです")
-        # is not a zone.
-        base = re.fullmatch(r"([a-z]+)(?:[+-]\d{1,2}(?::?\d{2})?)?", token.text)
-        if base is not None:
-            return (base.group(1) in spec.clock_zones
-                    or token.upper and base.group(1) in spec.capital_zones)
-        # a bare RFC/ISO signed numeric offset ("-0500", "+05:30") is a zone
-        # with no acronym; its fixed offset is parsed at resolve time.
-        return re.fullmatch(r"[+-](?:0\d|1[0-4]):?[0-5]\d", token.text) is not None
-    if name == "QUANT":
-        return token.text in spec.quantifiers
-    if name == "ISO":
-        return _ISO.fullmatch(token.text) is not None
-    if name == "ISOWEEK":
-        return _ISOWEEK.fullmatch(token.text) is not None
-    if name == "NUMDATE":
-        return _NUMDATE.fullmatch(token.text) is not None
-    # a day and a month with no year ("25/12"): the tokenizer keeps the two-part slash
-    # run whole as a fraction.
-    if name == "DAYMONTH":
-        return _DAYMONTH.fullmatch(token.text) is not None
-    if name == "PADDAYMONTH":
-        return _PADDAYMONTH.fullmatch(token.text) is not None
-    # -- clock_time slots --------------------------------------------------
-    if name == "CLOCK":
-        return _CLOCK.fullmatch(token.text) is not None
-    if name in ("DOTCLOCK", "PADCLOCK"):
-        # the dot as a clock separator -- the British/European 24-hour timetable form
-        # "HH.MM" ("the 07.42 to London", "departs at 15.30"). Licensing lives in the
-        # grammar orders (a leading "at", a trailing meridiem, or an article on the
-        # padded form); an uncued bare decimal binds no clock order and stays a
-        # number.
-        m = re.fullmatch(r"(\d{1,2})\.(\d{2})", token.raw)
-        if m is None:
-            return False
-        hh, mm = int(m.group(1)), int(m.group(2))
-        if not (0 <= hh <= 23 and 0 <= mm <= 59):
-            return False
-        return len(m.group(1)) == 2 if name == "PADCLOCK" else True
-    if name == "HOUR":
-        # An hour is an integer: a dotted decimal ("7.42") is DOTCLOCK.  Only a
-        # digit after the dot is a decimal tail; an ordinal_dot tokenizer keeps a
-        # sentence-final period in ``raw`` ("a las 10."), which stays an hour.
-        return (token.is_number and not re.search(r"\.\d", token.raw)
-                and 0 <= (token.value or 0) <= 24)
-    if name == "MINUTE":
-        return (token.is_number and 0 <= (token.value or 0) <= 59
-                and float(token.value or 0).is_integer())
-    if name == "MINZERO":
-        # the zero said before a one-digit minute: "las tres cero cinco"
-        return token.is_number and token.value == 0
-    if name == "QUARTS":
-        # the quarter *count* of the Catalan sistema de campanar ("dos quarts de
-        # deu"): how many quarters of the coming hour have already struck.
-        # 0..9 binds a nonsense count so the resolver refuses it explicitly.
-        return token.is_number and 0 <= (token.value or 0) <= 9
-    if name == "FRACTION":
-        return token.text in spec.clock_fractions
-    if name == "HALF":
-        # the half hour that minutes count from ("vijf voor half vier"), in a
-        # locale whose bare half names the half before the hour
-        return (spec.conventions.bare_half_to
-                and spec.clock_fractions.get(token.text) == 30)
-    if name == "CLOCKMIN":
-        return token.text in spec.clock_dir_minutes
-    if name == "CLOCKDIR":
-        return token.text in spec.clock_dirs
-    if name == "CLOCKTO":
-        # the "to the hour" words alone, never a past-the-hour word
-        return spec.clock_dirs.get(token.text, 0) < 0
-    if name == "MERIDIEM":
-        return token.text in spec.meridiems
-    # -- season_ref / scoped_ordinal slots ---------------------------------
-    if name == "SEASON":
-        return token.text in spec.seasons
-    if name == "EVENT":
-        return token.text in spec.solar_events
-    if name == "SOLARQUAL":
-        return token.text in spec.solar_quals
-    if name in ("ORD", "SORD"):
-        # an ordinal is a whole number written as one: a written fraction
-        # ("dia 5/3", "dia 1/1") names no nth anything, whatever its value
-        return (token.is_number and (token.value or 0) >= 1
-                and float(token.value).is_integer()
-                and "/" not in token.text)
-    if name == "NTOLAST":
-        # the trailing "last" of an "<ordinal> to last" / "next to last"
-        # idiom ("the second-to-last friday") -- the same surfaces as the
-        # bare ``ordlast`` literal (last/previous/prior/past), reused here as
-        # a SLOT (rather than a literal) so the resolver can tell an
-        # nth-to-last order apart from the bare "the last friday" one.
-        return token.text in spec.connectors.get("ordlast", frozenset())
-    if name == "PENULT":
-        # "penultimate" -- a single-word synonym for "second-to-last".
-        return token.text in spec.connectors.get("penult", frozenset())
-    if name == "NORD":
-        # a *digit* day-of-month ordinal ("3rd", "15th") -- the surface run still
-        # carries its ordinal suffix, so ``raw`` is not all-digits.
-        raw = token.raw.rstrip(".")
-        return (token.is_number and 1 <= (token.value or 0) <= 31
-                and float(token.value).is_integer()
-                and raw[:1].isdigit() and not raw.isdigit())
-    if name == "WORDORD":
-        # a day-of-month ordinal spoken as a declined word ("двадцатого") --
-        # never a cardinal or a digit, which the day fold leaves unflagged.
-        return token.day_ordinal and 1 <= (token.value or 0) <= 31
-    if name == "DORD":
-        # an ordinal that still WEARS its ordinal mark: a digit run whose ``raw``
-        # keeps the trailing dot an ``ordinal_dot`` locale writes its ordinals with
-        # ("20." in "v 20. storočí").
-        return (token.is_number and (token.value or 0) >= 1
-                and token.raw[:1].isdigit() and token.raw.endswith("."))
-    if name in ("SUBH", "SUBM", "SUBS"):
-        return token.is_number and (token.value or 0) >= 0
-    if name == "SEL_UNIT":
-        return token.text in spec.scope_units or token.text in spec.units
-    if name == "CMUNIT":
-        # a century or millennium scope unit ONLY -- the postposed Romance
-        # ordinal ("século XII", "secolo XII") binds this, never a plain unit
-        # like "anno"/"semana" (which would hijack a year or ISO-week reading)
-        return spec.scope_units.get(token.text) in ("century", "millennium")
-    if name == "DCUNIT":
-        # a DECADE scope unit only -- the head of the decade-naming phrase ("dekade
-        # 1990", "thập kỷ 1990") in the languages that frame a decade this way instead
-        # of pluralising the numeral.
-        return spec.scope_units.get(token.text) == "decade"
-    if name == "SCOPE_UNIT":
-        # the outer scope of an ordinal ("the third CENTURY") is never a
-        # sub-day unit -- excluding hour/minute keeps "15 uur"/"15 uhr" a
-        # clock, not a spurious "15th hour" scoped ordinal (matters where a
-        # unit word doubles as the o'clock word, e.g. Dutch "uur").
-        if token.text in spec.scope_units:
-            return True
-        kind = spec.units.get(token.text)
-        return kind is not None and kind not in ("hour", "minute", "second")
-    # -- day-cycle / regnal / roman slots ----------------------------------
-    if name == "CYCLE_DAY":
-        return token.text in spec.cycle_positions
-    if name == "ERANAME":
-        return token.text in spec.regnal_names
-    if name == "ANCHOR_DAY":
-        return token.text in spec.roman_anchors
-    if name == "ARCHON":
-        return token.text in spec.archon_names
-    if name == "PRIDIE":
-        return token.text in spec.connectors.get("pridie", frozenset())
-    if name == "HOURSPAN":
-        return token.text in spec.connectors.get("hour_span", frozenset())
-    # -- deep-time / named-period slots ------------------------------------
-    if name == "PERIOD":
-        return token.text in spec.periods
-    if name == "SCALE":
-        return token.text in spec.scales
-    if name == "PART":
-        return token.text in spec.period_parts
-    if name == "DECADE":
-        return token.text in spec.decade_words
-    if name == "DNUM":
-        # a numeral that *names* a decade, for the languages whose decade phrase is a
-        # framing year-word plus a plain number ("les années 1980", "gli anni
-        # ottanta", "anii optzeci").
-        if not token.is_number or token.value is None:
-            return False
-        n = token.value
-        if not float(n).is_integer() or int(n) % 10:
-            return False
-        n = int(n)
-        return 0 <= n <= 90 or GYEAR_MIN <= n <= GYEAR_MAX
-    return False
+def _is_zone(token: Token, spec: LangSpec) -> bool:
+    if token.text in spec.zone_cities:
+        return True
+    # the acronym ("utc", "gmt"), with its signed offset on the same token
+    # ("utc+2").  Any other tail ("estです") is no zone.
+    acronym = _ZONE_ACRONYM.fullmatch(token.text)
+    if acronym is not None:
+        return (acronym.group(1) in spec.clock_zones
+                or token.upper and acronym.group(1) in spec.capital_zones)
+    return _ZONE_OFFSET.fullmatch(token.text) is not None
+
+
+def _is_whole(token: Token) -> bool:
+    return token.is_number and token.value % 1 == 0
+
+
+def _is_day(token: Token, spec: LangSpec) -> bool:
+    return _is_whole(token) and 1 <= token.value <= 31
+
+
+def _digits(token: Token) -> int:
+    return sum(c.isdigit() for c in token.raw)
+
+
+def _is_year(token: Token, spec: LangSpec) -> bool:
+    """A number too big for a day (32 and above), or with four digits or more.
+    An apostrophe makes two digits a year: "'20", "'08"."""
+    if not token.is_number:
+        return False
+    digits = _digits(token)
+    return (token.value >= 32 or digits >= 4
+            or token.apostrophe and digits == 2)
+
+
+def _is_spoken_day(token: Token, spec: LangSpec) -> bool:
+    """A cardinal, or the ordinal "first"."""
+    value = spoken_value(token)
+    return (value is not None and 1 <= value <= 31
+            and (not token.ordinal or value == 1))
+
+
+def _is_spoken_month(token: Token, spec: LangSpec) -> bool:
+    value = spoken_value(token)
+    return value is not None and 1 <= value <= 12 and not token.ordinal
+
+
+def _is_spoken_day_and_month(token: Token, spec: LangSpec) -> bool:
+    """it "venti tre" in "venti tre duemila": numtag joins a tens word and a
+    unit word into one number, which holds the day and the month."""
+    value = token.value
+    return (token.is_number and not token.count and not token.ordinal
+            and (21 <= value <= 29 or 31 <= value <= 39)
+            and token.mention is not None
+            and len(token.mention.text.split()) == 2)
+
+
+def _is_spoken_year(token: Token, spec: LangSpec) -> bool:
+    return (token.is_number and not token.count and not token.ordinal
+            and 1000 <= token.value <= 2999)
+
+
+def _is_small_year(token: Token, spec: LangSpec) -> bool:
+    """A year below the window of a bare one, behind a year word: "in year 5"."""
+    raw = token.raw.rstrip(".")
+    return (token.is_number and raw.isdigit() and raw[0] != "0"
+            and 0 < int(raw) < GYEAR_MIN)
+
+
+def _is_bare_year(token: Token, spec: LangSpec) -> bool:
+    """A digit run that is a year with nothing beside it: "1984", "'99".  A
+    leading zero marks a clock ("0600")."""
+    raw = token.raw.rstrip(".")
+    if token.apostrophe and raw.isdigit() and len(raw) == 2:
+        return True
+    return (token.is_number and not token.count and raw.isdigit()
+            and raw[0] != "0" and GYEAR_MIN <= int(raw) <= GYEAR_MAX)
+
+
+def _is_military(token: Token, spec: LangSpec) -> bool:
+    """Four digits that are an hour and a minute: "1500 hours"."""
+    raw = token.raw.rstrip(".")
+    return (token.is_number and not token.count and raw.isdigit()
+            and len(raw) == 4 and int(raw[:2]) <= 23 and int(raw[2:]) <= 59)
+
+
+def _is_dot_clock(token: Token, spec: LangSpec) -> bool:
+    """The timetable form "15.30", "7.42".  Only an order with a cue has this
+    slot, so a bare decimal stays a number."""
+    clock = _DOTCLOCK.fullmatch(token.raw)
+    return (clock is not None and int(clock.group(1)) <= 23
+            and int(clock.group(2)) <= 59)
+
+
+def _is_hour(token: Token, spec: LangSpec) -> bool:
+    """A number up to 24 with no decimals.  A dot that ends a sentence stays in
+    ``raw`` ("a las 10.")."""
+    return (token.is_number and not _DECIMALS.search(token.raw)
+            and 0 <= token.value <= 24)
+
+
+def _is_rank(token: Token, spec: LangSpec) -> bool:
+    """A whole number that is not written as a fraction ("dia 5/3")."""
+    return (_is_whole(token) and token.value >= 1
+            and "/" not in token.text)
+
+
+def _is_digit_ordinal_day(token: Token, spec: LangSpec) -> bool:
+    """Digits with their ordinal ending: "3rd", "15th"."""
+    raw = token.raw.rstrip(".")
+    return _is_day(token, spec) and raw[:1].isdigit() and not raw.isdigit()
+
+
+def _is_dotted_ordinal(token: Token, spec: LangSpec) -> bool:
+    """Digits with the dot that the locale writes an ordinal with: cs "20." in
+    "v 20. století"."""
+    return (token.is_number and token.value >= 1
+            and token.raw[:1].isdigit() and token.raw.endswith("."))
+
+
+def _is_scope_unit(token: Token, spec: LangSpec) -> bool:
+    """A unit that an ordinal can count.  nl "15 uur" is a clock, so no unit
+    below the day."""
+    return (token.text in spec.scope_units
+            or spec.units.get(token.text)
+            not in (None, "hour", "minute", "second"))
+
+
+def _is_decade_number(token: Token, spec: LangSpec) -> bool:
+    """A number that names a decade behind a year word: fr "les années 1980",
+    it "gli anni ottanta"."""
+    return token.is_number and token.value % 10 == 0 and (
+        0 <= token.value <= 90 or GYEAR_MIN <= token.value <= GYEAR_MAX)
+
+
+# The slots of an order, each with the test of the word that it takes.
+SLOTS: Dict[str, Callable[[Token, LangSpec], bool]] = {
+    # numbers
+    "NUM": lambda t, spec: t.is_number,
+    "DAY": _is_day,
+    "ORD": _is_rank,
+    "SORD": _is_rank,
+    "NORD": _is_digit_ordinal_day,
+    # ru "двадцатого": a cardinal or a digit has no such mark
+    "WORDORD": lambda t, spec: t.day_ordinal and 1 <= t.value <= 31,
+    "DORD": _is_dotted_ordinal,
+    "SUBH": lambda t, spec: t.is_number and t.value >= 0,
+    "SUBM": lambda t, spec: t.is_number and t.value >= 0,
+    "SUBS": lambda t, spec: t.is_number and t.value >= 0,
+    # years
+    "YEAR": _is_year,
+    # "new year 27": the word before it makes any two digits a year
+    "YEARANY": lambda t, spec: t.is_number and _digits(t) >= 2,
+    "SMALLYEAR": _is_small_year,
+    "GYEAR": _is_bare_year,
+    # BC and AD only.  Another era counts another calendar's months, and the
+    # Buddhist "be" is also a verb ("will june be there").
+    "ERA": _is_era_marker,
+    # a date that is said as numbers alone
+    "SPDAY": _is_spoken_day,
+    "SPMONTH": _is_spoken_month,
+    "SPDAYMONTH": _is_spoken_day_and_month,
+    "SPYEAR": _is_spoken_year,
+    "ZEROPAD": lambda t, spec: (t.is_number and t.value == 0
+                                and not t.ordinal),
+    # dates and clocks that the tokenizer keeps whole
+    "ISO": lambda t, spec: _ISO.fullmatch(t.text) is not None,
+    "ISOWEEK": lambda t, spec: _ISOWEEK.fullmatch(t.text) is not None,
+    "NUMDATE": lambda t, spec: _NUMDATE.fullmatch(t.text) is not None,
+    "DAYMONTH": lambda t, spec: _DAYMONTH.fullmatch(t.text) is not None,
+    "PADDAYMONTH": lambda t, spec: _PADDAYMONTH.fullmatch(t.text) is not None,
+    "CLOCK": lambda t, spec: _CLOCK.fullmatch(t.text) is not None,
+    "DOTCLOCK": _is_dot_clock,
+    "PADCLOCK": lambda t, spec: _is_dot_clock(t, spec) and t.raw[2] == ".",
+    "MILTIME": _is_military,
+    # with no word behind it "1500" is a year, and "0600" is a clock
+    "MILTIMEZ": lambda t, spec: _is_military(t, spec) and t.raw[0] == "0",
+    "MILTIMENZ": lambda t, spec: _is_military(t, spec) and t.raw[0] != "0",
+    # the parts of a clock
+    "HOUR": _is_hour,
+    "MINUTE": lambda t, spec: _is_whole(t) and 0 <= t.value <= 59,
+    # es "las tres cero cinco"
+    "MINZERO": lambda t, spec: t.is_number and t.value == 0,
+    # ca "dos quarts de deu"; the resolver refuses a count above three
+    "QUARTS": lambda t, spec: t.is_number and 0 <= t.value <= 9,
+    "FRACTION": lambda t, spec: t.text in spec.clock_fractions,
+    # nl "vijf voor half vier": a half that stands before its hour
+    "HALF": lambda t, spec: (spec.conventions.bare_half_to
+                             and spec.clock_fractions.get(t.text) == 30),
+    "CLOCKMIN": lambda t, spec: t.text in spec.clock_dir_minutes,
+    "CLOCKDIR": lambda t, spec: t.text in spec.clock_dirs,
+    "CLOCKTO": lambda t, spec: spec.clock_dirs.get(t.text, 0) < 0,
+    "MERIDIEM": lambda t, spec: t.text in spec.meridiems,
+    "LANDMARK": lambda t, spec: t.text in spec.clock_landmarks,
+    "HOURSPAN": lambda t, spec: t.text in spec.connectors.get("hour_span", ()),
+    "ZONE": _is_zone,
+    # units
+    "UNIT": lambda t, spec: t.text in spec.units,
+    "USG": lambda t, spec: t.text in spec.singular_units,
+    # "the 5th day of 2020".  A week or a quarter of a year has a construction
+    # of its own.
+    "DMUNIT": lambda t, spec: spec.units.get(t.text) in ("day", "month"),
+    # "the day after christmas"
+    "DAYUNIT": lambda t, spec: spec.units.get(t.text) == "day",
+    "SCOPE_UNIT": _is_scope_unit,
+    "SEL_UNIT": lambda t, spec: (t.text in spec.scope_units
+                                 or t.text in spec.units),
+    # pt "século XII"; "anno" and "semana" are no such unit
+    "CMUNIT": lambda t, spec: (spec.scope_units.get(t.text)
+                               in ("century", "millennium")),
+    # vi "thập kỷ 1990"
+    "DCUNIT": lambda t, spec: spec.scope_units.get(t.text) == "decade",
+    "QUANT": lambda t, spec: t.text in spec.quantifiers,
+    # days, months and the words that place them
+    "DAY_WORD": lambda t, spec: t.text in spec.named_days,
+    "WEEKDAY": lambda t, spec: t.text in spec.weekdays,
+    "WEEKDAYFULL": lambda t, spec: t.text in spec.weekday_full,
+    "WEEKEND": lambda t, spec: t.text in spec.weekend_words,
+    "BDAY": lambda t, spec: (t.text in spec.connectors.get("business", ())
+                             or t.text in spec.connectors.get("weekday", ())),
+    "MONTH": lambda t, spec: t.text in spec.months,
+    "CAL_MONTH": lambda t, spec: any(
+        t.text in months for months in spec.calendar_months.values()),
+    "HOLIDAY": lambda t, spec: t.text in spec.holidays,
+    "MARKER": lambda t, spec: t.text in spec.directions,
+    "DIRECTION_MARKER": lambda t, spec: t.text in spec.directions,
+    "REL_MARKER": lambda t, spec: t.text in spec.rel_markers,
+    "WEEK_IDIOM": lambda t, spec: week_idiom_weeks(t, spec) is not None,
+    "EVERY": lambda t, spec: t.text in spec.connectors.get("every", ()),
+    # "the second-to-last friday"
+    "NTOLAST": lambda t, spec: t.text in spec.connectors.get("ordlast", ()),
+    "PENULT": lambda t, spec: t.text in spec.connectors.get("penult", ()),
+    "DAYPART": lambda t, spec: t.text in spec.dayparts,
+    "DPDEIX": lambda t, spec: t.text in spec.daypart_deictics,
+    "SEASON": lambda t, spec: t.text in spec.seasons,
+    "EVENT": lambda t, spec: t.text in spec.solar_events,
+    "SOLARQUAL": lambda t, spec: t.text in spec.solar_quals,
+    # cycles, reigns and the Roman calendar
+    "CYCLE_DAY": lambda t, spec: t.text in spec.cycle_positions,
+    "ERANAME": lambda t, spec: t.text in spec.regnal_names,
+    "ARCHON": lambda t, spec: t.text in spec.archon_names,
+    "ANCHOR_DAY": lambda t, spec: t.text in spec.roman_anchors,
+    "PRIDIE": lambda t, spec: t.text in spec.connectors.get("pridie", ()),
+    # decades, named periods and deep time
+    "DECADE": lambda t, spec: t.text in spec.decade_words,
+    "DNUM": _is_decade_number,
+    "PERIOD": lambda t, spec: t.text in spec.periods,
+    "PART": lambda t, spec: t.text in spec.period_parts,
+    "SCALE": lambda t, spec: t.text in spec.scales,
+}
+
+
+def _bind(element: SlotElement, token: Token, spec: LangSpec) -> bool:
+    if element.is_slot:
+        return SLOTS[element.name](token, spec)
+    return token.text in spec.connectors.get(element.name, ())
 
 
 def _counted_refused_unit_before(tokens: Tuple[Token, ...], start: int,
@@ -918,10 +844,12 @@ def _walk(elements: Tuple[SlotElement, ...], tokens: Tuple[Token, ...],
             best = cand
 
     if el.is_slot:
-        era_follows = (el.name == "YEAR" and ti + 1 < len(tokens)
-                       and _is_era_marker(tokens[ti + 1], spec)
-                       and any(e.name == "ERA" for e in elements[ei + 1:]))
-        if (ti < len(tokens) and _bind(el, tokens[ti], spec, era_follows)
+        # "march 15th, 31 bc": before its era any number is a year
+        era_year = (el.name == "YEAR" and ti + 1 < len(tokens)
+                    and tokens[ti].is_number
+                    and _is_era_marker(tokens[ti + 1], spec)
+                    and any(e.name == "ERA" for e in elements[ei + 1:]))
+        if (ti < len(tokens) and (era_year or _bind(el, tokens[ti], spec))
                 and (el.name != "MERIDIEM"
                      or _meridiem_binds(tokens, ti, spec))
                 and (el.name != "ZONE" or not tokens[ti].sentence_break_before
@@ -1118,11 +1046,15 @@ class ConstructionMatcher:
     def __init__(self, compiled: CompiledSpec):
         self.compiled = compiled
         self.spec = compiled.spec
-        self._lead_orders = frozenset(self.spec.construction_flags.get(
-            "clock_time", {}).get("lead_orders", ()))
+        connectors = self.spec.connectors
+        clock = self.spec.construction_flags.get("clock_time", {})
+        self._lead_orders = frozenset(clock.get("lead_orders", ()))
         self._article_free_orders = frozenset(
-            self.spec.construction_flags.get("clock_time", {}).get(
-                "article_free_orders", ()))
+            clock.get("article_free_orders", ()))
+        self._hour_word_orders = frozenset(clock.get("hour_word_orders", ()))
+        self._alone_orders = frozenset(clock.get("alone_orders", ()))
+        # a minute under ten has its zero: "ноль пять"
+        self._zero_minutes = clock.get("minute_needs_zero", False)
         self._closed_orders = frozenset(self.spec.construction_flags.get(
             "month_day_ref", {}).get("closed_orders", ()))
         # the closed orders whose day has no word for "day" (``_has_clock``)
@@ -1134,32 +1066,23 @@ class ConstructionMatcher:
         self._clocked_blockers = frozenset(self.spec.weekdays).union(
             self.spec.named_days)
         self._range_words = frozenset().union(*(
-            self.spec.connectors.get(k, ()) for k in ("from", "since", "until")))
+            connectors.get(k, ()) for k in ("from", "since", "until")))
         # the locale reads "HOUR minutes" with no part of the day
         self._bare_minutes = any("MERIDIEM" not in raw and "MINUTE" in raw
                                  for raw in self._lead_orders)
-        self._hour_word_orders = frozenset(
-            self.spec.construction_flags.get("clock_time", {}).get(
-                "hour_word_orders", ()))
-        # a minute under ten has its zero: "ноль пять"
-        self._zero_minutes = self.spec.construction_flags.get(
-            "clock_time", {}).get("minute_needs_zero", False)
         self._counted_parts = frozenset(
             entry.split()[1] for entry in self.spec.counted_meridiem_hours)
-        self._alone_orders = frozenset(self.spec.construction_flags.get(
-            "clock_time", {}).get("alone_orders", ()))
         self._lead_words = frozenset().union(
             self.spec.weekdays, self.spec.named_days,
-            *(self.spec.connectors.get(k, ()) for k in _CLOCK_LEADS))
+            *(connectors.get(k, ()) for k in _CLOCK_LEADS))
         self._day_joins = self._lead_words.union(
-            *(self.spec.connectors.get(k, ()) for k in ("and", "article")))
+            *(connectors.get(k, ()) for k in ("and", "article")))
         self._day_names = frozenset(self.spec.weekday_full).union(self.spec.named_days)
         self._clock_words = frozenset().union(
             self.spec.clock_landmarks, self.spec.clock_fractions)
         self._counted = self.spec.counted_noun.union(
             self.spec.counted_dose, self.spec.months) - self.spec.counted_one
         # plural surfaces of the period nouns: units, weekends, quarters
-        connectors = self.spec.connectors
         self._plural_periods = frozenset(self.spec.plural_units) | frozenset(
             word
             for key in ("weekend", "quarter_word")
@@ -1172,7 +1095,8 @@ class ConstructionMatcher:
                        for _p, _n, order in compiled.table]
 
     def _order_needs(self, order):
-        """``(connector heads, needs month, needs clock)`` for one order."""
+        """``(connector heads, needs month, needs clock, count of numbers)`` for
+        one order."""
         heads = []
         needs_month = False
         needs_clock = False
@@ -1199,891 +1123,681 @@ class ConstructionMatcher:
             heads.append(targets | {t.split(" ", 1)[0] for t in targets})
         return tuple(heads), needs_month, needs_clock, needs_numbers
 
-    def _licenses_daypart(self, tokens, start, end):
-        """Whether a date word before a bare day part, or a number after it, ties the day
-        part to a day."""
-        spec = self.spec
-        prev = tokens[start - 1]
-        if prev.is_number or prev.text in spec.named_days or (
-                prev.text in spec.weekdays or prev.text in spec.rel_markers
-                or prev.text in spec.directions):
-            return True
-        nxt = tokens[end] if end < len(tokens) else None
-        return nxt is not None and (nxt.is_number
-                                    or nxt.text in spec.clock_fractions
-                                    or nxt.text in spec.clock_landmarks)
-
-    def _follows_every(self, tokens, i):
-        while i and tokens[i - 1].is_number:
-            i -= 1
-        return i > 0 and tokens[i - 1].text in self.spec.connectors.get("every", ())
-
-    def _candidates(self, tokens: Tuple[Token, ...]) -> List[MatchCandidate]:
-        out: List[MatchCandidate] = []
-        refused = []
-        clocked_days = []
+    def _live_orders(self, tokens):
+        """The orders whose required words, months and numbers are all in the
+        text: no other order can match anywhere."""
         texts = {t.text for t in tokens} | {t.text.split(" ", 1)[0]
                                             for t in tokens}
         has_month = any(t.text in self.spec.months for t in tokens)
         has_clock = any(_CLOCK.fullmatch(t.text) for t in tokens)
-        n_numbers = sum(spoken_value(t) is not None for t in tokens)
-        for (precedence, name, order), (heads, needs_month, needs_clock,
-                         needs_numbers) in zip(
-                self.compiled.table, self._needs):
-            # an order whose required words are absent cannot match anywhere
-            if (needs_month and not has_month) or (
-                    needs_clock and not has_clock) or (
-                    n_numbers < needs_numbers) or any(
-                    texts.isdisjoint(h) for h in heads):
-                continue
+        numbers = sum(spoken_value(t) is not None for t in tokens)
+        return [entry for entry, (heads, needs_month, needs_clock,
+                                  needs_numbers)
+                in zip(self.compiled.table, self._needs)
+                if (has_month or not needs_month)
+                and (has_clock or not needs_clock)
+                and numbers >= needs_numbers
+                and not any(texts.isdisjoint(h) for h in heads)]
+
+    def _candidates(self, tokens: Tuple[Token, ...]) -> List[MatchCandidate]:
+        """Every reading that no rule of ``_REFUSALS`` refuses."""
+        out: List[MatchCandidate] = []
+        fractions = []
+        clocked_days = []
+        for precedence, name, order in self._live_orders(tokens):
+            rules = self._EVERY_CONSTRUCTION + self._REFUSALS.get(name, ())
+            kept = clocked_days if order.raw in self._clocked_orders else out
             for start in range(len(tokens)):
                 best = _walk(order.elements, tokens, 0, start, self.spec, {})
-                if best is None:
+                if best is None or best[0] == start:
                     continue
                 end, slots = best
-                if end > start:
-                    if ("NUM" in slots and name not in _FRACTION_COUNTS
-                            and not float(slots["NUM"].value).is_integer()):
-                        refused.append((start, end))
-                        continue
-                    # Three spoken numbers are a date only when they stand alone: a
-                    # number just before the day makes a longer run (a phone or code),
-                    # and what follows the year must be a break, a function word or
-                    # the end, never a counted noun ("cinque tre duemila euro").
-                    if name == "spoken_numeric_date" and not (
-                            _stands_alone(tokens, start, end, self.spec)):
-                        continue
-                    # "каждый день с четверга", "каждые 2 дня с четверга": the
-                    # recurrence starts on Thursday
-                    if (name == "weekday_offset"
-                            and self.spec.units[slots["UNIT"].text] == "day"
-                            and self._follows_every(tokens, start)):
-                        continue
-                    # "las 8 horas del lunes" is a clock time on Monday, not
-                    # an offset from it
-                    if (name == "weekday_offset" and start
-                            and self._hour_word_orders
-                            and tokens[start].is_number
-                            and tokens[start - 1].text in self.spec.hour_articles
-                            and tokens[start + 1].text in self.spec
-                                .connectors.get("oclock", ())
-                            and tokens[start + 2].text in self.spec
-                                .connectors.get("of", ())
-                            and self._hour_word_holds(
-                                tokens, start - 1, start + 2, tokens[start])):
-                        continue
-                    # The week idiom reads only where nothing after it may
-                    # be the noun it counts: "jeudi en huit heures" counts
-                    # hours, "en huit manches" may count rounds.
-                    if (name == "day_week_idiom" and week_idiom_state(
-                            tokens, end - 2, self.spec) != "ok"):
-                        continue
-                    # In "lundi en huit" and "samedi en huit au soir" the numeral
-                    # belongs to the week idiom: neither the bare day nor a clock on
-                    # "huit" is a reading of its own.
-                    if (name in ("weekday_ref", "named_day")
-                            and week_idiom_state(tokens, end, self.spec)
-                            in ("ok", "open")):
-                        continue
-                    if (name == "clock_time" and week_idiom_state(
-                            tokens, start - 1, self.spec) == "ok"):
-                        continue
-                    # A weekday whose genitive surface is ALSO the dictionary-default
-                    # genitive of a "week" word ("prošle nedelje" -- dictionaries give
-                    # "last week" as the primary reading of that exact genitive, not
-                    # "last Sunday") is a genuinely ambiguous phrase: refuse the
-                    # weekday reading instead of silently picking one sense.
-                    if (name in ("weekday_ref", "weekday_of_week")
-                            and ("WEEKDAY" in slots or "WEEKDAYFULL" in slots)
-                            and (slots.get("WEEKDAY") or slots.get(
-                                "WEEKDAYFULL")).text
-                            in self.spec.connectors.get(
-                                "weekday_week_ambiguous", frozenset())):
-                        continue
-                    # A "this" marker that a locale keeps away from a weekday ("neste
-                    # luns") gives no weekday reading of its own; the bare weekday
-                    # reads instead.
-                    if (name == "weekday_ref" and "REL_MARKER" in slots
-                            and slots["REL_MARKER"].text
-                            in self.spec.connectors.get(
-                                "this_not_weekday", frozenset())):
-                        continue
-                    # A word one or two before a day part that leaves its day unknown
-                    # gives no reading: an indefinite numeral ("শীতের এক কুয়াশাভরা
-                    # সকালে", "one foggy winter morning") or a day word with two
-                    # directions (Bengali কাল).
-                    if name == "daypart_ref":
-                        _con = self.spec.connectors
-                        _prev_no = _con.get("weekday_refused_prev",
-                                            frozenset())
-                        _wd = {k for k in range(max(1, start - 2), start)
-                               if tokens[k - 1].text in self.spec.weekdays
-                               and not (k > 1 and tokens[k - 2].text
-                                        in _prev_no)}
-                        if any((tokens[k].mention.text if tokens[k].mention
-                                else tokens[k].raw).lower()
-                               in _con.get("daypart_refused", frozenset())
-                               and k not in _wd
-                               for k in range(max(0, start - 2), start)):
-                            continue
-                        if (start > 0 and start - 1 not in _wd
-                                and tokens[start - 1].text in _con.get(
-                                    "daypart_refused_next", frozenset())):
-                            continue
-                    # A weekday that a word before it leaves undated (Marwari "ईस्टर
-                    # रै अदीतवार", "काल सोमवार"), or that opens a range or an offset
-                    # after it ("सोमवार सूं", "मंगळवार रै पछै"), gives no reading of
-                    # its own.
-                    if name in ("weekday_ref", "weekday_of_week",
-                                "weekday_offset") and (
-                            (start > 0 and tokens[start - 1].text
-                             in self.spec.connectors.get(
-                                 "weekday_refused_prev", frozenset()))
-                            or any(t.text in self.spec.connectors.get(
-                                "weekday_refused_next", frozenset())
-                                for t in tokens[end:end + 2])):
-                        continue
-                    # cs "pro" is December in "5. pro 2026" and "for" elsewhere
-                    if ("MONTH" in slots and slots["MONTH"].text
-                            in self.spec.connectors.get("month_after_day", ())
-                            and not _day_before(tokens,
-                                                slots["MONTH"].index)):
-                        continue
-                    # A bare month that opens an offset after it ("नवंबर पछै", after
-                    # November) is not that month, nor is ca "des" in "des de"
-                    # (since), where the match holds the "de".
-                    refused_next = self.spec.connectors.get(
-                        "month_refused_next", ())
-                    if (refused_next and slots
-                            and not set(slots) - {"MONTH", "CAL_MONTH"}
-                            and any({b.text, f"{a.text} {b.text}"}
-                                    & refused_next for a, b in
-                                    pairwise(tokens[start:end + 1]))):
-                        continue
-                    # In such a locale a week word right before a weekday
-                    # ("आगलै हफ्तै सोमवार सूं", "इण हफ्तै रै सनीचर") is
-                    # part of the weekday phrase: it reads only with it.
-                    if (name == "rel_period"
-                            and self.spec.connectors.get(
-                                "weekday_refused_next")
-                            and any(t.text in self.spec.weekdays
-                                    for t in tokens[end:end + 2])):
-                        continue
-                    # A period next to a genitive names a day of something else: "आगलै
-                    # हफ्तै रै सनीचर" (a day of next week), "मंगळवार रै आगलै दिन" (the
-                    # day after Tuesday).
-                    if (name == "rel_period" and "UNIT" in slots
-                            and slots["UNIT"].text in self.spec.connectors.get(
-                                "period_refused_unit", frozenset())):
-                        continue
-                    if name == "rel_period":
-                        _gen = self.spec.connectors.get(
-                            "period_refused_genitive", frozenset())
-                        if ((end < len(tokens) and tokens[end].text in _gen)
-                                or (start > 0
-                                    and tokens[start - 1].text in _gen)):
-                            continue
-                    # A count right after a genitive counts from the noun before it,
-                    # not from now: Marwari "क्रिसमस रै दो दिन पछै" is two days after
-                    # Christmas.
-                    if (name == "relative_offset" and start > 0
-                            and tokens[start - 1].text
-                            in self.spec.connectors.get(
-                                "offset_refused", frozenset())):
-                        continue
-                    # A weekday joined to a market noun by a link word ("ssuq l
-                    # letnayen", the Monday market) names the market, not a date.
-                    if name == "weekday_ref" and start > 0:
-                        _markets = self.spec.connectors.get(
-                            "weekday_market", frozenset())
-                        if ((start > 1 and tokens[start - 2].text in _markets
-                             and tokens[start - 1].text
-                             in self.spec.connectors.get(
-                                 "weekday_link", frozenset()))
-                                or (tokens[start - 1].text in _markets
-                                    and "_" in tokens[start].text)):
-                            continue
-                    # A marker contracted with its preposition ("deste", "desta")
-                    # always comes before its noun, so a match never ends on it: "a
-                    # semana deste natal" is the week of Christmas, not this week.
-                    if (tokens[end - 1].text
-                            in self.spec.connectors.get(
-                                "rel_preposed", frozenset())):
-                        continue
-                    # A marker after a holiday that a period noun follows opens
-                    # that period: "no Natal este ano" is this year.
-                    if (name == "holiday_ref" and "REL_MARKER" in slots
-                            and slots["REL_MARKER"].index
-                            > slots["HOLIDAY"].index
-                            and end < len(tokens)
-                            and tokens[end].text in self.spec.units):
-                        continue
-                    # Minutes after a named hour ("midi vingt") close the
-                    # phrase: "à midi 20 juin" and "à midi deux amis" count
-                    # something else.
-                    if (name == "clock_time" and "LANDMARK" in slots
-                            and "MINUTE" in slots
-                            and (self.spec.conventions.landmark_dir_minute_closes
-                                 if "CLOCKDIR" in slots else
-                                 self.spec.conventions.landmark_minute_closes)
-                            and self._no_landmark_minute(tokens, slots, end)):
-                        continue
-                    # "passou de 6 para 8 horas" changes a length, "dez para
-                    # as três horas de aula" counts one, and "um quarto para
-                    # o meio-dia e meia" names a later hour.
-                    if (name == "clock_time" and "CLOCKDIR" in slots
-                            and ("HOUR" in slots or "LANDMARK" in slots)
-                            and self._no_to_clock(tokens, slots, end)):
-                        continue
-                    if name == "clock_time" and self._led_range(
-                            tokens, slots, start, end):
-                        continue
-                    if (name == "holiday_ref" and "REL_MARKER" in slots
-                            and "holiday_postposed" in self.spec.connectors
-                            and slots["REL_MARKER"].index
-                            > slots["HOLIDAY"].index
-                            and not self._postposed_holiday(tokens, slots, end)):
-                        continue
-                    # An ISO week of a year is one week: a plural week noun
-                    # ("duas semanas de 2026", "the last weeks of 2026")
-                    # counts weeks or names a stretch of them.
-                    if (name == "iso_week_ref"
-                            and any(t.text in self._plural_periods
-                                    for t in tokens[start:end])):
-                        continue
-                    # Some words open a day part only right after a day: "el llunes de
-                    # mañana" is Monday morning, but in "a partir de mañana" and "el
-                    # día de mañana" the word "mañana" is tomorrow.
-                    if (name == "daypart_ref" and "REL_MARKER" not in slots
-                            and tokens[start].text
-                            in self.spec.connectors.get(
-                                "daypart_after_day", frozenset())
-                            and (start == 0
-                                 or (tokens[start - 1].text
-                                     not in self.spec.weekdays
-                                     and tokens[start - 1].text
-                                     not in self.spec.named_days))):
-                        continue
-                    # "friday, next week is busy": a weekday and a relative
-                    # week in different clauses are two mentions, not one
-                    # day of the shifted week.
-                    if (name == "weekday_of_week"
-                            and any(t.break_before
-                                    for t in tokens[start + 1:end])):
-                        continue
-                    # A bare weekday match immediately followed by an unconsumed
-                    # genitive/duration "day" word ("nedelju dana") is the frozen
-                    # idiom that disambiguates a week-doubling weekday word AS a week
-                    # -- but expressing that reading needs grammar this family does
-                    # not have.
-                    if (name == "weekday_ref" and end < len(tokens)
-                            and self.spec.units.get(tokens[end].text)
-                            == "day"):
-                        continue
-                    # A marker after the period noun ("del mes que viene")
-                    # is not the marker of a period noun that follows it:
-                    # "del mes este año" holds a month and a year, so "este"
-                    # opens "este año" and stays out of the month scope.
-                    if (name == "scoped_ordinal" and "REL_MARKER" in slots
-                            and "SCOPE_UNIT" in slots
-                            and slots["REL_MARKER"].index
-                            > slots["SCOPE_UNIT"].index
-                            and end < len(tokens)
-                            and tokens[end].text in self.spec.units):
-                        continue
-                    # A marker that only modifies a singular period ("the following
-                    # week") gives no date before a plural period word ("the following
-                    # weeks were hard"), which names no single period.
-                    _mi = (slots["REL_MARKER"].index if "REL_MARKER" in slots
-                           else start - 1)
-                    if (0 <= _mi < len(tokens) - 1
-                            and tokens[_mi].text in self.spec.connectors.get(
-                                "singular_only", frozenset())
-                            and tokens[_mi + 1].text in self._plural_periods):
-                        continue
-                    # "Last" also means final (Priberam s.v. "último", 1: "Que vem ou
-                    # está depois de todos"), and an "of" phrase after the period says
-                    # what it is the final one of: "o último dia de escola" is the
-                    # final day of school, not yesterday.
-                    if (name == "rel_period" and "REL_MARKER" in slots
-                            and slots["REL_MARKER"].text
-                            in self.spec.connectors.get(
-                                "ordlast", frozenset())
-                            and self._final_of(tokens,
-                                               slots["REL_MARKER"].index,
-                                               end)):
-                        continue
-                    # A weekday word that is also a feminine ordinal ("a segunda
-                    # dose", "pela segunda vez", "quinta vez") names a Monday only
-                    # when no ordinal noun follows it.
-                    _wd = slots.get("WEEKDAY") or slots.get("WEEKDAYFULL")
-                    if (name == "weekday_ref" and _wd is not None
-                            and end < len(tokens)
-                            and not tokens[end].break_before
-                            and ((_wd.text in self.spec.connectors.get(
-                                "weekday_ordinal_homonym", frozenset())
-                                  and tokens[end].text
-                                  in self.spec.connectors.get(
-                                      "ordinal_noun", frozenset()))
-                                 or (_wd.text in self.spec.connectors.get(
-                                     "weekday_fraction_homonym", frozenset())
-                                     and tokens[end].text
-                                     in self.spec.connectors.get(
-                                         "fraction_noun", frozenset())))):
-                        continue
-                    # "faz N anos" counts back ("faz dois anos") only at the start of
-                    # a clause; after a subject it is the verb "to turn" ("a minha
-                    # filha faz dez anos").
-                    if (name == "relative_offset" and "MARKER" in slots
-                            and slots["MARKER"].text
-                            in self.spec.connectors.get(
-                                "past_clause_initial", frozenset())
-                            and "UNIT" in slots
-                            and self.spec.units.get(
-                                slots["UNIT"].text) == "year"
-                            and slots["MARKER"].index > 0
-                            and tokens[slots["MARKER"].index - 1].text
-                            not in self.spec.connectors.get(
-                                "clause_lead", frozenset())):
-                        continue
-                    # A month count is an age too ("o bebé faz dois meses": Priberam
-                    # s.v. "fazer", 13: "Atingir determinado tempo ou determinada
-                    # quantidade", https://dicionario.priberam.org/fazer), but only
-                    # with its subject alone before "faz" (see ``_subject_opens``).
-                    if (name == "relative_offset" and "MARKER" in slots
-                            and slots["MARKER"].text
-                            in self.spec.connectors.get(
-                                "past_clause_initial", frozenset())
-                            and "UNIT" in slots
-                            and self.spec.units.get(
-                                slots["UNIT"].text) == "month"
-                            and slots["MARKER"].index > 0
-                            and not (end < len(tokens)
-                                     and tokens[end].text
-                                     in self.spec.connectors.get(
-                                         "elapsed_que", frozenset()))
-                            and self._subject_opens(tokens,
-                                                    slots["MARKER"].index)):
-                        continue
-                    # Impersonal "fazer" also names the weather (Priberam s.v.
-                    # "fazer", 26: "Haver determinada condição atmosférica",
-                    # https://dicionario.priberam.org/fazer): "faz um dia lindo", "faz
-                    # um dia de sol".
-                    if (name == "relative_offset" and "MARKER" in slots
-                            and slots["MARKER"].text
-                            in self.spec.connectors.get(
-                                "past_clause_initial", frozenset())
-                            and "NUM" in slots and slots["NUM"].value == 1
-                            and "UNIT" in slots
-                            and self.spec.units.get(
-                                slots["UNIT"].text) == "day"
-                            and end < len(tokens)
-                            and not tokens[end].break_before
-                            and (tokens[end].text in self.spec.connectors.get(
-                                "weather_adjective", frozenset())
-                                 or (end + 1 < len(tokens)
-                                     and tokens[end].text
-                                     in self.spec.connectors.get(
-                                         "of", frozenset())
-                                     and tokens[end + 1].text
-                                     in self.spec.connectors.get(
-                                         "weather_noun", frozenset())))):
-                        continue
-                    # A numeral that is also the indefinite article, with
-                    # the bare unit and a genitive after it, is "one day of
-                    # winter", not "in one day" (``marker_indef_one.voc``).
-                    if (name == "relative_offset" and "NUM" in slots
-                            and tokens[slots["NUM"].index].mention
-                            and tokens[slots["NUM"].index].mention.text.lower()
-                            in self.spec.connectors.get(
-                                "indef_one", frozenset())
-                            and "UNIT" in slots
-                            and slots["UNIT"].index == slots["NUM"].index + 1
-                            and end < len(tokens)
-                            and tokens[end].text
-                            in self.spec.connectors.get("of", frozenset())):
-                        continue
-                    # A relative clause after the unit makes the count a noun phrase:
-                    # Kabyle "deg sebɛa wussan i d-yeqqimen" is "in the seven days
-                    # that remain", no offset.
-                    if (name == "relative_offset" and "UNIT" in slots
-                            and end < len(tokens)
-                            and slots["UNIT"].index == end - 1
-                            and _connector_span("count_relative", tokens,
-                                                end, self.spec)):
-                        continue
-                    # A direction word after the unit counts only if it can follow its
-                    # count: "dois anos atrás" does, while "em" is a preposition and
-                    # "dois anos em maio" is not "in two years".
-                    postposed = self.spec.connectors.get(
-                        "postposed_direction")
-                    if (postposed and name == "relative_offset"
-                            and "MARKER" in slots and "UNIT" in slots
-                            and slots["MARKER"].index > slots["UNIT"].index
-                            and slots["MARKER"].text not in postposed):
-                        continue
-                    # Some direction words are sourced with a count of days only
-                    # (Kabyle "seld sin wussan", "sin wussan ɣer deffir").  They
-                    # take no other unit, and a postposed one before the count is
-                    # the adverb "back".
-                    if (name == "relative_offset" and "MARKER" in slots
-                            and "UNIT" in slots
-                            and slots["MARKER"].text in self.spec.connectors.get(
-                                "day_count_only", frozenset())
-                            and (self.spec.units.get(slots["UNIT"].text) != "day"
-                                 or (postposed
-                                     and slots["MARKER"].text in postposed
-                                     and slots["MARKER"].index
-                                     < slots["UNIT"].index))):
-                        continue
-                    # A spelled ordinal after an indefinite article ("a third of the
-                    # month is gone", "an eighth of March") is a fraction, never a
-                    # day-of-month: a date names its day with the definite article or
-                    # none ("the third of the month", "third of March").
-                    if (name == "month_day_ref" and "ORD" in slots
-                            and slots["ORD"].index > 0
-                            and tokens[slots["ORD"].index - 1].text
-                            in self.spec.connectors.get("indef", frozenset())):
-                        continue
-                    # The mirror of the veto above, on the other side of the weekday:
-                    # a COUNT immediately before a weekday word that doubles as a
-                    # duration ("ორი კვირა" -- two weeks, or two Sundays) can only be
-                    # the duration, and a locale that ships no such duration unit
-                    # cannot express it.
-                    if (name == "weekday_ref" and start > 0
-                            and tokens[start - 1].is_number
-                            and (slots.get("WEEKDAY") or slots.get(
-                                "WEEKDAYFULL")) is not None
-                            and (slots.get("WEEKDAY") or slots.get(
-                                "WEEKDAYFULL")).text
-                            in self.spec.connectors.get(
-                                "weekday_counted_ambiguous", frozenset())):
-                        continue
-                    # "the year 1 am" is the Anno Mundi era marker, not the 01:00
-                    # ante-meridiem clock: veto a bare HOUR+MERIDIEM clock reading
-                    # whose hour sits immediately after a year-word ("year"/"years"),
-                    # so the clock parser never captures the era-marked value.
-                    if (name == "clock_time" and "MERIDIEM" in slots
-                            and "CLOCK" not in slots and start > 0
-                            and tokens[start - 1].text
-                            in self.spec.connectors.get(
-                                "year_word", frozenset())):
-                        continue
-                    # A subtractive-clock reading ("6 to 8" == 6 minutes to eight)
-                    # whose hour is immediately followed by a DURATION unit is not a
-                    # clock at all: "6 to 8 hours" / "5 to 10 minutes" name an
-                    # interval length, not a time of day.
-                    # The hour word after an hour with its article is no
-                    # length: "dez para as três horas".
-                    if (name == "clock_time" and "CLOCKDIR" in slots
-                            and end < len(tokens)
-                            and tokens[end].text in (
-                                set(self.spec.units)
-                                | set(self.spec.singular_units))
-                            and not (
-                                tokens[end].text
-                                in self.spec.connectors.get("oclock", ())
-                                and "HOUR" in slots
-                                and tokens[slots["HOUR"].index - 1].text
-                                in self.spec.connectors.get("article", ()))):
-                        continue
-                    # "semmus d mraw n ddqayeq" is fifteen minutes
-                    if "MINUTE" in slots and self._counts_minutes(
-                            tokens, slots["MINUTE"].index + 1):
-                        continue
-                    # A fraction-of-the-hour reading ("половина двадцатого")
-                    # whose hour word is followed by a unit or scope-unit noun
-                    # names that noun's ordinal, not a clock: "в половине
-                    # двадцатого века" is the middle of the 20th century, not
-                    # 19:30.  Veto it so the noun phrase is left unread.
-                    if (name == "clock_time" and "FRACTION" in slots
-                            and "HOUR" in slots and end < len(tokens)
-                            and tokens[end].text in (
-                                set(self.spec.units)
-                                | set(self.spec.singular_units)
-                                | set(self.spec.scope_units))):
-                        continue
-                    # "new year 15 minutes" is a duration, not the year 2015:
-                    # YEARANY's only gate below YEAR's own is >=2 digits (no >=32
-                    # lower bound, see its _bind docstring), so it also swallows the
-                    # leading number of a trailing duration/count phrase.
-                    if (name == "new_year_ref" and "YEARANY" in slots
-                            and end < len(tokens)
-                            and tokens[end].text in (
-                                set(self.spec.units)
-                                | set(self.spec.singular_units))):
-                        continue
-                    # Positional licensing for the bare-daypart reading: a capitalised
-                    # daypart word that is the tail of a capitalised multi-word phrase
-                    # ("Guy Fawkes Night", "Twelfth Night") is a proper-noun holiday
-                    # name, not the night band -- refuse the bare "DAYPART" order so
-                    # the daypart never hijacks the noun and strands the rest of the
-                    # name.
-                    if (name == "daypart_ref" and list(slots) == ["DAYPART"]
-                            and self.spec.conventions.bare_daypart_initial
-                            and start > 0
-                            and not tokens[start].sentence_break_before
-                            and not self._licenses_daypart(tokens, start, end)):
-                        continue
-                    if (name == "daypart_ref" and "DAYPART" in slots
-                            and slots["DAYPART"].text in self.spec.connectors.get(
-                                "daypart_after_day", frozenset())
-                            and not _follows_day(
-                                tokens, slots["DAYPART"].index, self.spec)):
-                        continue
-                    if (name == "daypart_ref" and "DAYPART" in slots
-                            and "REL_MARKER" not in slots
-                            and self.spec.conventions.daypart_proper_noun_guard
-                            and start > 0
-                            and tokens[start].cap
-                            and tokens[start].prev_cap):
-                        continue
-                    # The mirror, on the other side of the day-part, of the
-                    # counted-weekday veto above: a COUNT on a unit whose clock
-                    # reading the locale REFUSES ("saa tatu usiku" -- Swahili hour
-                    # three of the night, unreadable because the traditional count
-                    # runs from sunrise and both conventions occur in print) sitting
-                    # immediately before a bare day-part word.
-                    if (name == "daypart_ref" and "DAYPART" in slots
-                            and "REL_MARKER" not in slots
-                            and _counted_refused_unit_before(
-                                tokens, start, self.spec)):
-                        continue
-                    # A day-part word that is also a named-day word (es
-                    # "mañana") after "<article> <noun> de" is the named day.
-                    if (name == "daypart_ref" and "DAYPART" in slots
-                            and "REL_MARKER" not in slots
-                            and _named_day_homograph(
-                                tokens, slots["DAYPART"].index, self.spec)):
-                        continue
-                    if ("DAYPART" in slots and _counted_plural_daypart(
-                            tokens, slots["DAYPART"].index, self.spec)):
-                        continue
-                    if (name == "calendar_date" and "MONTH" in slots
-                            and "DAY" not in slots and "YEAR" not in slots
-                            and not self._month_homograph_licensed(
-                                tokens, slots["MONTH"].index)):
-                        continue
-                    # "the last TWO days of the month" is not "the 2nd day of the
-                    # month": a rel-marker ("last"/"next"/"this") sitting UNCONSUMED
-                    # immediately before a scoped-ordinal match means the number is a
-                    # COUNT under that modifier ("last two" -- a 2-day span), not the
-                    # ordinal day-of-month the ORD slot read.
-                    if (name == "scoped_ordinal" and start > 0
-                            and tokens[start - 1].text in self.spec.rel_markers):
-                        continue
-                    # be "3 дня" and "трэцяй дня" are 15:00, and "трэцяга дня"
-                    # the third day
-                    if (name == "scoped_ordinal" and "SCOPE_UNIT" in slots
-                            and self.spec.counted_meridiems
-                            and slots["SCOPE_UNIT"].text in self.spec.meridiems
-                            and (not slots["ORD"].ordinal
-                                 or is_ordinal_hour(slots["ORD"], self.spec))):
-                        continue
-                    # "június 5-én, pénteken" is a date and its weekday; "június
-                    # első péntekje" counts Fridays.  The number is the day after a
-                    # comma, when it is no ordinal, and above the five weeks that a
-                    # month can hold.
-                    if (name == "scoped_ordinal" and "MONTH" in slots
-                            and "WEEKDAY" in slots and "ORD" in slots
-                            and slots["MONTH"].index == slots["ORD"].index - 1
-                            and slots["WEEKDAY"].index == slots["ORD"].index + 1
-                            and (slots["WEEKDAY"].break_before
-                                 or not slots["ORD"].ordinal
-                                 or slots["ORD"].value > 5)):
-                        continue
-                    # "3 mar 2019" is a date: an abbreviation that names a month
-                    # and a weekday is the month between a cardinal and a year
-                    if (name == "scoped_ordinal" and "GYEAR" in slots
-                            and "WEEKDAY" in slots and "ORD" in slots
-                            and slots["WEEKDAY"].text in self.spec.months
-                            and slots["WEEKDAY"].index == slots["ORD"].index + 1
-                            and slots["GYEAR"].index
-                            == slots["WEEKDAY"].index + 1
-                            and not slots["ORD"].ordinal):
-                        continue
-                    # a weekday with no extent is lent by the other end of a
-                    # range: "friday the 13th to the 15th"
-                    if (name == "month_day_ref" and "WEEKDAYFULL" in slots
-                            and (slots["WEEKDAYFULL"].char_start is None
-                                 or self._beside_named_day(tokens, start)
-                                 or not self._names_the_day(tokens, end))):
-                        continue
-                    if (name == "month_day_ref" and order.raw in self._closed_orders
-                            and not self._closed_day(tokens, start, end,
-                                                     slots["ORD"], order.raw
-                                                     in self._clocked_orders)):
-                        continue
-                    # No punctuation between an hour and the minute right
-                    # after it ("he scored three, twenty"); a lead order
-                    # (``lead_orders``) also refuses punctuation anywhere
-                    # between them and needs a clock lead before the hour,
-                    # never a noun ("room three twenty in the afternoon").
-                    # A minute with its unit after a comma on an older order
-                    # still reads ("um 3 Uhr, 20 Minuten").
-                    # "12 noon", "12 midnight": only twelve stands before the
-                    # name of its own instant
-                    if (name == "clock_time" and "LANDMARK" in slots
-                            and "HOUR" in slots and "CLOCKDIR" not in slots
-                            and slots["HOUR"].value != 12):
-                        continue
-                    if name == "clock_time" and "MINUTE" in slots:
-                        _h = slots["HOUR"].index if "HOUR" in slots else -1
-                        _m = slots["MINUTE"].index
-                        if ("MINZERO" in slots
-                                and not 1 <= tokens[_m].value <= 9):
-                            continue
-                        if _m == _h + 1 and tokens[_m].break_before:
-                            continue
-                        # "1st to 3rd period" is no minute to three
-                        if "CLOCKDIR" in slots and tokens[_m].ordinal:
-                            continue
-                        # pl "za pięć ósma rano" is five to eight, and "kup 2 3
-                        # rano" has no hour: a bare one is an ordinal there
-                        if _m == _h + 1 and (
-                                tokens[_m].ordinal and tokens[_m].spelled
-                                or start == _h and not tokens[_h].ordinal
-                                and self.spec.lead_hour_endings):
-                            continue
-                        # "um 8 Uhr 3 Stunden": a number with a unit of its
-                        # own counts that unit, not minutes past the hour
-                        # ("at 17 30 hours" is one clock: no clock word
-                        # stands between hour and minute)
-                        if (_m == end - 1 and end < len(tokens)
-                                and self.spec.units.get(tokens[end].text)
-                                not in ((None, "minute", "hour")
-                                        if _m == _h + 1
-                                        else (None, "minute"))):
-                            continue
-                        if (self._zero_minutes and _m > _h
-                                and "CLOCKDIR" not in slots
-                                and self._is_no_minute(tokens, end, slots)):
-                            continue
-                        # de "um 8 Uhr ein": a minute that stands alone is
-                        # "eins" (``marker_minute_article.voc``)
-                        if (_m > _h and tokens[_m].spelled in self.spec
-                                .connectors.get("minute_article", ())
-                                and not (end < len(tokens) and self.spec.units
-                                         .get(tokens[end].text) == "minute")):
-                            continue
-                        if (_m == end - 1 and _m > _h
-                                and not {"MINZERO", "CLOCKDIR"} & set(slots)
-                                and self._counts_next_word(tokens, _m)):
-                            continue
-                        if order.raw in self._lead_orders and (
-                                tokens[_m].ordinal
-                                or any(t.break_before
-                                       for t in tokens[_h + 1:_m + 1])
-                                or not self._clock_lead(tokens, _h)
-                                or ("MERIDIEM" not in slots
-                                    and not self._bare_minute_holds(
-                                        tokens, end, slots))):
-                            continue
-                    elif (name == "clock_time" and self._lead_orders
-                          and order.raw in self._lead_orders
-                          and not self._clock_lead(tokens,
-                                                   slots["HOUR"].index)):
-                        continue
-                    elif (name == "clock_time"
-                          and order.raw in self._article_free_orders
-                          and not self._frees_article(tokens, start, end)):
-                        continue
-                    if (name == "clock_time"
-                            and order.raw in self._hour_word_orders
-                            and not self._hour_word_holds(
-                                tokens, start, end, slots["HOUR"])):
-                        continue
-                    if (name in ("clock_time", "clock_this_daypart")
-                            and "HOUR" in slots):
-                        if not self._clock_words_hold(tokens, start, end,
-                                                      order.raw, slots):
-                            continue
-                    # A bare hour that is really a day-of-month is a date, not a
-                    # clock: "June 15 in the morning" tokenises the day number "15" as
-                    # a HOUR under the "at? HOUR in? article? MERIDIEM" order, whose
-                    # 4-token span then out-spans the 2-token "June 15" calendar_date
-                    # in _select -- so the clock hijacks the day-of-month.  Veto a
-                    # HOUR right after a MONTH (one article may stand between).  Only
-                    # the bare reading: Catalan "les" is both "at" and the article,
-                    # so with CLOCKDIR/FRACTION ("les nou i quart") the veto would
-                    # drop a real clock.  A month that has its day takes no second one:
-                    # after an "at" of clause_dated_at.voc the number is the hour
-                    # ("il 5 giugno alle 9").  An ordinal is no hour ("alle prime ore").
-                    if (name == "clock_time" and "HOUR" in slots
-                            and "CLOCKDIR" not in slots
-                            and "FRACTION" not in slots):
-                        _hi = slots["HOUR"].index - 1
-                        _art = self.spec.connectors.get(
-                            "article", frozenset())
-                        _dated_at = False
-                        if _hi >= 0 and tokens[_hi].text in _art:
-                            _dated_at = (tokens[_hi].dated_clock
-                                         and not slots["HOUR"].ordinal)
-                            _hi -= 1
-                        # ru "1 июля 10 утра до 6 вечера"
-                        _dated_at |= ("MERIDIEM" in slots
-                                      and bool(self.spec.counted_meridiems))
-                        if (_hi >= 0 and tokens[_hi].text in self.spec.months
-                                and not (_dated_at
-                                         and self._has_day(tokens, _hi))):
-                            continue
-                    # A bare-hour clock immediately after an article-less "at" is not
-                    # a licensed clock time in a language that always names the hour
-                    # WITH its agreeing article ("a la una", "às três") -- "a un
-                    # rato"/"daqui a um bocado" tokenise the everyday indefinite
-                    # article/count "un"/"um" as the numeral 1, and the bare "a"
-                    # connector alone then reads it as 01:00, fabricating a time out
-                    # of "in a while" and "reached an agreement".
-                    if (name == "clock_time" and "HOUR" in slots
-                            and "CLOCKDIR" not in slots
-                            and "FRACTION" not in slots
-                            and "MINUTE" not in slots
-                            and "MERIDIEM" not in slots
-                            and self.spec.conventions.bare_at_markers):
-                        _ai = slots["HOUR"].index - 1
-                        if (_ai >= 0 and tokens[_ai].text
-                                in self.spec.conventions.bare_at_markers):
-                            continue
-                    # A bare hour does not drop the minutes said after it
-                    # ("vinieron las tres treinta" is not 03:00).
-                    if (name == "clock_time" and self._bare_minutes
-                            and set(slots) == {"HOUR"}
-                            and all(t.text in self.spec.connectors.get(
-                                        "oclock", ())
-                                    for t in tokens[slots["HOUR"].index + 1:end])
-                            and _minutes_close_clause(tokens, end)):
-                        continue
-                    # "alarm for 10" is a clock, "alarm for 10 minutes" is a
-                    # length, and "alarm for 7 e meia" has minutes that the
-                    # bare hour would drop (``marker_alarm_at.voc``).
-                    if (name == "clock_time"
-                            and _connector_span("alarm_at", tokens, start,
-                                                self.spec)
-                            and (_alarm_hour_goes_on(tokens, end, self.spec)
-                                 or ("MERIDIEM" not in slots
-                                     and _day_cue_follows(tokens, end,
-                                                          self.spec)))):
-                        continue
-                    # A holiday name takes no indefinite article when it is an
-                    # adjective plus a weekday: "have a good friday" is the adjective
-                    # and the day, not Good Friday.
-                    if "HOLIDAY" in slots and start > 0:
-                        _surface = slots["HOLIDAY"].text.split()
-                        _indef = self.spec.connectors.get(
-                            "holiday_indef", frozenset())
-                        _prev = tokens[start - 1]
-                        if (len(_surface) > 1 and _indef
-                                and any(w in self.spec.weekdays
-                                        for w in _surface)
-                                and (_prev.text in _indef
-                                     or (_prev.is_number
-                                         and _prev.value == 1))):
-                            continue
-                    if "CAL_MONTH" in slots:
-                        cal = _calendar_for_surface(
-                            self.spec, slots["CAL_MONTH"].text)
-                        # A calendar with a bounded tabulated sibling (umm_al_qura
-                        # backs the unbounded islamic_civil arithmetic) must not read
-                        # a YEAR beyond that table as a genuine reckoned year:
-                        # "ramadan 2027" is the Gregorian-2027 occurrence of the
-                        # holiday, not AH 2027 (2588 CE).
-                        if cal is not None and "YEAR" in slots:
-                            sib = next((c for c in CALENDARS.values()
-                                        if getattr(c, "fallback", None) == cal
-                                        and getattr(c, "labels", None)), None)
-                            try:
-                                _yr = int(slots["YEAR"].value)
-                            except (TypeError, ValueError):
-                                _yr = None
-                            if (sib is not None and _yr is not None
-                                    and _yr > max(y for y, _ in sib.labels)):
-                                continue
-                    elif "HOLIDAY" in slots:
-                        # trace the well-known binding (key + provenance) so
-                        # explain() shows which holiday and which source named it
-                        key = self.spec.holidays.get(slots["HOLIDAY"].text)
-                        src = self.spec.holiday_sources.get(key, "")
-                        cal = f"{key} <{src}>" if key else None
-                    else:
-                        cal = None
-                    kept = (clocked_days if order.raw in self._clocked_orders
-                            else out)
+                if ("NUM" in slots and name not in _FRACTION_COUNTS
+                        and slots["NUM"].value % 1):
+                    fractions.append((start, end))
+                    continue
+                for refuses in rules:
+                    if refuses(self, tokens, start, end, slots, order.raw):
+                        break
+                else:
                     kept.append(MatchCandidate(
-                        Match(name, (start, end), slots, calendar=cal),
+                        Match(name, (start, end), slots,
+                              calendar=self._calendar_of(slots)),
                         precedence))
-        # "next month friday evening": the evening is that of the friday, and the
-        # month is a reading of its own
-        times = {c.match.span[0] for c in out
-                 if c.match.construction in ("clock_time", "daypart_ref")}
-
-        def _names_no_day(match):
-            end = match.span[1]
-            if (match.construction != "weekday_of_week"
-                    or self.spec.units.get(match.slots["UNIT"].text) == "week"
-                    or tokens[end - 1] is not match.slots["WEEKDAYFULL"]):
-                return False
-            joins = {w for key in ("at", "article", "in", "during")
-                     for w in self.spec.connectors.get(key, ())}
-            while (end not in times and end < len(tokens)
-                   and tokens[end].text in joins):
-                end += 1
-            return end in times
-
-        out = [c for c in out if not _names_no_day(c.match)]
+        out = self._drop_outer_months(tokens, out)
         # "les 2,5 dernières semaines" is no single last week
         out = [c for c in out
                if c.match.construction not in ("rel_period", "weekend_ref")
                or not any(lo <= c.match.span[0] and c.match.span[1] <= hi
-                          for lo, hi in refused)]
+                          for lo, hi in fractions)]
         out = self._flag_place_names(tokens,
                                      self._flag_counted_hours(tokens, out))
         return out + [d for d in clocked_days
                       if self._has_clock(tokens, d.match, out)
                       and not self._has_other_date(tokens, d.match, out)]
 
-    def _clock_words_hold(self, tokens, start, end, raw, slots) -> bool:
+    def _calendar_of(self, slots) -> Optional[str]:
+        """The calendar of a month name, or the key and the source of a holiday
+        for ``explain``."""
+        if "CAL_MONTH" in slots:
+            return _calendar_for_surface(self.spec, slots["CAL_MONTH"].text)
+        if "HOLIDAY" in slots:
+            key = self.spec.holidays[slots["HOLIDAY"].text]
+            return f"{key} <{self.spec.holiday_sources.get(key, '')}>"
+        return None
+
+    def _drop_outer_months(self, tokens, cands):
+        """``cands`` without "next month friday" in "next month friday evening":
+        the evening is that of the friday, and the month is a reading of its
+        own."""
+        spec = self.spec
+        times = {c.match.span[0] for c in cands
+                 if c.match.construction in ("clock_time", "daypart_ref")}
+        joins = {w for key in ("at", "article", "in", "during")
+                 for w in spec.connectors.get(key, ())}
+
+        def leads_a_time(match):
+            end = match.span[1]
+            if (match.construction != "weekday_of_week"
+                    or spec.units.get(match.slots["UNIT"].text) == "week"
+                    or tokens[end - 1] is not match.slots["WEEKDAYFULL"]):
+                return False
+            while (end not in times and end < len(tokens)
+                   and tokens[end].text in joins):
+                end += 1
+            return end in times
+
+        return [c for c in cands if not leads_a_time(c.match)]
+
+    # A rule tells that a match, ``tokens[start:end]`` with its ``slots``, is no
+    # reading.  ``raw`` is the text of its order.  ``_REFUSALS``, behind the
+    # rules, lists them by construction.
+
+    # -- every construction --------------------------------------------------
+
+    def _month_lacks_its_day(self, tokens, start, end, slots, raw):
+        """cs "pro" is December in "5. pro 2026" and "for" elsewhere."""
+        return ("MONTH" in slots and slots["MONTH"].text
+                in self.spec.connectors.get("month_after_day", ())
+                and not _day_before(tokens, slots["MONTH"].index))
+
+    def _month_opens_offset(self, tokens, start, end, slots, raw):
+        """A bare month before "after" ("नवंबर पछै") is not that month, nor is
+        ca "des" in "des de" (since), where the match holds the "de"."""
+        refused = self.spec.connectors.get("month_refused_next")
+        return bool(refused and slots
+                    and slots.keys() <= {"MONTH", "CAL_MONTH"}
+                    and any({b.text, f"{a.text} {b.text}"} & refused
+                            for a, b in pairwise(tokens[start:end + 1])))
+
+    def _ends_on_preposed_marker(self, tokens, start, end, slots, raw):
+        """pt "deste" always stands before its noun: "a semana deste natal" is
+        the week of Christmas, not this week."""
+        return tokens[end - 1].text in self.spec.connectors.get(
+            "rel_preposed", ())
+
+    def _singular_marker_before_plural(self, tokens, start, end, slots, raw):
+        """"the following week" is a date, "the following weeks" is none."""
+        marker = (slots["REL_MARKER"].index if "REL_MARKER" in slots
+                  else start - 1)
+        return (0 <= marker < len(tokens) - 1
+                and tokens[marker].text in self.spec.connectors.get(
+                    "singular_only", ())
+                and tokens[marker + 1].text in self._plural_periods)
+
+    def _minute_is_a_length(self, tokens, start, end, slots, raw):
+        """kab "semmus d mraw n ddqayeq" is fifteen minutes."""
+        return "MINUTE" in slots and self._counts_minutes(
+            tokens, slots["MINUTE"].index + 1)
+
+    def _day_part_is_counted(self, tokens, start, end, slots, raw):
+        return "DAYPART" in slots and _counted_plural_daypart(
+            tokens, slots["DAYPART"].index, self.spec)
+
+    def _holiday_is_an_adjective(self, tokens, start, end, slots, raw):
+        """"have a good friday" is an adjective and a weekday."""
+        indefinite = self.spec.connectors.get("holiday_indef")
+        if "HOLIDAY" not in slots or not start or not indefinite:
+            return False
+        words = slots["HOLIDAY"].text.split()
+        before = tokens[start - 1]
+        return (len(words) > 1 and any(w in self.spec.weekdays for w in words)
+                and (before.text in indefinite
+                     or before.is_number and before.value == 1))
+
+    def _year_beyond_the_table(self, tokens, start, end, slots, raw):
+        """"ramadan 2027" is the Ramadan of 2027 CE and not of 2027 AH."""
+        if "CAL_MONTH" not in slots or "YEAR" not in slots:
+            return False
+        last = _LAST_TABLE_YEAR.get(
+            _calendar_for_surface(self.spec, slots["CAL_MONTH"].text))
+        return last is not None and int(slots["YEAR"].value) > last
+
+    # -- spoken_numeric_date, iso_week_ref, new_year_ref, calendar_date ------
+
+    def _numbers_go_on(self, tokens, start, end, slots, raw):
+        """Three spoken numbers are a date only alone.  A number before them
+        makes a phone number, and a noun behind them is counted: "cinque tre
+        duemila euro"."""
+        return not _stands_alone(tokens, start, end, self.spec)
+
+    def _weeks_are_plural(self, tokens, start, end, slots, raw):
+        """"duas semanas de 2026", "the last weeks of 2026"."""
+        return any(t.text in self._plural_periods for t in tokens[start:end])
+
+    def _year_counts_a_unit(self, tokens, start, end, slots, raw):
+        """"new year 15 minutes" is a length and not the year 2015."""
+        return ("YEARANY" in slots and end < len(tokens)
+                and (tokens[end].text in self.spec.units
+                     or tokens[end].text in self.spec.singular_units))
+
+    def _month_is_a_common_word(self, tokens, start, end, slots, raw):
+        return ("MONTH" in slots and "DAY" not in slots and "YEAR" not in slots
+                and not self._month_homograph_licensed(
+                    tokens, slots["MONTH"].index))
+
+    # -- weekdays ------------------------------------------------------------
+
+    def _opens_week_idiom(self, tokens, start, end, slots, raw):
+        """The day of "lundi en huit" is no reading of its own."""
+        return week_idiom_state(tokens, end, self.spec) in ("ok", "open")
+
+    def _week_idiom_counts(self, tokens, start, end, slots, raw):
+        """"jeudi en huit heures" counts hours, and "en huit manches" can count
+        rounds."""
+        return week_idiom_state(tokens, end - 2, self.spec) != "ok"
+
+    def _weekday_is_a_week(self, tokens, start, end, slots, raw):
+        """"prošle nedelje": the dictionaries give "last week" first, and not
+        "last Sunday"."""
+        day = slots.get("WEEKDAY") or slots.get("WEEKDAYFULL")
+        return day is not None and day.text in self.spec.connectors.get(
+            "weekday_week_ambiguous", ())
+
+    def _this_dates_no_weekday(self, tokens, start, end, slots, raw):
+        """gl "neste luns": the bare weekday reads instead."""
+        return ("REL_MARKER" in slots and slots["REL_MARKER"].text
+                in self.spec.connectors.get("this_not_weekday", ()))
+
+    def _neighbour_leaves_weekday_open(self, tokens, start, end, slots, raw):
+        """mwr "ईस्टर रै अदीतवार", "काल सोमवार" before the weekday, and a range
+        or an offset behind it: "सोमवार सूं", "मंगळवार रै पछै"."""
+        words = self.spec.connectors
+        behind = words.get("weekday_refused_next", ())
+        return (start > 0 and tokens[start - 1].text
+                in words.get("weekday_refused_prev", ())
+                or any(t.text in behind for t in tokens[end:end + 2]))
+
+    def _weekday_names_a_market(self, tokens, start, end, slots, raw):
+        """kab "ssuq l letnayen" is the Monday market."""
+        words = self.spec.connectors
+        markets = words.get("weekday_market", ())
+        return start > 0 and (
+            start > 1 and tokens[start - 2].text in markets
+            and tokens[start - 1].text in words.get("weekday_link", ())
+            or tokens[start - 1].text in markets and "_" in tokens[start].text)
+
+    def _weekday_before_day_word(self, tokens, start, end, slots, raw):
+        """"nedelju dana" is an idiom for a week, which no order reads."""
+        return end < len(tokens) and self.spec.units.get(
+            tokens[end].text) == "day"
+
+    def _weekday_is_an_ordinal(self, tokens, start, end, slots, raw):
+        """pt "a segunda dose", "quinta vez": a feminine ordinal before its
+        noun."""
+        day = slots.get("WEEKDAY") or slots.get("WEEKDAYFULL")
+        if day is None or end == len(tokens) or tokens[end].break_before:
+            return False
+        words, noun = self.spec.connectors, tokens[end].text
+        return (day.text in words.get("weekday_ordinal_homonym", ())
+                and noun in words.get("ordinal_noun", ())
+                or day.text in words.get("weekday_fraction_homonym", ())
+                and noun in words.get("fraction_noun", ()))
+
+    def _weekday_is_counted(self, tokens, start, end, slots, raw):
+        """ka "ორი კვირა" is two weeks or two Sundays."""
+        day = slots.get("WEEKDAY") or slots.get("WEEKDAYFULL")
+        return (day is not None and start > 0 and tokens[start - 1].is_number
+                and day.text in self.spec.connectors.get(
+                    "weekday_counted_ambiguous", ()))
+
+    def _week_in_another_clause(self, tokens, start, end, slots, raw):
+        """"friday, next week is busy" has two dates."""
+        return any(t.break_before for t in tokens[start + 1:end])
+
+    def _offset_starts_a_recurrence(self, tokens, start, end, slots, raw):
+        """"каждый день с четверга", "каждые 2 дня с четверга" start on
+        Thursday."""
+        if self.spec.units[slots["UNIT"].text] != "day":
+            return False
+        while start and tokens[start - 1].is_number:
+            start -= 1
+        return start > 0 and tokens[start - 1].text in self.spec.connectors.get(
+            "every", ())
+
+    def _offset_is_a_clock(self, tokens, start, end, slots, raw):
+        """"las 8 horas del lunes" is a clock time on Monday."""
+        words = self.spec.connectors
+        return bool(
+            start and self._hour_word_orders and tokens[start].is_number
+            and tokens[start - 1].text in self.spec.hour_articles
+            and tokens[start + 1].text in words.get("oclock", ())
+            and tokens[start + 2].text in words.get("of", ())
+            and self._hour_word_holds(tokens, start - 1, start + 2,
+                                      tokens[start]))
+
+    # -- rel_period ----------------------------------------------------------
+
+    def _period_before_weekday(self, tokens, start, end, slots, raw):
+        """mwr "आगलै हफ्तै सोमवार सूं": the week reads only with its weekday."""
+        return bool(
+            self.spec.connectors.get("weekday_refused_next")
+            and any(t.text in self.spec.weekdays for t in tokens[end:end + 2]))
+
+    def _period_unit_refused(self, tokens, start, end, slots, raw):
+        """mwr "मंगळवार रै आगलै दिन" is the day after Tuesday."""
+        return "UNIT" in slots and slots["UNIT"].text in (
+            self.spec.connectors.get("period_refused_unit", ()))
+
+    def _period_beside_genitive(self, tokens, start, end, slots, raw):
+        """mwr "आगलै हफ्तै रै सनीचर" is a day of next week."""
+        genitive = self.spec.connectors.get("period_refused_genitive", ())
+        return (end < len(tokens) and tokens[end].text in genitive
+                or start > 0 and tokens[start - 1].text in genitive)
+
+    def _last_means_final(self, tokens, start, end, slots, raw):
+        """pt "o último dia de escola" is the final day of school, not
+        yesterday (Priberam s.v. "último", 1: "Que vem ou está depois de
+        todos")."""
+        return ("REL_MARKER" in slots and slots["REL_MARKER"].text
+                in self.spec.connectors.get("ordlast", ())
+                and self._final_of(tokens, slots["REL_MARKER"].index, end))
+
+    # -- relative_offset -----------------------------------------------------
+
+    def _count_follows_genitive(self, tokens, start, end, slots, raw):
+        """mwr "क्रिसमस रै दो दिन पछै" counts from Christmas, not from now."""
+        return start > 0 and tokens[start - 1].text in (
+            self.spec.connectors.get("offset_refused", ()))
+
+    def _faz_is_no_past(self, tokens, start, end, slots, raw):
+        """pt "faz dois anos" counts back only where it opens a clause.
+
+        Behind a subject "fazer" is to turn an age: "a minha filha faz dez
+        anos", and with months "o bebé faz dois meses" (Priberam s.v. "fazer",
+        13: "Atingir determinado tempo ou determinada quantidade").  It also
+        names the weather: "faz um dia lindo", "faz um dia de sol" (26: "Haver
+        determinada condição atmosférica").
+        https://dicionario.priberam.org/fazer"""
+        spec, words = self.spec, self.spec.connectors
+        if ("MARKER" not in slots or "UNIT" not in slots
+                or slots["MARKER"].text
+                not in words.get("past_clause_initial", ())):
+            return False
+        marker = slots["MARKER"].index
+        unit = spec.units.get(slots["UNIT"].text)
+        if unit == "year":
+            return marker > 0 and (tokens[marker - 1].text
+                                   not in words.get("clause_lead", ()))
+        if unit == "month":
+            return (marker > 0
+                    and not (end < len(tokens) and tokens[end].text
+                             in words.get("elapsed_que", ()))
+                    and self._subject_opens(tokens, marker))
+        if (unit != "day" or "NUM" not in slots or slots["NUM"].value != 1
+                or end == len(tokens) or tokens[end].break_before):
+            return False
+        return (tokens[end].text in words.get("weather_adjective", ())
+                or end + 1 < len(tokens)
+                and tokens[end].text in words.get("of", ())
+                and tokens[end + 1].text in words.get("weather_noun", ()))
+
+    def _one_is_an_article(self, tokens, start, end, slots, raw):
+        """"one day of winter" is not "in one day" (``marker_indef_one.voc``)."""
+        if ("NUM" not in slots or "UNIT" not in slots or end == len(tokens)
+                or slots["UNIT"].index != slots["NUM"].index + 1):
+            return False
+        words, mention = self.spec.connectors, slots["NUM"].mention
+        return (mention is not None
+                and mention.text.lower() in words.get("indef_one", ())
+                and tokens[end].text in words.get("of", ()))
+
+    def _clause_describes_count(self, tokens, start, end, slots, raw):
+        """kab "deg sebɛa wussan i d-yeqqimen": in the seven days that
+        remain."""
+        return ("UNIT" in slots and end < len(tokens)
+                and slots["UNIT"].index == end - 1
+                and _connector_span("count_relative", tokens, end,
+                                    self.spec) > 0)
+
+    def _direction_on_wrong_side(self, tokens, start, end, slots, raw):
+        """pt "dois anos atrás" counts back, and "dois anos em maio" has a
+        preposition.  Kabyle "seld sin wussan" and "sin wussan ɣer deffir" are
+        sourced with days only, and a postposed one before its count is the
+        adverb "back"."""
+        if "MARKER" not in slots or "UNIT" not in slots:
+            return False
+        words, marker, unit = (self.spec.connectors, slots["MARKER"],
+                               slots["UNIT"])
+        postposed = words.get("postposed_direction", ())
+        if (postposed and marker.index > unit.index
+                and marker.text not in postposed):
+            return True
+        return marker.text in words.get("day_count_only", ()) and (
+            self.spec.units.get(unit.text) != "day"
+            or marker.text in postposed and marker.index < unit.index)
+
+    # -- holiday_ref, scoped_ordinal, month_day_ref --------------------------
+
+    def _marker_opens_a_period(self, tokens, start, end, slots, raw):
+        """pt "no Natal este ano" is this year, and "del mes este año" holds a
+        month and a year: the marker belongs to the period behind it."""
+        head = slots.get("HOLIDAY") or slots.get("SCOPE_UNIT")
+        return ("REL_MARKER" in slots and head is not None
+                and slots["REL_MARKER"].index > head.index
+                and end < len(tokens) and tokens[end].text in self.spec.units)
+
+    def _marker_dates_no_holiday(self, tokens, start, end, slots, raw):
+        return ("REL_MARKER" in slots
+                and "holiday_postposed" in self.spec.connectors
+                and slots["REL_MARKER"].index > slots["HOLIDAY"].index
+                and not self._postposed_holiday(tokens, slots, end))
+
+    def _ordinal_is_a_count(self, tokens, start, end, slots, raw):
+        """"the last two days of the month" is not the 2nd day of it."""
+        return start > 0 and tokens[start - 1].text in self.spec.rel_markers
+
+    def _ordinal_is_an_hour(self, tokens, start, end, slots, raw):
+        """be "3 дня" and "трэцяй дня" are 15:00, "трэцяга дня" is the third
+        day."""
+        return ("SCOPE_UNIT" in slots and bool(self.spec.counted_meridiems)
+                and slots["SCOPE_UNIT"].text in self.spec.meridiems
+                and (not slots["ORD"].ordinal
+                     or is_ordinal_hour(slots["ORD"], self.spec)))
+
+    def _ordinal_is_the_day(self, tokens, start, end, slots, raw):
+        """hu "június 5-én, pénteken" is a date and its weekday, "június első
+        péntekje" counts Fridays, and a month has five of them at most.  "3 mar
+        2019" is a date where "mar" is a weekday too."""
+        if "WEEKDAY" not in slots or "ORD" not in slots:
+            return False
+        number, weekday = slots["ORD"], slots["WEEKDAY"]
+        if weekday.index != number.index + 1:
+            return False
+        if ("MONTH" in slots and slots["MONTH"].index == number.index - 1
+                and (weekday.break_before or not number.ordinal
+                     or number.value > 5)):
+            return True
+        return ("GYEAR" in slots and not number.ordinal
+                and weekday.text in self.spec.months
+                and slots["GYEAR"].index == weekday.index + 1)
+
+    def _ordinal_is_a_fraction(self, tokens, start, end, slots, raw):
+        """"a third of the month is gone", "an eighth of March"."""
+        return ("ORD" in slots and slots["ORD"].index > 0
+                and tokens[slots["ORD"].index - 1].text
+                in self.spec.connectors.get("indef", ()))
+
+    def _weekday_lacks_its_day(self, tokens, start, end, slots, raw):
+        """"friday the 13th".  A weekday with no extent comes from the other end
+        of a range: "friday the 13th to the 15th"."""
+        return "WEEKDAYFULL" in slots and (
+            slots["WEEKDAYFULL"].char_start is None
+            or self._beside_named_day(tokens, start)
+            or not self._names_the_day(tokens, end))
+
+    def _day_has_no_month(self, tokens, start, end, slots, raw):
+        return raw in self._closed_orders and not self._closed_day(
+            tokens, start, end, slots["ORD"], raw in self._clocked_orders)
+
+    # -- daypart_ref ---------------------------------------------------------
+
+    def _day_part_of_unknown_day(self, tokens, start, end, slots, raw):
+        """A word one or two before the day part leaves its day open: bn "এক
+        কুয়াশাভরা সকালে" (one foggy morning), or a day word with two directions,
+        "কাল"."""
+        words = self.spec.connectors
+        refused = words.get("daypart_refused", ())
+        for i in range(max(0, start - 2), start):
+            if (i and tokens[i - 1].text in self.spec.weekdays
+                    and not (i > 1 and tokens[i - 2].text
+                             in words.get("weekday_refused_prev", ()))):
+                continue
+            said = tokens[i].mention.text if tokens[i].mention else tokens[i].raw
+            if said.lower() in refused or i == start - 1 and (
+                    tokens[i].text in words.get("daypart_refused_next", ())):
+                return True
+        return False
+
+    def _day_part_needs_a_day(self, tokens, start, end, slots, raw):
+        """es "el llunes de mañana" is Monday morning, and in "a partir de
+        mañana" the same word is tomorrow."""
+        after_day = self.spec.connectors.get("daypart_after_day", ())
+        if ("REL_MARKER" not in slots and tokens[start].text in after_day
+                and (start == 0
+                     or tokens[start - 1].text not in self.spec.weekdays
+                     and tokens[start - 1].text not in self.spec.named_days)):
+            return True
+        return ("DAYPART" in slots and slots["DAYPART"].text in after_day
+                and not _follows_day(tokens, slots["DAYPART"].index, self.spec))
+
+    def _bare_day_part_unlicensed(self, tokens, start, end, slots, raw):
+        """In a locale with ``bare_daypart_initial``, a bare day part behind
+        other words reads only beside a day, a weekday or a number."""
+        spec = self.spec
+        if (slots.keys() != {"DAYPART"} or start == 0
+                or not spec.conventions.bare_daypart_initial
+                or tokens[start].sentence_break_before):
+            return False
+        before = tokens[start - 1]
+        if (before.is_number or before.text in spec.named_days
+                or before.text in spec.weekdays
+                or before.text in spec.rel_markers
+                or before.text in spec.directions):
+            return False
+        return not (end < len(tokens)
+                    and (tokens[end].is_number
+                         or tokens[end].text in spec.clock_fractions
+                         or tokens[end].text in spec.clock_landmarks))
+
+    def _day_part_ends_a_name(self, tokens, start, end, slots, raw):
+        """"Guy Fawkes Night", "Twelfth Night"."""
+        return ("DAYPART" in slots and "REL_MARKER" not in slots
+                and self.spec.conventions.daypart_proper_noun_guard
+                and start > 0 and tokens[start].cap and tokens[start].prev_cap)
+
+    def _day_part_of_refused_hour(self, tokens, start, end, slots, raw):
+        """sw "saa tatu usiku" is hour three of the night, and the locale reads
+        no such hour: the count runs from sunrise, and both counts are in
+        print."""
+        return ("DAYPART" in slots and "REL_MARKER" not in slots
+                and _counted_refused_unit_before(tokens, start, self.spec))
+
+    def _day_part_is_tomorrow(self, tokens, start, end, slots, raw):
+        """es "la fiesta de mañana" is the party of tomorrow."""
+        return ("DAYPART" in slots and "REL_MARKER" not in slots
+                and _named_day_homograph(tokens, slots["DAYPART"].index,
+                                         self.spec))
+
+    # -- clock_time ----------------------------------------------------------
+
+    def _hour_counts_weeks(self, tokens, start, end, slots, raw):
+        """"samedi en huit au soir" has no eight o'clock."""
+        return week_idiom_state(tokens, start - 1, self.spec) == "ok"
+
+    def _minute_behind_landmark(self, tokens, start, end, slots, raw):
+        """Minutes behind a named hour ("midi vingt") close the phrase: "à midi
+        20 juin" and "à midi deux amis" count something else."""
+        conventions = self.spec.conventions
+        return ("LANDMARK" in slots and "MINUTE" in slots
+                and (conventions.landmark_dir_minute_closes
+                     if "CLOCKDIR" in slots
+                     else conventions.landmark_minute_closes)
+                and self._no_landmark_minute(tokens, slots, end))
+
+    def _to_joins_no_clock(self, tokens, start, end, slots, raw):
+        """pt "passou de 6 para 8 horas" changes a length, "dez para as três
+        horas de aula" counts one, and "um quarto para o meio-dia e meia" names
+        a later hour."""
+        return ("CLOCKDIR" in slots and ("HOUR" in slots or "LANDMARK" in slots)
+                and self._no_to_clock(tokens, slots, end))
+
+    def _led_range(self, tokens, start, end, slots, raw):
+        """Whether "9 to 5" behind "from" is a range and no nine minutes to
+        five.  A second range word makes it the start of one: "from ten to
+        nine until noon".  "twenty to nine" in words, and a count above 24, are
+        minutes."""
+        words = self.spec.connectors
+        joints = words.get("to", frozenset()) | words.get("until", frozenset())
+        if ("CLOCKDIR" not in slots or "MINUTE" not in slots
+                or slots["CLOCKDIR"].text not in joints):
+            return False
+        minute = slots["MINUTE"]
+        in_words = bool(minute.spelled)
+        return (start == minute.index > 0
+                and tokens[start - 1].text in words.get("from", ())
+                and minute.value < 25
+                and not (in_words and minute.value == 20)
+                and not (end < len(tokens) and tokens[end].text in joints))
+
+    def _hour_is_a_year(self, tokens, start, end, slots, raw):
+        """"the year 1 am" is the era Anno Mundi."""
+        return ("MERIDIEM" in slots and "CLOCK" not in slots and start > 0
+                and tokens[start - 1].text
+                in self.spec.connectors.get("year_word", ()))
+
+    def _clock_counts_a_unit(self, tokens, start, end, slots, raw):
+        """"6 to 8 hours" is a length, and pt "dez para as três horas" is a
+        clock: there the hour has its article.  "в половине двадцатого века" is
+        the middle of a century."""
+        if end == len(tokens):
+            return False
+        spec, noun = self.spec, tokens[end].text
+        unit = noun in spec.units or noun in spec.singular_units
+        if "CLOCKDIR" in slots and unit and not (
+                noun in spec.connectors.get("oclock", ()) and "HOUR" in slots
+                and tokens[slots["HOUR"].index - 1].text
+                in spec.connectors.get("article", ())):
+            return True
+        return ("FRACTION" in slots and "HOUR" in slots
+                and (unit or noun in spec.scope_units))
+
+    def _landmark_of_another_hour(self, tokens, start, end, slots, raw):
+        """Only twelve stands before "noon" and "midnight"."""
+        return ("LANDMARK" in slots and "HOUR" in slots
+                and "CLOCKDIR" not in slots and slots["HOUR"].value != 12)
+
+    def _minute_belongs_elsewhere(self, tokens, start, end, slots, raw):
+        """Whether the number is the minute of another thing than this hour."""
+        if "MINUTE" not in slots:
+            return False
+        units = self.spec.units
+        hour = slots["HOUR"].index if "HOUR" in slots else -1
+        at = slots["MINUTE"].index
+        minute = tokens[at]
+        if "MINZERO" in slots and not 1 <= minute.value <= 9:
+            return True
+        # "1st to 3rd period"
+        if "CLOCKDIR" in slots and minute.ordinal:
+            return True
+        unit = units.get(tokens[end].text) if end < len(tokens) else None
+        if at == hour + 1:
+            # "he scored three, twenty"; "um 3 Uhr, 20 Minuten" is a clock
+            if minute.break_before or minute.ordinal and minute.spelled:
+                return True
+            # pl "za pięć ósma rano" is five to eight, and "kup 2 3 rano" has
+            # no hour: a bare one is an ordinal there
+            if (start == hour and self.spec.lead_hour_endings
+                    and not tokens[hour].ordinal):
+                return True
+        if at == end - 1:
+            # "um 8 Uhr 3 Stunden" has hours of its own, "at 17 30 hours" is one
+            # clock, with no clock word between the hour and the minute
+            if unit not in (None, "minute") and not (
+                    unit == "hour" and at == hour + 1):
+                return True
+            if (at > hour and "MINZERO" not in slots and "CLOCKDIR" not in slots
+                    and self._counts_next_word(tokens, at)):
+                return True
+        if at < hour:
+            return False
+        # de "um 8 Uhr ein": a minute that stands alone is "eins"
+        if (minute.spelled in self.spec.connectors.get("minute_article", ())
+                and unit != "minute"):
+            return True
+        return (self._zero_minutes and "CLOCKDIR" not in slots
+                and self._is_no_minute(tokens, end, slots))
+
+    def _hour_has_no_lead(self, tokens, start, end, slots, raw):
+        """An order of ``lead_orders`` needs a clock lead before its hour, never
+        a noun ("room three twenty in the afternoon"), and no punctuation up to
+        its minute."""
+        if raw not in self._lead_orders:
+            return False
+        hour = slots["HOUR"].index
+        if not self._clock_lead(tokens, hour):
+            return True
+        if "MINUTE" not in slots:
+            return False
+        minute = slots["MINUTE"].index
+        return (tokens[minute].ordinal
+                or any(t.break_before for t in tokens[hour + 1:minute + 1])
+                or "MERIDIEM" not in slots
+                and not self._bare_minute_holds(tokens, end, slots))
+
+    def _article_stays(self, tokens, start, end, slots, raw):
+        return (raw in self._article_free_orders and "MINUTE" not in slots
+                and not self._frees_article(tokens, start, end))
+
+    def _hour_word_counts(self, tokens, start, end, slots, raw):
+        return raw in self._hour_word_orders and not self._hour_word_holds(
+            tokens, start, end, slots["HOUR"])
+
+    def _words_refuse_hour(self, tokens, start, end, slots, raw):
         """The locale's word lists against a clock reading with an hour."""
+        if "HOUR" not in slots:
+            return False
         hour = slots["HOUR"].index
         words = [t.text for t in tokens[start:end]]
         said = tokens[hour].spelled or tokens[hour].raw
         if (said in self.spec.not_hours
                 or hour and f"{tokens[hour - 1].text} {said}"
                 in self.spec.not_hours):
-            return False
+            return True
         if (hour and f"{tokens[hour - 1].text} {said}" in self.spec.not_lone_hours
                 and not {"MINUTE", "MERIDIEM"} & set(slots)):
-            return False
+            return True
         if (self.spec.lead_hour_endings and "MERIDIEM" not in slots
                 and hour and tokens[hour].ordinal
                 and tokens[hour - 1].text
                 in self.spec.connectors.get("clock_lead", ())
                 and not _said_with(tokens[hour], self.spec.lead_hour_endings)):
-            return False
+            return True
         opens = start == 0 or tokens[start].break_before
         closes = end == len(tokens) or tokens[end].break_before
         if "MINUTE" in slots:
             minute = slots["MINUTE"].index
             if any(i >= 0 and tokens[i].text in self.spec.clock_not_article
                    for i in (hour - 1, minute - 1)):
-                return False
+                return True
         if (raw in self._alone_orders and not (opens and closes)
                 and (opens or not self._clock_lead(tokens, hour))):
-            return False
+            return True
         # A zone in words is not read, and the clock without it is wrong:
         # "на 6 вечера по Киеву".
         if ((raw in _PART_OF_DAY_ORDERS or raw == "na HOUR")
                 and tokens[start].zone_said):
-            return False
+            return True
         if (raw in _PART_OF_DAY_ORDERS
                 and not self._part_of_day_hour(tokens, start, end, hour,
                                                slots["MERIDIEM"])):
-            return False
+            return True
         if raw == "na HOUR" and not self._alarm_day_before(tokens, start, end):
-            return False
+            return True
         night = slots.get("MERIDIEM")
         # a range end borrows the period of the other end: it wrote no words
         if night is not None and night.char_start is None:
-            return True
+            return False
         lone = not ({"MINUTE", "FRACTION", "CLOCK", "CLOCKDIR", "QUARTS"}
                     & set(slots))
         # a day leads such a clock only where nothing follows: "sutra 8 časova",
@@ -2098,13 +1812,108 @@ class ConstructionMatcher:
                      and tokens[hour - 1].text not in self.spec.clock_articles
                      and tokens[hour - 1].text
                      not in self.spec.connectors.get("oclock", ()))):
-            return False
+            return True
         if (night is not None and night.text in self.spec.meridiem_needs_of
                 and tokens[night.index - 1].text not in self.spec.meridiem_of
                 and not self.spec.connectors.get("at", frozenset())
                 .intersection(words)):
+            return True
+        return False
+
+    def _hour_is_the_day(self, tokens, start, end, slots, raw):
+        """In "June 15 in the morning" the 15 is the day of the month.
+
+        A month that has its day takes no second one, so behind an "at" of
+        ``clause_dated_at.voc`` the number is the hour ("il 5 giugno alle 9"),
+        and so is ru "1 июля 10 утра до 6 вечера".  ca "les nou i quart" is a
+        clock: "les" is both "at" and the article."""
+        if "HOUR" not in slots or "CLOCKDIR" in slots or "FRACTION" in slots:
             return False
-        return True
+        month = slots["HOUR"].index - 1
+        dated = "MERIDIEM" in slots and bool(self.spec.counted_meridiems)
+        if month >= 0 and tokens[month].text in self.spec.connectors.get(
+                "article", ()):
+            dated = dated or (tokens[month].dated_clock
+                              and not slots["HOUR"].ordinal)
+            month -= 1
+        return (month >= 0 and tokens[month].text in self.spec.months
+                and not (dated and self._has_day(tokens, month)))
+
+    def _hour_has_no_article(self, tokens, start, end, slots, raw):
+        """pt "às três" has its article, so the "um" of "daqui a um bocado" is
+        no 01:00."""
+        markers = self.spec.conventions.bare_at_markers
+        if (not markers or "HOUR" not in slots or slots["HOUR"].index == 0
+                or not slots.keys().isdisjoint(
+                    ("CLOCKDIR", "FRACTION", "MINUTE", "MERIDIEM"))):
+            return False
+        return tokens[slots["HOUR"].index - 1].text in markers
+
+    def _hour_drops_its_minutes(self, tokens, start, end, slots, raw):
+        """"vinieron las tres treinta" is not 03:00."""
+        oclock = self.spec.connectors.get("oclock", ())
+        return (self._bare_minutes and slots.keys() == {"HOUR"}
+                and all(t.text in oclock
+                        for t in tokens[slots["HOUR"].index + 1:end])
+                and _minutes_close_clause(tokens, end))
+
+    def _alarm_is_a_length(self, tokens, start, end, slots, raw):
+        """"alarm for 10" is a clock, "alarm for 10 minutes" a length, and
+        "alarm for 7 e meia" has minutes that the bare hour would drop."""
+        return (_connector_span("alarm_at", tokens, start, self.spec) > 0
+                and (_alarm_hour_goes_on(tokens, end, self.spec)
+                     or "MERIDIEM" not in slots
+                     and _day_cue_follows(tokens, end, self.spec)))
+
+    _EVERY_CONSTRUCTION = (
+        _month_lacks_its_day, _month_opens_offset,
+        _ends_on_preposed_marker, _singular_marker_before_plural,
+        _minute_is_a_length, _day_part_is_counted,
+        _holiday_is_an_adjective, _year_beyond_the_table)
+
+    # The rules of each construction.
+    _REFUSALS = {
+        "calendar_date": (_month_is_a_common_word,),
+        "clock_this_daypart": (_words_refuse_hour,),
+        "clock_time": (
+            _hour_counts_weeks, _minute_behind_landmark,
+            _to_joins_no_clock, _led_range, _hour_is_a_year,
+            _clock_counts_a_unit, _landmark_of_another_hour,
+            _minute_belongs_elsewhere, _hour_has_no_lead, _article_stays,
+            _hour_word_counts, _words_refuse_hour, _hour_is_the_day,
+            _hour_has_no_article, _hour_drops_its_minutes,
+            _alarm_is_a_length),
+        "day_week_idiom": (_week_idiom_counts,),
+        "daypart_ref": (
+            _day_part_of_unknown_day, _day_part_needs_a_day,
+            _bare_day_part_unlicensed, _day_part_ends_a_name,
+            _day_part_of_refused_hour, _day_part_is_tomorrow),
+        "holiday_ref": (_marker_opens_a_period, _marker_dates_no_holiday),
+        "iso_week_ref": (_weeks_are_plural,),
+        "month_day_ref": (_ordinal_is_a_fraction, _weekday_lacks_its_day,
+                          _day_has_no_month),
+        "named_day": (_opens_week_idiom,),
+        "new_year_ref": (_year_counts_a_unit,),
+        "rel_period": (_period_before_weekday, _period_unit_refused,
+                       _period_beside_genitive, _last_means_final),
+        "relative_offset": (
+            _count_follows_genitive, _faz_is_no_past, _one_is_an_article,
+            _clause_describes_count, _direction_on_wrong_side),
+        "scoped_ordinal": (_marker_opens_a_period, _ordinal_is_a_count,
+                           _ordinal_is_an_hour, _ordinal_is_the_day),
+        "spoken_numeric_date": (_numbers_go_on,),
+        "weekday_of_week": (_weekday_is_a_week,
+                            _neighbour_leaves_weekday_open,
+                            _week_in_another_clause),
+        "weekday_offset": (
+            _offset_starts_a_recurrence, _offset_is_a_clock,
+            _neighbour_leaves_weekday_open),
+        "weekday_ref": (
+            _opens_week_idiom, _weekday_is_a_week, _this_dates_no_weekday,
+            _neighbour_leaves_weekday_open, _weekday_names_a_market,
+            _weekday_before_day_word, _weekday_is_an_ordinal,
+            _weekday_is_counted),
+    }
 
     def _has_day(self, tokens: Tuple[Token, ...], month: int) -> bool:
         """Whether a day that the month has leads ``tokens[month]``: "5
@@ -2565,24 +2374,6 @@ class ConstructionMatcher:
         return (i < len(tokens)
                 and tokens[i].text in words.get("minute_noun", ())
                 and not ends_clock_minutes(tokens, i, self.spec))
-
-    def _led_range(self, tokens, slots, start, end):
-        """Whether "9 to 5" behind "from" is a range and no nine minutes to
-        five.  A second range word makes it the start of one: "from ten to
-        nine until noon".  "twenty to nine" in words, and a count above 24, are
-        minutes."""
-        words = self.spec.connectors
-        joints = words.get("to", frozenset()) | words.get("until", frozenset())
-        if ("CLOCKDIR" not in slots or "MINUTE" not in slots
-                or slots["CLOCKDIR"].text not in joints):
-            return False
-        minute = slots["MINUTE"]
-        in_words = bool(minute.spelled)
-        return (start == minute.index > 0
-                and tokens[start - 1].text in words.get("from", ())
-                and minute.value < 25
-                and not (in_words and minute.value == 20)
-                and not (end < len(tokens) and tokens[end].text in joints))
 
     def _no_to_clock(self, tokens, slots, end):
         words = self.spec.connectors
