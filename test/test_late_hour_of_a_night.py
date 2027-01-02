@@ -517,6 +517,16 @@ def test_first_friday_and_last_monday():
         datetime(2026, 6, 5), datetime(2026, 5, 25)]
 
 
+@ANCHORS
+@pytest.mark.parametrize("lang,text,left", [
+    ("de", "jede nacht um 23 uhr", "jede"),
+    ("nl", "elke nacht om 23 uur", "elke"),
+])
+def test_the_late_hour_of_every_night(lang, text, left, anchor):
+    day = 2 if anchor > datetime(2026, 6, 1, 23) else 1
+    assert _read(lang, text, anchor) == (*_minute(datetime(2026, 6, day, 23)), left)
+
+
 def test_a_range_of_every_night():
     assert _read("de", "jede nacht von 23 uhr bis 5 uhr", datetime(2026, 6, 1, 14)) == (
         datetime(2026, 6, 1, 23), datetime(2026, 6, 2, 5, 1), "jede")
@@ -538,10 +548,10 @@ def test_a_night_named_from_the_day_before_it(lang, text, anchor):
     ("sv", "på lördagar på natten klockan 23"),
     ("it", "la vigilia di natale di notte alle 23"),
     ("sv", "häromdagen på natten klockan 23"),
-    *(pytest.param(*row, marks=_wrong(2511)) for row in [
     ("de", "samstags in der nacht um 23 uhr"),
     ("nl", "zaterdags in de nacht om 23 uur"),
     ("fr", "tous les vendredis dans la nuit à 23 heures"),
+    *(pytest.param(*row, marks=_wrong(2511)) for row in [
     ("fr", "le lendemain dans la nuit à 23 heures"),
     ("fr", "la veille dans la nuit à 23 heures"),
     ("de", "an meinem geburtstag in der nacht um 23 uhr"),

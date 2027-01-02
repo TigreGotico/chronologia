@@ -814,7 +814,7 @@ def test_words_beside_a_time_that_are_no_part_of_it(read, lang, text, start):
     ("ru", "завтра в 2 ночью", "2017-06-29 02:00", ""),
     ("ru", "в 2 ночью завтра", "2017-06-28 02:00", ""),
     ("hr", "sutra u 2 noću", "2017-06-28 02:00", ""),
-    ("pt", "junho às três", "2017-06-01 03:00", ""),
+    ("pt", "junho às três", "2017-06-27 15:00", ""),
     ("pt", "março à noite", "2018-03-01 00:00", "à noite"),
     ("en", "at 12 tonight tomorrow", "2017-06-29 00:00", ""),
     # docs/extraction-dates.md: two parts of one day, and of two days

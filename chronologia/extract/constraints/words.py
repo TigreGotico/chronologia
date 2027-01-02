@@ -38,6 +38,8 @@ class Words(NamedTuple):
     between: FrozenSet[str]     # "between 2 and 4"
     governs: FrozenSet[str]     # until, since, from: "until friday" is no time of an event
     for_day: FrozenSet[str]     # by, before: also sv "för", which is "for"
+    lengths: FrozenSet[str]     # for, in "for two hours"
+    whole: FrozenSet[str]       # all, every
     limits: FrozenSet[str]      # before, after: an operator only behind "not"
     particles: FrozenSet[str]   # de "nicht": before a limit it can negate the verb
     reminders: FrozenSet[str]   # remind, reminder
@@ -96,6 +98,8 @@ def _read_words(spec: LangSpec) -> Words:
         governs=(of(*_OPERATORS, "before", "after") | spec.exclusion_triggers | opens)
         - of("of", "on", "in", "at", "article", "every"),
         for_day=of("by", "before", "after"),
+        whole=of("whole", "every"),
+        lengths=frozenset(spec.connectors.get("recur_for", ("for",))),
         limits=of("before", "after") - glue,
         particles=spec.exclusion_particles,
         reminders=spec.reminders,

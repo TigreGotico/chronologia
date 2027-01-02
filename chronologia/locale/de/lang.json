@@ -291,6 +291,7 @@
   },
   "base_grammar": {
     "extend": {
+      "scoped_ordinal": ["article? ORD UNIT REL_MARKER SCOPE_UNIT", "article? ordlast UNIT REL_MARKER SCOPE_UNIT"],
       "season_ref": [
         "during article? SEASON YEAR?"
       ]

@@ -119,8 +119,9 @@ def test_a_month_is_the_reading(text, lang, start, end, left, hour):
 
 @pytest.mark.parametrize("text,day,start,end,left", [
     ("friday evening this month", 12, 18, 21, ""),
-    # the summer runs, as the month and the year do
+    # the summer and june run, as the month and the year do
     ("friday evening this summer", 12, 18, 21, ""),
+    ("friday evening this june", 12, 18, 21, ""),
     ("friday evening, next week we travel", 12, 18, 21, "next week we travel"),
     ("friday evening next month we move", 12, 18, 21, "next month we move"),
     ("friday evening and next week", 12, 18, 21, "and next week"),
@@ -652,7 +653,6 @@ def test_another_day_keeps_its_clock(text, lang, day, said, left, hour):
     ("at 8 on friday evening in october", "en", 10, "at 8 on friday evening"),
     ("friday at 8 in the evening in october", "en", 10,
      "friday at 8 in the evening"),
-    ("friday evening this june", "en", 6, "friday evening"),
     ("um 8 am Freitag Abend im Oktober", "de", 10, "um 8 am Freitag Abend"),
 ])
 @pytest.mark.parametrize("hour", HOURS)
@@ -709,11 +709,11 @@ WEDNESDAY = datetime(2026, 6, 10, 9)
     ("from friday evening next week to sunday", "en", WEDNESDAY,
      (19, 18), (22, 0), ""),
     ("i am away from friday evening to monday morning this week", "en",
-     WEDNESDAY, (12, 18), (15, 12), "i am away"),
+     WEDNESDAY, (12, 18), (15, 12), "i am away this week"),
     ("from saturday evening to monday morning this week", "en", WEDNESDAY,
-     (13, 18), (15, 12), ""),
+     (13, 18), (15, 12), "this week"),
     ("van vrijdagavond tot maandagochtend deze week", "nl", WEDNESDAY,
-     (12, 18), (15, 12), ""),
+     (12, 18), (15, 12), "deze week"),
     ("we are away from friday evening to sunday evening and back next week",
      "en", SUNDAY, (19, 18), (21, 21), "we are away and back next week"),
     ("from friday evening to sunday evening, next week i work", "en", SUNDAY,

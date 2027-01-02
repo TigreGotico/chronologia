@@ -46,6 +46,11 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
                     and not (others and is_other_count(
                         match, spec, tokens, text, others, as_written)):
                 facts += clock_facts(match, resolution, spec, tokens, anchor, text, others)
+                if anchor.hour >= DAY_BREAK and match.span[0] and tokens[match.span[0] - 1].text in {
+                        *spec.tonight_words, *spec.clockless_dayparts}:
+                    # hr "večeras | u 10 sljedeći tjedan putujem"
+                    today = DaySet((on_date(AstroDate.from_datetime(anchor)),))
+                    facts.append(Fact(Kind.DAY, match, resolution, days=today))
         elif match.construction == "relative_offset" and len(resolved) > 1 \
                 and _is_minutes_to(match, spec, tokens):
             continue
@@ -57,16 +62,22 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
         elif match.construction == "year_ref" and len(resolved) > 1 and match.span[0] \
                 and not any(spec.units.get(token.text) == "year"    # pl "w 2027 roku"
                             for token in tokens[match.span[1]:match.span[1] + 1]) \
+                and not _ends_range_of_years(match, resolved, tokens, spec) \
                 and (tokens[match.span[0] - 1].text in spec.connectors.get("at", ())
                      or _is_behind_weekday_part(match, resolved)):
             facts += four_digit_clock(match, resolution, anchor)
         elif match.construction == "year_ref" and match.span == (0, 1) and len(resolved) == 2 \
                 and any(other.construction == "weekday_ref" for other, _ in resolved):
             continue    # no year of a weekday: "1500 on friday"
-        elif match.construction == "rel_period" and is_repeated(match, tokens, spec) \
+        elif (match.construction == "rel_period" or match.construction == "weekday_ref"
+              and spec.units.get(tokens[match.span[0]].text) == "day") \
+                and is_repeated(match, tokens, spec) \
                 and any(other.construction in _CLOCKS for other, _ in resolved):
-            continue    # fr "à midi chaque jour cette semaine" is not today
+            # fr "à midi chaque jour cette semaine" is not today, and "every day before
+            # friday at 8" not thursday
+            continue
         else:
+            match, resolution = _with_word_of_month(match, resolution, tokens, spec)
             days = day_set(match, resolution, spec, anchor)
             if anchor.hour < DAY_BREAK and _is_today_of_a_night(match, resolved, spec):
                 days = DaySet((*days.spans, on_date(resolution.value.start, -1)))
@@ -87,6 +98,27 @@ def _is_minutes_to(match: Match, spec: LangSpec, tokens: Sequence[Token]) -> boo
     return (is_instant(match, spec) and end < len(tokens)
             and match.slots["MARKER"].index == end - 1
             and tokens[end].is_number and not tokens[end].break_before)
+
+
+def _with_word_of_month(match: Match, resolution: Resolution, tokens: Sequence[Token],
+                        spec: LangSpec) -> Tuple[Match, Resolution]:
+    """The match of a month, with the words in front of it in it "nel | mese di marzo"."""
+    at = match.span[0] - 2
+    if at >= 0 and match.slots.keys() == {"MONTH"} and not tokens[at + 1].break_before \
+            and spec.units.get(tokens[at].text) == "month" \
+            and tokens[at + 1].text in spec.connectors.get("of", ()):
+        at -= at > 0 and tokens[at - 1].text in spec.connectors.get("article", ())
+        return replace(match, span=(at, match.span[1])), replace(resolution, consumed=(
+            *range(at, match.span[0]), *resolution.consumed))
+    return match, resolution
+
+
+def _ends_range_of_years(year: Match, resolved: Sequence[Tuple[Match, Resolution]],
+                         tokens: Sequence[Token], spec: LangSpec) -> bool:
+    """Whether a year and a "from" word stand in front: es "de 2010 a | 2020"."""
+    return any(other.construction == "year_ref" and other.span[1] == year.span[0] - 1
+               and tokens[other.span[0] - 1].text in spec.connectors.get("from", ())
+               for other, _ in resolved if other.span[0])
 
 
 def _is_behind_weekday_part(year: Match, resolved: Sequence[Tuple[Match, Resolution]]) -> bool:
@@ -154,9 +186,11 @@ def _part_beside(match: Match, resolution: Resolution,
     facts = part_facts(match, resolution, spec, anchor, of_today)
     if len(facts) == 1 and is_night(spec, word) and any(
             spec.rel_markers.get(token.text, 0) < 0 for token in tokens[end:end + 1]):
-        # ro "noaptea trecută"
+        # ro "noaptea trecută", fr "la nuit dernière", whose band starts after midnight
         day = on_date(AstroDate.from_datetime(anchor), -1)
-        facts.append(Fact(Kind.DAY, match, resolution, days=DaySet((day,))))
+        late = int(facts[0].part.answer.start.hour < DAY_BREAK)
+        facts = [replace(facts[0], part=replace(facts[0].part, offset=late)),
+                 Fact(Kind.DAY, match, resolution, days=DaySet((day,)))]
     return facts
 
 

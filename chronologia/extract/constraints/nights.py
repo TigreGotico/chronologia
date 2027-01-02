@@ -6,7 +6,7 @@ from typing import Optional, Sequence, Tuple
 from chronologia.extract.constraints.gaps import Event, names_period
 from chronologia.extract.constraints.solve import SMALL_HOURS_END
 from chronologia.extract.constraints.values import Fact, Kind
-from chronologia.extract.constraints.words import Words
+from chronologia.extract.constraints.words import Words, is_repeated
 from chronologia.extract.model import Match, Token
 
 #: from this hour a clock is in the evening and not in de "Nacht"
@@ -50,9 +50,11 @@ def holds_clock(clock: Match, night: Match, near: Sequence[Fact],
             return False
         if start == stop and not behind:
             return True
+    weekdays = tuple(name for name in words.spec.weekdays if len(name) > 4)
     read = {at for fact in near for at in range(*fact.match.span)}
     return not any(
-        token.is_number or token.text in words.spec.day_or_longer
+        token.is_number or not words.spec.day_or_longer.isdisjoint(token.text.split())
+        or token.text.startswith(weekdays)      # sv "på lördagar på natten"
         for at, token in enumerate(tokens) if at not in read
         # the article "einen", which the tokens write as 1
         and not (token.value == 1 and not token.ordinal
@@ -64,6 +66,10 @@ def _is_plain_night(clock: Match, night: Match, tokens: Sequence[Token],
     """Whether the night has no other name: "in der Nacht um 23 Uhr", not "in der
     vorletzten Nacht" or "in der Nacht vor der Hochzeit".  The locale must list its
     words for a day or longer."""
+    behind = all(token.text in words.glue | words.operators | words.source
+                 for token in tokens[night.span[1]:clock.span[0]])
+    if is_repeated(night, tokens, words.spec):
+        return behind
     at = night.slots["DAYPART"].index
     lead = at - 1
     if lead > 0 and tokens[lead].text in words.day_articles:
@@ -71,6 +77,4 @@ def _is_plain_night(clock: Match, night: Match, tokens: Sequence[Token],
     opens = (at in (0, clock.span[1]) or tokens[at].break_before
              or not words.of.isdisjoint((tokens[at - 1].text, tokens[lead].text))
              or tokens[lead].text in words.on | words.date_leads - words.day_articles)
-    return bool(words.spec.day_or_longer) and opens and all(
-        token.text in words.glue | words.operators | words.source
-        for token in tokens[night.span[1]:clock.span[0]])
+    return bool(words.spec.day_or_longer) and opens and behind

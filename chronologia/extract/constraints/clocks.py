@@ -60,7 +60,7 @@ def clock_facts(match: Match, resolution: Resolution, spec: LangSpec,
         consumed = tuple(i for i in resolution.consumed if i not in band.consumed)
         return [replace(clock, match=own, resolution=replace(resolution, consumed=consumed)),
                 *part_facts(alone, band, spec, anchor,
-                             of_today=match.construction == THIS_PART)]
+                             of_today=_is_of_today(match, meridiem, spec, tokens))]
     if len(clock.times) == 2 and word:
         # "ein Uhr mittags"
         return [clock, Fact(Kind.PART, match, resolution, part=part_of_day(
@@ -94,6 +94,8 @@ def noon_as_part(facts: List[Fact], spec: LangSpec, tokens: Sequence[Token]) -> 
                  for said in (hour, hour % 12 or 12)}
         if any(hours.get(clock.times[0].hour) in {(at.hour, 0) for at in clock.times}
                and touches(noon.match.span, clock.match.span, tokens, words_of(spec))
+               # it "da mezzogiorno | all'una"
+               and not ends_unread_range(clock.match, tokens, words_of(spec), ())
                for clock in clocks if clock is not noon):
             part = PartOfDay(noon.match.slots["LANDMARK"].text, noon.resolution.value, 0,
                              hours, of_clock=True)
@@ -163,20 +165,23 @@ def is_other_count(match: Match, spec: LangSpec, tokens: Sequence[Token],
 
 
 def ends_unread_range(match: Match, tokens: Sequence[Token], words: Words,
-                      others: Sequence[Match]) -> bool:
-    """Whether the clock is the end of a range with an unread start: ru "с пяти | до шести
+                      others: Sequence[Match]) -> Optional[Tuple[int, int]]:
+    """The words of a range with an unread start that the clock ends: ru "с пяти | до шести
     часов вечера"."""
     start, connector = match.span[0], words.spec.connectors.get
     opens = {word for phrase in connector("from", ()) for word in phrase.split()}
-    end = next((at for at in (start, start - 1) if at > 0 and tokens[at].text in words.clock_ends), 0)
+    end = next((at for at in (start, start - 1)
+                if at > 0 and tokens[at].text in words.clock_ends), 0)
     day_ends = connector("day_range_to", frozenset())
     read = {at for other in others for at in range(*other.span)}
     for at in range(end - 1, 0, -1):
+        is_noon = tokens[at].text in words.spec.clock_landmarks
         # pt "na noite de nove para dez | às 23h" has its end
-        if tokens[at].break_before or at in read or tokens[at].text in day_ends and (
-                tokens[at].text not in words.glue
-                or tokens[at - 1].is_number and tokens[at + 1].is_number):
-            return False
+        if tokens[at].break_before or at in read and not is_noon \
+                or tokens[at].text in day_ends and (
+                    tokens[at].text not in words.glue
+                    or tokens[at - 1].is_number and tokens[at + 1].is_number):
+            return None
         if tokens[at - 1].text in opens:
             # fr "le soir du 22 | à 20h": a later hour in front is a day of the month, as
             # is the number of ro "pe data de 2 | la ora 21"
@@ -185,9 +190,11 @@ def ends_unread_range(match: Match, tokens: Sequence[Token], words: Words,
                 hour is not None and tokens[at].value >= hour
                 or any(" ".join(token.text for token in tokens[first:at])
                        in connector("day_article", ()) for first in range(at - 1)))
-            return not is_day and (
-                tokens[at].is_number or tokens[at].text in words.spec.clock_landmarks)
-    return False
+            # pt "de um | alarme para acordar às sete" has an article
+            starts = is_noon and tokens[at - 1].text in connector("from", ()) or tokens[at].is_number and (
+                at + 1 == end or tokens[at].text not in words.articles)
+            return (at - 1, match.span[1]) if starts and not is_day else None
+    return None
 
 
 def _leaves_part(match: Match, spec: LangSpec, tokens: Sequence[Token],
@@ -223,15 +230,21 @@ def _leaves_minutes(match: Match, spec: LangSpec, tokens: Sequence[Token],
 
     # not es "mesa para 4 | a las 21:00", whose clock has a word in front of its hour
     bare = start == min(token.index for token in match.slots.values())
-    return (minutes_at(start - 1) and start > 1 and tokens[start - 2].text in spec.clock_dirs
+    # de "um zwei | dreißig p. m.", and not "um acht | 20 leute"
+    half = match.slots.keys() == {"HOUR"} and match.slots["HOUR"].index == end - 1 \
+        and minutes_at(end) and tokens[end].is_number and 10 <= tokens[end].value < 60 \
+        and [len(token.text) for token in tokens[end + 1:end + 3]] == [1, 1]
+    return (half or minutes_at(start - 1) and start > 1 and tokens[start - 2].text in spec.clock_dirs
             and bare
             or end < len(tokens) and end not in read and not tokens[end].break_before
             and tokens[end].text in spec.clock_fractions
-            # mt "fis-sagħtejn | u nofs"
+            # mt "fis-sagħtejn | u nofs", hr "u sedam | i četvrt", id "pukul enam | lewat
+            # seperempat", whose quarter is 0.25
             or end + 1 < len(tokens) and minutes_at(end + 1)
             and not any(token.break_before for token in tokens[end:end + 2])
-            and tokens[end].text in spec.clock_dirs
-            and tokens[end + 1].text in spec.clock_fractions
+            and (tokens[end + 1].value == 0.25
+                 or tokens[end].text in {*spec.clock_dirs, *spec.connectors.get("and", ())}
+                 and tokens[end + 1].text in spec.clock_fractions)
             # kab "ɣef tmanya qell | ṛebɛa": an hour and a word that no match reads
             or start > 2 and bare and tokens[start].is_number and tokens[start - 2].is_number
             and read.isdisjoint((start - 1, start - 2))
@@ -255,6 +268,9 @@ def _is_bare_count(match: Match, spec: LangSpec, tokens: Sequence[Token], text: 
                or hour is not None and any(spec.units.get(token.text) == "hour"
                                            for token in tokens[hour.index + 1:end]))
     marks = {word for name in _CLOCK_MARKS for word in spec.connectors.get(name, ())}
+    if counted and tokens[start - 1].text in spec.connectors.get("of", ()) \
+            and any(token.text in spec.connectors.get("before", ()) for token in tokens[end:end + 1]):
+        return True     # fr "un avertissement de deux heures | avant la réunion"
     if not counted or not match.slots.keys() <= {"HOUR", "CLOCK"} \
             or not marks.isdisjoint(token.text for token in tokens[max(start - 1, 0):end - 1]):
         return False
@@ -355,6 +371,14 @@ def _unread_part(match: Match, spec: LangSpec, tokens: Sequence[Token],
     return None
 
 
+def _is_of_today(match: Match, meridiem: Token, spec: LangSpec,
+                 tokens: Sequence[Token]) -> bool:
+    """Whether "this" leads the part of the day in a clock match: tr "bu | akşam saat 10"."""
+    at = match.span[0]
+    return match.construction == THIS_PART or at > 0 and meridiem.index == at \
+        and spec.rel_markers.get(tokens[at - 1].text) == 0
+
+
 def _is_word_apart(match: Match, meridiem: Token, spec: LangSpec,
                    tokens: Sequence[Token], others: Sequence[Match]) -> bool:
     """Whether the part of the day in a clock match can belong to a day or to
@@ -364,7 +388,8 @@ def _is_word_apart(match: Match, meridiem: Token, spec: LangSpec,
     if meridiem.text not in spec.dayparts or meridiem.char_start is None:
         return False
     first, end = match.span
-    if (match.construction == THIS_PART or meridiem.text in spec.daypart_today_words
+    if (_is_of_today(match, meridiem, spec, tokens)
+            or meridiem.text in spec.daypart_today_words
             or any(_clause_breaks(tokens, at, spec) for at in range(first + 1, end))):
         return True
     # sv "i" is both "of" and "in"

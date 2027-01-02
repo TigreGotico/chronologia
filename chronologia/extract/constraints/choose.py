@@ -53,7 +53,7 @@ class _Event:
             span.end - span.start > timedelta(days=1) for span in spans)
         #: the days that the words fix; none for a repeating day
         self.fixed = () if self.in_period else spans
-        self.is_today = any(_is_today(fact.match, spec) for fact in days)
+        self.is_today = any(is_today(fact.match, spec) for fact in days)
         self.names_day = bool(days) and not self.is_today
         self.names_date = self.in_period or any(
             fact.days.day or fact.days.nth for fact in days)
@@ -128,7 +128,7 @@ class _Event:
                      if _wall(span.start) <= named < _wall(span.end)), len(self.fixed))
 
 
-def _is_today(match: Match, spec: LangSpec) -> bool:
+def is_today(match: Match, spec: LangSpec) -> bool:
     """Whether the words are "today" or "this day"."""
     slots = match.slots
     if match.construction == "rel_period":

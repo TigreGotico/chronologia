@@ -1516,6 +1516,12 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
         own_hours = undated[0] if undated is not None \
             and undated[2][0] >= tokens[i].char_start else None
         day, date_end = _day_before_range(text, tokens[:i], engine, anchor, own_hours)
+        if day is None and own_hours is None and undated is not None:
+            # nl "maandagochtend in week 26 | van 9 tot 11 uur"
+            alone = _extract_undated_range(text, tokens[i:end], engine, anchor, scale_mode,
+                                           memo=memo)
+            if alone is not None:
+                day, date_end = _day_before_range(text, tokens[:i], engine, anchor, alone[0])
         if undated is not None and _is_sub_day(undated[0]) \
                 and undated[2][0] < tokens[i].char_start:
             part = next(j for j, t in enumerate(tokens)
@@ -1558,6 +1564,13 @@ def _extract_dated_range(text, tokens, engine, anchor, scale_mode, undated,
             continue
         got = _range_on_day(text, tokens[at:end], engine, anchor, start,
                             scale_mode, memo)
+        behind = next((j for j in range(i + k, end)
+                       if tokens[j].text in spec.weekdays), end)
+        if got is None and behind < end < len(tokens) and date_end == tokens[i - 1].char_end:
+            # gl "sábado desde as 2:00 ata as 5:30 | o mércores e desde as 4:00"
+            got = _range_on_day(text, tokens[at:behind], engine, anchor, start,
+                                scale_mode, memo)
+            end = end if got is None else behind
         # the last lead with a day wins: "domingo de ramos de 9 a 11" has the
         # lead word in the name of its day
         dated = None
@@ -3105,7 +3118,7 @@ def _with_hour(sub, pos, hour):
     """``sub`` with the hour at ``pos`` written on the 24-hour clock: "18:00"."""
     clock = f"{hour:02d}:00"
     return tuple(sub[:pos]) + (replace(sub[pos], text=clock, raw=clock,
-                                       is_number=False, value=None),) \
+                                       is_number=False, value=None, mention=None),) \
         + tuple(sub[pos + 1:])
 
 
@@ -3182,6 +3195,8 @@ def _clock_candidates(text, sub, engine, anchor, borrow=None, bare=False,
         if spec.counted_meridiems and (bare or pos + 1 < len(sub)):
             order = []
         hour = int(sub[pos].value) % 12
+        # it "all'una", where "una" is also an article
+        is_hour_word = any(lead.endswith(f" {sub[pos].spelled}") for lead in spec.hour_leads)
         seen = set()
         for surf in order:
             if surf in seen:
@@ -3189,6 +3204,10 @@ def _clock_candidates(text, sub, engine, anchor, borrow=None, bare=False,
             seen.add(surf)
             v = _variant_endpoint(text, _with_meridiem(sub, pos, surf),
                                   engine, anchor)
+            if v is None and not bare and is_hour_word:
+                v = _variant_endpoint(
+                    text, _with_hour(sub, pos, hour + spec.meridiems[surf]),
+                    engine, anchor)
             # de "6 abend" is the evening and leaves the 6
             if v is not None and surf != borrow and not bare \
                     and v[0].end - v[0].start > timedelta(minutes=1):
@@ -3488,11 +3507,13 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
     units = ((set(spec.units) | set(spec.singular_units))
              - spec.connectors.get("minute_noun", frozenset())
              - (set(spec.meridiems) if spec.counted_meridiems else set()))
-    # The hour word before the number opens a clock: it "dalle ore 9".
+    # The hour word before the number opens a clock: it "dalle ore 9", and so does a noon
+    # in front: pt "do meio-dia às 15 horas".
     hours = spec.connectors.get("oclock", ())
+    from_noon = any(t.text in spec.clock_landmarks for t in left_tok)
     for side in (left_tok, right_tok):
         before_number = [*(t.is_number for t in side[1:]), False]
-        if any(t.text in units and not (t.text in hours and counted)
+        if any(t.text in units and not (t.text in hours and (counted or from_noon))
                for t, counted in zip(side, before_number)):
             return None
     if "minute_noun" in spec.connectors:
@@ -3512,8 +3533,9 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
             if t.is_number:
                 break
     # a 24-hour bare hour counts only when both bounds are hours alone
-    # ("das 14 às 16"); "tra i candidati ... alle 22" pairs no range
-    glue = (set(spec.meridiems) | set(spec.connectors.get("at", ()))
+    # ("das 14 às 16", "da mezzogiorno alle 15"); "tra i candidati ... alle 22" pairs no
+    # range
+    glue = (set(spec.meridiems) | set(spec.clock_landmarks) | set(spec.connectors.get("at", ()))
             | set(spec.connectors.get("article", ()))
             | set(spec.connectors.get("oclock", ())))
     hours_only = all(t.is_number or t.text in glue
@@ -3537,6 +3559,11 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
     # "from 7 to 9 pm on friday", but not "from 8 on friday to 10 pm on sunday"
     if borrow is None and not _names_day(left_tok, spec):
         borrow = _meridiem_of_hour(right_tok, spec)
+    # it "dalle venti alle nove": a start past 12 is on the 24-hour clock, and 9 is not 21:00
+    if borrow is None and late is None \
+            and _bare_hour_pos(left_tok, spec, _BARE_HOUR_24) is not None \
+            and _bare_hour_pos(right_tok, spec) is not None:
+        return None
     bare = _is_bare_pair(left_tok, right_tok, spec)
     lone = bare and _is_lone_pair(text, left_tok, right_tok, engine, anchor)
     rights = _clock_candidates(text, right_tok, engine, anchor, bare=bare,
