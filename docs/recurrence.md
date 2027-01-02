@@ -12,7 +12,7 @@ This page answers: how do I write, read and expand a rule that repeats?
 
 "Every third Tuesday." "The last Monday of May." "Friday the 13th." These are *recurrence rules*, a compact grammar for an unbounded set of dates. The calendar world already standardised that grammar in [RFC 5545 §3.3.10](https://www.rfc-editor.org/rfc/rfc5545#section-3.3.10) (the iCalendar `RRULE`). So chronologia speaks it directly, and evaluates it as pure Julian-Day-Number arithmetic over `AstroDate` / `DateSpan`.
 
-Expansion is integer math on the JDN hub. A yearly rule runs the same in the year 2025, the year −500 and the year 50000. There is no `datetime` window and nothing overflows.
+Expansion is integer arithmetic on [day numbers](getting-started.md#the-one-big-idea-give-every-day-a-number). A yearly rule runs the same in the year 2025, the year −500 and the year 50000. There is no `datetime` window and nothing overflows.
 
 ## The golden rule: every third Tuesday
 
@@ -24,6 +24,10 @@ third_tuesday = parse_rrule("FREQ=MONTHLY;BYDAY=TU;BYSETPOS=3")
 
 for span in occurrences(third_tuesday, AstroDate(2025, 1, 1), count=4):
     print(span.start.date())
+# 2025-01-21
+# 2025-02-18
+# 2025-03-18
+# 2025-04-15
 ```
 
 `BYDAY=TU` expands each month to its Tuesdays. `BYSETPOS=3` then keeps the third one. Every occurrence comes back as a **day-wide `DateSpan`**, a whole calendar day, `[start, start+1 day)`, so it drops straight into the rest of chronologia (`span.start`, `span.contains(...)`, `span.overlaps(...)`).
@@ -39,13 +43,16 @@ labor_day = every("yearly", bymonth=9, byday="1MO")          # 1st Mon of Sep
 thanksgiving = nth_weekday_of_month(4, "TH", month=11)        # 4th Thu of Nov
 spring_bank = last_weekday_of_month("MO", month=5)           # last Mon of May
 
-print(labor_day.to_string())
+print(labor_day.to_string())  # FREQ=YEARLY;BYMONTH=9;BYDAY=1MO
 for name, rule in [("Labor Day", labor_day),
                    ("Thanksgiving", thanksgiving),
                    ("UK spring bank", spring_bank)]:
     days = [s.start.date() for s in occurrences(rule, AstroDate(2025, 1, 1),
                                                 count=1)]
     print(name, days[0])
+# Labor Day 2025-09-01
+# Thanksgiving 2025-11-27
+# UK spring bank 2025-05-26
 ```
 
 Every rule round-trips through `to_string()` / `parse_rrule`, so the pythonic form and the RFC string are interchangeable.
@@ -69,6 +76,10 @@ leap = parse_rrule("FREQ=YEARLY;COUNT=3")
 # 2024-02-29, 2028-02-29, 2032-02-29
 print([s.start.date() for s in occurrences(leap, AstroDate(2024, 2, 29))])  # [datetime.date(2024, 2, 29), datetime.date(2028, 2, 29), datetime.date(2032, 2, 29)]
 ```
+
+![In 2023, a rule for the 31st gives seven dates: January, March, May, July, August, October and December. The other five months have no 31st. A rule for the last day gives a date in all twelve months.](img/month_end.png)
+
+`img/plot_time.py` makes this figure from the dates of the two rules.
 
 If you want "the last day of the month" *whatever* its length, name that instead. `BYMONTHDAY=-1` counts back from the end:
 
@@ -114,10 +125,10 @@ forever = parse_rrule("FREQ=WEEKLY;BYDAY=MO")
 try:
     list(occurrences(forever, AstroDate(2025, 1, 1)))
 except ValueError as exc:
-    print("refused:", "unbounded" in str(exc))
+    print("refused:", "unbounded" in str(exc))  # refused: True
 
 # Bound it with a count or an until and it runs:
-print(len(list(occurrences(forever, AstroDate(2025, 1, 1), count=5))))
+print(len(list(occurrences(forever, AstroDate(2025, 1, 1), count=5))))  # 5
 ```
 
 ## DTSTART is strict here (a deliberate dateutil difference)
@@ -148,7 +159,7 @@ Deliberately **out of scope**: the sub-day *frequencies*, `FREQ=HOURLY` / `MINUT
 try:
     parse_rrule("FREQ=HOURLY;COUNT=3")
 except ValueError as exc:
-    print("sub-day rejected:", "out of scope" in str(exc))
+    print("sub-day rejected:", "out of scope" in str(exc))  # sub-day rejected: True
 ```
 
 ## Movable feasts: `HolidayRecurrence`
@@ -165,7 +176,7 @@ print([d.start.year for d in dates])   # [2026, 2027]
 try:
     easter.to_string()
 except ValueError as exc:
-    print("no RRULE:", "movable feast" in str(exc))
+    print("no RRULE:", "movable feast" in str(exc))  # no RRULE: True
 ```
 
 A movable feast takes an inclusive `until` bound. The method `occurrences` stops there when the call passes no `until`. A bound in the call wins over the bound on the object. The method `to_json` writes the bound as an ISO 8601 string only when it is set.
@@ -200,7 +211,7 @@ print([d.start.month for d in dates])  # [1, 2, 4, 4, 4, 5, 6, 6, 8, 10, 11, 12,
 try:
     pt.to_string()
 except ValueError as exc:
-    print("no RRULE:", "jurisdiction holiday set" in str(exc))
+    print("no RRULE:", "jurisdiction holiday set" in str(exc))  # no RRULE: True
 ```
 
 `extract_recurrence` reads the "every [public] holiday in <jurisdiction>" frame (and its per-locale equivalents, e.g. Portuguese "todos os feriados em Portugal" / "cada feriado de Portugal") straight into this object. An unrecognised jurisdiction name simply does not match, never a guess.

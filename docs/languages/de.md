@@ -157,6 +157,10 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
     >>> extract_timespan('vierzehn Tage', "de", anchor) is None
     True
 
+## Saying dates and times as words
+
+[Speaking dates, times, years and lengths of time](../spoken.md#german) shows what `chronologia.spoken` writes in German.
+
 ## Known limits
 
 Each line is an open issue with a strict `xfail` test for this language. The lines are grouped by topic. An example names the reader that produced it, the language and the anchor date, and shows what that reader gives on the test's own phrase.

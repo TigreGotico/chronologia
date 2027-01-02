@@ -73,9 +73,9 @@ assert MarsDate.from_msd(1000.25).hour == 6
 
 This is the same idea as [decimal time of the French Revolution](timezones.md): rescale one day into fixed units. Here the day is the sol, not the Earth day. MTC is the pure sol fraction. It is *not* the Mars24 "Mean Solar Time" figure, which carries an extra ~83-second prime-meridian offset.
 
-## The hub was never about Earth
+## Counting units other than the Earth day
 
-Strip the labels off the Julian Day Number and nothing in it is about Earth or about days. It *counts a periodic unit from an epoch on one shared instant line*. A day, a sol, anything that ticks a steady length of time , fits the same shape. That shape is a `TimeAxis`, and it is the real hub this library was hiding all along.
+Every calendar of this library converts through the [Julian Day Number](getting-started.md#the-one-big-idea-give-every-day-a-number), which counts days from a fixed start. Nothing in that idea needs the Earth: a sol is also a steady length of time that can be counted from a start. A `TimeAxis` holds both facts, the unit and the start.
 
 ```python
 from chronologia import AXES, AstroDate
@@ -87,7 +87,7 @@ assert AXES["earth_day"].count_from_tt(AstroDate(2000, 1, 1, 12)) == 2451545.0
 assert AXES["mars_sol"].unit_seconds > 86400          # a sol is longer than a day
 ```
 
-The `earth_day` axis changes nothing. Earth timekeeping stays on `AstroDate` and the JDN hub. The axis is byte-identical to it, but it stops Earth from being a special case. For `mars_sol` (and any future body) the axis is where the count actually lives. Exchange between axes runs through **TT** (Terrestrial Time, `TAI + 32.184 s`). The leap-second module was the down payment on that bridge.
+The `earth_day` axis gives the same count as the Julian Date, so Earth dates stay on `AstroDate` and the day number. For `mars_sol` the axis holds the count. Exchange between axes runs through **TT** (Terrestrial Time, `TAI + 32.184 s`).
 
 ## The Darian calendar
 
@@ -127,7 +127,6 @@ assert abs(sol1000.width.total_seconds() - 88775.244) < 0.01   # one sol wide
 
 # Sol 0 is Curiosity's landing sol; Spirit counts from Sol 1 instead.
 assert mission_sol("curiosity", 0).start == AstroDate(2012, 8, 6, 5, 17, 57)
-assert mission_sol("spirit", 0) if False else True             # Spirit has no Sol 0
 ```
 
 Asking a mission for a sol it never had is an error, not a guess:
@@ -137,14 +136,16 @@ from chronologia import mission_sol
 import pytest
 
 with pytest.raises(ValueError):
-    mission_sol("spirit", 0)          # MER counts from Sol 1
+    # Spirit counts from Sol 1
+    mission_sol("spirit", 0)
 with pytest.raises(KeyError):
-    mission_sol("sojourner", 5)       # not a registered mission
+    # not a registered mission
+    mission_sol("sojourner", 5)
 ```
 
 ## Relativity, honestly
 
-Every conversion here is stated in Terrestrial Time and is accurate to about a millisecond. That is a deliberate boundary, not an oversight. The periodic difference between TT and Barycentric Dynamical Time (TDB) is at most ~1.6 ms (Allison & McEwen 2000). That sets the floor of what these numbers mean. The light-time delay between Earth and Mars, minutes, varying with orbit, is a real effect.
+Every conversion here is stated in Terrestrial Time and is accurate to about a millisecond. That is a deliberate boundary, not an oversight. The periodic difference between TT and Barycentric Dynamical Time (TDB) is at most ~1.6 ms (Allison & McEwen 2000). No number here is more exact than that. The light-time delay between Earth and Mars, minutes, varying with orbit, is a real effect.
 
 But it belongs in a `DateSpan`'s *width* (an honest error bar), never silently folded into an instant. Full general-relativistic proper time is out of scope. A clock on Mars ticks at its own rate relative to a clock on Earth. Computing that rate needs an ephemeris and a spacetime metric, not a calendar.
 
@@ -169,7 +170,8 @@ import pytest
 print(LTC_STATUS.status)                 # mandated_unpublished
 print(LTC_STATUS.drift_microseconds_per_day)   # 58.7
 with pytest.raises(NotImplementedError):
-    ltc_offset(AstroDate(2030, 1, 1))    # names the pending standard, cites the source
+    # the message names the pending standard and cites the source
+    ltc_offset(AstroDate(2030, 1, 1))
 ```
 
 ## Cosmology: the deepest time
@@ -234,7 +236,7 @@ On this scale all of recorded history is the last few seconds before midnight.
 | Mars Sol Date | `MarsDate.from_earth`, `msd_from_tt` | `(JD_TT − 2405522.0028779)/1.0274912517` |
 | Coordinated Mars Time | `MarsDate` MTC fields, `__str__` | 24 stretched hours over the sol |
 | UTC → Terrestrial Time | `utc_to_tt` / `tt_to_utc` | `TT = TAI + 32.184 s` |
-| Generalized hub | `TimeAxis`, `AXES` | `earth_day` (JDN), `mars_sol` (MSD) |
+| Count of a unit from a start | `TimeAxis`, `AXES` | `earth_day` (JDN), `mars_sol` (MSD) |
 | Darian calendar | `darian.date`, `darian.from_msd`, `DarianDate` | Gangale, *The Darian Calendar for Mars* |
 | Mission sol counts | `mission_sol`, `MISSION_ERAS` | NASA mission pages / *Timekeeping on Mars* |
 | Lunar cycle / LTC status | `AXES["lunar"]`, `LTC_STATUS`, `ltc_offset` | Wikipedia "Coordinated Lunar Time" (2024 OSTP directive) |

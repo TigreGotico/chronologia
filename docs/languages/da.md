@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: where each construction of the Danish locale comes from, what it refuses and which questions a native speaker would settle
-source: chronologia/locale/da/lang.json, chronologia/locale/da/*.voc, chronologia/extract/numlayer.py:NUMTAG_LANGS, test/nl_corpus_da/, test/test_xfail_open_issues_*.py
+source: chronologia/locale/da/lang.json, chronologia/locale/da/spoken.json, chronologia/locale/da/*.voc, chronologia/extract/numlayer.py:NUMTAG_LANGS, test/nl_corpus_da/, test/test_xfail_open_issues_*.py
 generated: no
 verify: .venv/bin/python -m doctest docs/languages/da.md && .venv/bin/python -c 'exec("import ast,re,sys\nfrom datetime import datetime\nfrom chronologia import extract_timespan\np=sys.argv[1];sk=set(sys.argv[2:]);c=re.search(r\"/(\\w+)\\.md$\",p)[1];t=open(p).read()\npr=re.sub(r\"\\s+\",\" \",re.split(r\"-{2}>\",t,maxsplit=1)[1].split(\"\\n## Checked examples\\n\")[0]);A=datetime(2017,6,27,13,4);bad=0;cl=set();R=set();W=[]\ndef mask(m):\n    W.append(m[1].replace(\"\\x01\",\" \")); return \"\\u27e6%d\\u27e7\"%(len(W)-1)\npm=re.sub(r\"`([^`]*)`\",lambda m:mask(re.match(r\"`([^`]*)`\",m[0].replace(\". \",\".\\x01\"))),pr)\nG=r\"((?:\\u27e6\\d+\\u27e7(?:,| and| or|, and)? ?)+)\"\ndef phr(g): return [W[int(i)] for i in re.findall(r\"\\u27e6(\\d+)\\u27e7\",g) if re.search(r\"[^\\W_]\",W[int(i)])]\nfor s in re.split(r\"(?<=[.!?])\\s+\",pm):\n    for m in re.finditer(G+r\"[^\\u27e6\\d]{0,60}?(?<![\\d:\\u2013-])(\\d\\d):(\\d\\d)(?![\\d\\u2013-]|:\\d)\",s):\n        if s[m.end():m.end()+1] in \"\\u2013-\": continue\n        for ph in phr(m[1]):\n            if ph[0]==\"-\" or \"\\u2026\" in ph or \"<\" in ph or ph+\"@\"+m[2]+\":\"+m[3] in sk: continue\n            r=extract_timespan(ph,c,A)\n            if not(r and r[0].start.minute==int(m[3]) and r[0].start.hour%12==int(m[2])%12): bad=1;print(\"clock\",ph,m[2]+\":\"+m[3])\n    if re.search(r\"returns? nothing|returns? \\u27e6\\d+\\u27e7|refus(?:es|e|ed)\\b|(?:is|are) refused|(?:does|do) not resolve|fails? to resolve\",s): R|=set(phr(s))\n    for m in re.finditer(G+r\"\\s*(?:both |each |all |also |still )?(?:returns? nothing|returns? \\u27e6\\d+\\u27e7|refus(?:es|e|ed)\\b|(?:is|are) refused|(?:does|do) not resolve|fails? to resolve)\",s):\n        if \"None\" in m[0] or \"nothing\" in m[0] or \"refus\" in m[0] or \"resolve\" in m[0]: cl|=set(phr(m[1]))\nfor x in cl:\n    if extract_timespan(x,c,A) is not None: bad=1;print(\"refusal not None\",x)\nex={ast.literal_eval(x) for x in re.findall(r\"^\\s*>>> extract_timespan\\((.+?), \\\"\\w+\\\", anchor\\) is None\\n\\s+True$\",t,re.M)}\nif cl-ex: bad=1;print(\"no doctest\",cl-ex)\nif ex-R: bad=1;print(\"doctest without a refusal sentence\",ex-R)\nif sk: print(\"skipped:\",sorted(sk))\nsys.exit(bad)\n")' docs/languages/da.md 'fem over halv ti@09:35' 'kun op til et halvt døgn@18:49' morgen@05:00 'til@12:00' && .venv/bin/python -c 'exec("import re,sys\nfrom datetime import datetime\nimport chronologia as C\ndef mins(d):\n    return (\"%.6f\" % (d.total_seconds() / 60)).rstrip(\"0\").rstrip(\".\")\ndef rem(r):\n    return \" and \\x60%s\\x60 left over\" % r if r else \"\"\ndef out(rd, tx, lg, an):\n    f = getattr(C, rd)\n    r = f(tx, lg, anchor=an) if rd == \"extract_duration\" else f(tx, lg, an)\n    if rd == \"extract_timespan\":\n        if r is None: return \"no reading\"\n        return \"%s to %s%s\" % (r.span.start.datetime().strftime(\"%Y-%m-%d %H:%M\"), r.span.end.datetime().strftime(\"%Y-%m-%d %H:%M\"), rem(r.remainder))\n    if rd == \"extract_duration\":\n        if r is None: return \"no length\"\n        return \"a length of %s min%s\" % (mins(r.duration), rem(r.remainder))\n    if rd == \"extract_event\":\n        if r is None: return \"no event\"\n        return \"start %s, length %s, %s\" % (r.span.start.datetime().strftime(\"%Y-%m-%d %H:%M\"), \"none\" if r.duration is None else mins(r.duration) + \" min\", \"summary \\x60%s\\x60\" % r.summary if r.summary else \"no summary\")\n    if r is None: return \"no rule\"\n    return \"the rule \\x60%s\\x60%s\" % (r.recurrence.to_string(), rem(r.remainder))\n\np=sys.argv[1]\nt=open(p).read()\nm=re.search(r\"\\n## Known limits\\n(.*?)(?=\\n---\\n|\\Z)\",t,re.S)\nbad=0\nn=0\ntot=0\nfor ln in (m[1].split(\"\\n\") if m else []):\n    if \"Example (\" not in ln: continue\n    tot+=1\n    g=re.search(r\"Example \\(reader \\x60(\\w+)\\x60, lang \\x60([\\w-]+)\\x60, anchor (\\d{4}-\\d\\d-\\d\\d \\d\\d:\\d\\d)\\): \\x60([^\\x60]+)\\x60 gives (.+?)\\. \\[#\\d+\\]\",ln)\n    if not g:\n        bad=1\n        print(\"example line does not parse:\",ln[:80])\n        continue\n    n+=1\n    o=out(g[1],g[4],g[2],datetime.strptime(g[3],\"%Y-%m-%d %H:%M\"))\n    if o!=g[5]:\n        bad=1\n        print(\"limit differs\",g[4],\"|\",g[5],\"|\",o)\nprint(\"known limits checked:\",n,\"of\",tot)\nsys.exit(bad)\n")' docs/languages/da.md
 see: docs/languages/index.md, docs/extraction.md
@@ -144,6 +144,29 @@ Each example below runs as a doctest with a fixed anchor, so the output does not
     True
     >>> extract_timespan('i morges', "da", anchor) is None
     True
+
+## Saying dates and times as words
+
+`chronologia.spoken` writes Danish from `chronologia/locale/da/spoken.json`. [Saying a date](../spoken.md) explains the calls.
+
+Danish dates have no joiner, and the day is an ordinal for every day: `første maj`, `enogtyvende maj`. The article `den` belongs to the text around the date, except after the weekday of a standalone date (`onsdag den fjerde marts`). The year 1100 to 1999 reads as hundreds with `og` before the rest (`nitten hundrede og fjorten`), and every other year is one cardinal (`to tusind og seksogtyve`). The 1 of a year is the neuter `et` (`to tusind og et`). The phrase style names the next hour after `halv`, `kvart i` and `fem i halv`. It says `fem over`, `kvart over`, `tyve over`, `fem i halv`, `halv`, `fem over halv`, `tyve i`, `kvart i` and `fem i` for the minutes 5, 15, 20, 25, 30, 35, 40, 45 and 55. Every other minute reads the hour and the minutes (`otte tolv`, `otte nul fire`). The hour 1 is `et`. The word `klokken` belongs to the text around the time. The day periods are `om natten`, `om morgenen`, `om formiddagen` (from 9:30), `om eftermiddagen` and `om aftenen` (from 18:00), and 12:00 with a period is `middag`. The `units` style has no Danish reading and raises `UnsupportedForm`.
+
+```python
+from chronologia.spoken import spoken_date, spoken_time, spoken_year
+
+print(spoken_date("da", day=1, month=5, year=2026))                          # første maj to tusind og seksogtyve
+print(spoken_date("da", day=21, month=3, year=2026, weekday=5))              # lørdag enogtyvende marts to tusind og seksogtyve
+print(spoken_date("da", day=4, month=3, weekday=2, standalone=True))         # onsdag den fjerde marts
+print(spoken_year("da", 1914))                                               # nitten hundrede og fjorten
+print(spoken_time("da", 14, 30))                                             # fjorten tredive
+print(spoken_time("da", 13, 30, clock="12h", style="phrase"))                # halv to
+print(spoken_time("da", 8, 25, clock="12h", style="phrase"))                 # fem i halv ni
+print(spoken_time("da", 8, 35, clock="12h", style="phrase"))                 # fem over halv ni
+print(spoken_time("da", 9, 45, clock="12h", style="phrase"))                 # kvart i ti
+print(spoken_time("da", 8, 12, clock="12h", style="phrase"))                 # otte tolv
+print(spoken_time("da", 17, 45, clock="12h", style="phrase", period=True))   # kvart i seks om eftermiddagen
+print(spoken_time("da", 12, 0, clock="12h", period=True))                    # middag
+```
 
 ## Known limits
 
