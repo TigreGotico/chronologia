@@ -38,6 +38,8 @@ To read a phrase, call `extract_timespan` with the phrase, the locale code and a
 
 **The determiners** `šis` (this), `praeitas` (last) and `kitas` (next) ship in their full non-pronominal declensions from Wiktionary. The bare accusative is the ordinary "in" or "during" form: `šią savaitę` is this week.
 
+**The n-th weekday of a month** puts the month between the ordinal and the weekday: `pirmąjį gegužės sekmadienį` is the first Sunday of May. The Lithuanian Wikipedia writes it so in its articles on Mother's Day and Father's Day. The week, the day and the weekend take the same order.
+
 **The clock** has two constructions. `pusė` plus the genitive of the coming hour gives the half hour (`pusė trijų` is 02:30, `pusė aštuonių` is 07:30) with `bare_half_to` in `lang.json` rolling the named hour back. `be` plus the genitive counts down toward the named hour: `be penkių trys` is 02:55. Wiktionary supplies both function words in the right government (`be` "without", with the genitive, `pusė` "half"), and Talkpal's guide to telling time in Lithuanian supplies the worked examples.
 
 **Day parts** take their band boundaries from the CLDR 47 day-period chart for `lt`, transcribed in `chronologia/dayparts.py`, and ship as the CLDR period name plus the adverbial case the deictic phrase uses, declined from Wiktionary: `rytas` / `rytą` / `ryte`. The parallel sets for afternoon, evening and night. Midnight and noon are `vidurnaktis` and `vidurdienis`.
@@ -55,6 +57,8 @@ To read a phrase, call `extract_timespan` with the phrase, the locale code and a
 ## What refuses
 
 A test pins each refusal.
+
+**The hour with `valandą`.** `trečią valandą` (at three o'clock) is not read as a clock, and it stays in the remainder. It is never a length of three hours.
 
 **Calendar quarters.** `pirmasis ketvirtis`, `antras ketvirtis` and the bare `ketvirtis` all refuse. No quarter vocabulary was attested.
 
