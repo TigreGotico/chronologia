@@ -15,6 +15,8 @@ from datetime import datetime
 from typing import Optional, Tuple
 
 from chronologia.extract.compiler import ConstructionCompiler
+from chronologia.extract.constraints.read import read_event
+from chronologia.extract.constraints.values import LeftOut
 from chronologia.extract.matcher import MatchCandidate, ConstructionMatcher
 from chronologia.extract.model import LangSpec, Match, Resolution, Token
 from chronologia.extract.pipeline import prematch_tokens, require_text
@@ -42,6 +44,8 @@ class ExplainTrace:
     tokens: Tuple[Token, ...]
     winners: Tuple[WonMatch, ...]
     losers: Tuple[LostMatch, ...]
+    #: the winners that the time of the text does not use, each with its reason
+    left_out: Tuple[LeftOut, ...] = ()
 
     def report(self) -> str:
         lines = [f"text: {self.text!r}",
@@ -58,6 +62,9 @@ class ExplainTrace:
         for lost in self.losers:
             lines.append(f"  lost  {lost.match.construction} "
                          f"span={lost.match.span}: {lost.reason}")
+        for left in self.left_out:
+            lines.append(f"  left out  {left.match.construction} "
+                         f"span={left.match.span}: {left.reason}")
         return "\n".join(lines)
 
     def __str__(self) -> str:
@@ -110,7 +117,9 @@ def explain(text: str, spec: LangSpec, anchor: datetime) -> ExplainTrace:
     losers = tuple(LostMatch(c.match, _VETOED if id(c) in vetoed
                              else _reason(c, selected))
                    for c in candidates if id(c) not in chosen)
-    return ExplainTrace(text, tokens, winners, losers)
+    resolved = [(won.match, won.resolution) for won in winners if won.resolution]
+    reading = read_event(resolved, spec, tokens, anchor, text)
+    return ExplainTrace(text, tokens, winners, losers, reading.left_out if reading else ())
 
 
 def _safe_resolve(resolver, match, anchor):

@@ -30,6 +30,11 @@ NEW_CLAUSE = "G5"       # two events
 FILLS_KIND = "G6"       # one event
 UNDECIDED = "G7"        # two events
 
+#: what a boundary says of the time that it parts from the reading, for ``explain()``
+APART = {SENTENCE_END: "in another sentence", TWO_CLOCKS: "another clock",
+         NOTHING_SHARED: "on another day or at another hour",
+         NEW_CLAUSE: "in another clause", UNDECIDED: "no rule joins it to the time"}
+
 
 def split_events(facts: Sequence[Fact], tokens: Sequence[Token], words: Words,
                  text: str) -> Tuple[List[Event], List[str]]:

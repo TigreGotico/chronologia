@@ -14,7 +14,8 @@ from chronologia.extract.constraints.days import (day_numbers, day_set, is_insta
                                                   is_of_unread_noun, on_date,
                                                   weekday_facts)
 from chronologia.extract.constraints.parts import is_night, is_this_behind, part_facts
-from chronologia.extract.constraints.values import DAY_BREAK, DaySet, Fact, Kind
+from chronologia.extract.constraints.values import (DAY_BREAK, IS_COUNT, NO_YEAR, REPEATS,
+                                                     UNREAD_NOUN, DaySet, Fact, Kind, LeftOut)
 from chronologia.extract.constraints.words import is_repeated, touches, words_of
 from chronologia.extract.model import LangSpec, Match, Resolution, Token
 from chronologia.extract.resolver import Resolver
@@ -25,26 +26,30 @@ _CLOCKS = frozenset({"clock_time", "military_time", THIS_PART, "subdivision_time
 
 def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
              tokens: Sequence[Token], anchor: datetime,
-             text: Optional[str] = None, as_written: bool = False) -> List[Fact]:
-    """The facts of every match, in the order of the text; for ``as_written`` see
-    :func:`~chronologia.extract.constraints.read.read_event`.
+             text: Optional[str] = None, as_written: bool = False
+             ) -> Tuple[List[Fact], List[LeftOut]]:
+    """The facts of every match, in the order of the text, and the matches that give none;
+    for ``as_written`` see :func:`~chronologia.extract.constraints.read.read_event`.
 
     "Tonight" gives two facts with the same ``match``, a day and a part of the day.  "Next
     week" and "in an hour" are a day fact that holds its span as it is.  A part of the day
     is a word of the DAY; the caller takes :meth:`PartOfDay.on_the_date` where it is not.
     """
     facts: List[Fact] = []
+    left_out: List[LeftOut] = []
     resolved = _holidays_of_years(resolved, spec, tokens)
     for match, resolution in sorted(resolved, key=lambda pair: pair[0].span):
         if match.construction in _CLOCKS:
             others = [other for other, _ in resolved if other is not match]
             own = _own_words(match, resolution, spec, tokens)
             if own is None:
+                left_out.append(LeftOut(match, UNREAD_NOUN))
                 continue
             match, resolution = own
-            if not counts_next_word(match, spec, tokens, others) \
-                    and not (others and is_other_count(
-                        match, spec, tokens, text, others, as_written)):
+            if counts_next_word(match, spec, tokens, others) or others and is_other_count(
+                    match, spec, tokens, text, others, as_written):
+                left_out.append(LeftOut(match, IS_COUNT))
+            else:
                 facts += clock_facts(match, resolution, spec, tokens, anchor, text, others)
                 if anchor.hour >= DAY_BREAK and match.span[0] \
                         and tokens[match.span[0] - 1].text in {
@@ -54,10 +59,10 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
                     facts.append(Fact(Kind.DAY, match, resolution, days=today))
         elif match.construction == "relative_offset" and len(resolved) > 1 \
                 and _is_minutes_to(match, spec, tokens):
-            continue
+            left_out.append(LeftOut(match, IS_COUNT))
         elif match.construction == "month_day_ref" \
                 and is_of_unread_noun(match, resolved, tokens, words_of(spec)):
-            continue
+            left_out.append(LeftOut(match, UNREAD_NOUN))
         elif match.construction == "daypart_ref":
             facts += _part_beside(match, resolution, resolved, spec, tokens, anchor)
         elif match.construction == "year_ref" and len(resolved) > 1 and match.span[0] \
@@ -69,7 +74,7 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
             facts += four_digit_clock(match, resolution, anchor)
         elif match.construction == "year_ref" and match.span == (0, 1) and len(resolved) == 2 \
                 and any(other.construction == "weekday_ref" for other, _ in resolved):
-            continue    # no year of a weekday: "1500 on friday"
+            left_out.append(LeftOut(match, NO_YEAR))    # "1500 on friday"
         elif (match.construction == "rel_period"
               or match.construction in ("weekday_ref", "holiday_ref")
               and any(spec.units.get(token.text) == "day" for token in tokens[slice(*match.span)])) \
@@ -77,7 +82,7 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
                 and any(other.construction in _CLOCKS for other, _ in resolved):
             # fr "à midi chaque jour cette semaine" is not today, and "every day before
             # friday at 8" not thursday
-            continue
+            left_out.append(LeftOut(match, REPEATS))
         else:
             match, resolution = _with_word_of_month(match, resolution, tokens, spec)
             days = day_set(match, resolution, spec, anchor)
@@ -90,7 +95,9 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
                       if match.construction == "weekday_ref" else [fact])
     facts = noon_as_part(facts, spec, tokens)
     facts += day_numbers(facts, resolved, spec, tokens, anchor, text)
-    return [replace(fact, as_written=True) for fact in facts] if as_written else facts
+    if as_written:
+        facts = [replace(fact, as_written=True) for fact in facts]
+    return facts, left_out
 
 
 def _is_minutes_to(match: Match, spec: LangSpec, tokens: Sequence[Token]) -> bool:

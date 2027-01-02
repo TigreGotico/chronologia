@@ -20,7 +20,7 @@ def facts_of(text, lang, anchor=MONDAY):
     engine = _timespan_engine(lang)
     tokens = prematch_tokens(text, engine.spec)
     resolved, _ = _compose_core(tokens, engine, anchor, text=text)
-    found = facts.facts_of(resolved, engine.spec, tokens, anchor, text)
+    found, _ = facts.facts_of(resolved, engine.spec, tokens, anchor, text)
     return without_short_stops(tokens, found, engine.spec, text), words_of(engine.spec), found
 
 

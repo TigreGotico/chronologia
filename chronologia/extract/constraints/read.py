@@ -12,13 +12,13 @@ from chronologia.extract.constraints.facts import facts_of
 from chronologia.extract.constraints.gaps import (MONTH, WEEK, Event, dates_a_noun,
                                                   has, is_morning, is_of_the_deed,
                                                   names_period, weeks_with)
-from chronologia.extract.constraints.groups import (is_governed, main_event,
+from chronologia.extract.constraints.groups import (APART, is_governed, main_event,
                                                      part_belongs_to, split_events)
 from chronologia.extract.constraints.nights import holds_clock, late_night
 from chronologia.extract.constraints.solve import SMALL_HOURS_END, solve
-from chronologia.extract.constraints.values import (NO_SINGLE_DAY, OTHER_WEEKDAY,
-                                                     DaySet, EventMatch, Fact, Kind,
-                                                     Solution)
+from chronologia.extract.constraints.values import (NO_SINGLE_DAY, NOT_ITS_DAY,
+                                                     OTHER_WEEKDAY, DaySet, EventMatch,
+                                                     Fact, Kind, LeftOut, Solution)
 from chronologia.extract.constraints.words import (Words, is_repeated,
                                                     without_short_stops, words_of)
 from chronologia.extract.model import LangSpec, Match, Resolution, Token
@@ -35,6 +35,7 @@ class Reading(NamedTuple):
     resolution: Resolution
     joining: Set[int]       # the positions of the function words that it takes
     match: Match            # the one that represents it
+    left_out: Tuple[LeftOut, ...] = ()      # the other times of the text
 
 
 def read_event(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
@@ -45,36 +46,56 @@ def read_event(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
     ``as_written`` is for an end of a range and the hours of a rule: the other end or the
     rule sets the day and the half of the day, so "8" is 08:00 and "morning" is today's.
     """
-    facts = facts_of(resolved, spec, tokens, anchor, text, as_written)
+    facts, left_out = facts_of(resolved, spec, tokens, anchor, text, as_written)
     if not facts:
         return None
     if all(fact.match is facts[0].match for fact in facts):
-        if as_written:
-            return Reading(facts[0].resolution, set(), facts[0].match)
-        return _solved(facts, spec, tokens, anchor)
+        reading = Reading(facts[0].resolution, set(), facts[0].match) if as_written \
+            else _solved(facts, spec, tokens, anchor)
+        return reading and reading._replace(left_out=(*left_out, *reading.left_out))
     words = words_of(spec)
     tokens = without_short_stops(tokens, facts, spec, text)
-    events, _ = split_events(facts, tokens, words, text)
+    events, rules = split_events(facts, tokens, words, text)
     # "two hours before my meeting on friday at 9": the count belongs to the meeting
-    events = [event for event in events if not _counts_back(event, anchor)] or events
+    timed = [event for event in events if not _counts_back(event, anchor)] or events
     # the end of a range opens its words: "until friday | we meet this evening at 8"
-    event = events[0] if as_written else _with_later_period(
-        main_event(events, tokens, words), events, tokens, words)
-    reading = _read_one(event, events, facts, spec, tokens, anchor, text, as_written)
-    other = _in_past_period(events, tokens, words, anchor, spec)
-    if reading is None or other is None:
-        return reading
-    match = reading.match
-    return reading._replace(match=EventMatch(
-        match.construction, match.span, match.slots, match.calendar, match.doubt,
-        match.reasons, (other,)))
+    event = timed[0] if as_written else _with_later_period(
+        main_event(timed, tokens, words), timed, tokens, words)
+    reading = _read_one(event, timed, facts, spec, tokens, anchor, text, as_written)
+    if reading is None:
+        return None
+    match, other = reading.match, _in_past_period(timed, tokens, words, anchor, spec)
+    if other is not None:
+        match = EventMatch(match.construction, match.span, match.slots, match.calendar,
+                           match.doubt, match.reasons, (other,))
+    apart = _apart(event, events, facts, rules)
+    return reading._replace(match=match, left_out=(*left_out, *reading.left_out, *apart))
+
+
+def _apart(event: Event, events: Sequence[Event], facts: Sequence[Fact],
+           rules: Sequence[str]) -> List[LeftOut]:
+    """Each time of the text that is not in ``event``, and what parts it from the event."""
+    own = {id(fact.match) for fact in event}
+    held = {id(fact.match) for one in events for fact in one}
+    facts = sorted(facts, key=lambda fact: (fact.match.span, fact.kind.value))
+    # a count that gives way to the date beside it stands at no boundary
+    order = {id(fact.match): fact.match for fact in facts
+             if fact.kind is Kind.CLOCK or id(fact.match) in held}
+    found = [LeftOut(fact.match, NOT_ITS_DAY) for fact in facts if id(fact.match) not in order]
+    first = next(at for at, key in enumerate(order) if key in own)
+    for at, (key, match) in enumerate(order.items()):
+        if key not in own:
+            between = rules[min(at, first):max(at, first)]
+            found.append(LeftOut(match, next(
+                (APART[rule] for rule in between if rule in APART), NOT_ITS_DAY)))
+    return found
 
 
 def read_events(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
                 anchor: datetime, text: str) -> List[Tuple[List[Match], Optional[Reading]]]:
     """Every event of a text, as its own matches and its time; the time is ``None`` when
     its facts contradict each other."""
-    facts = facts_of(resolved, spec, tokens, anchor, text)
+    facts, _ = facts_of(resolved, spec, tokens, anchor, text)
     words = words_of(spec)
     tokens = without_short_stops(tokens, facts, spec, text)
     events, _ = split_events(facts, tokens, words, text)
@@ -154,7 +175,8 @@ def _solved(event: Sequence[Fact], spec: LangSpec, tokens: Sequence[Token],
     joining = _joining_words(taken, tokens, words_of(spec), spec) - consumed \
         if len({id(fact.match) for fact in event}) > 1 else set()
     return Reading(Resolution(solution.span, tuple(sorted(consumed))), joining,
-                   min(solution.used, key=lambda fact: fact.kind.value).match)
+                   min(solution.used, key=lambda fact: fact.kind.value).match,
+                   tuple(LeftOut(fact.match, reason) for fact, reason in solution.unused))
 
 
 def _in_past_period(events: Sequence[Event], tokens: Sequence[Token], words: Words,

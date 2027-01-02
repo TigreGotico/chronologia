@@ -37,7 +37,7 @@ def read(monkeypatch):
         extract_timespan(text, lang, anchor)
         # a range reader can try a part of the text first
         resolved, spec, tokens = max(calls, key=lambda call: len(call[0]))
-        group = with_clock_parts(facts_of(resolved, spec, tokens, anchor, text), tokens,
+        group = with_clock_parts(facts_of(resolved, spec, tokens, anchor, text)[0], tokens,
                                  words_of(spec))
         assert group
         return [f"{solution.span.start.datetime():%Y-%m-%d %H:%M}" for solution in
