@@ -3112,7 +3112,7 @@ def _with_hour(sub, pos, hour):
     """``sub`` with the hour at ``pos`` written on the 24-hour clock: "18:00"."""
     clock = f"{hour:02d}:00"
     return tuple(sub[:pos]) + (replace(sub[pos], text=clock, raw=clock,
-                                       is_number=False, value=None),) \
+                                       is_number=False, value=None, spelled=""),) \
         + tuple(sub[pos + 1:])
 
 
@@ -3495,11 +3495,13 @@ def _compose_clock_range(text, left_tok, right_tok, engine, anchor,
     units = ((set(spec.units) | set(spec.singular_units))
              - spec.connectors.get("minute_noun", frozenset())
              - (set(spec.meridiems) if spec.counted_meridiems else set()))
-    # The hour word before the number opens a clock: it "dalle ore 9".
+    # The hour word before the number opens a clock: it "dalle ore 9", and so does a noon
+    # in front: pt "do meio-dia às 15 horas".
     hours = spec.connectors.get("oclock", ())
+    from_noon = any(t.text in spec.clock_landmarks for t in left_tok)
     for side in (left_tok, right_tok):
         before_number = [*(t.is_number for t in side[1:]), False]
-        if any(t.text in units and not (t.text in hours and counted)
+        if any(t.text in units and not (t.text in hours and (counted or from_noon))
                for t, counted in zip(side, before_number)):
             return None
     if "minute_noun" in spec.connectors:
@@ -4045,8 +4047,7 @@ def _in_period_of_end(text, left_tok, left, right_tok, right, endpoint, borrowed
         return start[:4] + left[4:], right
     if start[0].start.toordinal() > right[0].start.toordinal():
         end = endpoint(right_tok[:at])
-        # the week of the start, or a word that no day takes
-        words = "" if start[0] == left[0] else render_remainder(text, list(right_tok[at:]))
+        words = render_remainder(text, list(right_tok[at:]))
         return end and (left, (end[0], f"{end[1]} {words}".strip(), *end[2:]))
     return None
 
