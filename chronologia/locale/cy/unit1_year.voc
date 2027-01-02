@@ -5,7 +5,9 @@
 # surfaces three ways depending on which numeral precedes it --
 #   blynedd   radical, after three ("tair blynedd")
 #   flynedd   soft b -> f, after two ("dwy flynedd")
-#   mlynedd   nasal b -> m, after five ("pum mlynedd")
+#   mlynedd   nasal b -> m, after 5 ("pum mlynedd"), 7, 8, 9, 10, 12 and 100
+#             (en.wikipedia.org, "Welsh numerals": pum, saith, wyth, deng and
+#             deuddeng; cy.wikipedia.org: "naw mlynedd", "Y Rhyfel Can Mlynedd")
 # all three attested: the first in running text on cy.wikipedia.org,
 # the latter two on the en.wiktionary.org entry itself.
 # Soft-mutated surfaces are listed beside the radical: Welsh changes a
