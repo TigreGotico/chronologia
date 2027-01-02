@@ -256,7 +256,7 @@ A **business day** (or working day) is a calendar day that is neither a weekend 
 
 The weekend is the locale's own two-day rest period (the `weekend_start` convention, Saturday+Sunday by default, Friday+Saturday where a locale declares it), never hard-coded. The surfaces are a per-locale fact (`marker_business.voc`: `business`/`working`, `dia útil`, `día hábil`/`laborable`, `Werktag`/`Arbeitstag`, `jour ouvrable`/`ouvré`). The counting is generic.
 
-**The holiday calendar needs a jurisdiction**. Which weekdays are public holidays is not knowable without one, so `extract_timespan` takes an optional `jurisdiction` (an ISO country code). With it, the count skips the public holidays of that jurisdiction. The shared civil-holiday engine looks them up, and this code never derives holiday data again. **Without** it, the count is *holiday-blind* and weekend-aware. But every weekday is treated as a business day. This is an honest, documented default, not an oversight.
+**The holiday calendar needs a jurisdiction**. Which weekdays are public holidays is not knowable without one, so `extract_timespan` takes an optional `jurisdiction` (an ISO country code). With it, the count skips the public holidays of that jurisdiction. The rules are those of [`holidays_for`](civil-holidays.md), which lists the holidays that the count skips. **Without** it, the count is *holiday-blind* and weekend-aware. But every weekday is treated as a business day. This is an honest, documented default, not an oversight.
 
 ```python
 from chronologia import extract_timespan
@@ -273,6 +273,10 @@ print(span.start_datetime.date())  # 2026-12-28
 # holiday-blind default: Christmas Day counts as an ordinary weekday
 span, _ = extract_timespan("in 2 business days", "en", anchor)
 print(span.start_datetime.date())   # 2026-12-25
+
+# 10 June is a public holiday in Portugal
+span, _ = extract_timespan("in 2 business days", "en", datetime(2027, 6, 9), jurisdiction="PT")
+print(span.start_datetime.date())   # 2027-06-14
 
 # "the next working day" == N=1
 span, _ = extract_timespan("the next working day", "en", anchor, jurisdiction="PT")

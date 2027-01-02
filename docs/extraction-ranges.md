@@ -11,11 +11,19 @@ see: docs/extraction.md, docs/extraction-dates.md, docs/rulings.md
 This page answers: how does a phrase with two ends, or one end and the present, become one span?
 
 ```python
-from datetime import datetime, timedelta
+from datetime import datetime
 from chronologia import extract_timespan
 
-anchor = datetime(2017, 6, 27, 13, 4)   # a Tuesday afternoon; the examples below reuse it
+anchor = datetime(2027, 6, 7, 9, 0)  # a Monday
+
+span, _ = extract_timespan("from 3 to 7 july", "en", anchor)
+print(span.start_datetime.date(), span.end_datetime.date())   # 2027-07-03 2027-07-08
+
+span, _ = extract_timespan("until friday", "en", anchor)
+print(span.start_datetime, span.end_datetime)                 # 2027-06-07 09:00:00 2027-06-12 00:00:00
 ```
+
+The end of a span is exclusive: "from 3 to 7 july" ends at the start of 8 July. "Until friday" starts at the anchor and includes all of Friday.
 
 A range framed with "from A to B" or "between A and B" has two endpoints. It runs from the start of the left endpoint to the end of the right endpoint:
 
@@ -92,10 +100,13 @@ They are not open ranges that run to the anchor. The named limit is included. Th
 **Open-ended ranges** name a single endpoint and pin the other edge to the anchor. The named endpoint keeps the closed-range convention. The *until* endpoint contributes its end, and the span includes it in full, like the right endpoint of "from A to B". The *since* endpoint contributes its start:
 
 ```python
-extract_timespan("until friday", "en", datetime(2017, 6, 27, 13, 4))[0]
-# [2017-06-27 13:04, 2017-07-01)  -- the anchor through the whole of Friday
-extract_timespan("since 2010", "en", datetime(2017, 6, 27, 13, 4))[0]
-# [2010-01-01, 2017-06-27 13:04)  -- start of 2010 up to the anchor
+anchor = datetime(2017, 6, 27, 13, 4)
+
+span, _ = extract_timespan("until friday", "en", anchor)     # the anchor through the whole of Friday
+print(span.start_datetime, "->", span.end_datetime)   # 2017-06-27 13:04:00 -> 2017-07-01 00:00:00
+
+span, _ = extract_timespan("since 2010", "en", anchor)       # the start of 2010 up to the anchor
+print(span.start_datetime, "->", span.end_datetime)   # 2010-01-01 00:00:00 -> 2017-06-27 13:04:00
 ```
 
 The `until`/`through` (open start) and `since` (open end) surfaces are per-language range markers. "bis freitag" / "seit 2010" (de), "jusqu'à vendredi" / "depuis 2010" (fr), "até sexta-feira" / "desde 2010" (pt) and "hasta viernes" / "desde 2010" (es) behave the same way.
@@ -113,4 +124,4 @@ The `positions` fact drives which readings the engine attempts. A language decla
 Basque `arte` is genuinely ambiguous: it means both "until" and "art". So it only reads as the range marker when the head parses as a date endpoint. A bare "arte" is never a range. Turkish/Azerbaijani add a dative suffix to the date noun in careful speech, which is a downstream morphology concern. The engine reads the bare head.
 
 ---
-[← Clocks, parts of the day and time zones](extraction-clocks.md) · [Home](index.md) · [Durations, several mentions and character offsets →](extraction-durations.md)
+[← Clocks, parts of the day and time zones](extraction-clocks.md) · [Home](index.md) · [Lengths of time →](extraction-durations.md)

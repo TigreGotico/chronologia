@@ -19,7 +19,7 @@ anchor = datetime(2017, 6, 27, 13, 4)
 
 ## When a language declines a phrase
 
-A language code in that table does not promise that every construction on this page works in that language. A locale ships a construction only where the surface form is **attested**. A dictionary, a language authority, a style guide or a native speaker's confirmation must say that this is how people say it. Where the sources conflict, or none of them names a form, the locale ships nothing.
+A language code in the [support table](languages/index.md#support-table) does not promise that the language reads every construction of these guides. A locale ships a construction only where the surface form is **attested**. A dictionary, a language authority, a style guide or a native speaker's confirmation must say that this is how people say it. Where the sources conflict, or none of them names a form, the locale ships nothing.
 
 The phrase then returns `None`. If part of the phrase is a construction that the locale knows, the call returns a narrower span. The unreadable words stay in the remainder. Either way that is a deliberate answer, not a hole someone forgot to fill.
 
@@ -105,7 +105,7 @@ A phrase that names no year raises only when no year can hold it ("April 31", "t
 ```python
 from chronologia import ImpossibleDateError, extract_timespan
 
-extract_timespan("29 February 2017", "en")                       # None
+print(extract_timespan("29 February 2017", "en"))                # None
 try:
     extract_timespan("29 February 2017", "en", impossible="raise")
 except ImpossibleDateError as err:

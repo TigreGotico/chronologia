@@ -144,9 +144,9 @@ The design principle is that the data file holds **only transcribed facts and th
 
 ## The representability story: what can never be supported
 
-This is the most important design decision in the library, and it is a decision about *honesty*. Three kinds of thing are structurally unsupportable, and the library refuses to fake any of them.
+This is the most important design decision in the library, and it is a decision about *honesty*. Three kinds of date are structurally unsupportable, and the library refuses to fake any of them.
 
-1. **The computed sky**. A calendar whose future months depend on an astronomical computation that the library does not carry (the Chinese calendar beyond 2099) stops at its table. It does not drift. There is a documented opt-in, `register_event_provider`, for an application that *has* an ephemeris, but the core ships none.
+1. **The computed sky**. A calendar whose future months depend on an astronomical computation that the library does not carry (the Chinese calendar before 1901 and after 2099) stops at its table. It does not drift. There is a documented opt-in, `register_event_provider`, for an application that *has* an ephemeris, but the core ships none.
 
 2. **The observed sky**. A month that begins only when a human *sees* the new crescent cannot be known in advance. For a future religious Islamic month the answer is a two-day span labelled `predicted`, never a fake exact date. The library includes the published Saudi civil table because it *is* published, as a table, as far as it goes.
 

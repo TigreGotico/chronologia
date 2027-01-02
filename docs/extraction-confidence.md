@@ -11,11 +11,20 @@ see: docs/extraction.md, docs/transparency.md, docs/rulings.md
 This page answers: how sure is the library of a reading, and which other readings did it see?
 
 ```python
-from datetime import datetime, timedelta
-from chronologia import extract_timespan
+from datetime import datetime
+from chronologia import extract_candidates
 
-anchor = datetime(2017, 6, 27, 13, 4)   # a Tuesday afternoon; the examples below reuse it
+anchor = datetime(2027, 6, 7, 9, 0)  # a Monday
+
+for candidate in extract_candidates("next tuesday at 5", "en", anchor):
+    print(candidate.span.start_datetime, round(candidate.confidence, 2))
+# 2027-06-08 05:00:00 0.74
+# 2027-06-08 00:00:00 0.37
+# 2027-06-07 17:00:00 0.24
+# 2027-06-08 00:00:00 0.18
 ```
+
+The list starts with the reading that `extract_timespan` gives. Use the confidence to rank the readings of one phrase, not to compare two phrases.
 
 ## Seeing why a parse landed
 

@@ -50,7 +50,7 @@ Ambiguous phrases follow [docs/rulings.md](docs/rulings.md). A change to a rulin
 
 Every python block in `README.md` and `docs/*.md` must run. `test/test_docs_examples.py` runs them ([CONTRIBUTING.md](CONTRIBUTING.md)). Mark an illustrative block with `# doctest: skip`.
 
-A phrase that names a date the calendar rejects ("29 February 2017", "every 31st of April") returns `None`. Pass `impossible="raise"` to get an `ImpossibleDateError` instead ([docs/extraction.md](docs/extraction-refusals.md#impossible-dates-and-out-of-range-ordinals)). `test/test_impossible_date_error.py` covers it.
+A phrase that names a date the calendar rejects ("29 February 2017", "every 31st of April") returns `None`. Pass `impossible="raise"` to get an `ImpossibleDateError` instead ([docs/extraction-refusals.md](docs/extraction-refusals.md#impossible-dates-and-out-of-range-ordinals)). `test/test_impossible_date_error.py` covers it.
 
 Pull request titles follow [conventional commits](CONTRIBUTING.md). `.github/workflows/conventional-label.yaml` labels the pull request from its title. The release workflow picks the version bump from the labels. `feat:` is for user-visible features.
 

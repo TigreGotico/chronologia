@@ -10,7 +10,7 @@ see: docs/civil-holidays.md, docs/benchmarks.md
 
 This page answers: which checks decide that the answers are right?
 
-The library is written by AI and directed and reviewed by a human maintainer. This page lists the checks that decide whether its answers are right, so a reader can judge the work without trusting either party.
+The library is written by AI and directed and reviewed by a human maintainer. This page lists the checks that decide whether its answers are right, so a reader can judge the work without trusting either party. No single maintainer speaks all the languages, so the method has to carry the correctness.
 
 ## The method
 

@@ -24,6 +24,13 @@ print(spoken_time("it-IT", 13, 30))                      # tredici e trenta
 print(spoken_year("it-IT", 2003))                        # duemilatré
 ```
 
+By default, the words leave out what the sentence around them gives, such as the article of the hour in Spanish. Pass `standalone=True` when the words fill a slot with no word before them. Pass `at=True` when the words say when something happens. [The form that stands alone](#the-form-that-stands-alone) and [the form that says when](#the-form-that-says-when) give the details.
+
+```python
+print(spoken_date("de-DE", day=4, month=3, year=2026, weekday=2, standalone=True))   # Mittwoch, vierter März zweitausendsechsundzwanzig
+print(spoken_time("es", 7, 5, clock="12h", style="phrase", standalone=True))         # las siete y cinco
+```
+
 The number words come from `numtag.spell`. The month names, the joiner between day, month and year, and the day periods come from `chronologia/locale/<lang>/spoken.json`. A tag that carries a private-use part (`pt-PT-x-lisbon`) falls back to its base tag. A tag whose region is not in the `tags` list of the data reads as the language, as in RFC 4647 lookup: `es-GQ` reads as `es` and `pt-AO` reads as `pt`. A tag whose language has no data has no writer and raises `UnsupportedForm`.
 
 ## A date

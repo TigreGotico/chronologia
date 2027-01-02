@@ -353,4 +353,4 @@ The archivist reaches for that honesty to keep uncertain provenance uncertain. T
 The engineer to branch on a fold instead of shipping a wrong instant. The voice assistant to answer a vague question vaguely. Different reasons, same engine, one that would rather tell you what is knowable than guess.
 
 ---
-[← Write a date as words](task-spoken.md) · [Home](index.md) · [Overview →](overview.md)
+[← Getting started](getting-started.md) · [Home](index.md) · [Reading dates written by humans →](extraction.md)
