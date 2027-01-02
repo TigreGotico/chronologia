@@ -1,0 +1,218 @@
+# Sentences that read wrong, one per row, for extract_timespan. Each value comes from the gold of
+# chronologia-benchmark, from a ruling or from the calendar. A start or an end without a time is a day;
+# an empty end is not checked; a start of "none" is a text that names no time.
+issue	lang	now	text	start	end
+TODO-text-7	ast	2017-06-27T13:04	Pela mañana fui al mercáu a mercar pan y quesu pa la xinta.	2017-06-27	
+TODO-text-7	bn	2017-06-27T13:04	সকালে বাজারে গিয়ে দেখি টাটকা ইলিশের দাম আকাশ ছুঁয়েছে।	2017-06-27	
+TODO-text-7	bn	2017-06-27T13:04	সকালে আমাদের বাগানে একটা ময়ূর এসে অনেকক্ষণ পেখম মেলে নাচল, জানো?	2017-06-27	
+TODO-text-7	bn	2017-06-27T13:04	সকালে বাগানে গিয়ে দেখলাম, টমেটো গাছগুলোতে ফুল ধরেছে।	2017-06-27	
+TODO-text-7	cs	2017-06-27T13:04	Ráno mi sousedka přinesla košík čerstvých jahod ze své zahrádky.	2017-06-27	
+TODO-text-7	cs	2017-06-27T13:04	Ráno jsem v parku potkal starého kamaráda, kterého jsem neviděl celé roky.	2017-06-27	
+TODO-text-7	cs	2017-06-27T13:04	Ráno jsem potkala souseda, jak venčí svého obrovského psa v pyžamu.	2017-06-27	
+TODO-text-7	cs	2017-06-27T13:04	Ráno jsem konečně zavolala instalatérovi, aby se podíval na ten kapající kohoutek v koupelně.	2017-06-27	
+TODO-text-7	cs	2017-06-27T13:04	Ráno jsem na zahradě konečně sklidil první zralé jahody.	2017-06-27	
+TODO-text-7	cs	2017-06-27T13:04	Ráno jsem konečně zavolal instalatérovi, protože v koupelně zase kape kohoutek.	2017-06-27	
+TODO-text-7	cs	2017-06-27T13:04	Ráno jsem na zahradě konečně sklidil první zralé jahody a sousedka mi za ně slíbila domácí koláč.	2017-06-27	
+TODO-text-7	cs	2017-06-27T13:04	Ráno jsem konečně zavolal instalatérovi, aby se podíval na ten kapající kohoutek v koupelně.	2017-06-27	
+TODO-text-7	cs	2017-06-27T13:04	Ráno jsem konečně zalil rajčata na balkoně, protože už začínala vadnout.	2017-06-27	
+TODO-text-7	cs	2017-06-27T13:04	Ráno mi soused konečně vrátil vrtačku, kterou si půjčil už před měsícem.	2017-06-27	
+TODO-text-7	de	2017-06-27T13:04	Am Morgen hat mich meine Schwester völlig aufgeregt angerufen, weil ihr Kater auf den Kirschbaum im Garten geklettert war und nicht mehr herunterkam.	2017-06-27	
+TODO-text-7	de	2017-06-27T13:04	Am Vormittag hat mich der Hausmeister wegen des Wasserschadens im Keller angerufen.	2017-06-27	
+TODO-text-7	de	2017-06-27T13:04	Am Vormittag hat unser Team den neuen Prototyp endlich erfolgreich getestet.	2017-06-27	
+TODO-text-7	de	2017-06-27T13:04	Ausgerechnet in der Früh ist mir beim Bäcker das Wechselgeld unter die Theke gerollt, und die Verkäuferin musste auf allen vieren danach suchen.	2017-06-27	
+TODO-text-7	de	2017-06-27T13:04	Am Vormittag hat unsere Katze tatsächlich eine Amsel bis auf den Balkon verfolgt und dabei den Blumentopf umgeworfen.	2017-06-27	
+TODO-text-7	el	2017-06-27T13:04	Το πρωί η γειτόνισσα μου έφερε ένα καλάθι φρέσκα βερίκοκα από τον κήπο της.	2017-06-27	
+TODO-text-7	el	2017-06-27T13:04	Το πρωί ο γείτονάς μου πότιζε τις ντομάτες του τραγουδώντας δυνατά παλιά ρεμπέτικα.	2017-06-27	
+TODO-text-7	el	2017-06-27T13:04	Η γειτόνισσά μου μού έφερε φρεσκοψημένο ψωμί το πρωί, ακόμα ζεστό από τον φούρνο.	2017-06-27	
+TODO-text-7	el	2017-06-27T13:04	Η γειτόνισσα πότισε όλες τις γλάστρες της αυλής το πρωί, πριν πιάσει η μεγάλη ζέστη.	2017-06-27	
+TODO-text-7	el	2017-06-27T13:04	Η γειτόνισσα μού έφερε το πρωί ένα καλάθι φρέσκα σύκα από τον κήπο της.	2017-06-27	
+TODO-text-7	el	2017-06-27T13:04	Το πρωί η Μαρία πήγε με το ποδήλατο στη λαϊκή και γύρισε με δύο σακούλες γεμάτες ντομάτες.	2017-06-27	
+TODO-text-7	el	2017-06-27T13:04	Το πρωί η γειτόνισσα μού έφερε ένα καλάθι φρέσκα σύκα από τον κήπο της.	2017-06-27	
+TODO-text-7	el	2017-06-27T13:04	Το πρωί η γειτόνισσα μού έφερε ένα καλάθι με φρέσκα βερίκοκα από τον κήπο της.	2017-06-27	
+TODO-text-7	el	2017-06-27T13:04	Το πρωί η γειτόνισσα μου έφερε ένα καλάθι με φρέσκα βερίκοκα από τον κήπο της.	2017-06-27	
+TODO-text-7	es	2017-06-27T13:04	Mi hermana me llamó por la mañana para contarme que por fin había encontrado piso cerca del centro.	2017-06-27	
+TODO-text-7	es-CO	2017-06-27T13:04	Por la mañana me llamó mi hermana para contarme que ya le habían dado el puesto en la clínica.	2017-06-27	
+TODO-text-7	es-CO	2017-06-27T13:04	Parce, en la mañana se me varó la buseta en plena Autopista Norte y me tocó caminar hasta la oficina bajo ese aguacero.	2017-06-27	
+TODO-text-7	es-CO	2017-06-27T13:04	En la mañana me tomé un tinto con pandebono antes de salir corriendo para la oficina.	2017-06-27	
+TODO-text-7	es-CO	2017-06-27T13:04	Por la mañana me llamó la vecina para contarme que se le había escapado el perro otra vez.	2017-06-27	
+TODO-text-7	es-CO	2017-06-27T13:04	En la mañana me tocó madrugar a hacer fila en el banco, y todavía no me han resuelto lo de la tarjeta.	2017-06-27	
+TODO-text-7	es-CO	2017-06-27T13:04	Parce, en la mañana se me pinchó la llanta de la cicla subiendo por la Circunvalar y me tocó empujarla hasta la casa.	2017-06-27	
+TODO-text-7	es-CO	2017-06-27T13:04	Parce, en la mañana se me varó el carro en plena Autopista Norte y me tocó esperar la grúa como un bobo.	2017-06-27	
+TODO-text-7	es-CO	2017-06-27T13:04	Parce, en la mañana me tocó hacer una fila eterna en el banco para pagar el recibo de la luz, ¡qué pereza tan berraca!	2017-06-27	
+TODO-text-7	es-CO	2017-06-27T13:04	Parce, en la mañana se me varó la moto subiendo a La Calera y me tocó empujarla un buen rato.	2017-06-27	
+TODO-text-7	es-CO	2017-06-27T13:04	En la mañana me llamó mi tía para contarme que ya le habían dado de alta a mi primo en el hospital.	2017-06-27	
+TODO-text-7	es-CO	2017-06-27T13:04	Parce, en la mañana se me varó la buseta en plena Caracas y me tocó echar pata hasta la oficina.	2017-06-27	
+TODO-text-7	es-CO	2017-06-27T13:04	Parce, en la mañana me tocó hacer una fila eterna en el banco y al final ni me atendieron.	2017-06-27	
+TODO-text-7	es-CO	2017-06-27T13:04	Mi abuela me llamó en la mañana para pedirme que le llevara unas arepas de choclo cuando saliera del trabajo.	2017-06-27	
+TODO-text-7	es-CO	2017-06-27T13:04	Por la mañana me llamó mi mamá para contarme que ya había llegado bien a Medellín.	2017-06-27	
+TODO-text-7	et	2017-06-27T13:04	Naabri kass ronis hommikul meie õunapuu otsa ega tahtnud kuidagi enam alla tulla.	2017-06-27	
+TODO-text-7	et	2017-06-27T13:04	Hommikul unustasin vihmavarju bussi ja jõudsin kontorisse läbimärjana.	2017-06-27	
+TODO-text-7	et	2017-06-27T13:04	Hommikul jõudis meie kontorisse uus kohvimasin, aga keegi ei oska seda veel kasutada.	2017-06-27	
+TODO-text-7	et	2017-06-27T13:04	Meie naabri kass jalutas hommikul uhkelt mööda katuseharja, nagu oleks ta terve tänava valitseja.	2017-06-27	
+TODO-text-7	et	2017-06-27T13:04	Hommikul jõin kohvi rõdul ja kuulasin, kuidas linnud aias laulsid.	2017-06-27	
+TODO-text-7	et	2017-06-27T13:04	Hommikul jõin oma kohvi rõdul ja kuulasin, kuidas linnud aias laulsid.	2017-06-27	
+TODO-text-7	et	2017-06-27T13:04	Hommikul sadas Tartus nii tugevat vihma, et pidin bussipeatuses tükk aega varju otsima.	2017-06-27	
+TODO-text-7	et	2017-06-27T13:04	Hommikul jõudsin enne vihma veel koeraga pargis ära käia.	2017-06-27	
+TODO-text-7	fa	2017-06-27T13:04	صبح که داشتم به سمت دفتر می‌رفتم، باران تندی گرفت و تا رسیدم سر تا پا خیس شده بودم.	2017-06-27	
+TODO-text-7	fa	2017-06-27T13:04	صبح که از خواب بیدار شدم، دیدم گربه‌ی همسایه روی بالکن ما خوابیده است.	2017-06-27	
+TODO-text-7	fa	2017-06-27T13:04	صبح که داشتم از پل رد می‌شدم، دیدم ماهیگیرها کنار رودخانه چتر زده بودند.	2017-06-27	
+TODO-text-7	fa	2017-06-27T13:04	صبح که از خانه بیرون آمدم، باران تندی می‌بارید و چترم را جا گذاشته بودم.	2017-06-27	
+TODO-text-7	fi	2017-06-27T13:04	Putkimies kävi aamulla korjaamassa keittiön vuotavan hanan.	2017-06-27	
+TODO-text-7	fi	2017-06-27T13:04	Naapurin kissa istui aamulla parvekkeen kaiteella ja tuijotti varpusia kuin olisi suunnitellut suurta ryöstöä.	2017-06-27	
+TODO-text-7	fi	2017-06-27T13:04	Naapurin koira haukkui aamulla niin kovaa, että koko rappukäytävä heräsi.	2017-06-27	
+TODO-text-7	fi	2017-06-27T13:04	Postinkantaja toi aamulla paketin, jota olin odottanut jo pitkään.	2017-06-27	
+TODO-text-7	fi	2017-06-27T13:04	Naapurin kissa kiipesi aamulla vaahteran latvaan eikä suostunut tulemaan alas ennen kuin palokunta saapui paikalle.	2017-06-27	
+TODO-text-7	fi	2017-06-27T13:04	Naapurin koira haukkui aamulla niin äänekkäästi, että koko rappukäytävä heräsi.	2017-06-27	
+TODO-text-7	fi	2017-06-27T13:04	Naapurin koira haukkui aamulla niin kovaa, että koko rappu heräsi.	2017-06-27	
+TODO-text-7	fi	2017-06-27T13:04	Naapurin kissa istui aamulla ikkunalaudallamme ja tuijotti minua kuin olisin sille jotain velkaa.	2017-06-27	
+TODO-text-7	gl	2017-06-27T13:04	Pola mañá acheguei á biblioteca para devolver os libros que levaba semanas esquecendo na mochila.	2017-06-27	
+TODO-text-7	gl	2017-06-27T13:04	Pola mañá estiven arranxando a bicicleta no garaxe e acabei coas mans cheas de graxa.	2017-06-27	
+TODO-text-7	gl	2017-06-27T13:04	Pola mañá chegou por fin o paquete que levabamos semanas agardando.	2017-06-27	
+TODO-text-7	he	2017-06-27T13:04	פגשתי בבוקר את השכן החדש שלנו ליד תיבת הדואר, והוא נראה ממש נחמד.	2017-06-27	
+TODO-text-7	he	2017-06-27T13:04	הדוור השאיר בבוקר חבילה גדולה ליד הדלת של השכנים.	2017-06-27	
+TODO-text-7	he	2017-06-27T13:04	בבוקר נפגשתי עם השכנה החדשה ליד תיבות הדואר, והיא הזמינה אותי לקפה.	2017-06-27	
+TODO-text-7	he	2017-06-27T13:04	בבוקר הספקתי לסיים את כל הכביסה לפני שהשכנים התעוררו.	2017-06-27	
+TODO-text-7	hi	2017-06-27T13:04	सुबह मैंने बगीचे में नीम के पेड़ पर एक बहुत सुंदर पीली चिड़िया देखी।	2017-06-27	
+TODO-text-7	hi	2017-06-27T13:04	सुबह मैंने बगीचे में नए गुलाब के पौधे लगाए और उन्हें भरपूर पानी दिया।	2017-06-27	
+TODO-text-7	hu	2017-06-27T13:04	A szomszéd kutyája délelőtt kiszökött a kertből, és az egész utca őt kergette.	2017-06-27	
+TODO-text-7	hu	2017-06-27T13:04	Reggel a szomszéd kutyája megint átszökött a kerítésen, és felborította a virágcserepeimet.	2017-06-27	
+TODO-text-7	hu	2017-06-27T13:04	Reggel a szomszéd macskája megint beszökött hozzánk a nyitott ablakon át.	2017-06-27	
+TODO-text-7	hu	2017-06-27T13:04	Reggel a szomszéd macskája megint felmászott a teraszunkra, és leverte a muskátlis cserepet.	2017-06-27	
+TODO-text-7	hu	2017-06-27T13:04	A szomszéd macskája délelőtt beszökött a konyhánkba, és megette a reggelire kikészített vajat.	2017-06-27	
+TODO-text-7	hu	2017-06-27T13:04	A szomszéd kutyája délelőtt kiszökött a kertből, és jó ideig kergettük az utcán.	2017-06-27	
+TODO-text-7	hu	2017-06-27T13:04	Reggel a szomszéd kutyája megint átszökött a kerítésen, és az egész kertet feltúrta.	2017-06-27	
+TODO-text-7	hu	2017-06-27T13:04	A szomszéd kutyája reggel átásta magát a kerítés alatt, és letaposta az összes paradicsomomat.	2017-06-27	
+TODO-text-7	hu	2017-06-27T13:04	Reggel a postás egy furcsa, zörgő csomagot hagyott a lépcsőházban, és azóta senki sem meri kinyitni.	2017-06-27	
+TODO-text-7	hu	2017-06-27T13:04	Délelőtt végre megjavították a liftet a házunkban, úgyhogy nem kell többé gyalog cipelnem fel a bevásárlást.	2017-06-27	
+TODO-text-7	hu	2017-06-27T13:04	A szomszéd reggel lenyírta a füvet, ezért most az egész udvarnak friss fűillata van.	2017-06-27	
+TODO-text-7	lt	2017-06-27T13:04	Rytą kaimynų šuo vėl išbėgo pro atvirus vartus ir vaikėsi paštininką iki pat kampo.	2017-06-27	
+TODO-text-7	lt	2017-06-27T13:04	Kaimynas rytą pagaliau nupjovė veją prie mūsų tvoros.	2017-06-27	
+TODO-text-7	lt	2017-06-27T13:04	Rytą kaimynas pagaliau sutvarkė seną tvorą, kuri visą pavasarį vos laikėsi.	2017-06-27	
+TODO-text-7	mwr	2017-06-27T13:04	दिनूगै म्हारी दादीसा मिंदर में घणै भाव सूं भजन गाया।	2017-06-27	
+TODO-text-7	mwr	2017-06-27T13:04	दिनूगै म्हैं खेत में गयो हो अर गायां नै पाणी पायो।	2017-06-27	
+TODO-text-7	mwr	2017-06-27T13:04	दिनूगै गांव में जोरदार बिरखा हुई अर खेतां में पाणी भरग्यो।	2017-06-27	
+TODO-text-7	mwr	2017-06-27T13:04	दिनूगै म्हैं खेत में जाय'र गायां नै चारो नाख्यो।	2017-06-27	
+TODO-text-7	mwr	2017-06-27T13:04	दिनूगै म्हारी दादीसा मंदिर गया अर सगळां सारू परसाद लेय'र आया।	2017-06-27	
+TODO-text-7	mwr	2017-06-27T13:04	म्हारी भाभी दिनूगै खेत सूं ताजी काकड़ियां लाई ही, अबार वां री सब्जी बणावै।	2017-06-27	
+TODO-text-7	pl	2017-06-27T13:04	Rano zadzwoniła do mnie siostra i powiedziała, że w końcu dostała tę pracę w bibliotece.	2017-06-27	
+TODO-text-7	pl	2017-06-27T13:04	Rano zadzwoniła do mnie siostra i powiedziała, że w końcu dostała tę wymarzoną pracę w Krakowie.	2017-06-27	
+TODO-text-7	pl	2017-06-27T13:04	Rano zadzwoniła do mnie siostra i powiedziała, że w końcu znalazła mieszkanie blisko parku.	2017-06-27	
+TODO-text-7	pl	2017-06-27T13:04	Rano sąsiadka przyniosła nam koszyk świeżych truskawek z działki.	2017-06-27	
+TODO-text-7	pl	2017-06-27T13:04	Rano podlałem pomidory na działce, bo liście już zaczynały więdnąć od upału.	2017-06-27	
+TODO-text-7	pl	2017-06-27T13:04	Rano zadzwoniła do mnie siostra i powiedziała, że w końcu dostała tę pracę w Gdańsku.	2017-06-27	
+TODO-text-7	pl	2017-06-27T13:04	Rano w końcu zadzwoniłam do hydraulika, bo kran w kuchni ciekł już od tygodnia.	2017-06-27	
+TODO-text-7	pl	2017-06-27T13:04	Rano zadzwoniła do mnie siostra i powiedziała, że wreszcie znalazła mieszkanie blisko parku.	2017-06-27	
+TODO-text-7	pl	2017-06-27T13:04	Rano zadzwoniła do mnie siostra z wiadomością, że jej kot w końcu wrócił do domu.	2017-06-27	
+TODO-text-7	pl	2017-06-27T13:04	Rano sąsiadka przyniosła nam koszyk świeżych truskawek ze swojej działki.	2017-06-27	
+TODO-text-7	pl	2017-06-27T13:04	Rano zadzwoniła do mnie siostra z wiadomością, że jej kot wreszcie wrócił do domu.	2017-06-27	
+TODO-text-7	pt-BR	2017-06-27T13:04	Pela manhã, a padaria da esquina ficou sem pão francês porque o forno quebrou logo cedo.	2017-06-27	
+TODO-text-7	pt-BR	2017-06-27T13:04	Minha vizinha passou de manhã para devolver a furadeira que tinha pegado emprestada.	2017-06-27	
+TODO-text-7	pt-BR	2017-06-27T13:04	Minha irmã passou de manhã aqui em casa para devolver o guarda-chuva que tinha pegado emprestado.	2017-06-27	
+TODO-text-7	pt-BR	2017-06-27T13:04	Pela manhã, a vizinha passou aqui em casa para devolver a furadeira que tinha pegado emprestada.	2017-06-27	
+TODO-text-7	pt-BR	2017-06-27T13:04	Minha vizinha passou de manhã para devolver a escada que tinha pegado emprestada.	2017-06-27	
+TODO-text-7	pt-BR	2017-06-27T13:04	Minha irmã passou de manhã aqui em casa para devolver os livros que tinha pegado emprestados.	2017-06-27	
+TODO-text-7	pt-PT	2017-06-27T13:04	De manhã, a vizinha do rés-do-chão deixou-me um saco de laranjas à porta.	2017-06-27	
+TODO-text-7	pt-PT	2017-06-27T13:04	De manhã, a vizinha do rés-do-chão passou cá por casa para devolver a escada que lhe tínhamos emprestado.	2017-06-27	
+TODO-text-7	pt-PT	2017-06-27T13:04	De manhã, a vizinha deixou um bolo de laranja à nossa porta, ainda morno.	2017-06-27	
+TODO-text-7	pt-PT	2017-06-27T13:04	De manhã fui ao mercado comprar fruta fresca e acabei por trazer também umas flores para a sala.	2017-06-27	
+TODO-text-7	pt-PT	2017-06-27T13:04	De manhã, a vizinha do rés-do-chão deixou-me um cesto de figos à porta, ainda frescos do quintal.	2017-06-27	
+TODO-text-7	pt-PT	2017-06-27T13:04	De manhã, a minha vizinha deixou cair um vaso de manjericos da varanda e passou o resto do tempo a pedir desculpa a quem passava.	2017-06-27	
+TODO-text-7	ro	2017-06-27T13:04	Am băut o cafea prea tare dimineață și încă îmi tremură mâinile.	2017-06-27	
+TODO-text-7	ro	2017-06-27T13:04	Dimineață am băut cafeaua pe balcon și am privit cum se trezește orașul.	2017-06-27	
+TODO-text-7	ro	2017-06-27T13:04	Dimineață am reușit în sfârșit să repar bicicleta care stătea stricată în garaj de atâta vreme.	2017-06-27	
+TODO-text-7	ro	2017-06-27T13:04	Vecina de la etajul trei mi-a adus de dimineață o tavă cu plăcintă cu brânză, încă fierbinte.	2017-06-27	
+TODO-text-7	ro	2017-06-27T13:04	Dimineață am primit un colet neașteptat de la bunica mea, plin cu dulceață de caise și o scrisoare scrisă de mână.	2017-06-27	
+TODO-text-7	ro	2017-06-27T13:04	Am băut o cafea cu vecina mea în dimineața asta, înainte să plece la serviciu.	2017-06-27	
+TODO-text-7	ro	2017-06-27T13:04	Vecina mea a udat dimineață toate florile de pe balcon și jumătate din apă a ajuns pe rufele mele.	2017-06-27	
+TODO-text-7	ro	2017-06-27T13:04	Am băut cafeaua pe balcon dimineață și am ascultat păsările cântând în liniște.	2017-06-27	
+TODO-text-7	ru	2017-06-27T13:04	Утром я наконец дозвонился до сантехника, и он обещал заглянуть к нам до вечера.	2017-06-27	
+TODO-text-7	ru	2017-06-27T13:04	Утром я наконец дочитала ту толстую книгу, которую ты мне подарил.	2017-06-27	
+TODO-text-7	ru	2017-06-27T13:04	Утром я наконец дозвонилась до бабушки, и она рассказала, что её кот опять сбежал к соседям.	2017-06-27	
+TODO-text-7	ru	2017-06-27T13:04	Утром я наконец-то дочитал ту книгу о путешествиях, которую ты мне подарил.	2017-06-27	
+TODO-text-7	ru	2017-06-27T13:04	Утром я наконец-то дочитал ту толстую книгу о путешествиях, которую мне подарила сестра.	2017-06-27	
+TODO-text-7	ru	2017-06-27T13:04	Утром я наконец-то дозвонилась до сантехника, и он обещал заглянуть к нам после обеда.	2017-06-27	
+TODO-text-7	ru	2017-06-27T13:04	Утром я наконец дозвонился до мастера, и он пообещал зайти починить кран.	2017-06-27	
+TODO-text-7	ru	2017-06-27T13:04	Утром я наконец дозвонилась до бабушки, и она так обрадовалась, что проговорила со мной почти час.	2017-06-27	
+TODO-text-7	ru	2017-06-27T13:04	Утром я наконец-то дочитал ту книгу, которую ты мне подарила.	2017-06-27	
+TODO-text-7	ru	2017-06-27T13:04	Утром я наконец дозвонилась до бабушки, и она рассказала, что у неё зацвели пионы.	2017-06-27	
+TODO-text-7	ru	2017-06-27T13:04	Утром я наконец-то разобрал старые письма на чердаке и нашёл открытку от бабушки.	2017-06-27	
+TODO-text-7	ru	2017-06-27T13:04	Утром я наконец-то дочитал ту толстую книгу о путешествиях по Сибири.	2017-06-27	
+TODO-text-7	ru	2017-06-27T13:04	Утром мы с соседом наконец починили старый велосипед, который полгода пылился в гараже.	2017-06-27	
+TODO-text-7	ru	2017-06-27T13:04	Утром я наконец позвонила маме и рассказала ей про новую работу.	2017-06-27	
+TODO-text-7	ru	2017-06-27T13:04	Утром я наконец-то дочитал ту толстую книгу о путешествиях по Сибири, которую мне подарила сестра.	2017-06-27	
+TODO-text-7	ru	2017-06-27T13:04	Утром я наконец дозвонился до сантехника, и он обещал заглянуть к нам после обеда.	2017-06-27	
+TODO-text-7	sk	2017-06-27T13:04	Môj sused mi ráno priniesol plný košík čerstvých jahôd zo svojej záhrady.	2017-06-27	
+TODO-text-7	sk	2017-06-27T13:04	Náš sused ráno konečne opravil ten vŕzgajúci plot, takže v záhrade je zrazu nezvyčajné ticho.	2017-06-27	
+TODO-text-7	sk	2017-06-27T13:04	Ráno mi sused priniesol košík čerstvých jahôd zo svojej záhrady.	2017-06-27	
+TODO-text-7	sk	2017-06-27T13:04	Keď som ráno venčil psa, pri rieke som zahliadol volavku.	2017-06-27	
+TODO-text-7	sk	2017-06-27T13:04	Suseda som ráno stretol pri pekárni a vraj sa chystá predať svoju chalupu pri jazere.	2017-06-27	
+TODO-text-7	sk	2017-06-27T13:04	Ráno mi konečne zavolal inštalatér a sľúbil, že kuchynský drez opraví ešte do víkendu.	2017-06-27	
+TODO-text-7	sk	2017-06-27T13:04	Susedov pes ráno vyhrabal v našej záhrade celú hriadku mrkvy.	2017-06-27	
+TODO-text-7	sk	2017-06-27T13:04	Susedova mačka mi ráno zase vyliezla na balkón a prevrhla kvetináč s muškátmi.	2017-06-27	
+TODO-text-7	sk	2017-06-27T13:04	Susedka mi ráno doniesla košík čerstvých jahôd zo svojej záhrady.	2017-06-27	
+TODO-text-7	sk	2017-06-27T13:04	Sused mi ráno priniesol plný košík čerstvých jahôd zo svojej záhrady.	2017-06-27	
+TODO-text-7	sk	2017-06-27T13:04	Keď som ráno vyšiel na balkón, celá ulica voňala čerstvo pokosenou trávou.	2017-06-27	
+TODO-text-7	sk	2017-06-27T13:04	Na poštu som ráno zabehol ešte pred prácou, takže balík od babky už leží na kuchynskom stole.	2017-06-27	
+TODO-text-7	sl	2017-06-27T13:04	Zjutraj sem na tržnici kupila sveže jagode za babičin kolač.	2017-06-27	
+TODO-text-7	sl	2017-06-27T13:04	Zjutraj sem na tržnici kupila sveže jagode, a so bile žal precej kisle.	2017-06-27	
+TODO-text-7	sl	2017-06-27T13:04	Soseda mi je zjutraj prinesla košaro svežih jagod z vrta in me povabila na kavo.	2017-06-27	
+TODO-text-7	sl	2017-06-27T13:04	Zjutraj sem na tržnici kupila sveže jagode, ki so bile presenetljivo sladke.	2017-06-27	
+TODO-text-7	sl	2017-06-27T13:04	Sosed je zjutraj končno pokosil travo, zato zdaj ves blok diši po senu.	2017-06-27	
+TODO-text-7	sl	2017-06-27T13:04	Na tržnici sem zjutraj kupila košaro svežih češenj, ki so bile slajše, kot sem pričakovala.	2017-06-27	
+TODO-text-7	sl	2017-06-27T13:04	Zjutraj sem na avtobusni postaji srečal starega soseda, ki se je pravkar vrnil z morja.	2017-06-27	
+TODO-text-7	sl	2017-06-27T13:04	Soseda je zjutraj na balkonu presadila vse paradižnike, zdaj pa tarna, da jo boli hrbet.	2017-06-27	
+TODO-text-7	tr	2017-06-27T13:04	Eski bir arkadaşıma sabah markete giderken tesadüfen rastladım ve uzun uzun sohbet ettik.	2017-06-27	
+TODO-text-7	tr	2017-06-27T13:04	Komşumuzun kedisi sabah balkonumuza girip saksıdaki fesleğenleri devirmiş.	2017-06-27	
+TODO-text-7	tr	2017-06-27T13:04	Komşunun kedisi sabah balkonuma atlayıp fesleğen saksımı devirdi.	2017-06-27	
+TODO-text-7	tr	2017-06-27T13:04	Sabah markete giderken yıllardır görmediğim bir sınıf arkadaşıma rastladım.	2017-06-27	
+TODO-text-7	tr	2017-06-27T13:04	Komşunun kedisi sabah balkonumuza atlayıp bütün saksıları devirmiş, hâlâ toprak süpürüyorum.	2017-06-27	
+TODO-text-7	tr	2017-06-27T13:04	Markette sabah eski bir okul arkadaşıma rastladım, yıllardır hiç değişmemiş.	2017-06-27	
+TODO-text-7	tr	2017-06-27T13:04	Sabah bahçedeki domatesleri sularken komşunun kedisi çiti aşıp marulların arasına daldı.	2017-06-27	
+TODO-text-7	uk	2017-06-27T13:04	Вранці я нарешті полагодив старий велосипед, який півроку припадав пилом у гаражі.	2017-06-27	
+TODO-text-7	uk	2017-06-27T13:04	Вранці я нарешті полагодив старий велосипед, тож тепер можу їздити на роботу без автобуса.	2017-06-27	
+TODO-text-7	uk	2017-06-27T13:04	Вранці я нарешті полагодив старий велосипед і встиг з'їздити ним до річки.	2017-06-27	
+TODO-text-7	uk	2017-06-27T13:04	Вранці сусідка принесла нам кошик свіжої полуниці зі свого городу.	2017-06-27	
+TODO-text-7	uk	2017-06-27T13:04	Мій сусід вранці нарешті полагодив старий паркан біля нашого саду, і тепер кури більше не тікають на дорогу.	2017-06-27	
+TODO-text-7	uk	2017-06-27T13:04	Вранці я нарешті полагодив старий велосипед, і він тепер їде, як новий.	2017-06-27	
+TODO-text-7	uk	2017-06-27T13:04	Моя сусідка вранці знайшла на сходах загубленого кошеня і досі шукає його господарів.	2017-06-27	
+TODO-text-7	uk	2017-06-27T13:04	Вранці я нарешті полагодив старий велосипед, який роками припадав пилом у гаражі.	2017-06-27	
+TODO-text-7	uk	2017-06-27T13:04	Вранці сусіди нарешті полагодили ліфт, і бабуся з верхнього поверху одразу пішла на ринок по полуниці.	2017-06-27	
+TODO-text-7	uk	2017-06-27T13:04	Вранці в нашому дворі нарешті полагодили стару гойдалку, і малеча вже встигла на ній накататися.	2017-06-27	
+TODO-text-7	uk	2017-06-27T13:04	Зранку біля нашого під'їзду хтось залишив коробку зі старими вініловими платівками, і сусіди досі сперечаються, кому вони дістануться.	2017-06-27	
+TODO-text-7	uk	2017-06-27T13:04	Вранці я нарешті полагодив старий велосипед і з'їздив на ньому до річки.	2017-06-27	
+TODO-text-7	uk	2017-06-27T13:04	Зранку я нарешті пересадила помідори в теплицю, бо земля вже добре прогрілася.	2017-06-27	
+TODO-text-7	nn	2017-06-27T13:04	Har du fått med deg dagens nyhende om brannen på kaia, eller har du vore ute i båten heile føremiddagen?	2017-06-27	
+TODO-text-80	hr	2017-06-27T13:04	Na Novu godinu planiramo se probuditi kasno, skuhati veliki lonac sarme i cijelo poslijepodne šetati uz more s prijateljima.	2018-01-01	
+TODO-text-78	en	2017-06-27T13:04	My grandmother insists that today is the perfect afternoon to finally repot her stubborn lemon tree.	2017-06-27T00:00	
+TODO-text-78	en	2017-06-27T13:04	My grandmother insists that today is the perfect afternoon to finally repot her stubborn fern collection.	2017-06-27T00:00	
+TODO-text-78	en	2017-06-27T13:04	My grandmother insisted that today was the perfect afternoon to finally repot her stubborn lemon tree.	2017-06-27T00:00	
+TODO-text-78	en	2017-06-27T13:04	My grandmother insisted that today was the perfect afternoon to finally repot her stubborn fern collection.	2017-06-27T00:00	
+TODO-text-78	he	2017-06-27T13:04	אחותי הקטנה סוף סוף קיבלה היום את תוצאות הבחינה בנהיגה ואנחנו כבר מתכננים חגיגה קטנה בערב.	2017-06-27T00:00	
+TODO-text-78	he	2017-06-27T13:04	אני ואחותי מתכננות לאפות עוגת גבינה ביום רביעי ולהביא אותה לסבתא בערב.	2017-06-28T00:00	
+TODO-text-75	nb	2017-06-27T13:04	Bestemor ringte i dag for å spørre om vi ville komme på middag.	2017-06-27T00:00	
+TODO-text-75	oc	2017-06-27T13:04	Amb mos cosins, anam far una passejada en bicicleta dijòus long del canal del Miègjorn.	2017-06-29T00:00	
+TODO-text-78	sq	2017-06-27T13:04	Motra ime do të kthehet pasnesër nga Tirana me trenin e mbrëmjes.	2017-06-29T00:00	
+TODO-text-78	sq	2017-06-27T13:04	Motra ime do të kthehet pasnesër nga Tirana me trenin e mëngjesit.	2017-06-29T00:00	
+TODO-text-78	sq	2017-06-27T13:04	Motra ime do të kthehet pasnesër nga Gjermania me trenin e mbrëmjes.	2017-06-29T00:00	
+TODO-text-77	cs	2017-06-27T13:04	Na letošní Štědrý den chceme s dětmi vyrazit ráno do lesa nazdobit stromek pro zvířátka a večer si pak v klidu rozbalit dárky u kapra.	2017-12-24	
+1019	fi	2017-06-27T13:04	Kirjaston lukupiiri kokoontuu tänä iltapäivänä kahdesta kuuteen, joten ehdit hyvin mukaan lounaan jälkeen.	2017-06-27T14:00	2017-06-27T18:01
+1019	fi	2017-06-27T13:04	Kirjaston lukusalissa järjestetään tänä iltapäivänä kolmesta viiteen avoin runotyöpaja, johon kaikki ovat tervetulleita.	2017-06-27T15:00	2017-06-27T17:01
+1692	sl	2017-06-27T13:04	Prenos tiskovne konference o novi okoljski strategiji so organizatorji napovedali za 12 pm EST, zato naj se zainteresirani gledalci pravočasno prijavijo na spletno platformo.	2017-06-27T17:00+00:00	
+TODO-text-7	en	2017-06-27T13:04	my sister called me in the morning	2017-06-27	
+TODO-text-7	en	2017-06-27T13:04	what did i do in the morning	2017-06-27	
+TODO-text-7	pt	2017-06-27T13:04	a minha irmã ligou-me de manhã	2017-06-27	
+TODO-text-7	ru	2017-06-27T13:04	сестра позвонила мне утром	2017-06-27	
+TODO-text-7	de	2017-06-27T13:04	Wir haben die halbe Nacht geredet.	2017-06-27	
+TODO-text-69	fr	2027-09-15T09:00	un cours de 14h à 16h demain	2027-09-16T14:00	2027-09-16T16:01
+TODO-text-69	fr	2027-09-15T09:00	j'ai un cours de 14 heures à 16 heures demain	2027-09-16T14:00	2027-09-16T16:01
+TODO-text-69	pt	2027-09-15T09:00	uma aula das 9h às 11h amanhã	2027-09-16T09:00	2027-09-16T11:01
+TODO-text-69	ca	2027-09-15T09:00	una classe de 9h a 11h demà	2027-09-16T09:00	2027-09-16T11:01
+TODO-text-69	es	2027-09-15T09:00	una clase de 9h a 11h mañana	2027-09-16T09:00	2027-09-16T11:01
+TODO-text-74	id	2017-06-27T09:00	sore ini mulai pukul dua sampai pukul empat	2017-06-27T14:00	2017-06-27T16:01
+TODO-text-75	nb	2017-06-27T09:00	Bestemor ringte i dag for å spørre om vi ville komme på middag	2017-06-27T00:00	2017-06-28T00:00
+TODO-text-75	oc	2017-06-27T09:00	una passejada dijòus long del canal del Miègjorn	2017-06-29T00:00	2017-06-30T00:00
+TODO-text-76	pl	2017-06-27T13:04	o drugiej godzinie po południu przychodzi fachowiec	2017-06-27T14:00	
+TODO-text-76	lt	2017-06-27T13:04	antrą valandą po pietų ateis meistras	2017-06-27T14:00	
+TODO-text-76	lt	2017-06-27T13:04	aštuntą valandą vakaro vakarieniaujame	2017-06-27T20:00	
+TODO-text-76	lv	2017-06-27T13:04	pulksten divos pēcpusdienā nāk meistars	2017-06-27T14:00	
+TODO-text-77	cs	2017-06-27T13:04	Na letošní Štědrý den chceme vyrazit ráno do lesa nazdobit stromek pro zvířátka a večer rozbalit dárky	2017-12-24	
