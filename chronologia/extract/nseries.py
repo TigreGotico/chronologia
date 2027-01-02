@@ -1377,6 +1377,14 @@ def _excluded_start(text, tokens, lo, extent, engine, anchor):
                 if t.char_start is not None and t.char_start >= got[2][0])
 
 
+def _stands_behind_to(at, tokens, words):
+    """Whether the word in front of ``at`` is a "to", but for small words: el "μέχρι τον |
+    δεκέμβριο"."""
+    while at and tokens[at - 1].text in words.glue - words.ends:
+        at -= 1
+    return at > 0 and any(tokens[at - 1].text == end.split()[-1] for end in words.ends)
+
+
 def _merge_ranges(out, tokens, raw, text, engine, anchor, joined_spans=()):
     """Collapse each adjacent mention pair the single-span range detector reads as one
     "from A to B" / "between A and B" span into a single range mention.
@@ -1481,12 +1489,11 @@ def _merge_ranges(out, tokens, raw, text, engine, anchor, joined_spans=()):
                         part, engine.tokenize(part), engine, anchor)
                     if back is not None and not back[1]:
                         got = back
-                # pt "o alarme das dez da manhã | a semana toda | em abril", and not el
-                # "στις 18:00 μέχρι | τον | δεκέμβριο"
-                if got is not None and not words_of(spec).glue.union(
-                        spec.hour_endings).issuperset(got[1].split()) and _is_sub_day(a_span) \
+                # pt "o alarme das dez da manhã | a semana toda | em abril"
+                if got is not None and got[1] and _is_sub_day(a_span) \
                         and got[0].start == a_span.start \
-                        and b_span.end - b_span.start > timedelta(days=7):
+                        and b_span.end - b_span.start > timedelta(days=7) \
+                        and not _stands_behind_to(b_lo, tokens, words_of(spec)):
                     got = None
                 if got is not None and (a_span not in joined_spans
                                         or got[0].start == a_span.start):
@@ -2811,7 +2818,10 @@ def _apply_clock(rec, consumed, ctx, text, lang, anchor, until_day=False,
             # es "mañana a las 7" is tomorrow, and "cada mañana a las 7" is 7:00
             placed = clock(m)
             band = DAY_PARTS[dayparts[said[0].text]]
-            if not (placed[0] < 12 and band.start.hour < band.end.hour <= 12):
+            first, last = band.start.hour, band.end.hour
+            # es "cada noche a las 9 de la noche"
+            inside = "MERIDIEM" in m.slots and (placed[0] - first) % 24 < (last - first) % 24
+            if not (inside or placed[0] < 12 and first < last <= 12):
                 return None
         # the small hours of a night are the next day (ruling 40)
         if placed[0] < 6 and said[0].text in ctx.spec.night_meridiems:
