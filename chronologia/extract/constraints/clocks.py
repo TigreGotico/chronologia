@@ -349,7 +349,9 @@ def _is_article_one(match: Match, tokens: Sequence[Token], others: Sequence[Matc
     places = words.of_part | words.goals | spec.connectors.get("during", frozenset())
     return (bool(hour.spelled) and bool(others)
             # "we leave at one | sharp", and not ca "arribar a un | acord", ru "в одном | магазине"
-            and (hour.index == match.span[0] or lead in places)
+            # it "all'una | partiamo domani" is a clock
+            and (hour.index == match.span[0] or lead in places and all(
+                other.span[1] <= match.span[0] for other in others))
             and lead not in words.day_articles - words.on
             and end < len(tokens) and not tokens[end].break_before
             and tokens[end].text not in (words.glue | words.tails | words.ends | words.joins
