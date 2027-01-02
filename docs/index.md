@@ -66,6 +66,7 @@ The link at the foot of each page goes to the next one, so the guides also read 
 
 | Page | What it answers |
 |---|---|
+| [Saying a date inside a sentence](spoken-in-a-sentence.md) | Which article, preposition or case does the sentence need? |
 | [Dates and times for a screen](written.md) | How do I write a date, a time or a length in digits, in the format of a locale? |
 | [EDTF](edtf.md) | How do archives write a date that they are not sure about, and how do I read it? |
 
@@ -89,6 +90,7 @@ The link at the foot of each page goes to the next one, so the guides also read 
 | [Languages](languages/index.md) | Which languages are supported, for which features, and from which sources? It links one page for each language. |
 | [Language coverage](language-coverage.md) | How well tested is each language, and what do the early ones omit? |
 | [Adding a language](adding-a-language.md) | How do I teach the library another language? No programming is necessary. |
+| [The writer data](spoken-data.md) | What does each key of a `spoken.json` file do? |
 | [Locale data files](locale-data.md) | What does each data file of a language do? |
 
 **Judge the library, or build on it**
