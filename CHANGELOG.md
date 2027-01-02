@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.94.44a5](https://github.com/TigreGotico/chronologia/tree/0.94.44a5) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.44a4...0.94.44a5)
+
+**Merged pull requests:**
+
+- refactor: split the tokenizer and the schema check into named steps [\#2659](https://github.com/TigreGotico/chronologia/pull/2659) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.94.44a4](https://github.com/TigreGotico/chronologia/tree/0.94.44a4) (2027-01-02)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.94.44a3...0.94.44a4)
@@ -769,10 +777,6 @@
 ## [0.84.39a1](https://github.com/TigreGotico/chronologia/tree/0.84.39a1) (2026-12-27)
 
 [Full Changelog](https://github.com/TigreGotico/chronologia/compare/0.84.38a1...0.84.39a1)
-
-**Merged pull requests:**
-
-- fix\(cs\): "pro" is "for", and December only right after the day [\#2287](https://github.com/TigreGotico/chronologia/pull/2287) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.84.38a1](https://github.com/TigreGotico/chronologia/tree/0.84.38a1) (2026-12-27)
 
