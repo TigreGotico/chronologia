@@ -65,7 +65,8 @@ def split_events(facts: Sequence[Fact], tokens: Sequence[Token], words: Words,
 def _without_far_noon(events: List[Event], tokens, words: Words) -> List[Event]:
     """The events, with no clock on a day where "noon" or "midnight" touches one that it
     does not hold: nl "morgen om drie uur in de middag".  In a list of clocks each one
-    counts, "friday 8 am, noon and 6 pm"; with no day, the first."""
+    counts, "friday 8 am, noon and 6 pm"; with no day, the first.  Beside a clock with
+    its own part of the day, sv "middag | klockan sex på kvällen på onsdag", it is a meal."""
     linked = words.glue | words.joins
 
     def is_listed(one, other):
@@ -76,6 +77,7 @@ def _without_far_noon(events: List[Event], tokens, words: Words) -> List[Event]:
     for at, (one, other) in enumerate(zip(events, events[1:])):
         pair = (*one, *other)
         if (is_listed(one, other) and has(pair, Kind.DAY) and any(map(is_noon, pair))
+                and not any("meridiem" in fact.match.slots for fact in pair)
                 and touches(one[-1].match.span, other[0].match.span, tokens, words)
                 and not any(is_listed(*beside) for beside in (
                     events[at - 1:at + 1], events[at + 1:at + 3]) if len(beside) == 2)):

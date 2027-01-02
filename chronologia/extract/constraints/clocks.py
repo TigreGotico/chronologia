@@ -367,7 +367,7 @@ def _is_word_apart(match: Match, meridiem: Token, spec: LangSpec,
     # sv "i" is both "of" and "in"
     words = spec.connectors
     of = set(words.get("of", ())).difference(
-        *(words.get(name, ()) for name in ("on", "in", "at")))
+        *(words.get(name, ()) for name in ("on", "in", "at", "recur_on", "date_lead")))
     at = end
     while at < len(tokens) and tokens[at].text in of | set(words.get("article", ())):
         at += 1
