@@ -1283,8 +1283,9 @@ def _timespans(text, lang, anchor, scale, refuse) -> List[TimeMention]:
             if not all(touches(one.span, other.span, tokens, words_of(spec))
                        for one, other in zip(own, own[1:])):
                 apart.append(span)
-        ranged = _range_to_clock(own, [match for match, _ in ends], tokens, raw, text,
-                                 engine, anchor)
+        following = events[n + 1][0][0].span[0] if events[n + 1:] else len(tokens)
+        ranged = _range_to_clock(own, [match for match, _ in ends], following, tokens, raw,
+                                 text, engine, anchor)
         if ranged is not None:
             span, hi = ranged
         out.append(((lo, hi), span, sure(lo, hi)))
@@ -1695,7 +1696,7 @@ def _sentence_period_between(tokens, lo_idx, hi_idx, text):
     return False
 
 
-def _range_to_clock(own, ends, tokens, raw, text, engine, anchor):
+def _range_to_clock(own, ends, following, tokens, raw, text, engine, anchor):
     """The range from the day that opens an event to its clock, or to an unread one behind
     it, and the end of its words, when "to" or "until" stands between them: "tomorrow until
     dinner at 8", fr "demain au marché le matin".  Behind "from" it can stand in the
@@ -1714,18 +1715,21 @@ def _range_to_clock(own, ends, tokens, raw, text, engine, anchor):
         return None
     hi = max(clock.span[1], own[-1].span[1])
     # "thursday, from 2 | to 5 pm": the clock ends a range with a start of its own
-    opening = words.opens | words.between
+    opening = (words.opens | words.between) - words.on
     if any(one.text in opening and (two.is_number or two.text[0].isdigit())
            for one, two in zip(tokens[first.span[1]:hi], tokens[first.span[1] + 1:hi])):
         return None
-    start, end = tokens[lo - opens].char_start, tokens[hi - 1].char_end
+    # sv "ikväll till klockan 9 | dagen efter", with the words up to the ``following`` event
+    stop = next((at for at in range(hi, following) if tokens[at].break_before),
+                max(hi, following))
+    start, end = tokens[lo - opens].char_start, tokens[stop - 1].char_end
     if start is None or end is None:
         return None
     got = _extract_range(text, tuple(
         t for t in raw if t.char_start is not None and t.char_end is not None
         and start <= t.char_start and t.char_end <= end), engine, anchor)
     # the days of "9 to 5 pm next week" are read in the week, which is no end
-    ends_at = end, tokens[clock.span[1] - 1].char_end
+    ends_at = tokens[hi - 1].char_end, tokens[clock.span[1] - 1].char_end
     return (got[0], hi) if got and got[2][0] == start and got[2][1] in ends_at else None
 
 

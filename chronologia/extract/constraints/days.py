@@ -133,13 +133,14 @@ def weekday_facts(fact: Fact, resolved: Sequence[Tuple[Match, Resolution]],
 
 def is_of_unread_noun(day: Match, resolved: Sequence[Tuple[Match, Resolution]],
                       tokens: Sequence[Token], words: Words) -> bool:
-    """Whether "of" and a word that no match reads stand behind a day number: pt "dia
-    cinco | de septimbro", a misspelt month."""
+    """Whether "of" and a word that is no month stand behind a day number: pt "dia cinco |
+    de septimbro", a misspelt one."""
     end = day.span[1]
     read = {at for match, _ in resolved for at in range(*match.span)}
     return end + 1 < len(tokens) and tokens[end].text in words.of and not any(
         token.break_before for token in tokens[end:end + 2]) \
-        and end + 1 not in read and tokens[end + 1].text not in words.glue \
+        and end + 1 not in read \
+        and tokens[end + 1].text not in words.glue | words.spec.months.keys() \
         and not tokens[end + 1].is_number
 
 
@@ -234,7 +235,7 @@ def _names_day(start: int, at: int, lead: str, tokens: Sequence[Token],
     in_digits = number.ordinal and number.char_end - number.char_start == len(number.raw)
     # a date with an article has a cardinal, but fr "le 1er": "le 5e", it "il primo" count
     if number.ordinal and not (in_digits and number.value == 1) \
-            and tokens[at - 1].text in words.day_articles & words.date_leads and start < at:
+            and at and tokens[at - 1].text in words.spec.connectors.get("day_article", ()):
         return False
     # es "sube a 22", "9:30 a 11": "a" is a date lead, and "to" as well
     leads = words.date_leads - words.ends

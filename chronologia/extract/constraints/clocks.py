@@ -232,7 +232,8 @@ def _leaves_minutes(match: Match, spec: LangSpec, tokens: Sequence[Token],
             # kab "ɣef tmanya qell | ṛebɛa": an hour and a word that no match reads
             or start > 2 and bare and tokens[start].is_number and tokens[start - 2].is_number
             and read.isdisjoint((start - 1, start - 2))
-            and tokens[start - 3].text in words_of(spec).on | words_of(spec).hours
+            and (tokens[start - 3].text in words_of(spec).on
+                 or spec.units.get(tokens[start - 3].text) == "hour")
             and not any(tokens[start - 1].text in words for words in spec.connectors.values())
             and not any(token.break_before for token in tokens[start - 1:start + 1])
             # he "quarter to six" is 0.25 and 6
@@ -356,7 +357,8 @@ def _is_word_apart(match: Match, meridiem: Token, spec: LangSpec,
     """Whether the part of the day in a clock match can belong to a day or to
     another clause: "at 2 tonight", "at 2 in the night of friday", "at 9, in the
     evening we celebrate"."""
-    if meridiem.text not in spec.dayparts:
+    # one with no extent is the am or pm that the range reader tries: sv "12 kväll"
+    if meridiem.text not in spec.dayparts or meridiem.char_start is None:
         return False
     first, end = match.span
     if (match.construction == THIS_PART or meridiem.text in spec.daypart_today_words
@@ -365,7 +367,7 @@ def _is_word_apart(match: Match, meridiem: Token, spec: LangSpec,
     # sv "i" is both "of" and "in"
     words = spec.connectors
     of = set(words.get("of", ())).difference(
-        *(words.get(name, ()) for name in ("on", "in", "at", "recur_on", "date_lead")))
+        *(words.get(name, ()) for name in ("on", "in", "at")))
     at = end
     while at < len(tokens) and tokens[at].text in of | set(words.get("article", ())):
         at += 1
