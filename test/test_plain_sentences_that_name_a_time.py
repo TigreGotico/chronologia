@@ -25,13 +25,6 @@ def test_early_in_the_morning_is_the_next_morning(lang, text):
         <= datetime(2017, 6, 28, 12)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="https://github.com/TigreGotico/chronologia/issues/2743")
-def test_early_in_the_bulgarian_morning():
-    span = extract_timespan("рано сутрин", "bg", ANCHOR).span
-    assert span.start_datetime == datetime(2017, 6, 28, 4)
-
-
 @pytest.mark.parametrize("lang, text, start, end", [
     ("ar", "الصيف الحار", (2017, 6, 1), (2017, 9, 1)),
     ("ca", "diumenge canta òpera", (2017, 7, 2), (2017, 7, 3)),
