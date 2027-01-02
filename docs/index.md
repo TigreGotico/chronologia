@@ -122,5 +122,5 @@ The [`examples/`](../examples/) directory is a hands-on companion to these guide
 ## Related projects
 
 - **[ovos-date-parser](https://github.com/OpenVoiceOS/ovos-date-parser)** is an older OVOS library with one function for each task. Its alpha releases call chronologia. In an OVOS skill, call chronologia directly: it reads dates, [says them](spoken.md) and [writes them for a screen](written.md).
-- **[numtag](https://github.com/TigreGotico/numtag)** finds every number in a text. chronologia reads the numbers of most languages through it.
-- **[ovos-spec-tools](https://github.com/OpenVoiceOS/ovos-spec-tools)** implements the formal specifications of OVOS. chronologia loads its vocabulary files through it.
+- **[numtag](https://github.com/TigreGotico/numtag)** finds every number in a text. It returns typed mentions with their spans and exact values. chronologia reads the numbers of most languages through it.
+- **[ovos-spec-tools](https://github.com/OpenVoiceOS/ovos-spec-tools)** implements the formal specifications of OVOS: templates, a locale loader, dialogs, language matching and a linter. chronologia loads its vocabulary files through it.

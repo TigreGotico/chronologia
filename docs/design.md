@@ -102,7 +102,8 @@ The registry draws a deliberate three-way line, and understanding it explains al
 from chronologia import CALENDARS, CalendarRangeError
 
 try:
-    CALENDARS["umm_al_qura"].date(1200, 1, 1)     # before the table starts
+    # before the table starts
+    CALENDARS["umm_al_qura"].date(1200, 1, 1)
 except CalendarRangeError as error:
     print(error.fallback)
     # islamic_civil
