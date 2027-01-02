@@ -38,7 +38,7 @@ en	05:00	next	i got up at 5 to finish the slides for this afternoon
 en	09:00	-	i worked from home at 9 this morning
 en	03:00	-	the baby woke up at 3 crying last night
 en	08:00	next	at 8 the police talked about the fire last night
-en	08:00	next	the news at 8 reported on the storm last night	TODO-text-12
+en	08:00	next	the news at 8 reported on the storm last night	https://github.com/TigreGotico/chronologia/issues/2670
 en	09:00	next	remind me at 9 to send the photos from last night
 en	09:00	next	remind me at 9 to email the notes from this morning
 en	20:00	-	at 8 the evening shift starts
@@ -106,7 +106,7 @@ en	08:00	next	call me at 8 so we can plan tonight
 en	08:00	next	wake me at 8 so i can work tonight
 en	08:00	next	wake me at 8 then remind me tonight
 en	09:00	next	every day at 9 send me the news from last night
-en	08:00	next	every day at 8 tell me what is on tv tonight	TODO-text-12
+en	08:00	next	every day at 8 tell me what is on tv tonight	https://github.com/TigreGotico/chronologia/issues/2670
 en	08:00	next	every day at 8 give me the forecast for tonight
 en	07:00	next	every weekday at 7 read the weather for tonight
 en	07:00	next	at 7 every day tell me the weather for tonight
@@ -132,7 +132,7 @@ de	08:00	next	um 8 reden wir über den film von gestern abend
 de	09:00	next	erinnere mich um 9 an die party am freitag abend
 de	09:00	next	erinnere mich um 9 an die party morgen abend
 fr	09:00	next	à 9 heures on parle du match d'hier soir
-fr	09:00	next	rappelle-moi à 9 heures de la fête demain soir	TODO-text-12
+fr	09:00	next	rappelle-moi à 9 heures de la fête demain soir	https://github.com/TigreGotico/chronologia/issues/2670
 fr	08:00	next	appelle-moi à 8 heures sauf ce soir
 fr	08:00	next	réveille-moi à 8 heures car je travaille ce soir
 fr	08:00	next	réveille-moi à 8 heures parce que je travaille ce soir
@@ -261,7 +261,7 @@ uk	09:00	next	нагадай мені о 9 про концерт сьогодн�
 uk	08:00	next	скажи мені о 8 чи буде дощ сьогодні ввечері
 uk	08:00	-	о 8 я був в офісі сьогодні вранці
 uk	07:00	next	я встаю о 7 і працюю ввечері
-cs	09:00	next	připomeň mi v 9 koncert dnes večer	TODO-text-12
+cs	09:00	next	připomeň mi v 9 koncert dnes večer	https://github.com/TigreGotico/chronologia/issues/2670
 cs	08:00	next	řekni mi v 8 jestli bude pršet dnes odpoledne
 cs	08:00	-	v 8 jsem byl v kanceláři dnes ráno
 cs	07:00	next	vstávám v 7 a pracuji večer
@@ -493,7 +493,7 @@ en	08:00	next	we meet at 8 outside and tonight
 en	09:00	next	at 9 at home. tonight we sleep
 en	09:00	next	at 9 at home tonight we sleep
 en	07:00	next	i wake at 7 and at the gym tonight
-en	09:00	-	the train at 9 in friday evening traffic	TODO-text-12
+en	09:00	-	the train at 9 in friday evening traffic	https://github.com/TigreGotico/chronologia/issues/2670
 en	10:00	next	remind me at 10 to see who is playing tonight
 en	09:00	next	remind me at 9 to ask who is coming tonight
 en	09:00	next	remind me at 9 to find out where we eat tonight

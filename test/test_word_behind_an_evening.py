@@ -71,7 +71,7 @@ def test_an_evening_that_stays_apart(lang, text, day):
     ("bn", "৯টায় আজ সন্ধ্যা বাদ দিয়ে প্রতিদিন"),
     pytest.param("bn", "৯টায় আজ সন্ধ্যায় নয়, কাল সকালে",
                  marks=pytest.mark.xfail(raises=AssertionError, strict=True,
-                                         reason="TODO-text-49")),
+                                         reason="https://github.com/TigreGotico/chronologia/issues/2687")),
 ])
 def test_except_this_evening_in_korean_and_bengali(lang, text):
     assert _starts(lang, text) == (datetime(2026, 6, 1, 9),) * 3
