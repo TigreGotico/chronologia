@@ -1,3 +1,11 @@
 # "Роўна без дваццаці восем вечара" == 19:40 (ТСБМ, s.v. "без").
 вечара
 дня
+# "папаўдні": "afternoon" (https://en.wiktionary.org/wiki/afternoon). "пасля" is "after"
+# (https://en.wiktionary.org/wiki/пасля), and "поўдзень" is "noon"
+# (https://en.wiktionary.org/wiki/поўдзень).
+папаўдні
+пасля паўдня
+# CLDR 47 be, dayPeriods abbreviated: "AM" and "PM"
+# (https://github.com/unicode-org/cldr-json/tree/47.0.0/cldr-json/cldr-dates-full/main/be).
+pm

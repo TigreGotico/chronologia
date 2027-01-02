@@ -123,8 +123,10 @@ def is_night(spec: LangSpec, word: str) -> bool:
 
 def is_this_behind(tokens: Sequence[Token], at: int, spec: LangSpec) -> bool:
     """Whether ``tokens[at]`` is a "this" that stands behind its part of the day: vi "chiều
-    | nay".  Not "friday evening | this is", nor da "fredag aften | i 2027"."""
-    return (at < len(tokens) and tokens[at].text in spec.connectors.get("thisdeixis", ())
+    | nay", "a soft evening | tonight".  Not "friday evening | this is", nor da "fredag
+    aften | i 2027"."""
+    return (at < len(tokens) and tokens[at].text in {
+                *spec.connectors.get("thisdeixis", ()), *spec.daypart_today_words}
             and tokens[at].text not in spec.rel_markers
             and not any(tokens[at].text in spec.connectors.get(key, ())
                         for key in ("on", "in", "at", "of")))
@@ -155,14 +157,3 @@ def part_facts(match: Match, resolution: Resolution, spec: LangSpec,
             spans += (on_date(named.start, 1),)     # pt "esta madrugada às 3"
         facts.append(Fact(Kind.DAY, match, resolution, days=DaySet(spans)))
     return facts
-
-
-def is_form_of_part(word: str, spec: LangSpec) -> bool:
-    """Whether the word looks like a part of the day with another ending or beginning: sr
-    "поподневним", hr "večer" beside "navečer".  de "Abendessen" is a thing."""
-    return word not in spec.named_days and any(
-        len(name) > 4 and len(word) - len(name) <= 3
-        and word.startswith(name[:-2] if len(name) > 6 else name)
-        or len(name) > 4 and word.endswith(name)
-        or len(word) > 4 and name.endswith(word)
-        for phrase in (*spec.dayparts, *spec.meridiems) for name in phrase.split())

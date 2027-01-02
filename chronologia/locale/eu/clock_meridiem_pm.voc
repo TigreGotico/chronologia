@@ -6,3 +6,6 @@ arratsaldeko
 # "iluntzeko 8etatik 11k arte" (Euskaltzaindia, Araua 35, "Orduak nola
 # esan", decision 6, p. 185); CLDR 47 eu day period "evening1": "iluntzeko".
 iluntzeko
+# CLDR 47 eu, dayPeriods abbreviated: "AM" and "PM"
+# (https://github.com/unicode-org/cldr-json/tree/47.0.0/cldr-json/cldr-dates-full/main/eu).
+pm

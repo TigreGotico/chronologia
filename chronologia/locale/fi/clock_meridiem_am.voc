@@ -5,3 +5,10 @@ aamupäivällä
 # rather than a band of its own -- the same double duty aamupäivällä already
 # does here and in daypart_aamu_fi.voc, which cites the surface.
 aamulla
+# "aamuyöllä" is the adessive of "aamuyö": "small hours, (very) early morning (period
+# from midnight to dawn)" (https://en.wiktionary.org/wiki/aamuyö).
+aamuyöllä
+# The essive, cited in the daypart file.
+aamuna
+# The international form beside a digit clock: "9:30 am" is 09:30.
+am

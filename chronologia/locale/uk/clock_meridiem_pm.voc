@@ -3,3 +3,10 @@
 # spoken afternoon hour takes: "o 15 dnya".  See daypart_afternoon_uk.voc
 # for why it cannot follow a bare numeral.
 дня
+# "пополудні": "in the afternoon" (https://en.wiktionary.org/wiki/пополудні). "після обіду":
+# "in the afternoon" (https://en.wiktionary.org/wiki/після).
+пополудні
+після полудня
+після обіду
+# The international form beside a digit clock: "9:30 am" is 09:30.
+pm

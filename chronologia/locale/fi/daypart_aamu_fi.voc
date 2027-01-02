@@ -11,3 +11,6 @@
 # CLDR 47 fi names this period "aamulla" in the format-wide day periods,
 # confirming the adessive is the surface, not the nominative.
 aamulla
+# The essive, which stands behind a weekday: "perjantai-iltana".
+# https://en.wiktionary.org/wiki/aamuna, essive of "aamu".
+aamuna

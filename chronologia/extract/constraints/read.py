@@ -6,12 +6,12 @@ from datetime import datetime, timedelta
 from typing import List, NamedTuple, Optional, Sequence, Set, Tuple
 
 from chronologia.astrodate import AstroDate
-from chronologia.extract.constraints.choose import best, is_today
+from chronologia.extract.constraints.choose import best
 from chronologia.extract.constraints.days import is_instant, on_date
 from chronologia.extract.constraints.facts import facts_of
 from chronologia.extract.constraints.gaps import (MONTH, WEEK, Event, dates_a_noun,
                                                   has, is_of_the_deed, names_period,
-                                                  weeks_with)
+                                                  names_topic, weeks_with)
 from chronologia.extract.constraints.groups import (is_governed, main_event,
                                                      part_belongs_to, split_events)
 from chronologia.extract.constraints.nights import holds_clock, late_night
@@ -61,10 +61,6 @@ def read_event(resolved: Pairs, spec: LangSpec, tokens: Sequence[Token],
     event = events[0] if as_written else _with_later_period(
         main_event(events, tokens, words), events, tokens, words)
     reading = _read_one(event, events, facts, spec, tokens, anchor, text, as_written)
-    if reading is None and len(event) > 1 and is_today(event[0].match, spec) and all(
-            fact.kind is Kind.DAY and not is_instant(fact.match, spec) for fact in event):
-        # ru "сегодня понедельник", said on a Tuesday
-        reading = _solved(event[:1], spec, tokens, anchor)
     other = _in_past_period(events, tokens, words, anchor, spec)
     if reading is None or other is None:
         return reading
@@ -114,8 +110,9 @@ def _read_one(event: Event, events: Sequence[Event], facts: Sequence[Fact], spec
         fact.kind is Kind.PART or "MERIDIEM" in fact.match.slots for fact in other)]
     if not has(event, Kind.PART) and halved and not is_of_the_deed(
             event, halved[0], tokens, words):
-        # "alarm for 7 and dinner at 8 pm": the other half would have been said
-        event = [replace(fact, as_written=True) for fact in event]
+        # "wake me at 7. This evening I go out": the other half would have been said
+        apart = _has_own_hour(event, halved[0], tokens, words)
+        event = [replace(fact, as_written=not apart) for fact in event]
     reading = _solved(_on_first_day(event), spec, tokens, anchor, running)
     if weeks_with(event, running) and reading and not any(
             period.resolution.value.contains(reading.resolution.value.start)
@@ -123,6 +120,20 @@ def _read_one(event: Event, events: Sequence[Event], facts: Sequence[Fact], spec
         # "friday in this month at 9", said after the last one of the month
         return _solved([*event, *running], spec, tokens, anchor)
     return reading
+
+
+def _has_own_hour(event: Event, other: Event, tokens: Sequence[Token], words: Words) -> bool:
+    """Whether a clock before 6 has nothing of the evening of ``other`` behind it: "dentist at
+    3, party tonight", "remind me at 2 about the party tonight" and es "a las 2 la fiesta de
+    esta noche" are in the afternoon, and "at 2 we leave the bar tonight" in the night."""
+    end, start = event[-1].match.span[1], other[0].match.span[0]
+    between = tokens[end:start]
+    return bool(between) and any(
+        fact.kind is Kind.CLOCK and fact.times[0].hour < SMALL_HOURS_END for fact in event) \
+        and (any(token.break_before for token in tokens[end:start + 1])
+             or words.limits.isdisjoint(token.text for token in between) and (
+                 tokens[start].text in words.source or between[-1].text in words.source
+                 or names_topic(end, start, tokens, words)))
 
 
 def _solved(event: Sequence[Fact], spec: LangSpec, tokens: Sequence[Token],

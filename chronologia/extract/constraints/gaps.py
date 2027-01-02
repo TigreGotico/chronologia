@@ -139,7 +139,10 @@ def times_the_clock(event: Event, phrase: Event, gap: Gap, tokens, words: Words)
     # "remind me at 9 to lock up after the party tonight"; "before" is a bound
     after = words.limits if deed and words.spec.requests and _is_hour_of(
         phrase, event) else frozenset()
-    return (deed or named == end + 1) and gap.lead not in words.source \
+    lone = any(len(fact.times) == 1 for fact in event if fact.kind is Kind.CLOCK)
+    # cs "ve 3 | večírek dnes večer": an evening has no hour 3
+    return (deed or named == end + 1) and (lone or _is_hour_of(phrase, event)) \
+        and gap.lead not in words.source \
         and _of_another_thing(words).isdisjoint(gap.words - words.to_do - after)
 
 

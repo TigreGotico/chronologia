@@ -74,8 +74,6 @@ A test pins each refusal.
 
 **`mis` as a month-word introducer.** `ym mis Mawrth` is attested Welsh for "in March". The month resolves. But `ym mis` has no slot here and stays in the remainder rather than being silently swallowed.
 
-**`yn y bore`** and the other articled day-part phrases need a locative construction this locale does not ship, so the day part in `dydd Llun nesaf yn y bore` is left unread.
-
 **A spelled quantity with no marker.** `3 diwrnod`, `dwy flynedd` and `pum mlynedd` on their own refuse: a quantity without a direction marker is still only a quantity.
 
 ## Open questions for a native speaker

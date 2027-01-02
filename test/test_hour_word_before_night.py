@@ -123,15 +123,11 @@ def test_twelve_and_midnight_said_at_midnight(lang, text, start):
     assert read(lang, text, A0000) == (start, "")
 
 
-URL = "https://github.com/TigreGotico/chronologia/issues/"
-
-
-@pytest.mark.xfail(raises=AssertionError, strict=True, reason=URL + "2073")
 @pytest.mark.parametrize("lang, text, start", [
     ("cy", "deuddeg o'r gloch y nos", dt(6, 28)),
     ("ga", "12 a chlog san oíche", dt(6, 28)),
     ("is", "klukkan 12 að nóttu", dt(6, 28)),
     ("eu", "gaueko hamabietan", dt(6, 28)),
 ])
-def test_a_night_phrase_that_does_not_set_the_half(lang, text, start):
+def test_a_night_phrase_sets_the_half(lang, text, start):
     assert read(lang, text, A0020) == (start, "")

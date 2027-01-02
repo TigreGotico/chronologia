@@ -58,9 +58,9 @@ To read a phrase, call `extract_timespan` with the phrase, the locale code and a
 
 ## What refuses
 
-**Day parts.** `matene`, `posttagmeze`, `vespere` and `nokte` all return nothing, and `je la sesa vespere` parses only the clock part, leaving `vespere` visibly stranded. The words exist in the lexicon. What does not exist is any authority for their boundaries. CLDR ships Esperanto only the coarse am/pm pair.
+**Day parts.** `matene`, `posttagmeze`, `vespere` and `nokte` all return nothing, and `je la sesa vespere` parses only the clock part, leaving `vespere` visibly stranded. The words exist in the lexicon. What does not exist is any authority for their boundaries. CLDR ships Esperanto only the coarse am/pm pair. `posttagmeze` (p.m.) and `antaŭtagmeze` (a.m.) do ship as clock markers, which need no boundary: `je la tria posttagmeze` is 15:00.
 
-The language is absent from every locale grouping in the supplemental day-period rule set. It falls back to the root am/pm default. Inventing band boundaries is what this refusal prevents. For the same reason no am/pm meridiem marker ships either.
+The language is absent from every locale grouping in the supplemental day-period rule set. It falls back to the root am/pm default. Inventing band boundaries is what this refusal prevents.
 
 **A year on an absolute date.** `la unua de januaro 2024` resolves the day and month and leaves `2024` unconsumed. Whether the year takes its own connector, sits bare after the month, or uses something like `de la jaro` has no independent source. Only the day-and-month form is wired.
 

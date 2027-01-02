@@ -8,3 +8,7 @@
 # dawn prayer.
 الصبح
 الفجر
+# "before noon", the other half of "بعد الظهر" (CLDR 47 ar, dayPeriod afternoon2).
+قبل الظهر
+# The international form beside a digit clock: "9:30 am" is 09:30.
+am

@@ -96,7 +96,9 @@ def _without_far_noon(events: List[Event], tokens, words: Words) -> List[Event]:
                 and touches(one[-1].match.span, other[0].match.span, tokens, words)
                 and not any(is_listed(*beside) for beside in (
                     events[at - 1:at + 1], events[at + 1:at + 3]) if len(beside) == 2)):
-            left = tuple(fact for fact in pair if fact.kind is not Kind.CLOCK)
+            # sv "klockan 20 på fredag | middag", es "el domingo al mediodía | dos p. m."
+            left = tuple(fact for fact in pair if fact.kind is not Kind.CLOCK
+                         or not is_noon(fact) and fact.times[0].hour > 12)
             if not has(one, Kind.DAY) and any(map(is_noon, one)):
                 left = other
             return [*events[:at], left, *events[at + 2:]]
@@ -193,6 +195,9 @@ def main_event(events: Sequence[Event], tokens: Sequence[Token],
               and not (_names_by_hour(event, tokens, words)
                        and any(has(other, Kind.DAY) and not names_period(other)
                                and not _is_new_time(event, other, tokens, words)
+                               # "the noon alarm | this evening"
+                               and not (has(other, Kind.PART) and touches(
+                                   event[-1].match.span, other[0].match.span, tokens, words))
                                for other in events[at + 1:]))] or events
     return (beside_reminder(events, tokens, words)
             or _first_of_two_parts(events, tokens, words)
@@ -361,6 +366,21 @@ def _is_some_night(event: Event, part: Event, tokens, words: Words) -> bool:
             and noun not in words.glue | words.on | {""})
 
 
+def _names_the_day_before_it(weekday: Fact, day: Fact, tokens) -> bool:
+    """Whether a weekday stands directly behind "today" or "tomorrow"."""
+    start = weekday.match.span[0]
+    return (day.match.construction == "named_day" and day.match.span[1] == start
+            and weekday.match.construction == "weekday_ref" and weekday.is_weekday()
+            and "REL_MARKER" not in weekday.match.slots and not tokens[start].break_before)
+
+
+def _is_in_other_year(weekday: Fact, year: Fact) -> bool:
+    """Whether the coming day of a weekday is not in the year behind it."""
+    return (weekday.match.construction == "weekday_ref" and weekday.is_weekday()
+            and year.kind is Kind.DAY and year.match.construction == "year_ref"
+            and not year.resolution.value.contains(weekday.resolution.value.start))
+
+
 def _touch_rule(event: Event, part: Event, tokens, words: Words,
                 text: str) -> Optional[Tuple[str, bool]]:
     """G1 to G4, or ``None`` when only the clause can decide."""
@@ -394,6 +414,10 @@ def _touch_rule(event: Event, part: Event, tokens, words: Words,
     if (weeks_with(event, part) or names_period(event)) and _opens_months(
             part, tokens, words):
         return UNDECIDED, False     # fr "chaque lundi | de juin à août", "l'année dernière | …"
+    if len(event) == 1 and _names_the_day_before_it(part[0], event[0], tokens):
+        return TOUCH, True      # ruling 15: "today friday", said on another day, is no day
+    if len(event) == 1 and _is_in_other_year(event[0], part[0]):
+        return NOTHING_SHARED, False    # "monday | 2027", said in 2026
     for day, period in ((event, part), (part, event)):
         if len(day) > 1 and weeks_with(day, period) and (shares or not weeks_with(day, day)):
             # "friday evening in october", and not "friday evening winter market"
@@ -749,6 +773,9 @@ def _says_this(part: Event, tokens, words: Words) -> bool:
 def _contradicts_own_part(event: Event, part: Event) -> bool:
     """A clock and the part of the day beside it that does not hold it: "15:00 in
     the morning" is one event with no time (ruling 20)."""
+    if len(event) == 1 and has(part, Kind.DAY) and (
+            event[0].match.slots.keys() & {"LANDMARK", "MERIDIEM"}):
+        return False    # es "la alarma del mediodía | esta noche" are two times
     beside = [fact for fact in event if fact.match is event[-1].match]
     pair = [fact for fact in (*beside, *part) if fact.kind is not Kind.DAY]
     return has(pair, Kind.CLOCK) and has(pair, Kind.PART) and not _share_time(pair)

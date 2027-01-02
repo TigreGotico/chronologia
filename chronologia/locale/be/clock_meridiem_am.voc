@@ -1,3 +1,6 @@
 # The genitive daypart noun qualifying a spoken hour: "а сёмай раніцы".
 раніцы
 ранку
+# CLDR 47 be, dayPeriods abbreviated: "AM" and "PM"
+# (https://github.com/unicode-org/cldr-json/tree/47.0.0/cldr-json/cldr-dates-full/main/be).
+am

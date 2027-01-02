@@ -58,7 +58,7 @@ A test pins each refusal.
 
 **`ceathrú` as a spelled fourth.** It is at once "fourth" and the quarter of an hour the clock speaks. Claiming every occurrence as the digit four would erase the quarter from every clock phrase, so the ordinal reading is refused.
 
-**Day parts.** CLDR has no day-period rule set for Irish at all (its authority stops at the bare am/pm markers) so no time-of-day band ships. `maidin`, `tráthnóna` and `san oíche` are left unread.
+**Day parts.** CLDR has no day-period rule set for Irish at all (its authority stops at the bare am/pm markers) so no time-of-day band ships. Alone, `maidin`, `tráthnóna` and `san oíche` are left unread. Beside a clock, `ar maidin`, `iarnóin`, `tráthnóna` and `san oíche` set the half of the day: `a 3 a chlog tráthnóna` is 15:00.
 
 **Seasons.** No season vocabulary was attested, so a season word never resolves to a quarter of the year.
 

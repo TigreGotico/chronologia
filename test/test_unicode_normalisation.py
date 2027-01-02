@@ -202,3 +202,12 @@ def test_de_trailing_dot_ordinal_still_reads():
     # incomplete decimal.
     got = _span("5. Juni 2020", "de")
     assert got is not None and (got[0].month, got[0].day) == (6, 5)
+
+
+def test_nl_fullwidth_dotted_clock_keeps_the_era():
+    """A dotted clock has no capital, so "voor onze jaartelling" before it is
+    the era and not the start of a name. 44 BC is the astronomical year -43."""
+    span = extract_timespan(
+        "hij stierf op 15 maart 44 voor onze jaartelling ９．１５ uur",
+        "nl", ANCHOR).span
+    assert span.start.year == -43

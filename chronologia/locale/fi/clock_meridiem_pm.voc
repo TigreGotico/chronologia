@@ -4,3 +4,8 @@ iltapäivällä
 # illalla" == 21:00) names the PM side, the mirror of aamulla above.  Cited in
 # daypart_ilta_fi.voc.
 illalla
+# The essives, cited in the daypart files.
+iltana
+iltapäivänä
+# The international form beside a digit clock: "9:30 am" is 09:30.
+pm

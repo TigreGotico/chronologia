@@ -140,7 +140,7 @@ def test_a_length_beside_a_part_of_the_day(lang, text, hours):
                    reason="https://github.com/TigreGotico/chronologia/issues/2599")
 def test_a_length_before_the_clock_of_the_event():
     event = extract_event("réunion de deux heures à neuf heures du matin", "fr", anchor=ANCHOR)
-    assert (event.span.start, event.span.end) == (
+    assert event is not None and (event.span.start, event.span.end) == (
         datetime(2026, 6, 10, 9), datetime(2026, 6, 10, 11))
 
 

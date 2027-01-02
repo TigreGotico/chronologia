@@ -1,3 +1,8 @@
 בערב
 אחר הצהריים
 אחה צ
+# "אחרי הצהריים" is "p.m." (https://en.wiktionary.org/wiki/p.m.).
+אחרי הצהריים
+# CLDR 47 he, dayPeriods abbreviated: "AM" and "PM"
+# (https://github.com/unicode-org/cldr-json/tree/47.0.0/cldr-json/cldr-dates-full/main/he).
+pm

@@ -7,3 +7,12 @@ uveče
 # Unicode CLDR 47, common/main/sr.xml and sr_Latn.xml, dayPeriod afternoon1.
 po podne
 по подне
+# "poslepodne": "afternoon" (https://en.wiktionary.org/wiki/poslepodne), also two words, as
+# "по подне".
+poslepodne
+послеподне
+posle podne
+после подне
+# CLDR 47 sr, dayPeriods abbreviated: "AM" and "PM"
+# (https://github.com/unicode-org/cldr-json/tree/47.0.0/cldr-json/cldr-dates-full/main/sr).
+pm
