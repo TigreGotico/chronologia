@@ -24,11 +24,11 @@ Each day has one number, the **Julian Day Number** (JDN). [Getting started](gett
    Regnal ──┘                 └── Gregorian
 ```
 
-This has three results. Conversions **compose** for free (Hebrew → JDN → Chinese needs no Hebrew↔Chinese code). Duration math is **always safe**, because it happens on the integer line where there are no gaps or reforms. And each spoke is **independently testable** against its own cited source, since it only has to get its own JDN round-trip right.
+This has three results. Conversions **compose** for free (Hebrew → JDN → Chinese needs no Hebrew↔Chinese code). Duration math is **always safe**, because it happens on the integer line where there are no gaps or reforms. And each calendar is **independently testable** against its own cited source, since it only has to get its own JDN round-trip right.
 
 ### Under the hood: the JDN plumbing
 
-The guides speak entirely in objects: `Calendar.date(...)` returns an `AstroDate`, `Calendar.from_astro(...)` returns a `CalendarDate`, and the same `date`/`from_astro` pair sits on `Timeline`. Those objects are a thin layer over two integer functions that every calendar has: a raw `to_jdn(year, month, day) -> int` and its inverse `from_jdn(jdn) -> (year, month, day)`. The free functions `gregorian_to_jdn` and `jdn_to_gregorian` serve the reference calendar. The facade is exactly this composition:
+The guides speak entirely in objects: `Calendar.date(...)` returns an `AstroDate`, `Calendar.from_astro(...)` returns a `CalendarDate`, and the same `date`/`from_astro` pair sits on `Timeline`. Those objects are a thin layer over two integer functions that every calendar has: a raw `to_jdn(year, month, day) -> int` and its inverse `from_jdn(jdn) -> (year, month, day)`. The free functions `gregorian_to_jdn` and `jdn_to_gregorian` serve the reference calendar. `Calendar.date` and `Calendar.from_astro` are exactly this composition:
 
 ```python
 from chronologia import CALENDARS, AstroDate, gregorian_to_jdn, jdn_to_gregorian
@@ -44,7 +44,7 @@ y, m, d = cal.from_jdn(gregorian_to_jdn(2025, 9, 23))
 assert (y, m, d) == (5786, 7, 1)
 ```
 
-The integer layer stays public and documented. It is the composition point for everything, and duration math lives there, but application code should reach for the object facade. This is the one place the guides show the JDN threading directly. Everywhere else, objects go in and objects come out.
+The integer layer stays public and documented. It is the composition point for everything, and duration math lives there, but application code should use the objects. This is the one place the guides show the JDN threading directly. Everywhere else, objects go in and objects come out.
 
 ## The type system
 

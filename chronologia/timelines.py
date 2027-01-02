@@ -85,7 +85,8 @@ _TL_CALENDARS: Dict[str, Union[Calendar, TabulatedCalendar]] = {
 
 
 class DiscontinuityKind(Enum):
-    """The four ways a civil label-mapping can jump (see module docstring)."""
+    """What a calendar reform does to the dates: they never existed, one comes
+    twice, no calendar gives one, or the year changes its start or number."""
     SKIP = "skip"        # labels that never existed
     REPEAT = "repeat"    # a day lived twice (one label/two JDNs, or two labels/one JDN)
     INSERT = "insert"    # a label no calendar in force generates
