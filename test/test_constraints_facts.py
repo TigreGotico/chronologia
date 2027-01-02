@@ -116,16 +116,26 @@ def test_tonight_just_after_midnight_can_be_the_night_that_runs(facts):
                                          "2017-06-29 02:00/2017-06-29 02:01"]
 
 
-@pytest.mark.parametrize("lang", ["en", "de", "pt", "ru"])
-def test_each_match_of_the_probe_rows_is_a_fact_that_solves_to_its_span(facts, lang):
+# "von zwei bis drei Uhr": the number in front is unread, so the clock behind it is the end of
+# a range, and no time of its own
+@pytest.mark.parametrize("lang,ends", [
+    ("en", []), ("pt", []),
+    ("de", ["drei Uhr", "sieben Uhr", "sieben Uhr"]), ("ru", ["пяти часов", "шести часов"])])
+def test_each_match_of_the_probe_rows_is_a_fact_that_solves_to_its_span(facts, lang, ends):
     with (PROBES / f"{lang}.tsv").open(encoding="utf-8", newline="") as f:
         texts = [row["text"] for row in csv.DictReader(f, delimiter="\t",
                                                        quoting=csv.QUOTE_NONE)]
-    seen, wrong = 0, []
+    seen, wrong, apart = 0, [], []
     for text in texts:
         resolved, found = facts(text, lang)
         for match, res in resolved:
             seen += 1
+            end = next((end for end in ends if f" bis {end}" in text or f" до {end}" in text),
+                       None)
+            if end and match.construction == "clock_time" and not any(
+                    f.match.construction == "clock_time" for f in found):
+                apart.append(end)
+                continue
             # "at half past three this afternoon" is one match and two facts with their
             # own words
             own = [f for f in found if match.span[0] <= f.match.span[0]
@@ -136,6 +146,7 @@ def test_each_match_of_the_probe_rows_is_a_fact_that_solves_to_its_span(facts, l
     print(f"{lang}: {len(texts)} rows, {seen} matches")
     assert seen > 20
     assert wrong == []
+    assert sorted(apart) == sorted(ends)
 
 
 def test_a_night_word_reads_as_the_day_s_until_the_caller_gives_it_to_the_clock(facts):
