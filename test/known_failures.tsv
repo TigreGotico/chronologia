@@ -1,0 +1,420 @@
+# Sentences that read wrong, one per row, for extract_timespan. Each value comes from the gold of
+# chronologia-benchmark, from a ruling or from the calendar. A start or an end without a time is a day;
+# an empty end is not checked; a start of "none" is a text that names no time.
+issue	lang	now	text	start	end
+2713	ast	2017-06-27T13:04	Pela mañana fui al mercáu a mercar pan y quesu pa la xinta.	2017-06-27	
+2713	bn	2017-06-27T13:04	সকালে বাজারে গিয়ে দেখি টাটকা ইলিশের দাম আকাশ ছুঁয়েছে।	2017-06-27	
+2713	bn	2017-06-27T13:04	সকালে আমাদের বাগানে একটা ময়ূর এসে অনেকক্ষণ পেখম মেলে নাচল, জানো?	2017-06-27	
+2713	bn	2017-06-27T13:04	সকালে বাগানে গিয়ে দেখলাম, টমেটো গাছগুলোতে ফুল ধরেছে।	2017-06-27	
+2713	cs	2017-06-27T13:04	Ráno mi sousedka přinesla košík čerstvých jahod ze své zahrádky.	2017-06-27	
+2713	cs	2017-06-27T13:04	Ráno jsem v parku potkal starého kamaráda, kterého jsem neviděl celé roky.	2017-06-27	
+2713	cs	2017-06-27T13:04	Ráno jsem potkala souseda, jak venčí svého obrovského psa v pyžamu.	2017-06-27	
+2713	cs	2017-06-27T13:04	Ráno jsem konečně zavolala instalatérovi, aby se podíval na ten kapající kohoutek v koupelně.	2017-06-27	
+2713	cs	2017-06-27T13:04	Ráno jsem na zahradě konečně sklidil první zralé jahody.	2017-06-27	
+2713	cs	2017-06-27T13:04	Ráno jsem konečně zavolal instalatérovi, protože v koupelně zase kape kohoutek.	2017-06-27	
+2713	cs	2017-06-27T13:04	Ráno jsem na zahradě konečně sklidil první zralé jahody a sousedka mi za ně slíbila domácí koláč.	2017-06-27	
+2713	cs	2017-06-27T13:04	Ráno jsem konečně zavolal instalatérovi, aby se podíval na ten kapající kohoutek v koupelně.	2017-06-27	
+2713	cs	2017-06-27T13:04	Ráno jsem konečně zalil rajčata na balkoně, protože už začínala vadnout.	2017-06-27	
+2713	cs	2017-06-27T13:04	Ráno mi soused konečně vrátil vrtačku, kterou si půjčil už před měsícem.	2017-06-27	
+2713	de	2017-06-27T13:04	Am Morgen hat mich meine Schwester völlig aufgeregt angerufen, weil ihr Kater auf den Kirschbaum im Garten geklettert war und nicht mehr herunterkam.	2017-06-27	
+2713	de	2017-06-27T13:04	Am Vormittag hat mich der Hausmeister wegen des Wasserschadens im Keller angerufen.	2017-06-27	
+2713	de	2017-06-27T13:04	Am Vormittag hat unser Team den neuen Prototyp endlich erfolgreich getestet.	2017-06-27	
+2713	de	2017-06-27T13:04	Ausgerechnet in der Früh ist mir beim Bäcker das Wechselgeld unter die Theke gerollt, und die Verkäuferin musste auf allen vieren danach suchen.	2017-06-27	
+2713	de	2017-06-27T13:04	Am Vormittag hat unsere Katze tatsächlich eine Amsel bis auf den Balkon verfolgt und dabei den Blumentopf umgeworfen.	2017-06-27	
+2713	el	2017-06-27T13:04	Το πρωί η γειτόνισσα μου έφερε ένα καλάθι φρέσκα βερίκοκα από τον κήπο της.	2017-06-27	
+2713	el	2017-06-27T13:04	Το πρωί ο γείτονάς μου πότιζε τις ντομάτες του τραγουδώντας δυνατά παλιά ρεμπέτικα.	2017-06-27	
+2713	el	2017-06-27T13:04	Η γειτόνισσά μου μού έφερε φρεσκοψημένο ψωμί το πρωί, ακόμα ζεστό από τον φούρνο.	2017-06-27	
+2713	el	2017-06-27T13:04	Η γειτόνισσα πότισε όλες τις γλάστρες της αυλής το πρωί, πριν πιάσει η μεγάλη ζέστη.	2017-06-27	
+2713	el	2017-06-27T13:04	Η γειτόνισσα μού έφερε το πρωί ένα καλάθι φρέσκα σύκα από τον κήπο της.	2017-06-27	
+2713	el	2017-06-27T13:04	Το πρωί η Μαρία πήγε με το ποδήλατο στη λαϊκή και γύρισε με δύο σακούλες γεμάτες ντομάτες.	2017-06-27	
+2713	el	2017-06-27T13:04	Το πρωί η γειτόνισσα μού έφερε ένα καλάθι φρέσκα σύκα από τον κήπο της.	2017-06-27	
+2713	el	2017-06-27T13:04	Το πρωί η γειτόνισσα μού έφερε ένα καλάθι με φρέσκα βερίκοκα από τον κήπο της.	2017-06-27	
+2713	el	2017-06-27T13:04	Το πρωί η γειτόνισσα μου έφερε ένα καλάθι με φρέσκα βερίκοκα από τον κήπο της.	2017-06-27	
+2713	es	2017-06-27T13:04	Mi hermana me llamó por la mañana para contarme que por fin había encontrado piso cerca del centro.	2017-06-27	
+2713	es-CO	2017-06-27T13:04	Por la mañana me llamó mi hermana para contarme que ya le habían dado el puesto en la clínica.	2017-06-27	
+2713	es-CO	2017-06-27T13:04	Parce, en la mañana se me varó la buseta en plena Autopista Norte y me tocó caminar hasta la oficina bajo ese aguacero.	2017-06-27	
+2713	es-CO	2017-06-27T13:04	En la mañana me tomé un tinto con pandebono antes de salir corriendo para la oficina.	2017-06-27	
+2713	es-CO	2017-06-27T13:04	Por la mañana me llamó la vecina para contarme que se le había escapado el perro otra vez.	2017-06-27	
+2713	es-CO	2017-06-27T13:04	En la mañana me tocó madrugar a hacer fila en el banco, y todavía no me han resuelto lo de la tarjeta.	2017-06-27	
+2713	es-CO	2017-06-27T13:04	Parce, en la mañana se me pinchó la llanta de la cicla subiendo por la Circunvalar y me tocó empujarla hasta la casa.	2017-06-27	
+2713	es-CO	2017-06-27T13:04	Parce, en la mañana se me varó el carro en plena Autopista Norte y me tocó esperar la grúa como un bobo.	2017-06-27	
+2713	es-CO	2017-06-27T13:04	Parce, en la mañana me tocó hacer una fila eterna en el banco para pagar el recibo de la luz, ¡qué pereza tan berraca!	2017-06-27	
+2713	es-CO	2017-06-27T13:04	Parce, en la mañana se me varó la moto subiendo a La Calera y me tocó empujarla un buen rato.	2017-06-27	
+2713	es-CO	2017-06-27T13:04	En la mañana me llamó mi tía para contarme que ya le habían dado de alta a mi primo en el hospital.	2017-06-27	
+2713	es-CO	2017-06-27T13:04	Parce, en la mañana se me varó la buseta en plena Caracas y me tocó echar pata hasta la oficina.	2017-06-27	
+2713	es-CO	2017-06-27T13:04	Parce, en la mañana me tocó hacer una fila eterna en el banco y al final ni me atendieron.	2017-06-27	
+2713	es-CO	2017-06-27T13:04	Mi abuela me llamó en la mañana para pedirme que le llevara unas arepas de choclo cuando saliera del trabajo.	2017-06-27	
+2713	es-CO	2017-06-27T13:04	Por la mañana me llamó mi mamá para contarme que ya había llegado bien a Medellín.	2017-06-27	
+2713	et	2017-06-27T13:04	Naabri kass ronis hommikul meie õunapuu otsa ega tahtnud kuidagi enam alla tulla.	2017-06-27	
+2713	et	2017-06-27T13:04	Hommikul unustasin vihmavarju bussi ja jõudsin kontorisse läbimärjana.	2017-06-27	
+2713	et	2017-06-27T13:04	Hommikul jõudis meie kontorisse uus kohvimasin, aga keegi ei oska seda veel kasutada.	2017-06-27	
+2713	et	2017-06-27T13:04	Meie naabri kass jalutas hommikul uhkelt mööda katuseharja, nagu oleks ta terve tänava valitseja.	2017-06-27	
+2713	et	2017-06-27T13:04	Hommikul jõin kohvi rõdul ja kuulasin, kuidas linnud aias laulsid.	2017-06-27	
+2713	et	2017-06-27T13:04	Hommikul jõin oma kohvi rõdul ja kuulasin, kuidas linnud aias laulsid.	2017-06-27	
+2713	et	2017-06-27T13:04	Hommikul sadas Tartus nii tugevat vihma, et pidin bussipeatuses tükk aega varju otsima.	2017-06-27	
+2713	et	2017-06-27T13:04	Hommikul jõudsin enne vihma veel koeraga pargis ära käia.	2017-06-27	
+2713	fa	2017-06-27T13:04	صبح که داشتم به سمت دفتر می‌رفتم، باران تندی گرفت و تا رسیدم سر تا پا خیس شده بودم.	2017-06-27	
+2713	fa	2017-06-27T13:04	صبح که از خواب بیدار شدم، دیدم گربه‌ی همسایه روی بالکن ما خوابیده است.	2017-06-27	
+2713	fa	2017-06-27T13:04	صبح که داشتم از پل رد می‌شدم، دیدم ماهیگیرها کنار رودخانه چتر زده بودند.	2017-06-27	
+2713	fa	2017-06-27T13:04	صبح که از خانه بیرون آمدم، باران تندی می‌بارید و چترم را جا گذاشته بودم.	2017-06-27	
+2713	fi	2017-06-27T13:04	Putkimies kävi aamulla korjaamassa keittiön vuotavan hanan.	2017-06-27	
+2713	fi	2017-06-27T13:04	Naapurin kissa istui aamulla parvekkeen kaiteella ja tuijotti varpusia kuin olisi suunnitellut suurta ryöstöä.	2017-06-27	
+2713	fi	2017-06-27T13:04	Naapurin koira haukkui aamulla niin kovaa, että koko rappukäytävä heräsi.	2017-06-27	
+2713	fi	2017-06-27T13:04	Postinkantaja toi aamulla paketin, jota olin odottanut jo pitkään.	2017-06-27	
+2713	fi	2017-06-27T13:04	Naapurin kissa kiipesi aamulla vaahteran latvaan eikä suostunut tulemaan alas ennen kuin palokunta saapui paikalle.	2017-06-27	
+2713	fi	2017-06-27T13:04	Naapurin koira haukkui aamulla niin äänekkäästi, että koko rappukäytävä heräsi.	2017-06-27	
+2713	fi	2017-06-27T13:04	Naapurin koira haukkui aamulla niin kovaa, että koko rappu heräsi.	2017-06-27	
+2713	fi	2017-06-27T13:04	Naapurin kissa istui aamulla ikkunalaudallamme ja tuijotti minua kuin olisin sille jotain velkaa.	2017-06-27	
+2713	gl	2017-06-27T13:04	Pola mañá acheguei á biblioteca para devolver os libros que levaba semanas esquecendo na mochila.	2017-06-27	
+2713	gl	2017-06-27T13:04	Pola mañá estiven arranxando a bicicleta no garaxe e acabei coas mans cheas de graxa.	2017-06-27	
+2713	gl	2017-06-27T13:04	Pola mañá chegou por fin o paquete que levabamos semanas agardando.	2017-06-27	
+2713	he	2017-06-27T13:04	פגשתי בבוקר את השכן החדש שלנו ליד תיבת הדואר, והוא נראה ממש נחמד.	2017-06-27	
+2713	he	2017-06-27T13:04	הדוור השאיר בבוקר חבילה גדולה ליד הדלת של השכנים.	2017-06-27	
+2713	he	2017-06-27T13:04	בבוקר נפגשתי עם השכנה החדשה ליד תיבות הדואר, והיא הזמינה אותי לקפה.	2017-06-27	
+2713	he	2017-06-27T13:04	בבוקר הספקתי לסיים את כל הכביסה לפני שהשכנים התעוררו.	2017-06-27	
+2713	hi	2017-06-27T13:04	सुबह मैंने बगीचे में नीम के पेड़ पर एक बहुत सुंदर पीली चिड़िया देखी।	2017-06-27	
+2713	hi	2017-06-27T13:04	सुबह मैंने बगीचे में नए गुलाब के पौधे लगाए और उन्हें भरपूर पानी दिया।	2017-06-27	
+2713	hu	2017-06-27T13:04	A szomszéd kutyája délelőtt kiszökött a kertből, és az egész utca őt kergette.	2017-06-27	
+2713	hu	2017-06-27T13:04	Reggel a szomszéd kutyája megint átszökött a kerítésen, és felborította a virágcserepeimet.	2017-06-27	
+2713	hu	2017-06-27T13:04	Reggel a szomszéd macskája megint beszökött hozzánk a nyitott ablakon át.	2017-06-27	
+2713	hu	2017-06-27T13:04	Reggel a szomszéd macskája megint felmászott a teraszunkra, és leverte a muskátlis cserepet.	2017-06-27	
+2713	hu	2017-06-27T13:04	A szomszéd macskája délelőtt beszökött a konyhánkba, és megette a reggelire kikészített vajat.	2017-06-27	
+2713	hu	2017-06-27T13:04	A szomszéd kutyája délelőtt kiszökött a kertből, és jó ideig kergettük az utcán.	2017-06-27	
+2713	hu	2017-06-27T13:04	Reggel a szomszéd kutyája megint átszökött a kerítésen, és az egész kertet feltúrta.	2017-06-27	
+2713	hu	2017-06-27T13:04	A szomszéd kutyája reggel átásta magát a kerítés alatt, és letaposta az összes paradicsomomat.	2017-06-27	
+2713	hu	2017-06-27T13:04	Reggel a postás egy furcsa, zörgő csomagot hagyott a lépcsőházban, és azóta senki sem meri kinyitni.	2017-06-27	
+2713	hu	2017-06-27T13:04	Délelőtt végre megjavították a liftet a házunkban, úgyhogy nem kell többé gyalog cipelnem fel a bevásárlást.	2017-06-27	
+2713	hu	2017-06-27T13:04	A szomszéd reggel lenyírta a füvet, ezért most az egész udvarnak friss fűillata van.	2017-06-27	
+2713	lt	2017-06-27T13:04	Rytą kaimynų šuo vėl išbėgo pro atvirus vartus ir vaikėsi paštininką iki pat kampo.	2017-06-27	
+2713	lt	2017-06-27T13:04	Kaimynas rytą pagaliau nupjovė veją prie mūsų tvoros.	2017-06-27	
+2713	lt	2017-06-27T13:04	Rytą kaimynas pagaliau sutvarkė seną tvorą, kuri visą pavasarį vos laikėsi.	2017-06-27	
+2713	mwr	2017-06-27T13:04	दिनूगै म्हारी दादीसा मिंदर में घणै भाव सूं भजन गाया।	2017-06-27	
+2713	mwr	2017-06-27T13:04	दिनूगै म्हैं खेत में गयो हो अर गायां नै पाणी पायो।	2017-06-27	
+2713	mwr	2017-06-27T13:04	दिनूगै गांव में जोरदार बिरखा हुई अर खेतां में पाणी भरग्यो।	2017-06-27	
+2713	mwr	2017-06-27T13:04	दिनूगै म्हैं खेत में जाय'र गायां नै चारो नाख्यो।	2017-06-27	
+2713	mwr	2017-06-27T13:04	दिनूगै म्हारी दादीसा मंदिर गया अर सगळां सारू परसाद लेय'र आया।	2017-06-27	
+2713	mwr	2017-06-27T13:04	म्हारी भाभी दिनूगै खेत सूं ताजी काकड़ियां लाई ही, अबार वां री सब्जी बणावै।	2017-06-27	
+2713	pl	2017-06-27T13:04	Rano zadzwoniła do mnie siostra i powiedziała, że w końcu dostała tę pracę w bibliotece.	2017-06-27	
+2713	pl	2017-06-27T13:04	Rano zadzwoniła do mnie siostra i powiedziała, że w końcu dostała tę wymarzoną pracę w Krakowie.	2017-06-27	
+2713	pl	2017-06-27T13:04	Rano zadzwoniła do mnie siostra i powiedziała, że w końcu znalazła mieszkanie blisko parku.	2017-06-27	
+2713	pl	2017-06-27T13:04	Rano sąsiadka przyniosła nam koszyk świeżych truskawek z działki.	2017-06-27	
+2713	pl	2017-06-27T13:04	Rano podlałem pomidory na działce, bo liście już zaczynały więdnąć od upału.	2017-06-27	
+2713	pl	2017-06-27T13:04	Rano zadzwoniła do mnie siostra i powiedziała, że w końcu dostała tę pracę w Gdańsku.	2017-06-27	
+2713	pl	2017-06-27T13:04	Rano w końcu zadzwoniłam do hydraulika, bo kran w kuchni ciekł już od tygodnia.	2017-06-27	
+2713	pl	2017-06-27T13:04	Rano zadzwoniła do mnie siostra i powiedziała, że wreszcie znalazła mieszkanie blisko parku.	2017-06-27	
+2713	pl	2017-06-27T13:04	Rano zadzwoniła do mnie siostra z wiadomością, że jej kot w końcu wrócił do domu.	2017-06-27	
+2713	pl	2017-06-27T13:04	Rano sąsiadka przyniosła nam koszyk świeżych truskawek ze swojej działki.	2017-06-27	
+2713	pl	2017-06-27T13:04	Rano zadzwoniła do mnie siostra z wiadomością, że jej kot wreszcie wrócił do domu.	2017-06-27	
+2713	pt-BR	2017-06-27T13:04	Pela manhã, a padaria da esquina ficou sem pão francês porque o forno quebrou logo cedo.	2017-06-27	
+2713	pt-BR	2017-06-27T13:04	Minha vizinha passou de manhã para devolver a furadeira que tinha pegado emprestada.	2017-06-27	
+2713	pt-BR	2017-06-27T13:04	Minha irmã passou de manhã aqui em casa para devolver o guarda-chuva que tinha pegado emprestado.	2017-06-27	
+2713	pt-BR	2017-06-27T13:04	Pela manhã, a vizinha passou aqui em casa para devolver a furadeira que tinha pegado emprestada.	2017-06-27	
+2713	pt-BR	2017-06-27T13:04	Minha vizinha passou de manhã para devolver a escada que tinha pegado emprestada.	2017-06-27	
+2713	pt-BR	2017-06-27T13:04	Minha irmã passou de manhã aqui em casa para devolver os livros que tinha pegado emprestados.	2017-06-27	
+2713	pt-PT	2017-06-27T13:04	De manhã, a vizinha do rés-do-chão deixou-me um saco de laranjas à porta.	2017-06-27	
+2713	pt-PT	2017-06-27T13:04	De manhã, a vizinha do rés-do-chão passou cá por casa para devolver a escada que lhe tínhamos emprestado.	2017-06-27	
+2713	pt-PT	2017-06-27T13:04	De manhã, a vizinha deixou um bolo de laranja à nossa porta, ainda morno.	2017-06-27	
+2713	pt-PT	2017-06-27T13:04	De manhã fui ao mercado comprar fruta fresca e acabei por trazer também umas flores para a sala.	2017-06-27	
+2713	pt-PT	2017-06-27T13:04	De manhã, a vizinha do rés-do-chão deixou-me um cesto de figos à porta, ainda frescos do quintal.	2017-06-27	
+2713	pt-PT	2017-06-27T13:04	De manhã, a minha vizinha deixou cair um vaso de manjericos da varanda e passou o resto do tempo a pedir desculpa a quem passava.	2017-06-27	
+2713	ro	2017-06-27T13:04	Am băut o cafea prea tare dimineață și încă îmi tremură mâinile.	2017-06-27	
+2713	ro	2017-06-27T13:04	Dimineață am băut cafeaua pe balcon și am privit cum se trezește orașul.	2017-06-27	
+2713	ro	2017-06-27T13:04	Dimineață am reușit în sfârșit să repar bicicleta care stătea stricată în garaj de atâta vreme.	2017-06-27	
+2713	ro	2017-06-27T13:04	Vecina de la etajul trei mi-a adus de dimineață o tavă cu plăcintă cu brânză, încă fierbinte.	2017-06-27	
+2713	ro	2017-06-27T13:04	Dimineață am primit un colet neașteptat de la bunica mea, plin cu dulceață de caise și o scrisoare scrisă de mână.	2017-06-27	
+2713	ro	2017-06-27T13:04	Am băut o cafea cu vecina mea în dimineața asta, înainte să plece la serviciu.	2017-06-27	
+2713	ro	2017-06-27T13:04	Vecina mea a udat dimineață toate florile de pe balcon și jumătate din apă a ajuns pe rufele mele.	2017-06-27	
+2713	ro	2017-06-27T13:04	Am băut cafeaua pe balcon dimineață și am ascultat păsările cântând în liniște.	2017-06-27	
+2713	ru	2017-06-27T13:04	Утром я наконец дозвонился до сантехника, и он обещал заглянуть к нам до вечера.	2017-06-27	
+2713	ru	2017-06-27T13:04	Утром я наконец дочитала ту толстую книгу, которую ты мне подарил.	2017-06-27	
+2713	ru	2017-06-27T13:04	Утром я наконец дозвонилась до бабушки, и она рассказала, что её кот опять сбежал к соседям.	2017-06-27	
+2713	ru	2017-06-27T13:04	Утром я наконец-то дочитал ту книгу о путешествиях, которую ты мне подарил.	2017-06-27	
+2713	ru	2017-06-27T13:04	Утром я наконец-то дочитал ту толстую книгу о путешествиях, которую мне подарила сестра.	2017-06-27	
+2713	ru	2017-06-27T13:04	Утром я наконец-то дозвонилась до сантехника, и он обещал заглянуть к нам после обеда.	2017-06-27	
+2713	ru	2017-06-27T13:04	Утром я наконец дозвонился до мастера, и он пообещал зайти починить кран.	2017-06-27	
+2713	ru	2017-06-27T13:04	Утром я наконец дозвонилась до бабушки, и она так обрадовалась, что проговорила со мной почти час.	2017-06-27	
+2713	ru	2017-06-27T13:04	Утром я наконец-то дочитал ту книгу, которую ты мне подарила.	2017-06-27	
+2713	ru	2017-06-27T13:04	Утром я наконец дозвонилась до бабушки, и она рассказала, что у неё зацвели пионы.	2017-06-27	
+2713	ru	2017-06-27T13:04	Утром я наконец-то разобрал старые письма на чердаке и нашёл открытку от бабушки.	2017-06-27	
+2713	ru	2017-06-27T13:04	Утром я наконец-то дочитал ту толстую книгу о путешествиях по Сибири.	2017-06-27	
+2713	ru	2017-06-27T13:04	Утром мы с соседом наконец починили старый велосипед, который полгода пылился в гараже.	2017-06-27	
+2713	ru	2017-06-27T13:04	Утром я наконец позвонила маме и рассказала ей про новую работу.	2017-06-27	
+2713	ru	2017-06-27T13:04	Утром я наконец-то дочитал ту толстую книгу о путешествиях по Сибири, которую мне подарила сестра.	2017-06-27	
+2713	ru	2017-06-27T13:04	Утром я наконец дозвонился до сантехника, и он обещал заглянуть к нам после обеда.	2017-06-27	
+2713	sk	2017-06-27T13:04	Môj sused mi ráno priniesol plný košík čerstvých jahôd zo svojej záhrady.	2017-06-27	
+2713	sk	2017-06-27T13:04	Náš sused ráno konečne opravil ten vŕzgajúci plot, takže v záhrade je zrazu nezvyčajné ticho.	2017-06-27	
+2713	sk	2017-06-27T13:04	Ráno mi sused priniesol košík čerstvých jahôd zo svojej záhrady.	2017-06-27	
+2713	sk	2017-06-27T13:04	Keď som ráno venčil psa, pri rieke som zahliadol volavku.	2017-06-27	
+2713	sk	2017-06-27T13:04	Suseda som ráno stretol pri pekárni a vraj sa chystá predať svoju chalupu pri jazere.	2017-06-27	
+2713	sk	2017-06-27T13:04	Ráno mi konečne zavolal inštalatér a sľúbil, že kuchynský drez opraví ešte do víkendu.	2017-06-27	
+2713	sk	2017-06-27T13:04	Susedov pes ráno vyhrabal v našej záhrade celú hriadku mrkvy.	2017-06-27	
+2713	sk	2017-06-27T13:04	Susedova mačka mi ráno zase vyliezla na balkón a prevrhla kvetináč s muškátmi.	2017-06-27	
+2713	sk	2017-06-27T13:04	Susedka mi ráno doniesla košík čerstvých jahôd zo svojej záhrady.	2017-06-27	
+2713	sk	2017-06-27T13:04	Sused mi ráno priniesol plný košík čerstvých jahôd zo svojej záhrady.	2017-06-27	
+2713	sk	2017-06-27T13:04	Keď som ráno vyšiel na balkón, celá ulica voňala čerstvo pokosenou trávou.	2017-06-27	
+2713	sk	2017-06-27T13:04	Na poštu som ráno zabehol ešte pred prácou, takže balík od babky už leží na kuchynskom stole.	2017-06-27	
+2713	sl	2017-06-27T13:04	Zjutraj sem na tržnici kupila sveže jagode za babičin kolač.	2017-06-27	
+2713	sl	2017-06-27T13:04	Zjutraj sem na tržnici kupila sveže jagode, a so bile žal precej kisle.	2017-06-27	
+2713	sl	2017-06-27T13:04	Soseda mi je zjutraj prinesla košaro svežih jagod z vrta in me povabila na kavo.	2017-06-27	
+2713	sl	2017-06-27T13:04	Zjutraj sem na tržnici kupila sveže jagode, ki so bile presenetljivo sladke.	2017-06-27	
+2713	sl	2017-06-27T13:04	Sosed je zjutraj končno pokosil travo, zato zdaj ves blok diši po senu.	2017-06-27	
+2713	sl	2017-06-27T13:04	Na tržnici sem zjutraj kupila košaro svežih češenj, ki so bile slajše, kot sem pričakovala.	2017-06-27	
+2713	sl	2017-06-27T13:04	Zjutraj sem na avtobusni postaji srečal starega soseda, ki se je pravkar vrnil z morja.	2017-06-27	
+2713	sl	2017-06-27T13:04	Soseda je zjutraj na balkonu presadila vse paradižnike, zdaj pa tarna, da jo boli hrbet.	2017-06-27	
+2713	tr	2017-06-27T13:04	Eski bir arkadaşıma sabah markete giderken tesadüfen rastladım ve uzun uzun sohbet ettik.	2017-06-27	
+2713	tr	2017-06-27T13:04	Komşumuzun kedisi sabah balkonumuza girip saksıdaki fesleğenleri devirmiş.	2017-06-27	
+2713	tr	2017-06-27T13:04	Komşunun kedisi sabah balkonuma atlayıp fesleğen saksımı devirdi.	2017-06-27	
+2713	tr	2017-06-27T13:04	Sabah markete giderken yıllardır görmediğim bir sınıf arkadaşıma rastladım.	2017-06-27	
+2713	tr	2017-06-27T13:04	Komşunun kedisi sabah balkonumuza atlayıp bütün saksıları devirmiş, hâlâ toprak süpürüyorum.	2017-06-27	
+2713	tr	2017-06-27T13:04	Markette sabah eski bir okul arkadaşıma rastladım, yıllardır hiç değişmemiş.	2017-06-27	
+2713	tr	2017-06-27T13:04	Sabah bahçedeki domatesleri sularken komşunun kedisi çiti aşıp marulların arasına daldı.	2017-06-27	
+2713	uk	2017-06-27T13:04	Вранці я нарешті полагодив старий велосипед, який півроку припадав пилом у гаражі.	2017-06-27	
+2713	uk	2017-06-27T13:04	Вранці я нарешті полагодив старий велосипед, тож тепер можу їздити на роботу без автобуса.	2017-06-27	
+2713	uk	2017-06-27T13:04	Вранці я нарешті полагодив старий велосипед і встиг з'їздити ним до річки.	2017-06-27	
+2713	uk	2017-06-27T13:04	Вранці сусідка принесла нам кошик свіжої полуниці зі свого городу.	2017-06-27	
+2713	uk	2017-06-27T13:04	Мій сусід вранці нарешті полагодив старий паркан біля нашого саду, і тепер кури більше не тікають на дорогу.	2017-06-27	
+2713	uk	2017-06-27T13:04	Вранці я нарешті полагодив старий велосипед, і він тепер їде, як новий.	2017-06-27	
+2713	uk	2017-06-27T13:04	Моя сусідка вранці знайшла на сходах загубленого кошеня і досі шукає його господарів.	2017-06-27	
+2713	uk	2017-06-27T13:04	Вранці я нарешті полагодив старий велосипед, який роками припадав пилом у гаражі.	2017-06-27	
+2713	uk	2017-06-27T13:04	Вранці сусіди нарешті полагодили ліфт, і бабуся з верхнього поверху одразу пішла на ринок по полуниці.	2017-06-27	
+2713	uk	2017-06-27T13:04	Вранці в нашому дворі нарешті полагодили стару гойдалку, і малеча вже встигла на ній накататися.	2017-06-27	
+2713	uk	2017-06-27T13:04	Зранку біля нашого під'їзду хтось залишив коробку зі старими вініловими платівками, і сусіди досі сперечаються, кому вони дістануться.	2017-06-27	
+2713	uk	2017-06-27T13:04	Вранці я нарешті полагодив старий велосипед і з'їздив на ньому до річки.	2017-06-27	
+2713	uk	2017-06-27T13:04	Зранку я нарешті пересадила помідори в теплицю, бо земля вже добре прогрілася.	2017-06-27	
+2713	nn	2017-06-27T13:04	Har du fått med deg dagens nyhende om brannen på kaia, eller har du vore ute i båten heile føremiddagen?	2017-06-27	
+2714	hr	2017-06-27T13:04	Na Novu godinu planiramo se probuditi kasno, skuhati veliki lonac sarme i cijelo poslijepodne šetati uz more s prijateljima.	2018-01-01	
+2711	en	2017-06-27T13:04	My grandmother insists that today is the perfect afternoon to finally repot her stubborn lemon tree.	2017-06-27T00:00	
+2711	en	2017-06-27T13:04	My grandmother insists that today is the perfect afternoon to finally repot her stubborn fern collection.	2017-06-27T00:00	
+2711	en	2017-06-27T13:04	My grandmother insisted that today was the perfect afternoon to finally repot her stubborn lemon tree.	2017-06-27T00:00	
+2711	en	2017-06-27T13:04	My grandmother insisted that today was the perfect afternoon to finally repot her stubborn fern collection.	2017-06-27T00:00	
+2711	he	2017-06-27T13:04	אחותי הקטנה סוף סוף קיבלה היום את תוצאות הבחינה בנהיגה ואנחנו כבר מתכננים חגיגה קטנה בערב.	2017-06-27T00:00	
+2711	he	2017-06-27T13:04	אני ואחותי מתכננות לאפות עוגת גבינה ביום רביעי ולהביא אותה לסבתא בערב.	2017-06-28T00:00	
+2708	nb	2017-06-27T13:04	Bestemor ringte i dag for å spørre om vi ville komme på middag.	2017-06-27T00:00	
+2708	oc	2017-06-27T13:04	Amb mos cosins, anam far una passejada en bicicleta dijòus long del canal del Miègjorn.	2017-06-29T00:00	
+2711	sq	2017-06-27T13:04	Motra ime do të kthehet pasnesër nga Tirana me trenin e mbrëmjes.	2017-06-29T00:00	
+2711	sq	2017-06-27T13:04	Motra ime do të kthehet pasnesër nga Tirana me trenin e mëngjesit.	2017-06-29T00:00	
+2711	sq	2017-06-27T13:04	Motra ime do të kthehet pasnesër nga Gjermania me trenin e mbrëmjes.	2017-06-29T00:00	
+2710	cs	2017-06-27T13:04	Na letošní Štědrý den chceme s dětmi vyrazit ráno do lesa nazdobit stromek pro zvířátka a večer si pak v klidu rozbalit dárky u kapra.	2017-12-24	
+1019	fi	2017-06-27T13:04	Kirjaston lukupiiri kokoontuu tänä iltapäivänä kahdesta kuuteen, joten ehdit hyvin mukaan lounaan jälkeen.	2017-06-27T14:00	2017-06-27T18:01
+1019	fi	2017-06-27T13:04	Kirjaston lukusalissa järjestetään tänä iltapäivänä kolmesta viiteen avoin runotyöpaja, johon kaikki ovat tervetulleita.	2017-06-27T15:00	2017-06-27T17:01
+1692	sl	2017-06-27T13:04	Prenos tiskovne konference o novi okoljski strategiji so organizatorji napovedali za 12 pm EST, zato naj se zainteresirani gledalci pravočasno prijavijo na spletno platformo.	2017-06-27T17:00+00:00	
+2713	en	2017-06-27T13:04	my sister called me in the morning	2017-06-27	
+2713	en	2017-06-27T13:04	what did i do in the morning	2017-06-27	
+2713	pt	2017-06-27T13:04	a minha irmã ligou-me de manhã	2017-06-27	
+2713	ru	2017-06-27T13:04	сестра позвонила мне утром	2017-06-27	
+2713	de	2017-06-27T13:04	Wir haben die halbe Nacht geredet.	2017-06-27	
+2703	fr	2027-09-15T09:00	un cours de 14h à 16h demain	2027-09-16T14:00	2027-09-16T16:01
+2703	fr	2027-09-15T09:00	j'ai un cours de 14 heures à 16 heures demain	2027-09-16T14:00	2027-09-16T16:01
+2703	pt	2027-09-15T09:00	uma aula das 9h às 11h amanhã	2027-09-16T09:00	2027-09-16T11:01
+2703	ca	2027-09-15T09:00	una classe de 9h a 11h demà	2027-09-16T09:00	2027-09-16T11:01
+2703	es	2027-09-15T09:00	una clase de 9h a 11h mañana	2027-09-16T09:00	2027-09-16T11:01
+2707	id	2017-06-27T09:00	sore ini mulai pukul dua sampai pukul empat	2017-06-27T14:00	2017-06-27T16:01
+2708	nb	2017-06-27T09:00	Bestemor ringte i dag for å spørre om vi ville komme på middag	2017-06-27T00:00	2017-06-28T00:00
+2708	oc	2017-06-27T09:00	una passejada dijòus long del canal del Miègjorn	2017-06-29T00:00	2017-06-30T00:00
+2709	pl	2017-06-27T13:04	o drugiej godzinie po południu przychodzi fachowiec	2017-06-27T14:00	
+2709	lt	2017-06-27T13:04	antrą valandą po pietų ateis meistras	2017-06-27T14:00	
+2709	lt	2017-06-27T13:04	aštuntą valandą vakaro vakarieniaujame	2017-06-27T20:00	
+2709	lv	2017-06-27T13:04	pulksten divos pēcpusdienā nāk meistars	2017-06-27T14:00	
+2710	cs	2017-06-27T13:04	Na letošní Štědrý den chceme vyrazit ráno do lesa nazdobit stromek pro zvířátka a večer rozbalit dárky	2017-12-24	
+2681	es	2026-06-10T09:00	elimina los eventos del día 19	2026-06-19	2026-06-20
+2681	es	2026-06-10T09:00	elimina los eventos del día diecinueve	2026-06-19	2026-06-20
+2681	gl	2026-06-10T09:00	elimina os eventos do día 19	2026-06-19	2026-06-20
+2681	it	2026-06-10T09:00	elimina gli eventi del giorno 19	2026-06-19	2026-06-20
+2681	it	2026-06-10T09:00	la riunione è il giorno 19	2026-06-19	2026-06-20
+2681	ca	2026-06-10T09:00	elimina els esdeveniments del dia 19	2026-06-19	2026-06-20
+2681	ca	2026-06-10T09:00	la reunió és el dia 19	2026-06-19	2026-06-20
+2682	es	2026-06-10T09:00	del día 2, martes, hasta hoy	2026-06-02	2026-06-11
+2682	es	2026-06-10T09:00	del martes 2 hasta hoy	2026-06-02	2026-06-11
+2682	gl	2026-06-10T09:00	do día 2, martes, ata hoxe	2026-06-02	2026-06-11
+2682	fr	2026-06-10T09:00	du mardi 2 jusqu'à aujourd'hui	2026-06-02	2026-06-11
+2682	fr	2026-06-10T09:00	du 2 jusqu'à aujourd'hui	2026-06-02	2026-06-11
+2682	ca	2026-06-10T09:00	des del dia 2, dimarts, fins avui	2026-06-02	2026-06-11
+2682	it	2026-06-10T09:00	da martedì 2 a oggi	2026-06-02	2026-06-11
+2684	az	2026-06-10T09:00	sabah günorta saat üçdə görüş	2026-06-11T15:00	2026-06-11T15:01
+2685	fy	2026-06-10T09:00	de lêste freed fan april	2027-04-30	2027-05-01
+2686	es	2026-06-10T09:00	un evento de mañana a las dos p. m.	2026-06-11T14:00	2026-06-11T14:01
+2686	es	2026-06-10T09:00	un evento de mañana a las dos de la tarde	2026-06-11T14:00	2026-06-11T14:01
+2497	pt	2026-10-17T12:00	as últimas semanas de 2027	none	
+2692	az	2027-09-15T09:00	saat dörddən altıya qədər	2027-09-15T16:00	2027-09-15T18:01
+2692	az	2027-09-15T09:00	saat 4-dən 6-ya qədər	2027-09-15T16:00	2027-09-15T18:01
+2692	az	2027-09-15T09:00	sabah günortadan sonra saat dörddən altıya qədər	2027-09-16T16:00	2027-09-16T18:01
+2693	hy	2027-09-15T09:00	վաղը ժամը 3-ին կեսօրից հետո	2027-09-16T15:00	2027-09-16T15:01
+2694	ka	2027-09-15T09:00	ხვალ 3 საათზე	2027-09-16T03:00	2027-09-16T03:01
+2694	ka	2027-09-15T09:00	ხვალ ნაშუადღევს 3 საათზე	2027-09-16T15:00	2027-09-16T15:01
+1991	he	2027-09-15T09:00	מחר בשעה 3 בצהריים	2027-09-16T15:00	2027-09-16T15:01
+2695	id	2027-09-15T09:00	besok jam 2 siang	2027-09-16T14:00	2027-09-16T14:01
+2695	id	2027-09-15T09:00	besok jam 3 siang	2027-09-16T15:00	2027-09-16T15:01
+2695	id	2027-09-15T09:00	besok siang jam 2	2027-09-16T14:00	2027-09-16T14:01
+2696	lt	2027-09-15T09:00	rytoj 3 val. popiet	2027-09-16T15:00	2027-09-16T15:01
+2696	lv	2027-09-15T09:00	rīt plkst. 3 pēcpusdienā	2027-09-16T15:00	2027-09-16T15:01
+2696	sw	2027-09-15T09:00	kesho saa 9 mchana	2027-09-16T15:00	2027-09-16T15:01
+2696	ha	2027-09-15T09:00	gobe da ƙarfe 3 na yamma	2027-09-16T15:00	2027-09-16T15:01
+2696	ms	2027-09-15T09:00	esok pukul 2 tengah hari	2027-09-16T14:00	2027-09-16T14:01
+2696	ga	2027-09-15T09:00	amárach ag 3 iarnóin	2027-09-16T15:00	2027-09-16T15:01
+2697	ru	2027-09-15T09:00	завтра после полудня	2027-09-16T12:00	2027-09-16T18:00
+2697	uk	2027-09-15T09:00	завтра після обіду	2027-09-16T12:00	2027-09-16T18:00
+2599	fr	2027-09-15T09:00	demain une réunion de 2 heures à 9h	2027-09-16T09:00	
+2699	es	2026-06-10T09:00	una semana a partir de hoy	2026-06-17	2026-06-18
+2699	es	2026-06-10T09:00	una semana desde hoy	2026-06-17	2026-06-18
+2699	es	2026-06-10T09:00	dos semanas a partir de hoy	2026-06-24	2026-06-25
+2699	pt	2026-06-10T09:00	uma semana a partir de hoje	2026-06-17	2026-06-18
+2699	gl	2026-06-10T09:00	unha semana a partir de hoxe	2026-06-17	2026-06-18
+2699	ca	2026-06-10T09:00	una setmana a partir d'avui	2026-06-17	2026-06-18
+2699	it	2026-06-10T09:00	una settimana a partire da oggi	2026-06-17	2026-06-18
+2699	fr	2026-06-10T09:00	une semaine à partir d'aujourd'hui	2026-06-17	2026-06-18
+2700	pl	2026-06-10T09:00	spotkania w pierwszym tygodniu marca	2027-03-01	2027-03-08
+2700	pl	2026-06-10T09:00	w drugim tygodniu marca	2027-03-08	2027-03-15
+2700	pl	2026-06-10T09:00	w pierwszym tygodniu	none	
+2700	pl	2026-06-10T09:00	w pierwszym miesiącu	none	
+2700	pl	2026-06-10T09:00	pierwszy tydzień marca	2027-03-01	2027-03-08
+2700	pl	2026-06-10T09:00	w ostatnim tygodniu marca	2027-03-29	2027-04-05
+2701	nl	2026-06-10T09:00	zet een wekker voor tien november om vier uur	2026-11-10T04:00	2026-11-10T04:01
+2701	nl	2026-06-10T09:00	wekker voor 10 november om vier uur	2026-11-10T04:00	2026-11-10T04:01
+2701	de	2026-06-10T09:00	stell einen wecker für zehn november um vier uhr	2026-11-10T04:00	2026-11-10T04:01
+2701	en	2026-06-10T09:00	an alarm for ten november at four	2026-11-10T04:00	2026-11-10T04:01
+2702	ms	2026-06-10T09:00	pukul lapan setengah malam nanti	2026-06-10T20:30	2026-06-10T20:31
+2702	ms	2026-06-10T09:00	pukul 8 setengah malam ini	2026-06-10T20:30	2026-06-10T20:31
+2702	ms	2026-06-10T09:00	pukul tiga setengah petang	2026-06-10T15:30	2026-06-10T15:31
+2702	ms	2026-06-10T09:00	pukul lapan setengah	2026-06-10T20:30	2026-06-10T20:31
+2704	en	2027-09-15T09:00	friday 19:00-21:00	2027-09-17T19:00	2027-09-17T21:01
+2704	tr	2027-09-15T09:00	cuma 19:00-21:00	2027-09-17T19:00	2027-09-17T21:01
+2704	en	2027-09-15T09:00	friday evening 19:00-21:00	2027-09-17T19:00	2027-09-17T21:01
+2704	de	2027-09-15T09:00	freitagabend 19:00-21:00	2027-09-17T19:00	2027-09-17T21:01
+2704	tr	2027-09-15T09:00	cuma akşamı 19:00-21:00	2027-09-17T19:00	2027-09-17T21:01
+2704	hu	2027-09-15T09:00	péntek este 19:00-21:00	2027-09-17T19:00	2027-09-17T21:01
+2704	el	2027-09-15T09:00	παρασκευή βράδυ 19:00-21:00	2027-09-17T19:00	2027-09-17T21:01
+2704	uk	2027-09-15T09:00	у п'ятницю ввечері 19:00-21:00	2027-09-17T19:00	2027-09-17T21:01
+2704	ru	2027-09-15T09:00	в пятницу вечером 19:00-21:00	2027-09-17T19:00	2027-09-17T21:01
+2704	pl	2027-09-15T09:00	w piątek wieczorem 19:00-21:00	2027-09-17T19:00	2027-09-17T21:01
+2705	ru	2027-09-15T09:00	завтра после обеда в 4	2027-09-16T16:00	2027-09-16T16:01
+2705	ru	2027-09-15T09:00	завтра в 4 после обеда	2027-09-16T16:00	2027-09-16T16:01
+2705	ru	2027-09-15T09:00	завтра после обеда	2027-09-16T12:00	
+2705	ru	2027-09-15T09:00	в пятницу до обеда в 10	2027-09-17T10:00	2027-09-17T10:01
+2705	uk	2027-09-15T09:00	у п'ятницю до обіду о 10	2027-09-17T10:00	2027-09-17T10:01
+2705	uk	2027-09-15T09:00	завтра після обіду зустріч о 3	2027-09-16T15:00	2027-09-16T15:01
+2705	el	2027-09-15T09:00	παρασκευή πριν το μεσημέρι στις 10	2027-09-17T10:00	2027-09-17T10:01
+2706	ru	2027-09-15T09:00	завтра в 7 сегодня вечером	2027-09-16T19:00	2027-09-16T19:01
+2706	ru	2027-09-15T09:00	завтра в 7 часов сегодня вечером	2027-09-16T19:00	2027-09-16T19:01
+2706	pl	2027-09-15T09:00	jutro o 7 dziś wieczorem	2027-09-16T19:00	2027-09-16T19:01
+2420	ca	2027-09-15T09:00	a les 9 en punt de la nit	2027-09-15T21:00	2027-09-15T21:01
+2420	fr	2027-09-15T09:00	à 9 heures pile du soir	2027-09-15T21:00	2027-09-15T21:01
+2420	fr	2027-09-15T09:00	à 9 heures précises du soir	2027-09-15T21:00	2027-09-15T21:01
+2420	en	2027-09-15T09:00	at 9 sharp in the evening	2027-09-15T21:00	2027-09-15T21:01
+2420	nl	2027-09-15T09:00	om 9 uur precies 's avonds	2027-09-15T21:00	2027-09-15T21:01
+2710	cs	2017-06-27T13:04	Na Štědrý den chceme vyrazit ráno do lesa nazdobit stromek a večer rozbalit dárky	2017-12-24	2017-12-25
+1019	fi	2027-09-15T09:00	huomenna iltapäivällä kahdesta kuuteen	2027-09-16T14:00	2027-09-16T18:01
+1019	fi	2027-09-15T09:00	huomenna kahdesta kuuteen	2027-09-16T02:00	2027-09-16T06:01
+1019	fi	2027-09-15T09:00	huomenna kello kahdesta kuuteen	2027-09-16T02:00	2027-09-16T06:01
+1509	hi	2026-06-10T09:00	कल दोपहर से 2 दिन पहले	none	
+2669	en	2026-06-01T00:00	tomorrow at 7, no, at 8	2026-06-02T08:00	2026-06-02T08:01
+2669	en	2026-06-01T00:00	tomorrow at 7, sorry, at 8	2026-06-02T08:00	2026-06-02T08:01
+2669	en	2026-06-01T00:00	wake me at 7, no, at 8	2026-06-01T08:00	2026-06-01T08:01
+2669	en	2026-06-01T00:00	on monday, no, on tuesday at 8	2026-06-02T08:00	2026-06-02T08:01
+2669	de	2026-06-01T00:00	morgen um 7, nein, um 8	2026-06-02T08:00	2026-06-02T08:01
+2669	pt	2026-06-01T00:00	amanhã às 7, não, às 8	2026-06-02T08:00	2026-06-02T08:01
+2669	ru	2026-06-01T00:00	завтра в 7, нет, в 8	2026-06-02T08:00	2026-06-02T08:01
+2670	pt	2017-06-27T07:00	vestido de noite às 15h	2017-06-27T15:00	2017-06-27T15:01
+2670	en	2026-06-01T07:00	the train at 9 in the evening traffic	2026-06-01T09:00	2026-06-01T09:01
+2671	pt	2017-06-27T13:04	amanhã das 9 às 12 e das 14 às 18	2017-06-28T09:00	2017-06-28T12:01
+2671	en	2017-06-27T13:04	tomorrow from 9 to 12 and from 14 to 18	2017-06-28T09:00	2017-06-28T12:01
+2671	de	2017-06-27T13:04	morgen von 9 bis 12 und von 14 bis 18 Uhr	2017-06-28T09:00	2017-06-28T12:01
+2671	ru	2017-06-27T13:04	завтра с 9 до 12 и с 14 до 18	2017-06-28T09:00	2017-06-28T12:01
+2673	en	2027-02-10T14:00	dentist friday - 9 am	2027-02-12T09:00	2027-02-12T09:01
+2673	en	2027-02-10T14:00	dentist on friday - at 9 with dr smith	2027-02-12T09:00	2027-02-12T09:01
+2673	en	2027-02-10T14:00	we leave on saturday - at 5 am - for the airport	2027-02-13T05:00	2027-02-13T05:01
+2673	en	2027-02-10T14:00	february 19 - 10 am - room 5	2027-02-19T10:00	2027-02-19T10:01
+2673	en	2027-02-10T14:00	tomorrow - 6 am flight	2027-02-11T06:00	2027-02-11T06:01
+2673	de	2027-02-10T14:00	Zahnarzt am Freitag - um 9 Uhr bei Dr. Schmidt	2027-02-12T09:00	2027-02-12T09:01
+2673	de	2027-02-10T14:00	Besprechung am Montag, dem 15. - um 10 Uhr in Raum 5	2027-02-15T10:00	2027-02-15T10:01
+2673	pt	2027-02-10T14:00	dentista na sexta - às 9h com a doutora Ana	2027-02-12T09:00	2027-02-12T09:01
+2673	ru	2027-02-10T14:00	стоматолог в пятницу - в 9 утра у доктора иванова	2027-02-12T09:00	2027-02-12T09:01
+2673	en	2027-02-10T14:00	exam tomorrow at 9 - in the evening we celebrate	2027-02-11T09:00	2027-02-11T09:01
+2673	pt	2027-02-10T14:00	exame amanhã às 9 - à noite celebramos	2027-02-11T09:00	2027-02-11T09:01
+2673	ru	2027-02-10T14:00	экзамен завтра в 9 - вечером празднуем	2027-02-11T09:00	2027-02-11T09:01
+2674	de	2017-06-27T13:04	Um drei Sekunden schneller als gestern	2017-06-26	2017-06-27
+2674	de	2017-06-27T13:04	um zehn Minuten länger als gestern	2017-06-26	2017-06-27
+2674	de	2017-06-27T13:04	um drei Meter höher als gestern	2017-06-26	2017-06-27
+2674	de	2017-06-27T13:04	Um drei Sekunden schneller	none	
+2675	en	2026-06-01T09:00	every friday before christmas we eat in the evening at 8	2026-06-05T20:00	2026-06-05T20:01
+2676	en	2027-02-10T14:00	tomorrow is the exam, it starts at 9 am	2027-02-11T09:00	2027-02-11T09:01
+2676	de	2027-02-10T14:00	morgen ist die Prüfung, sie beginnt um 9 Uhr	2027-02-11T09:00	2027-02-11T09:01
+2676	pt	2027-02-10T14:00	amanhã é o exame, começa às 9 da manhã	2027-02-11T09:00	2027-02-11T09:01
+2676	ru	2027-02-10T14:00	завтра экзамен, он начинается в 9 утра	2027-02-11T09:00	2027-02-11T09:01
+2676	en	2027-02-10T14:00	friday is the party, doors open at 8 pm	2027-02-12T20:00	2027-02-12T20:01
+2676	en	2027-02-10T14:00	we leave on saturday, very early, at 5 am	2027-02-13T05:00	2027-02-13T05:01
+2676	en	2027-02-10T14:00	i am free on friday, the 8 pm show is sold out	2027-02-12	2027-02-13
+2676	en	2027-02-10T14:00	the party is on friday and starts at 8 pm	2027-02-12T20:00	2027-02-12T20:01
+2676	de	2027-02-10T14:00	die Party ist am Freitag und beginnt um 20 Uhr	2027-02-12T20:00	2027-02-12T20:01
+2676	pt	2027-02-10T14:00	a festa é na sexta e começa às 20h	2027-02-12T20:00	2027-02-12T20:01
+2676	ru	2027-02-10T14:00	вечеринка в пятницу и начинается в 8 вечера	2027-02-12T20:00	2027-02-12T20:01
+2676	en	2027-02-10T14:00	pick up the cake on saturday and be home at 5 pm	2027-02-13T17:00	2027-02-13T17:01
+2676	en	2027-09-15T09:00	on saturday! at 9 am we meet	2027-09-18T09:00	2027-09-18T09:01
+2676	en	2027-09-15T09:00	come on friday. at 9, please	2027-09-17T09:00	2027-09-17T09:01
+2676	en	2027-02-10T14:00	yesterday i lost my keys and the locksmith comes at 4 pm	2027-02-09	2027-02-10
+2676	de	2027-02-10T14:00	gestern habe ich meine schlüssel verloren und der schlosser kommt um 16 uhr	2027-02-09	2027-02-10
+2676	ru	2027-02-10T14:00	вчера отключили свет и мастер придёт в 15:00	2027-02-09	2027-02-10
+2676	de	2027-02-10T14:00	letzten freitag war papa hier und ich rufe ihn um 9 uhr an	2027-02-05	2027-02-06
+2676	en	2027-02-10T14:00	the game on sunday was great and the next one starts at 3 pm	2027-02-14	2027-02-15
+2676	de	2027-02-10T14:00	am montag habe ich bezahlt und die bank öffnet um 9 uhr	2027-02-15	2027-02-16
+2676	de	2027-02-10T14:00	ich fliege am sonntag nach rom und die katzensitterin kommt um 8 uhr	2027-02-14	2027-02-15
+2677	en	2027-02-10T09:00	afternoon tea on sunday at 4	2027-02-14T16:00	2027-02-14T16:01
+2678	en	2026-06-01T14:00	remind me at 9 to take a coat because of the party tonight	2026-06-01T21:00	2026-06-01T21:01
+2688	de	2027-02-10T14:00	Besprechung am 19. Februar, 10 Uhr	2027-02-19T10:00	2027-02-19T10:01
+2688	de	2027-02-10T14:00	Besprechung am 19. Februar, 10 Uhr Raum 5	2027-02-19T10:00	2027-02-19T10:01
+2688	de	2027-02-10T14:00	Besprechung am 19. Februar 10 Uhr	2027-02-19T10:00	2027-02-19T10:01
+2688	de	2027-02-10T14:00	Besprechung am 19. Februar, zehn Uhr	2027-02-19T10:00	2027-02-19T10:01
+2688	en	2027-02-10T14:00	meeting on 19 february, 10 am	2027-02-19T10:00	2027-02-19T10:01
+2688	en	2027-02-10T14:00	party on 19 february, 8 pm	2027-02-19T20:00	2027-02-19T20:01
+2688	pt	2027-02-10T14:00	reunião a 19 de fevereiro, 10 da manhã	2027-02-19T10:00	2027-02-19T10:01
+2688	ru	2027-02-10T14:00	встреча 19 февраля, 10 утра	2027-02-19T10:00	2027-02-19T10:01
+2688	cs	2027-02-10T14:00	schůzka 19. února, 10 hodin	2027-02-19T10:00	2027-02-19T10:01
+2713	de	2023-06-27T13:04	Am Morgen hat mich meine Schwester angerufen	2023-06-27T05:00	2023-06-27T10:00
+2713	de	2023-06-27T13:04	Ausgerechnet in der Früh ist mir das Wechselgeld unter die Theke gerollt	2023-06-27T05:00	2023-06-27T10:00
+1010	pt	2017-06-27T13:04	avise-me de segunda a sexta às 7h	2017-06-28T07:00	2017-06-28T07:01
+1010	pt	2017-06-27T13:04	avise-me de segunda-feira a sexta-feira de manhã às 7	2017-06-28T07:00	2017-06-28T07:01
+1718	en	2026-11-12T09:00	things may evening out	none	
+1718	en	2026-11-12T22:00	things may evening out	none	
+1777	ru	2026-06-01T07:00	репетиция с часу до трёх	2026-06-01T13:00	2026-06-01T15:01
+2237	de	2026-06-01T07:00	verschiebe das treffen um 10 auf morgen nachmittag	2026-06-02T13:00	
+2237	pt	2026-06-01T07:00	passa a reunião às 10 para hoje à tarde	2026-06-01T12:00	
+2237	ru	2026-06-01T07:00	перенеси встречу в 10 на сегодня днём	2026-06-01T12:00	
+2237	en	2026-06-01T07:00	move the meeting at 10 to this afternoon	2026-06-01T12:00	2026-06-01T18:00
+2285	ru	2017-06-27T13:04	завтра 5 часов ночью	2017-06-28T05:00	2017-06-28T05:01
+2285	ru	2017-06-27T13:04	в пятницу 5 часов ночью	2017-06-30T05:00	2017-06-30T05:01
+2285	ru	2017-06-27T13:04	завтра 4 часов ночью	2017-06-28T04:00	2017-06-28T04:01
+2285	ru	2017-06-27T13:04	в пятницу 4 часов ночью	2017-06-30T04:00	2017-06-30T04:01
+2395	en	2027-02-10T14:00	table at 8 for 2 tonight	2027-02-10T20:00	2027-02-10T20:01
+2395	en	2027-02-10T14:00	a table at 8 for two tonight	2027-02-10T20:00	2027-02-10T20:01
+2414	en	2027-02-10T14:00	dinner at 8 with tom and anna tonight	2027-02-10T20:00	2027-02-10T20:01
+2414	en	2027-02-10T14:00	at 7 we eat at the new italian place tonight	2027-02-10T19:00	2027-02-10T19:01
+2414	de	2026-06-01T07:00	erinnere mich um 9 die Pille zu nehmen nach dem Essen heute Abend	2026-06-01T21:00	2026-06-01T21:01
+2414	pt	2026-06-01T07:00	lembra-me às 9 de tomar o comprimido depois do jantar desta noite	2026-06-01T21:00	2026-06-01T21:01
+2414	ru	2026-06-01T07:00	напомни в 9 принять таблетку после ужина сегодня вечером	2026-06-01T21:00	2026-06-01T21:01
+2420	de	2026-03-04T10:07	um neun Uhr genau am Abend	2026-03-04T21:00	2026-03-04T21:01
+2420	en	2026-03-04T10:07	at nine sharp in the evening	2026-03-04T21:00	2026-03-04T21:01
+2420	ca	2026-03-04T10:07	les nou en punt de la nit	2026-03-04T21:00	2026-03-04T21:01
+2485	en	2027-04-15T09:00	flight 249 on the 21st at 18:20	2027-04-21T18:20	2027-04-21T18:21
+2485	en	2027-04-15T09:00	seat 45 on the 21st at 18:20	2027-04-21T18:20	2027-04-21T18:21
+2485	ru	2027-04-15T09:00	рейс су 249 21-го в 18:20	2027-04-21T18:20	2027-04-21T18:21
+2485	ru	2027-04-15T09:00	рейс 249 в пятницу в 18:20	2027-04-16T18:20	2027-04-16T18:21
+2553	de	2027-02-10T14:00	Besprechung am 19., 10 Uhr	2027-02-19T10:00	2027-02-19T10:01
+2553	de	2027-02-10T14:00	Besprechung am 19., um 10 Uhr	2027-02-19T10:00	2027-02-19T10:01
+2553	de	2027-02-10T14:00	am 19.: 10 Uhr Besprechung	2027-02-19T10:00	2027-02-19T10:01
+2553	de	2027-02-10T14:00	Besprechung am 19.02. um 10 Uhr	2027-02-19T10:00	2027-02-19T10:01
+2553	de	2027-02-10T09:00	am 12. ab 9 Uhr	2027-02-12T09:00	2027-02-12T09:01
+2553	de	2027-02-10T09:00	Freitag, den 12., ab 9 Uhr	2027-02-12T09:00	2027-02-12T09:01
+2553	cs	2027-02-10T14:00	24. ve 23 hodin	2027-02-24T23:00	2027-02-24T23:01
+2566	de	2027-02-10T09:00	schick den Bericht von letzter Woche am Montag um 10 Uhr	2027-02-15T10:00	2027-02-15T10:01
+2566	pt	2027-02-10T09:00	envia o relatório da semana passada na segunda às 10	2027-02-15T10:00	2027-02-15T10:01
+2566	de	2026-06-10T09:00	die Rechnungen der letzten Woche am Freitag um 9	2026-06-12T09:00	2026-06-12T09:01
+2691	en	2017-06-27T13:04	open from 20 to 9	2017-06-27T20:00	2017-06-28T09:01
+2373	en	2017-06-27T06:00	one night, at 9 the phone rang	2017-06-27T21:00	2017-06-27T21:01
+2599	fr	2017-06-27T13:04	2h le 9 juin à 14h	2018-06-09T14:00	
+2716	eo	2017-06-27T09:00	La kunveno daŭras ĉi-posttagmeze de la unua ĝis la dua horo	2017-06-27T13:00	2017-06-27T14:01
+2716	eo	2017-06-27T13:04	La kunveno daŭras ĉi-posttagmeze de la unua ĝis la dua horo	2017-06-27T13:00	2017-06-27T14:01
+2717	mt	2017-06-27T09:00	Wara nofsinhar se mmur ngħum il-baħar	2017-06-27	
+2717	mt	2017-06-27T09:00	illum wara nofsinhar mill-erbgħa sal-ħamsa	2017-06-27T16:00	2017-06-27T17:01
+2702	ms	2017-06-27T09:00	pukul empat suku petang ini	2017-06-27T16:15	
+2682	pt	2017-06-27T13:04	do dia 20, quarta, até hoje	2017-06-20	2017-06-28
+2718	de	2026-06-10T09:00	stelle alle alarme am morgen nach freitag aus	2026-06-13T05:00	2026-06-13T10:00
+2675	en	2026-06-01T09:00	every day before friday	2026-06-01T00:00	2026-06-02T00:00

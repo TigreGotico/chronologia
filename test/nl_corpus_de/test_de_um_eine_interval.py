@@ -36,7 +36,7 @@ def test_clock_hour_stays(text, hour, minute):
     assert (s.hour, s.minute) == (hour, minute)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="TODO-text-20")
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2674")
 def test_a_measure_behind_um_is_no_clock():
     s = extract_timespan("Um drei Sekunden schneller als gestern", "de", ANCHOR).span.start
     assert (s.hour, s.minute) == (0, 0)

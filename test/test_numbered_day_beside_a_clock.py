@@ -123,7 +123,7 @@ def test_a_list_of_numbered_days(lang, text, starts, hour):
     ("it", "il quinto alle 9"), ("fr", "le 5e à 9h"),
     # a count behind the hour
     ("es", "le di el 5 a las 3 chicas"), pytest.param("es", "sube el 5 a las 12 plantas", marks=pytest.mark.xfail(
-        strict=True, raises=AssertionError, reason="TODO-text-38")),
+        strict=True, raises=AssertionError, reason="https://github.com/TigreGotico/chronologia/issues/2679")),
     ("ca", "dona el 5 a les 3 noies"),
 ])
 def test_a_number_that_is_no_day(lang, text, hour):
