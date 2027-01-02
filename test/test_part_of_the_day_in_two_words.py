@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from chronologia import extract_timespan
+from chronologia import extract_duration, extract_timespan
 
 ANCHOR = datetime(2027, 9, 15, 9)   # a Wednesday
 
@@ -98,3 +98,22 @@ def test_malay_this_afternoon_is_today_when_it_has_ended():
 def test_two_words_without_a_clock_name_the_band(lang, text, day, first, last):
     """The bands are the CLDR 47 day periods of the language."""
     assert read(lang, text) == (datetime(2027, 9, day, first), datetime(2027, 9, day, last), "")
+
+
+@pytest.mark.parametrize("lang, text", [
+    ("ru", "три часа дня"),
+    ("ru", "восемь часов утра"),
+    ("uk", "вісім годин ранку"),
+])
+def test_hour_with_a_part_of_the_day_is_no_length(lang, text):
+    """The genitive behind the hour makes a clock: "три часа дня" is 15:00."""
+    assert extract_duration(text, lang) is None
+
+
+@pytest.mark.parametrize("text, hour, rest", [
+    ("शुक्रवार दोपहर से पहले 10 बजे बैठक", 10, "बैठक"),
+    ("शुक्रवार दोपहर 1 बजे बैठक", 13, "बैठक"),
+])
+def test_hindi_before_midday(text, hour, rest):
+    start = datetime(2027, 9, 17, hour)
+    assert read("hi", text) == (start, start + timedelta(minutes=1), rest)
