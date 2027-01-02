@@ -90,7 +90,7 @@ def facts_of(resolved: Sequence[Tuple[Match, Resolution]], spec: LangSpec,
                       if match.construction == "weekday_ref" else [fact])
     facts = noon_as_part(facts, spec, tokens)
     facts += day_numbers(facts, resolved, spec, tokens, anchor, text)
-    return [replace(fact, as_written=True) for fact in facts] if as_written else facts
+    return [replace(fact, as_written=True, is_bound=True) for fact in facts] if as_written else facts
 
 
 def _is_minutes_to(match: Match, spec: LangSpec, tokens: Sequence[Token]) -> bool:
