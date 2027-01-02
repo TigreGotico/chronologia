@@ -4,3 +4,6 @@
 # Surface: the CLDR dayPeriod name; en.wiktionary.org, entry “सुबह”,
 # glosses it “morning, dawn”.
 सुबह
+# "दोपहर" is "afternoon, midday" (https://en.wiktionary.org/wiki/दोपहर), and "से पहले" is
+# "before" (https://en.wiktionary.org/wiki/से_पहले): before midday, the forenoon.
+दोपहर से पहले
