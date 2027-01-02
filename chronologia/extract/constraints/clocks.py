@@ -293,22 +293,32 @@ def _is_bare_count(match: Match, spec: LangSpec, tokens: Sequence[Token], text: 
         return True     # fr "un avertissement de deux heures | avant la réunion"
     of_length = {*spec.connectors.get("of", ()), *spec.connectors.get("for_date", ())} \
         - set(spec.connectors.get("at", ()))
-    has_marked_clock = any(
-        other.construction == match.construction and other.slots.keys() & {"HOUR", "CLOCK"}
-        and not (marks - of_length).isdisjoint(
-            token.text for token in tokens[max(other.span[0] - 1, 0):other.span[1]])
-        for other in others)
-    if counted and has_marked_clock and match.slots.keys() <= {"HOUR", "CLOCK"} \
+    marked = [other.span[0] for other in others if other.construction == match.construction
+              and other.slots.keys() & {"HOUR", "CLOCK"} and not (marks - of_length).isdisjoint(
+                  token.text for token in tokens[max(other.span[0] - 1, 0):other.span[1]])]
+    if counted and _names_times_up_to(marked, end, others, tokens, spec) \
+            and match.slots.keys() <= {"HOUR", "CLOCK"} \
             and tokens[start - 1].text in of_length and (marks - of_length).isdisjoint(
                 token.text for token in tokens[start:end - 1]) \
             and not (end < len(tokens) and tokens[end].text in words_of(spec).clock_ends):
         return True     # nl "een vergadering van 2 uur | om 9 uur", not fr "de 8h à 10h"
     if not counted or not match.slots.keys() <= {"HOUR", "CLOCK"} \
-            or not marks.isdisjoint(token.text for token in tokens[max(start - 1, 0):end - 1]):
+            or not (marks | of_length).isdisjoint(
+                token.text for token in tokens[max(start - 1, 0):end - 1]):
         return False
-    if hour is not None and hour.value == 1 and has_marked_clock:
+    if hour is not None and hour.value == 1 and marked:
         return True     # fr "une heure après demain à 9h"
     return stands_apart(match, others, tokens, spec)
+
+
+def _names_times_up_to(clocks: Sequence[int], end: int, others: Sequence[Match],
+                       tokens: Sequence[Token], spec: LangSpec) -> bool:
+    """Whether only times and function words stand from ``end`` to one of the ``clocks``: not
+    in nl "de wekker van 7 uur, | mijn trein gaat om 8:15"."""
+    named = {at for other in others for at in range(*other.span)}
+    return any(end <= clock and all(
+        at in named or tokens[at].text in words_of(spec).glue for at in range(end, clock))
+        for clock in clocks)
 
 
 def stands_apart(match: Match, others: Sequence[Match], tokens: Sequence[Token],
@@ -333,6 +343,9 @@ def _is_article_one(match: Match, tokens: Sequence[Token], others: Sequence[Matc
             and tokens[max(hour.index - 1, 0)].text not in words.day_articles - words.on
             and end < len(tokens) and not tokens[end].break_before
             and tokens[end].text not in words.glue | words.tails | words.ends | words.joins
+            # es "a la una o | a las dos"
+            and not any(other.construction == match.construction and other.span[0] > end
+                        and touches((0, end + 1), other.span, tokens, words) for other in others)
             and stands_apart(match, others, tokens, spec))
 
 
